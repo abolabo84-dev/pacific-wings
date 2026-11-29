@@ -235,7 +235,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1129a';   // ⚠ 版の印
+const BUILD = 'edo-1129b';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -338,6 +338,32 @@ function save() {
   if (!ok) { console.warn('⚠ セーブできなかった', r); if (saveFails === 1) news('⚠ この 電話に セーブ できなかった。', 'bad'); }
   return ok;
 }
+// 📦 11/29 パパ「失くした分、クラウドのログから戻して」：pc-2j4xj は 11/25 夜から セーブが 通らず、そのあと 5回 遊んだ ぶんが 消えた。
+//   5回とも 同じ ところ（長屋・ウナギ屋・医者・1日目・1文）から 始まって、別々に 進んで いた → クラウドの ログから 組み立てた。
+//   ⚠ 合わせ方は こちらの 決め：友だち・回覧板・落語は 5回ぶんを 合わせる（一度に 19人 いた ことは ない）。日・お金・おなかは さいごの 11/28 の 回
+//   友だちの 名前・仕事・家は 1125c・1125d と 今の 版で 19人とも 同じ 人（11/29 に 確かめた）
+//   セーブに 足し合わせる（上書き しない）。もう 進んで いたら 日・お金・おなかは そのまま。印は セーブの 外（たおれて 最初からに なっても 二度は もどさない）
+const RESTORE = { dev: 'pc-2j4xj', key: 'edoRestore1129', day: 5, mon: 49, hungry: 1, patDay: 4, docN: 3, chiri: 2, udonBeat: 2, soba: true, doc: true, tricked: true,
+  friends: [[24,"熊五郎","駕籠屋","男","安針町",1], [69,"喜六","絵師","男","室町一丁目",1], [66,"源太","力士","男","瀬戸物町",1], [90,"おさよ","町人","女","小船町三丁目",1], [83,"八五郎","船頭","男","本舟町",1], [68,"喜六","歌舞伎役者","男","本小田原町",1], [32,"おさよ","町人","女","荒布橋",1], [70,"おまつ","町人","女","呉服町二丁目",1], [82,"おみつ","町人","女","小船町三丁目",1], [62,"おふく","町人","女","呉服町",2], [11,"おまつ","町人","女","西川岸町",2], [25,"甚兵衛","泥棒","男","本舟町",2], [74,"甚兵衛","和傘職人","男","道場橋",2], [26,"八五郎","魚屋","男","四日市町",1], [6,"留吉","蕎麦屋","男","一石橋",1], [77,"与太郎","駕籠屋","男","日本橋",1], [9,"甚兵衛","奉行","男","本両替町",1], [17,"甚兵衛","茶人","男","本舟町",2], [19,"与太郎","植木屋","男","呉服町二丁目",4]],
+  jobs: ["駕籠屋","絵師","力士","船頭","歌舞伎役者","泥棒","和傘職人","魚屋","蕎麦屋","奉行","茶人","植木屋"],
+  fr: {"6":3,"9":3,"10":8,"11":9,"17":8,"19":3,"24":5,"25":6,"26":5,"27":1,"28":1,"32":3,"33":1,"56":4,"60":3,"62":8,"66":5,"68":4,"69":3,"70":17,"74":3,"75":1,"77":3,"82":3,"83":6,"85":1,"90":8} };
+function restoreLost() {
+  const R = RESTORE; if (DEVICE !== R.dev || !S) return;
+  try { if (localStorage.getItem(R.key)) return; } catch (e) { return; }
+  S.friends = S.friends || []; S.jobsOpen = S.jobsOpen || {}; S.fr = S.fr || {};
+  const fresh = S.day === 1;
+  let nf = 0, nj = 0;
+  for (const [id, name, role, sex, home, day] of R.friends) if (!S.friends.some(f => f.id === id)) { S.friends.push({ id, name, role, sex, home, day }); nf++; }
+  for (const k of R.jobs) if (!S.jobsOpen[k]) { S.jobsOpen[k] = 1; nj++; }
+  for (const [id, n] of Object.entries(R.fr)) S.fr[id] = Math.max(S.fr[id] || 0, n);
+  S.soba = S.soba || R.soba; S.doc = S.doc || R.doc; S.tricked = S.tricked || R.tricked;
+  S.docN = Math.max(S.docN || 0, R.docN); S.chiri = Math.max(S.chiri || 0, R.chiri); S.udonBeat = Math.max(S.udonBeat || 0, R.udonBeat);
+  if (fresh) { S.day = R.day; S.mon = R.mon; S.hungry = R.hungry; S.patDay = R.patDay; }
+  if (!save()) return;   // 入らなければ 印も つけない（次に 開いた ときに もう一回）
+  try { localStorage.setItem(R.key, '1'); } catch (e) {}
+  logEvent('restore', { fresh, nf, nj, friends: S.friends.length, day: S.day, mon: S.mon });
+  news(`📦 もどした：友だち ${nf}人・仕事 ${nj}こ`, 'good');   // 1行に おさまる 長さ（390px で 切れた）
+}
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 function show(id) { document.querySelectorAll('.screen').forEach(x => x.classList.toggle('on', x.id === id)); }
 function sheet(html) { $('sheetBox').innerHTML = html; $('sheet').classList.add('on'); $('sheetBox').scrollTop = 0; }
@@ -368,7 +394,7 @@ function newGame() {
   save(); show('town'); refresh();
 }
 $('cont').onclick = () => { S = readSave(); if (!S) return; $('news').innerHTML = ''; logEvent('continue', { day: S.day, mon: S.mon });
-  news(`${S.name}は 江戸の 町に もどって来た。`, 'k'); show('town'); refresh(); };
+  news(`${S.name}は 江戸の 町に もどって来た。`, 'k'); restoreLost(); show('town'); refresh(); };
 if (readSave()) $('cont').style.display = '';
 
 function refresh() {
