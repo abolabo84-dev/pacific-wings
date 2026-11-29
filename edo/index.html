@@ -235,7 +235,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1127b';   // ⚠ 版の印
+const BUILD = 'edo-1129a';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -273,6 +273,16 @@ async function sendLog() {
 setInterval(sendLog, 60000);
 addEventListener('beforeunload', () => { if (!DEV && sentCount < gameLog.length) try { navigator.sendBeacon(CLOUD_URL, cloudBody(gameLog.slice(sentCount))); } catch (e) {} });
 logEvent('open', { build: BUILD, w: innerWidth, h: innerHeight, touch: (navigator.maxTouchPoints || 0) > 0, ua: navigator.userAgent.slice(0, 160) });
+// 🧹 11/29：どの ゲームも 遊ぶたびに ログの 写しを 1本 ふやし、消す 所が なかった。監督の iPhone では 8/30 から 72本 たまり、
+//   11/25 の 夜から セーブが 通らなく なった（覚えた 落語・友だち・回覧板が 消えた）。⚠ 入れものが いっぱい は 推定 → 下の store と save_fail で 確かめる
+//   ログは クラウドに 送って あるので、電話の 中の 写しは 新しい 方から LOG_KEEP 本だけ 残す（同じ サイトの ほかの ゲームの ぶんも）
+// ponytail: 写しは 5本, クラウドに 届かない 回が 出たら「送れた ぶんだけ 消す」に
+const LOG_KEEP = 5;
+const logKeys = () => { const a = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k !== LOG_KEY && /^yuujin[A-Za-z]*Log_/.test(k)) a.push(k); } } catch (e) {}
+  return a.sort((p, q) => p.slice(p.indexOf('_')).localeCompare(q.slice(q.indexOf('_')))); };   // 名前の _ の あとが 日時＝古い 順
+function logPrune(keep) { const ks = logKeys(), gone = ks.slice(0, Math.max(0, ks.length - keep)); for (const k of gone) try { localStorage.removeItem(k); } catch (e) {} return gone.length; }
+{ const t0 = performance.now(); let n = 0, ch = 0; try { n = localStorage.length; for (let i = 0; i < n; i++) { const k = localStorage.key(i); ch += k.length + (localStorage.getItem(k) || '').length; } } catch (e) {}
+  const logs = logKeys().length, gone = logPrune(LOG_KEEP); logEvent('store', { keys: n, chars: ch, logs, gone, ms: Math.round(performance.now() - t0) }); }
 // 🔍 11/25：3D の 部品（module）が 動かなかった ときも ログに 残す（11/24 の iPhone では 何も 残らなかった）
 setTimeout(() => { if (!window.__edo3d) logEvent('t3d', { ok: false, err: '3D の 部品が 動かなかった（module 未実行）' }); }, 10000);
 // 🔍 11/25：止まった ときの エラーも ログに 残す（何が 起きたか 遠くから 分かる ように）
@@ -316,7 +326,18 @@ const SAVE_KEY = 'edoSave1';
 let S = null;
 const readSave = () => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return null; } };
 // ⚠ こちらの 決め：何か するたびに 自動で セーブ（5日 食べないで 最初からに なったら 消える）
-function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { console.warn('⚠ セーブできなかった', e); } }
+// 🧹 11/29：入らなかったら ほかの ログの 写しを ぜんぶ 消して もう一回 → まだ だめなら 今回の 写しも 消して もう一回（クラウドへは 送る）。失敗は ログに 残す
+let saveFails = 0;
+function save() {
+  const txt = JSON.stringify(S), put = () => { try { localStorage.setItem(SAVE_KEY, txt); return true; } catch (e) { return e; } };
+  let r = put(); if (r === true) return true;
+  const err = String((r && r.name) || r).slice(0, 40), gone = logPrune(0);
+  if ((r = put()) !== true) { try { localStorage.removeItem(LOG_KEY); } catch (e) {} r = put(); }
+  const ok = r === true;
+  if (saveFails++ < 5) logEvent('save_fail', { err, gone, ok, len: txt.length });
+  if (!ok) { console.warn('⚠ セーブできなかった', r); if (saveFails === 1) news('⚠ この 電話に セーブ できなかった。', 'bad'); }
+  return ok;
+}
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 function show(id) { document.querySelectorAll('.screen').forEach(x => x.classList.toggle('on', x.id === id)); }
 function sheet(html) { $('sheetBox').innerHTML = html; $('sheet').classList.add('on'); $('sheetBox').scrollTop = 0; }
