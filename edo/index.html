@@ -235,7 +235,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1129b';   // ⚠ 版の印
+const BUILD = 'edo-1129c';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -273,7 +273,7 @@ async function sendLog() {
 setInterval(sendLog, 60000);
 addEventListener('beforeunload', () => { if (!DEV && sentCount < gameLog.length) try { navigator.sendBeacon(CLOUD_URL, cloudBody(gameLog.slice(sentCount))); } catch (e) {} });
 logEvent('open', { build: BUILD, w: innerWidth, h: innerHeight, touch: (navigator.maxTouchPoints || 0) > 0, ua: navigator.userAgent.slice(0, 160) });
-// 🧹 11/29：どの ゲームも 遊ぶたびに ログの 写しを 1本 ふやし、消す 所が なかった。監督の iPhone では 8/30 から 72本 たまり、
+// 🧹 11/29：どの ゲームも 遊ぶたびに ログの 写しを 1本 ふやし、消す 所が なかった。監督が 遊んだ iPhone（pc-2j4xj・メモでは パパの 電話 ⚠）では 8/30 から 72本 たまり、
 //   11/25 の 夜から セーブが 通らなく なった（覚えた 落語・友だち・回覧板が 消えた）。⚠ 入れものが いっぱい は 推定 → 下の store と save_fail で 確かめる
 //   ログは クラウドに 送って あるので、電話の 中の 写しは 新しい 方から LOG_KEEP 本だけ 残す（同じ サイトの ほかの ゲームの ぶんも）
 // ponytail: 写しは 5本, クラウドに 届かない 回が 出たら「送れた ぶんだけ 消す」に
@@ -387,7 +387,7 @@ $('go').onclick = () => {
   newGame();
 };
 function newGame() {
-  S = { name: $('nm').value.trim() || 'ななし', sex, mon: START_MON, day: 1, hungry: 0, house: null, job: null, tool: null, lent: false, bowls: 0 };
+  S = { name: $('nm').value.trim() || 'ななし', sex, mon: START_MON, day: 1, hungry: 0, house: null, job: null, tool: null, lent: false, bowls: 0, wear: ['futsu'], clothes: ['futsu'] };
   $('news').innerHTML = '';
   logEvent('start', { sex: S.sex, nameLen: S.name.length });
   news(`${S.name}は 五文 持って 江戸に やって来た。まず 家を 買おう。`, 'k');
@@ -460,13 +460,33 @@ const ROOM = { 長屋: [4, 3], 母屋: [6, 4], 通邸: [8, 6], 屋敷: [12, 8] }
 // 家具屋の 品（監督 11/25 17:53 の リスト ＋ 11/5 の ヘッツイ）。値段：ヘッツイ 三文・タンス 二文 は 監督 11/5「ヘッツイが三文 着替えようタンスが二文 物置ようタンスが二文」
 // ⚠ ほかの 値段は こちらの 決め（監督に 聞く）。⚠「物置よう タンス（11/5）」と「お金 入れよう タンス（11/25）」は 同じ 物と 読んだ（未確認・聞く）
 // ⚠ はたらきが あるのは 灯籠（明るく なる）・水瓶と 柄杓と 桶（監督 11/25：柄杓で 水を くむ・なくなったら 桶で 井戸から くむ・近くに もって いくと 入る）・お金 入れ タンス。ほかは 置く だけ
-// ponytail: 置くだけの 家具が 9こ, 監督が「ふとんで ねる」など はたらきを 言ったら 足す
+// ponytail: 置くだけの 家具が 11こ, 監督が「ふとんで ねる」など はたらきを 言ったら 足す
+// 11/29：監督 11/28 20:29 の 家具屋の リストに ある 提灯・団扇・釣り道具を 足した（⚠ 値段は こちらの 決め）
+// ponytail: 提灯は 置くだけ, 辻斬り（監督 11/23 15:11・15:18「提灯を持ってたら襲われない 提灯は、家具屋でかえる」）を 作る ときに 夜 持って 歩ける ように
 const FURN = [
   { k: 'futon', n: 'ふとん', e: '🛏', mon: 2, fp: [1, 2] }, { k: 'tansuM', n: 'タンス（お金 入れ）', e: '💰', mon: 2 }, { k: 'tansuK', n: 'タンス（着がえ）', e: '👘', mon: 2 },
   { k: 'toro', n: '灯籠', e: '🏮', mon: 3 }, { k: 'kaya', n: '蚊帳', e: '🕸', mon: 3, fp: [2, 2] }, { k: 'shikiri', n: 'しきり', e: '🧱', mon: 2 },
   { k: 'hettsui', n: 'ヘッツイ（かまど）', e: '🔥', mon: 3 }, { k: 'nabe', n: '鍋', e: '🍲', mon: 1 }, { k: 'oke', n: '桶', e: '🪣', mon: 1 },
   { k: 'taru', n: '樽', e: '🛢', mon: 1 }, { k: 'hishaku', n: '柄杓', e: '🥄', mon: 1 }, { k: 'mizugame', n: '水瓶', e: '🏺', mon: 2 }, { k: 'kakejiku', n: '掛け軸', e: '📜', mon: 3 },
+  { k: 'chochin', n: '提灯', e: '🏮', mon: 3 }, { k: 'uchiwa', n: '団扇', e: '🎐', mon: 1 }, { k: 'tsuri', n: '釣り道具', e: '🎣', mon: 3 },
 ];
+// 👘 着物屋（監督 11/25 18:01・11/28 20:32「着物屋売りリスト／ふんどし、普通の着物、股立、白献上の帯、羽織、木目のきもの、（一度に４枚着れる）なが帯、」）
+// 監督 11/5 16:18「男は、全部なしにするとふんどし 着替えタンスがあるところ（自動で）（買えない）」
+// ⚠ こちらの 決め（監督に 聞く）：値段・色・着がえる 所（着物屋と 家の タンス（着がえ））・買ったら 空きが あれば すぐ 着る・前からの 人は「普通の着物」を 着て いる（見た目は 前と 同じ）
+// ⚠ 股立・木目のきもの・白献上の帯・なが帯は 字の まま。どんな 物かは 監督に 聞く（色は 仮）
+const WEAR_MAX = 4;   // 監督「一度に４枚着れる」
+const CLOTHES = [
+  { k: 'fundoshi', n: 'ふんどし', mon: 2 }, { k: 'futsu', n: '普通の着物', mon: 10 }, { k: 'momodachi', n: '股立', mon: 8 }, { k: 'shirokenjo', n: '白献上の帯', mon: 12 },
+  { k: 'haori', n: '羽織', mon: 20 }, { k: 'mokume', n: '木目のきもの', mon: 15 }, { k: 'nagaobi', n: 'なが帯', mon: 6 },
+];
+// 色の 表（みんなで あそぶ ときは この 番号を 送る）。体：0 はだ（男で 何も 着て いない＝ふんどし）1 普通の着物（男）2 普通の着物（女）3 股立 4 木目のきもの 5 羽織 6 女で 何も 着て いない
+const BODY_C = [0xe8bc94, 0x2e4a7a, 0xb5452a, 0x4a5262, 0x8a6a44, 0x26262e, 0xeee8dc], OBI_C = [0x2a1a0e, 0xf0ece0, 0x8a2a2a, 0xf2efe6];
+window.EDO_BODY_C = BODY_C; window.EDO_OBI_C = OBI_C;
+const wearInit = () => { if (!S.wear) { S.wear = ['futsu']; S.clothes = S.clothes || ['futsu']; } S.clothes = S.clothes || []; return S.wear; };
+function dressOf(s) { const w = s.wear || ['futsu'], has = k => w.includes(k), fem = s.sex === '女';
+  const body = has('haori') ? 5 : has('mokume') ? 4 : has('futsu') ? (fem ? 2 : 1) : has('momodachi') ? 3 : fem ? 6 : 0;
+  return [body, has('shirokenjo') ? 1 : has('nagaobi') ? 2 : body === 0 ? 3 : 0]; }
+window.edoDress = () => (S ? dressOf(S) : null);
 const WMAX = 10;   // ⚠ 水瓶に 入る 水＝柄杓で 10ぱい（こちらの 決め）
 const FK = k => FURN.find(f => f.k === k), fpOf = k => FK(k).fp || [1, 1];
 const items = () => (S.items || (S.items = []));
@@ -494,6 +514,20 @@ function kaguBuy(i) { const f = FURN[i]; if (!S.house || S.mon < f.mon || items(
   S.mon -= f.mon; items().push({ k: f.k, i: null, j: null }); const placed = uchiAuto(items().length - 1);
   logEvent('kagu_buy', { k: f.k, mon: f.mon, left: S.mon, n: items().length, placed });
   news(`${f.e} ${f.n}を 買った（${f.mon}文）。${placed ? '家に 置いた' : '家の 押入れに しまった'}。`, 'good'); save(); uchiRedraw(); kaguSheet(); }
+// 👘 着物屋・タンス（着がえ）：where＝'shop'（買える・着がえる）／'home'（もって いる 物を 着がえる）
+function kimonoSheet(where) { wearInit(); const w = S.wear, home = where === 'home', list = CLOTHES.filter(c => !home || S.clothes.includes(c.k));
+  sheet(`<h2>👘 ${home ? 'タンス（着がえ）' : '着物屋'}</h2><p class="hint">${home ? '' : `いま 💰 ${S.mon}文。`}着て いる 物 ${w.length} / ${WEAR_MAX}。着がえは 着物屋と 家の タンス（着がえ）で できる${S.sex === '男' ? '。何も 着て いないと ふんどし' : ''}</p><div class="row">` +
+    list.map(c => { const own = S.clothes.includes(c.k), on = w.includes(c.k);
+      return own ? `<button ${on || w.length < WEAR_MAX ? '' : 'disabled'} onclick="wearSet('${c.k}', ${!on}, '${where}')">${on ? '✓ ' : ''}${c.n}　<span class="cost">${on ? 'ぬぐ' : '着る'}</span></button>`
+        : `<button ${S.mon >= c.mon ? '' : 'disabled'} onclick="kimonoBuy('${c.k}')">${c.n}　<span class="cost">${c.mon}文</span></button>`; }).join('') +
+    `</div><div class="row two"><button onclick="closeSheet()">${home ? 'とじる' : 'やめる'}</button></div>`); }
+function kimonoBuy(k) { wearInit(); const c = CLOTHES.find(q => q.k === k); if (!c || S.clothes.includes(k) || S.mon < c.mon) return;
+  S.mon -= c.mon; S.clothes.push(k); const worn = S.wear.length < WEAR_MAX; if (worn) S.wear.push(k);
+  logEvent('kimono_buy', { k, mon: c.mon, left: S.mon, worn, n: S.wear.length });
+  news(`👘 ${c.n}を 買った（${c.mon}文）。${worn ? '着た' : `${WEAR_MAX}枚 着て いるので タンスに しまった`}。`, 'good'); save(); if (window.dressMe) window.dressMe(); refresh(); kimonoSheet('shop'); }
+function wearSet(k, on, where) { wearInit(); if (!S.clothes.includes(k) || on === S.wear.includes(k) || (on && S.wear.length >= WEAR_MAX)) return;
+  S.wear = on ? [...S.wear, k] : S.wear.filter(q => q !== k);
+  logEvent('wear', { k, on, where, n: S.wear.length, d: dressOf(S) }); save(); if (window.dressMe) window.dressMe(); kimonoSheet(where); }
 // 🏠 引っこし：⚠ こちらの 決め＝前の 家は 買った ねだんの 半分で 売れる・物は ぜんぶ 持って いく（多すぎる ときは 引っこせない。勝手に 捨てない）
 // ponytail: じぶんの 家の 建物は 1けん だけ（場所は 同じで 家の 種類が 変わる）, 監督が 町ごとの 売り家の 数を 決めたら 売り家を 町じゅうに 置いて 場所も 変わる 引っこしに する
 function moveSheet() { const cur = HOUSES.findIndex(h => h.k === S.house), back = Math.floor(HOUSES[cur].mon / 2), n = items().length;
@@ -512,9 +546,10 @@ function uchiItemSheet(idx) { const it = items()[idx]; if (!it) return; const f 
   if (it.k === 'tansuM') { b.push(`<button ${S.mon ? '' : 'disabled'} onclick="tansu(1)">💰 お金を ぜんぶ しまう（${S.mon}文）</button>`, `<button ${S.safe ? '' : 'disabled'} onclick="tansu(-1)">👛 お金を ぜんぶ 出す（${S.safe || 0}文）</button>`); }
   if (it.k === 'mizugame') b.push(`<button ${w && owns('hishaku') ? '' : 'disabled'} onclick="mizuNomu()">🥄 柄杓で 水を くんで のむ${owns('hishaku') ? '' : '（柄杓が いる）'}</button>`);
   if (it.k === 'oke' && !S.oke) b.push(`<button onclick="okeTake()">🪣 桶を 持って 井戸へ 行く</button>`);
+  if (it.k === 'tansuK') b.push(`<button onclick="kimonoSheet('home')">👘 着がえる</button>`);
   if (it.k === 'toro') b.push(`<button onclick="toroOn(${idx})">${it.on ? '🌑 灯籠を けす' : '🏮 灯籠を つける'}</button>`);
   const say = { tansuM: `しまって ある お金：${S.safe || 0}文`, mizugame: `水：${w} / ${WMAX}${w ? '' : '。からっぽ。桶で 井戸から くんで こよう'}`, hishaku: '水瓶の 水を くむ ときに つかう', oke: S.oke ? '桶は いま 持って いる' : '井戸で 水を くんで、水瓶の 近くに 持って いくと 水が 入る',
-    toro: it.on ? 'ついて いる。部屋が 明るい' : '火を つけると 部屋が 明るく なる', tansuK: '着物は 着物屋が できたら しまえる（これから）' }[it.k] || '';
+    toro: it.on ? 'ついて いる。部屋が 明るい' : '火を つけると 部屋が 明るく なる', tansuK: `着物 ${(S.clothes || ['futsu']).length}枚・着て いる ${(S.wear || ['futsu']).length}枚`, chochin: '夜に 持って いると おそわれない（これから）' }[it.k] || '';
   logEvent('uchi_item', { k: it.k, i: it.i, j: it.j });
   sheet(`<h2>${f.e} ${f.n}</h2>${say ? `<p class="hint">${say}</p>` : ''}<div class="row">${b.join('')}<button onclick="uchiMove(${idx})">🤲 動かす</button><button onclick="uchiStore(${idx})">📦 押入れに しまう</button></div>${okBtn2}`); }
 function uchiMove(idx) { $('sheet').classList.remove('on'); if (window.uchiCarry) window.uchiCarry(idx); }
@@ -1290,15 +1325,19 @@ const IDO = { x: -4.7, z: 4.75 };
 const KAGU = { x: 12, z: -1.4 };
 if (G) { noren(8.15, 0.15, 15.85, 7.85, 0, -1, 0x6a4a2a); }
 { const l = label('🪑 家具屋'); l.position.set(KAGU.x, 7.2, 0.6); scene.add(l); }
+// 👘 着物屋（監督 11/23 14:56 店の 種類「着物屋」・11/25 18:01 売りリスト）：家具屋の 向かい（東西の 通りの 北がわの 町家）。⚠ 場所は こちらの 決め・新しい 箱は 足さない
+const KIMO = { x: 20, z: -6.6 };
+if (G) { noren(16.15, -15.85, 23.85, -8.15, 0, 1, 0x2a3a6a); }
+{ const l = label('👘 着物屋'); l.position.set(KIMO.x, 7.2, -8.6); scene.add(l); }
 for (const [x, z] of (G ? [] : [[-20, 24], [18, 16], [-22, -32], [20, -34], [24, -4], [-24, 2]])) {           // 木（地図が 読めない ときだけ）
   const t = box(0.6, 2.4, 0.6, 0x5a3a1e); t.position.set(x, 1.2, z); scene.add(t);
   const c = new THREE.Mesh(new THREE.ConeGeometry(2.2, 4.5, 7), mat(0x3f6b32)); c.position.set(x, 4.4, z); scene.add(c); boxes.push({ x, z, w: 1, d: 1 });
 }
 flushMB();
-function person(cloth, hairC) {   // 🎨 着物の 人（すそが 広がる・そで・帯・まげ・げた）
-  const g = new THREE.Group(), cm = mat(cloth), skin = mat(0xf0c8a0), hair = mat(hairC);
+function person(cloth, hairC, obiC = 0x2a1a0e) {   // 🎨 着物の 人（すそが 広がる・そで・帯・まげ・げた）
+  const g = new THREE.Group(), cm = mat(cloth), om = mat(obiC), skin = mat(0xf0c8a0), hair = mat(hairC); g.userData.cm = cm; g.userData.om = om;   // じぶんの 着がえは この 2つを 塗りかえる
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.5, 1.3, 14), cm); body.position.y = 0.8; g.add(body);
-  const obi = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.4, 0.22, 14), mat(0x2a1a0e)); obi.position.y = 1.05; g.add(obi);
+  const obi = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.4, 0.22, 14), om); obi.position.y = 1.05; g.add(obi);
   for (const sx of [-1, 1]) { const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.2, 0.72, 8), cm); sl.position.set(sx * 0.4, 1.12, 0); sl.rotation.z = sx * 0.28; g.add(sl);
     const hd = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), skin); hd.position.set(sx * 0.5, 0.74, 0); g.add(hd);
     const ft = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.3), mat(0x5a3a1e)); ft.position.set(sx * 0.13, 0.04, -0.04); g.add(ft); }
@@ -1323,8 +1362,8 @@ const byoL = label('🩺 病人の 家', 5.5); byoL.position.set(-9.5, 9.4, -21)
 const jl = label('物知りな じいさん', 5.5); jl.position.set(-NPC_L, 3.3, -6); scene.add(jl); boxes.push({ x: -3.45, z: -6, w: 0.6, d: 0.8 });
 
 // 人の 形を 1つに まとめる（町の 人・ほかの プレイヤー）
-const geoC = {}, mergedGeo = (cloth, hair) => geoC[cloth + '|' + hair] || (geoC[cloth + '|' + hair] = (() => {   // ⚠ 1人 1つの 形に まとめる（person() の まま だと 1人 17こ＝100人で 電話が もたない）
-  const g = person(cloth, hair); g.updateMatrixWorld(true); const P2 = [], N2 = [], C2 = [];
+const geoC = {}, mergedGeo = (cloth, hair, obi = 0x2a1a0e) => geoC[cloth + '|' + hair + '|' + obi] || (geoC[cloth + '|' + hair + '|' + obi] = (() => {   // ⚠ 1人 1つの 形に まとめる（person() の まま だと 1人 17こ＝100人で 電話が もたない）
+  const g = person(cloth, hair, obi); g.updateMatrixWorld(true); const P2 = [], N2 = [], C2 = [];
   g.traverse(o => { if (!o.isMesh) return; const ge = o.geometry.clone().applyMatrix4(o.matrixWorld).toNonIndexed(), p = ge.attributes.position.array, nn = ge.attributes.normal.array, cl = o.material.color;
     for (let i = 0; i < p.length; i += 3) { P2.push(p[i], p[i + 1], p[i + 2]); N2.push(nn[i], nn[i + 1], nn[i + 2]); C2.push(cl.r, cl.g, cl.b); } });
   const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3)); bg.setAttribute('normal', new THREE.Float32BufferAttribute(N2, 3)); bg.setAttribute('color', new THREE.Float32BufferAttribute(C2, 3)); return bg; })());
@@ -1588,6 +1627,7 @@ const MOB_SPOT = { k: 'mob', txt: () => (talkM && talkM === callM ? `💬 ${mobW
 
 // ---- 👥 ほかの プレイヤー（みんなで あそぶ・部品は ../common/net.js）：0.1秒ごとに じぶんの 場所を 送り、届いた 人を 名前つきで 歩かせる ----
 // ⚠ 届いた ものは 形・数・はんいを 見てから 使う（名前は 10文字まで・絵の 字に だけ 使う）。8秒 音さたが ない 人は 消す。ほかの 人には ぶつからない（止められない）
+const PEER_W = new Map(), peerDress = (p, key) => { if (p.w === key) return; p.w = key; const [b, o] = key.split(',').map(Number); p.mesh.geometry = mergedGeo(window.EDO_BODY_C[b], 0x1a1a1a, window.EDO_OBI_C[o]); };
 const NETW = window.edoNet, PEERS = new Map(), peerMat = new THREE.MeshLambertMaterial({ vertexColors: true }), NLIM = MAP ? MAP.half : 60; let netT = 0;
 if (NETW) {
   NETW.on_('p', (d, id) => {
@@ -1596,13 +1636,18 @@ if (NETW) {
     if (!p || p.name !== name || p.fem !== fem) {
       if (p) scene.remove(p.g); else { window.news(`👥 ${name}が 町に いる`, 'k'); logEvent('net_peer_seen', { id }); }
       const g = new THREE.Group(), m = new THREE.Mesh(mergedGeo(fem ? 0xc0503a : 0x3a6a9a, 0x1a1a1a), peerMat), l = label('👥 ' + name, 5); l.position.y = 3.0; g.add(m, l); g.position.set(d[0], 0, d[1]); scene.add(g);
-      p = { g, mesh: m, name, fem }; PEERS.set(id, p); }
+      p = { g, mesh: m, name, fem }; PEERS.set(id, p); const w0 = PEER_W.get(id); if (w0) peerDress(p, w0); }
     p.tx = d[0]; p.tz = d[1]; p.yaw = d[2]; p.last = performance.now();
   });
-  NETW.onLeave(id => { const p = PEERS.get(id); if (p) { scene.remove(p.g); PEERS.delete(id); window.news(`👥 ${p.name}が 町から 出た`, ''); } });
+  // 👘 着物（'w'）：番号が 表の 中の ときだけ 使う。届かない 人（前の 版）は 前の 色の まま
+  NETW.on_('w', (d, id) => {
+    if (!Array.isArray(d) || d.length !== 2 || !d.every(v => Number.isInteger(v) && v >= 0) || d[0] >= window.EDO_BODY_C.length || d[1] >= window.EDO_OBI_C.length) return;
+    const key = d.join(); PEER_W.set(id, key); const p = PEERS.get(id); if (p) peerDress(p, key); });
+  NETW.onLeave(id => { PEER_W.delete(id); const p = PEERS.get(id); if (p) { scene.remove(p.g); PEERS.delete(id); window.news(`👥 ${p.name}が 町から 出た`, ''); } });
 }
 function netTick(now, dt) {
   if (!NETW) return;
+  if (NETW.on && S() && now - dressT > 3000) { dressT = now; const d = window.edoDress(); if (d) NETW.send('w', d); }   // 着がえた すぐ あと と 3秒ごと（あとから 来た 人にも 届く）
   if (NETW.on && S() && now - netT > 100) { netT = now; const sp = inRoom && outP ? outP : { x: P.x, z: P.z }; NETW.send('p', [+sp.x.toFixed(2), +sp.z.toFixed(2), +yaw.toFixed(2), S().sex === '女' ? 1 : 0, String(S().name).slice(0, 10)]); }
   for (const [id, p] of PEERS) {
     if (!NETW.on || now - p.last > 8000) { scene.remove(p.g); PEERS.delete(id); continue; }
@@ -1616,6 +1661,7 @@ const S = () => window.edoS();
 const SPOTS = [
   { k: 'ido', free: true, x: -3.5, z: 4.9, hw: 0.95, hz: 0.75, when: () => S().oke === 1, txt: () => '🪣 井戸で 水を くむ', go: () => window.idoKumu() },   // ⚠ 屋台より 先（重なる 所が ある）
   { k: 'kagu', free: true, x: KAGU.x, z: KAGU.z, hw: 2.6, hz: 1.2, txt: () => '🪑 家具屋に 入る', go: () => window.kaguSheet() },
+  { k: 'kimono', free: true, x: KIMO.x, z: KIMO.z, hw: 2.6, hz: 1.2, txt: () => '👘 着物屋に 入る', go: () => window.kimonoSheet('shop') },
   { k: 'home',   x: -3.2, z: 10,  txt: () => (S().house ? '📋 家の 回覧板' : '🏠 売り家を 見る'), go: () => (S().house ? window.boardSheet() : window.houseSheet()) },
   { k: 'yatai',  x: 3.2,  z: 2,   txt: () => '🍜 屋台', go: () => window.shopSheet(0) },
   { k: 'jii',    x: -2.2, z: -6,  txt: () => '👴 じいさんと 話す', go: () => window.jiiSheet() },
@@ -1656,7 +1702,10 @@ function setNight(on) {
 }
 
 // ---- じぶん ----
-let me = null; const P = new THREE.Vector3(0, 0, 22); let yaw = 0, lastS = null, spawnT = 0, firstDoor = false, cur = null, frames = 0;
+let me = null; const P = new THREE.Vector3(0, 0, 22);
+// 👘 じぶんの 着物の 色（はじめ・着がえの たびに よぶ）。作り直さずに 塗りかえる（手に 持った 桶が はずれない）
+let dressT = 0;
+window.dressMe = () => { const d = window.edoDress(); if (!me || !d) return; me.userData.cm.color.setHex(window.EDO_BODY_C[d[0]]); me.userData.om.color.setHex(window.EDO_OBI_C[d[1]]); dressT = 0; }; let yaw = 0, lastS = null, spawnT = 0, firstDoor = false, cur = null, frames = 0;
 // 👤 シルエット：2つ目の 描き手（すけた 板）で、札が 出ている あいだだけ じぶんを 金の ふちと 黒で 描く
 const sil = new THREE.WebGLRenderer({ alpha: true, antialias: true }); sil.setPixelRatio(Math.min(devicePixelRatio, 2)); sil.setClearColor(0x000000, 0);
 sil.domElement.id = 'silCv'; sil.domElement.style.display = 'none'; document.body.appendChild(sil.domElement);
@@ -1676,7 +1725,7 @@ function silhouette() {
 function spawn() {                                  // ⚠ 場所は セーブしない。いつも 通りの 南の はしから（町の 形を 変えても 建物の 中から 始まらない）
   if (inRoom) uchiExit('spawn');
   if (me) scene.remove(me);
-  me = person(S().sex === '女' ? 0xb5452a : 0x2e4a7a, 0x1a1a1a); scene.add(me);
+  me = person(S().sex === '女' ? 0xb5452a : 0x2e4a7a, 0x1a1a1a); scene.add(me); window.dressMe();
   P.set(0, 0, 22); yaw = 0; spawnT = performance.now(); firstDoor = false; cur = null; camera.position.set(0, 5, 28.5);
   logEvent('spawn', {});
 }
@@ -1865,7 +1914,7 @@ function mapBaseDraw() {                              // 町の 絵（1回だけ
   g.fillStyle = '#7a7a76'; for (const b of boxes) if (b.w > 1.5) g.fillRect(b.x - b.w / 2 + MAP.half, b.z - b.d / 2 + MAP.half, b.w, b.d);   // はじめの 通りの 手作りの 家
   return cv; }
 const SPOT_NAME = { home: () => (S().house ? '🏠 じぶんの 家' : '🏷 売り家'), yatai: () => '🍜 屋台', jii: () => '👴 じいさん', sakana: () => '🐟 魚屋', meshi: () => '🍚 飯屋',
-  unagi: () => (S().job ? '🍱 ウナギ屋（仕事場）' : '🍱 ウナギ屋'), shini: () => (S().doc ? '💀 死神' : '🧓 つえの じいさん'), byo: () => '🩺 病人の 家', chiri: () => '🎂 旦那', kagu: () => '🪑 家具屋', ido: () => '🪣 井戸' };
+  unagi: () => (S().job ? '🍱 ウナギ屋（仕事場）' : '🍱 ウナギ屋'), shini: () => (S().doc ? '💀 死神' : '🧓 つえの じいさん'), byo: () => '🩺 病人の 家', chiri: () => '🎂 旦那', kagu: () => '🪑 家具屋', kimono: () => '👘 着物屋', ido: () => '🪣 井戸' };
 function mapDraw() {
   const cv = $('mapCv'), dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight - $('mapBar').offsetHeight;
   cv.width = W * dpr; cv.height = innerHeight * dpr; cv.style.width = W + 'px'; cv.style.height = innerHeight + 'px';
@@ -2018,7 +2067,7 @@ document.body.classList.add('t3d');
 if ((navigator.maxTouchPoints || 0) > 0) document.body.classList.add('touch');
 logEvent('t3d', { ok: true });
 requestAnimationFrame(tick);
-if (DEV) window.__t = { P, SPOTS, boxes, blocked, get inRoom() { return inRoom; }, get carry() { return carry; }, get roomG() { return roomG; }, roomDim, cellPos, IDO, KAGU, get mapOn() { return mapOn; }, get mapLast() { return mapLast; }, mapAll(v) { mapAll = v; mapDraw(); }, callSoon() { callT = 0; }, get callM() { return callM; }, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, get cur() { return cur; }, get frames() { return frames; },
+if (DEV) window.__t = { P, SPOTS, boxes, blocked, get me() { return me; }, PEERS, get inRoom() { return inRoom; }, get carry() { return carry; }, get roomG() { return roomG; }, roomDim, cellPos, IDO, KAGU, get mapOn() { return mapOn; }, get mapLast() { return mapLast; }, mapAll(v) { mapAll = v; mapDraw(); }, callSoon() { callT = 0; }, get callM() { return callM; }, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, get cur() { return cur; }, get frames() { return frames; },
   warp(k) { const s = SPOTS.find(q => q.k === k); P.set(s.x, 0, s.z); }, MAP, cellAt, nHouse, sil, get silOn() { return silOn; }, silCount() { silhouette(); if (!silOn) return 0; const gl = sil.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); let n = 0; for (let i = 3; i < px.length; i += 4) if (px[i]) n++; return n; }, keys, stick, camera, scene, yatai, udonG, drunk, zz, UPOS, mobs, get mobVis() { return mobVis; }, renderer, mobNear, PEERS, get talkM() { return talkM; } };
 } catch (e) { console.warn('⚠ 3D の 町を 出せなかった。ボタンの 画面で 遊べる', e); logEvent('t3d', { ok: false, err: String(e).slice(0, 120) }); }
 </script>
