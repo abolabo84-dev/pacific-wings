@@ -235,7 +235,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1201a';   // ⚠ 版の印
+const BUILD = 'edo-1201b';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -538,7 +538,7 @@ function uchiAuto(idx) { const g = uchiGrid(), it = items()[idx];
   it.i = it.j = null; return false; }
 const uchiRedraw = () => { if (window.uchiDraw) window.uchiDraw(); };
 function uchiRow() { const t3d = document.body.classList.contains('t3d');
-  return '<div class="row two">' + (t3d ? `<button onclick="$('sheet').classList.remove('on'); uchiEnter()">🚪 家の 中に 入る</button>` : '') + '<button onclick="houseSheet()">🏠 引っこす</button></div>'; }
+  return '<div class="row two">' + (t3d ? `<button onclick="$('sheet').classList.remove('on'); uchiEnter()">🚪 家の 中に 入る</button>` : '') + `<button onclick="miseSheet()">🏪 半分を お店に${S.mise ? '（' + esc(miseOf().n) + '）' : ''}</button>` + '<button onclick="houseSheet()">🏠 引っこす</button></div>'; }
 // 🪑 家具屋（町の 東西の 通りの 店）
 function kaguSheet() { const n = items().length, cap = S.house ? CAP[S.house] : 0;
   sheet(`<h2>🪑 家具屋</h2><p class="hint">いま 💰 ${S.mon}文。${S.house ? `買った 物は 家に とどく（${S.house}に しまえるのは ${cap}こ。いま ${n}こ）` : '家具を 置くには、まず 家を 買おう'}</p><div class="row">` +
@@ -600,6 +600,24 @@ function idoKumu() { if (S.oke !== 1) return; S.oke = 2; logEvent('ido_kumu', {}
 function mizuIre() { if (S.oke !== 2) return; S.oke = 0; S.water = WMAX; logEvent('mizu_ire', { water: S.water }); news('🏺 水瓶に 水が 入った。桶は もとの 所に もどした。', 'good'); save(); refresh(); uchiRedraw(); }
 function toroOn(idx) { const it = items()[idx]; if (!it) return; it.on = !it.on; logEvent('toro', { on: it.on }); save(); closeSheet(); uchiRedraw(); }
 function uchiPut(idx, i, j) { const it = items()[idx]; if (!it || !uchiFits(idx, i, j)) return false; const from = it.i == null ? 'oshi' : 'room'; it.i = i; it.j = j; logEvent('uchi_place', { k: it.k, i, j, from }); save(); return true; }
+
+// ============ 🏪 家の 半分を お店に する（つくる 順番の 5・監督 11/28 20:34「長屋から上は、半分お店に出来る」） ============
+// ⚠ こちらの 決め（監督は「出来る」まで）：何の 店に するか 4つから えらぶ・お店に する お金・1日 はたらくと 売れる ぶん（家が 大きいほど 多い）・家の 前に 看板
+// ponytail: 売れる ぶんは 決まった 数, 監督に「何を 売る？ どう もうかる？」を 聞いて から 品物と お客を 足す
+const MISE = [{ k: 'chaya', n: '茶屋', e: '🍵' }, { k: 'dango', n: '団子屋', e: '🍡' }, { k: 'komono', n: '小間物屋', e: '🪮' }, { k: 'furudogu', n: '古道具屋', e: '🏺' }];
+const MISE_FEE = 3, MISE_PAY = { 長屋: 1, 母屋: 2, 通邸: 3, 大邸: 4, 屋敷: 6 };
+const miseOf = () => S.mise && MISE.find(m => m.k === S.mise);
+function miseSheet() { if (!S.house) return closeSheet(); const m = miseOf();
+  sheet(`<h2>🏪 家の 半分を お店に する</h2><p class="hint">${m ? `いまは <b>${m.e} ${m.n}</b>。1日 はたらくと お店でも ${MISE_PAY[S.house] || 1}文 売れる。` : `お店に するのに <b>${MISE_FEE}文</b>。1日 はたらくと、お店でも ${MISE_PAY[S.house] || 1}文 売れる（${esc(S.house)}）。`}いま 💰 ${S.mon}文</p><div class="row">` +
+    MISE.map(q => q.k === S.mise ? `<button disabled>✓ ${q.e} ${q.n}</button>` : `<button ${m || S.mon >= MISE_FEE ? '' : 'disabled'} onclick="miseSet('${q.k}')">${q.e} ${q.n}${m ? ' に かえる' : ''}</button>`).join('') +
+    (m ? `<button onclick="miseSet('')">🚪 お店を やめる</button>` : '') + `</div>${okBtn2}`); }
+function miseSet(k) { const was = S.mise || '';
+  if (k && !was) { if (S.mon < MISE_FEE) return; S.mon -= MISE_FEE; }
+  S.mise = k || null; logEvent('mise', { k: k || 'off', was, house: S.house, mon: S.mon }); const m = miseOf();
+  news(m ? `🏪 家の 半分を ${m.e} ${m.n}に した。` : '🏪 お店を やめた。', m ? 'good' : ''); save(); closeSheet(); refresh(); }
+// 1日 はたらいた あと：お店の 売れた ぶん
+function miseDay() { const m = miseOf(); if (!m || !S.house) return; const v = MISE_PAY[S.house] || 1; S.mon += v; logEvent('mise_day', { k: m.k, v, house: S.house, mon: S.mon }); news(`${m.e} ${m.n}で ${v}文 売れた。`, 'good'); }
+window.edoMise = () => (S && S.house ? miseOf() : null);
 
 // ============ 回覧板（監督11/4「回覧板が家を買うと来る 回覧板には、お仕事が紹介されている」） ============
 function boardSheet() {
@@ -746,6 +764,7 @@ function workEnd() {
 }
 // 1日 はたらいた あと（おなか・セーブ）。ウナギ屋・屋台・ほかの 仕事 ぜんぶ ここを 通る
 function dayAfter() {
+  miseDay();
   if (S.hungry >= STARVE_DAYS) return starve();
   if (S.hungry >= 3) news(`⚠ もう ${S.hungry}日 食べていない。${STARVE_DAYS}日で たおれる。`, 'bad');
   save(); refresh();
@@ -1474,14 +1493,26 @@ function building(name, x, z, w, d, h, wall, roof, nor) {
   scene.add(g); boxes.push({ x, z, w, d }); return g;
 }
 // ponytail: 家は どれを 買っても この 1けんが「じぶんの 家」に なる, 家の 種類ごとに 建物を 分けるのは 通邸より 上を 買えるように する とき
+// 🪧 看板（つくる 順番の 5・ママの 案 11/23 21:46「店に看板をつけて」）：のれんの 上の 板に 店の 名前。⚠ 形・字・高さは こちらの 決め
+function kanbanTex(text) { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 96; const c = cv.getContext('2d');
+  c.fillStyle = '#4a2e16'; c.fillRect(0, 0, 256, 96); c.fillStyle = '#ead6a6'; c.fillRect(7, 7, 242, 82);
+  c.fillStyle = '#1a120a'; c.font = 'bold 56px "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, 128, 52, 226);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const KANBAN = [];
+// ⚠ 高さ 3.6：3.05 では 下半分が ひさしに かくれた（12/1 写真）
+function kanban(text, x, z, rot, y = 3.6) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.86), new THREE.MeshLambertMaterial({ map: kanbanTex(text) })); m.position.set(x, y, z); m.rotation.y = rot; m.userData.text = text; scene.add(m); KANBAN.push(m); return m; }
+// 通りの 店（building）の 正面：のれんと 同じ 面（side 0＝南向き +z・1＝東向き +x・-1＝西向き -x）
+const shopFront = (x, z, w, d) => { const side = x < -1 ? 1 : x > 1 ? -1 : 0; return side ? [x + side * (w / 2 + 0.12), z, side * Math.PI / 2] : [x, z + d / 2 + 0.12, 0]; };
 const homeB = building('売り家', -8.5, 10, 9, 9, 3.2, 0xc9b28a, 0x4a4a52, 0x35507a);
+// 🏪 家の 半分を お店に したら、じぶんの 家に その 店の 看板（字は 店の 名前・毎回 見て かえる）
+const miseK = kanban('', ...shopFront(-8.5, 10, 9, 9)); miseK.visible = false;
 const homeL2 = label('じぶんの 家'); homeL2.position.copy(homeB.userData.label.position); homeB.add(homeL2);
 building('長屋', -8.5, -6, 9, 9, 3.2, 0xc9b28a, 0x4a4a52, 0x5a5a5a);
 building('母屋', -9.5, -21, 11, 11, 4.2, 0xd8c8a0, 0x3a3a44, 0x6a3a2a);
 building('屋台', 5.4, 2, 2.6, 2.6, 2.2, 0x8a5a2a, 0xb5452a, 0xf5f1e6);
-building('魚屋', 8.5, -14, 9, 8, 3.4, 0xb9c4c9, 0x3a4a5a, 0x2e6a8a);
-building('飯屋', 8.5, -24, 9, 8, 3.4, 0xd9b98a, 0x5a3a2a, 0x8a2f1b);
-building('ウナギ屋', 0, -34.5, 13, 7, 3.6, 0xc9a070, 0x2e2e36, 0x5b2a0c);
+building('魚屋', 8.5, -14, 9, 8, 3.4, 0xb9c4c9, 0x3a4a5a, 0x2e6a8a); kanban('魚屋', ...shopFront(8.5, -14, 9, 8));
+building('飯屋', 8.5, -24, 9, 8, 3.4, 0xd9b98a, 0x5a3a2a, 0x8a2f1b); kanban('飯屋', ...shopFront(8.5, -24, 9, 8));
+building('ウナギ屋', 0, -34.5, 13, 7, 3.6, 0xc9a070, 0x2e2e36, 0x5b2a0c); kanban('うなぎ', ...shopFront(0, -34.5, 13, 7));
 // 🪣 井戸（監督 11/25「桶で井戸から組む」）。⚠ 場所は こちらの 決め：じぶんの 家の 南の すみ。⚠ 箱は 小さく（1.5m 以下＝町の 人の 道と 家は 変わらない）
 const IDO = { x: -4.7, z: 4.75 };
 { const g = new THREE.Group(); g.position.set(IDO.x, 0, IDO.z);
@@ -1496,10 +1527,12 @@ const IDO = { x: -4.7, z: 4.75 };
 const KAGU = { x: 12, z: -1.4 };
 if (G) { noren(8.15, 0.15, 15.85, 7.85, 0, -1, 0x6a4a2a); }
 { const l = label('🪑 家具屋'); l.position.set(KAGU.x, 7.2, 0.6); scene.add(l); }
+if (G) kanban('家具', KAGU.x, 0.15 - 0.12, Math.PI);
 // 👘 着物屋（監督 11/23 14:56 店の 種類「着物屋」・11/25 18:01 売りリスト）：家具屋の 向かい（東西の 通りの 北がわの 町家）。⚠ 場所は こちらの 決め・新しい 箱は 足さない
 const KIMO = { x: 20, z: -6.6 };
 if (G) { noren(16.15, -15.85, 23.85, -8.15, 0, 1, 0x2a3a6a); }
 { const l = label('👘 着物屋'); l.position.set(KIMO.x, 7.2, -8.6); scene.add(l); }
+if (G) kanban('着物', KIMO.x, -8.15 + 0.12, 0);   // 字は 監督の ことば（呉服 では なく 着物）
 for (const [x, z] of (G ? [] : [[-20, 24], [18, 16], [-22, -32], [20, -34], [24, -4], [-24, 2]])) {           // 木（地図が 読めない ときだけ）
   const t = box(0.6, 2.4, 0.6, 0x5a3a1e); t.position.set(x, 1.2, z); scene.add(t);
   const c = new THREE.Mesh(new THREE.ConeGeometry(2.2, 4.5, 7), mat(0x3f6b32)); c.position.set(x, 4.4, z); scene.add(c); boxes.push({ x, z, w: 1, d: 1 });
@@ -1834,18 +1867,18 @@ function netTick(now, dt) {
 const S = () => window.edoS();
 const SPOTS = [
   { k: 'ido', free: true, x: -3.5, z: 4.9, hw: 0.95, hz: 0.75, when: () => S().oke === 1, txt: () => '🪣 井戸で 水を くむ', go: () => window.idoKumu() },   // ⚠ 屋台より 先（重なる 所が ある）
-  { k: 'kagu', free: true, x: KAGU.x, z: KAGU.z, hw: 2.6, hz: 1.2, txt: () => '🪑 家具屋に 入る', go: () => window.kaguSheet() },
-  { k: 'kimono', free: true, x: KIMO.x, z: KIMO.z, hw: 2.6, hz: 1.2, txt: () => '👘 着物屋に 入る', go: () => window.kimonoSheet('shop') },
+  { k: 'kagu', free: true, x: KAGU.x, z: KAGU.z, hw: 2.6, hz: 1.2, txt: () => '🪑 家具屋に 入る', go: () => shopEnter('kagu') },
+  { k: 'kimono', free: true, x: KIMO.x, z: KIMO.z, hw: 2.6, hz: 1.2, txt: () => '👘 着物屋に 入る', go: () => shopEnter('kimono') },
   { k: 'home',   x: -3.2, z: 10,  txt: () => (S().house ? '📋 家の 回覧板' : '🏠 売り家を 見る'), go: () => (S().house ? window.boardSheet() : window.houseSheet()) },
   { k: 'yatai',  x: 3.2,  z: 2,   txt: () => '🍜 屋台', go: () => window.shopSheet(0) },
   { k: 'jii',    x: -2.2, z: -6,  txt: () => '👴 じいさんと 話す', go: () => window.jiiSheet() },
-  { k: 'sakana', x: 3.2,  z: -14, txt: () => '🐟 魚屋に 入る', go: () => window.shopSheet(1) },
-  { k: 'meshi',  x: 3.2,  z: -24, hz: 2.3, txt: () => '🍚 飯屋に 入る', go: () => window.shopSheet(3) },
+  { k: 'sakana', x: 3.2,  z: -14, txt: () => '🐟 魚屋に 入る', go: () => shopEnter('sakana') },
+  { k: 'meshi',  x: 3.2,  z: -24, hz: 2.3, txt: () => '🍚 飯屋に 入る', go: () => shopEnter('meshi') },
   // 🎭 死神：家を 買ってから 出る（はじめての 人が 家より 先に 死神に 会わない）。病人の 家は 医者に なってから
   { k: 'shini',  x: 3.0,  z: 18, when: () => !!S().house, txt: () => (S().doc ? '💀 死神と 話す' : '🧓 つえの じいさん'), go: () => window.shiniSheet() },
   { k: 'byo',    x: -3.2, z: -19.2, hz: 2.4, when: () => !!S().doc, txt: () => '🩺 病人の 家に 入る', go: () => window.byoSheet() },
   { k: 'chiri',  x: 2.2,  z: 29, hz: 2.4, when: () => !!S().house, txt: () => ((S().chiri || 0) >= 2 ? '🎂 旦那と 話す' : '🎂 旦那の 誕生日'), go: () => window.chiriSheet() },   // ⚠ はじめの 場所（z=22）は 帯の 外
-  { k: 'unagi',  x: 0,    z: -29.1, hz: 2.3, hw: 6.6, txt: () => '🍱 ウナギ屋に 入る', go: () => window.unagiSheet() },
+  { k: 'unagi',  x: 0,    z: -29.1, hz: 2.3, hw: 6.6, txt: () => '🍱 ウナギ屋に 入る', go: () => shopEnter('unagi') },
 ];
 // ⚠ 丸（半径）で 判定すると 通りの まんなかで 0.4秒ぶんしか 出なかった（11/22）→ 帯に した。hw＝東西の 半分・hz＝南北の 半分
 const inSpot = s => (!s.when || s.when()) && (s.free ? Math.abs(P.x - s.x) < s.hw && Math.abs(P.z - s.z) < s.hz : Math.abs(P.x) < (s.hw || 4.2) && Math.abs(P.z - s.z) < (s.hz || 2.6));   // free＝通りの 外の 店（x も 見る）
@@ -1936,10 +1969,45 @@ function furnMesh(k, it) {
   }
   return g;
 }
-const roomDim = () => { const g = window.uchiGrid(); return { g, W: g.w * RM.c, D: g.d * RM.c }; };
+// 🏪 店の 中（つくる 順番の 5・監督 11/28 20:34「みせの中にはいれる」）：家の 中と 同じ 部屋の しくみ。入口の 1つ おくに 帳場（ここで 買う）、おくに 店の 人と 品物の たな
+// ⚠ こちらの 決め：店の 広さ（6×4 ます）・入ると すぐ 店の 札を 出す（前と 同じ 買い方。とじると 中を 歩ける）
+let roomShop = null;
+const SHOPS = { kagu: { n: '家具屋', e: '🪑', c: 0x6a4a2a, open: () => window.kaguSheet() }, kimono: { n: '着物屋', e: '👘', c: 0x2a3a6a, open: () => window.kimonoSheet('shop') },
+  sakana: { n: '魚屋', e: '🐟', c: 0x2e6a8a, open: () => window.shopSheet(1) }, meshi: { n: '飯屋', e: '🍚', c: 0x8a2f1b, open: () => window.shopSheet(3) }, unagi: { n: 'ウナギ屋', e: '🍱', c: 0x5b2a0c, open: () => window.unagiSheet() } };
+const SHOP_G = { w: 6, d: 4, door: [3, 3], oshi: [-9, -9], cnt: 1 };   // cnt＝帳場の 列（これより おくへは 行けない）
+const roomDim = () => { const g = roomShop ? SHOP_G : window.uchiGrid(); return { g, W: g.w * RM.c, D: g.d * RM.c }; };
+let shopKeeper = null;
+function shopBuild() {
+  const { W, D } = roomDim(), c = RM.c, sh = SHOPS[roomShop]; roomG = new THREE.Group(); scene.add(roomG);
+  const add = (m, x, y, z) => { m.position.set(RM.x + x, y, RM.z + z); roomG.add(m); return m; }, bx = (w, h, d, col) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), rmat(col));
+  add(bx(W, 0.1, D, 0x6e5c48), 0, -0.05, 0);                                            // 土間
+  const tt = tatamiTex.clone(); tt.needsUpdate = true; tt.repeat.set(W / 0.9, 1);
+  add(new THREE.Mesh(new THREE.BoxGeometry(W, 0.3, c * SHOP_G.cnt), rmat(0xffffff, { map: tt })), 0, 0.15, -D / 2 + c * SHOP_G.cnt / 2);   // おくの 板の間（店の 人が いる）
+  const wallM = rmat(0xece5d3); add(new THREE.Mesh(new THREE.BoxGeometry(W + 0.3, 2.6, 0.15), wallM), 0, 1.3, -D / 2 - 0.075);
+  for (const s of [-1, 1]) add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.6, D), wallM), s * (W / 2 + 0.075), 1.3, 0);
+  for (let x = -W / 2; x <= W / 2 + 0.01; x += c * 2) add(bx(0.1, 2.6, 0.1, 0x4a3220), x, 1.3, -D / 2 + 0.02);
+  for (const s of [-1, 1]) add(bx(0.12, 2.6, 0.12, 0x4a3220), s * W / 2, 1.3, D / 2);
+  const cz = -D / 2 + c * SHOP_G.cnt + 0.15; add(bx(W * 0.7, 0.75, 0.4, 0x5a3a1e), 0, 0.375, cz); add(bx(W * 0.72, 0.05, 0.46, 0x3a2414), 0, 0.77, cz);   // 帳場
+  for (let k = 0; k < 3; k++) { add(bx(W - 0.5, 0.05, 0.36, 0x4a3220), 0, 0.9 + k * 0.55, -D / 2 + 0.2);                                   // たな と 品物（店の 色）
+    for (let i = 0; i < 6; i++) add(bx(0.32, 0.26, 0.26, [sh.c, 0xc9a24a, 0xe9e2cf][(i + k) % 3]), -W / 2 + 0.6 + i * (W - 1.2) / 5, 0.93 + 0.13 + k * 0.55, -D / 2 + 0.2); }
+  const kb = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.64), new THREE.MeshLambertMaterial({ map: kanbanTex(sh.n) })); add(kb, 0, 2.35, -D / 2 + 0.01);   // おくの かべの 看板
+  shopKeeper = person(0x5a5a5a, 0x1a1a1a); shopKeeper.rotation.y = 0; add(shopKeeper, 0.6, 0.3, -D / 2 + c * 0.5);
+  sun.intensity = 1.3; amb.intensity = 1.0; hemi.intensity = 0.6; amb.color.setHex(0xffe0b0);
+}
+window.shopEnter = shopEnter;
+function shopEnter(k) {
+  if (inRoom || !S() || !SHOPS[k] || window.edoNight()) return;
+  outP = { x: P.x, z: P.z, yaw }; inRoom = true; roomShop = k; carry = -1; uchiT0 = performance.now(); stop();
+  roomLit0 = { bg: scene.background.getHex(), sun: sun.intensity, amb: amb.intensity, hemi: hemi.intensity, ac: amb.color.getHex() };
+  scene.background.set(0x1a120c); scene.fog.color.set(0x1a120c);
+  roomBuild(); const { g, W, D } = roomDim(); P.set(RM.x - W / 2 + (g.door[0] + 0.5) * RM.c, 0, RM.z + D / 2 - RM.c / 2); yaw = 0; roomCam(1);
+  document.body.classList.add('inroom'); $('place').textContent = `${SHOPS[k].e} ${SHOPS[k].n}の 中`;
+  logEvent('shop_in', { k }); SHOPS[k].open();
+}
 const cellPos = (i, j, k) => { const { W, D } = roomDim(), [fw, fd] = k ? (FURN.find(f => f.k === k).fp || [1, 1]) : [1, 1]; return { x: RM.x - W / 2 + (i + fw / 2) * RM.c, z: RM.z - D / 2 + (j + fd / 2) * RM.c }; };
 function roomBuild() {
   if (roomG) { scene.remove(roomG); roomG.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  if (roomShop) return shopBuild();
   const { g, W, D } = roomDim(), c = RM.c, its = S().items || []; roomG = new THREE.Group(); scene.add(roomG);
   const add = (m, x, y, z) => { m.position.set(RM.x + x, y, RM.z + z); roomG.add(m); return m; };
   const tt = tatamiTex.clone(); tt.needsUpdate = true; tt.repeat.set(W / 0.9, (D - c) / 1.8);
@@ -1963,6 +2031,7 @@ function roomBuild() {
   roomLight();
 }
 function roomLight() {   // 灯籠（監督「明るくなる」）：ついて いる 灯籠が あると 部屋が 明るい
+  if (roomShop) return true;
   const lit = (S().items || []).some(it => it.k === 'toro' && it.on && it.i != null);
   sun.intensity = lit ? 1.3 : 0.55; amb.intensity = lit ? 1.0 : 0.35; hemi.intensity = lit ? 0.6 : 0.25; amb.color.setHex(lit ? 0xffd8a0 : 0xb8a888);
   return lit; }
@@ -1970,6 +2039,7 @@ function roomBlocked(x, z, r) {
   const { g, W, D } = roomDim(), lx = x - RM.x, lz = z - RM.z, dx = -W / 2 + (g.door[0] + 0.5) * RM.c;
   if (Math.abs(lx) > W / 2 - r || lz < -D / 2 + r) return true;
   if (lz > D / 2 - r && (Math.abs(lx - dx) > RM.c / 2 - 0.1 || lz > D / 2 + 0.6)) return true;   // 手前は 入口だけ 出られる
+  if (roomShop) return lz < -D / 2 + RM.c * g.cnt + 0.4 + r;   // 帳場より おくへは 行けない
   const its = S().items || [];
   return its.some((it, n) => { if (it.i == null || n === carry || (it.k === 'oke' && S().oke)) return false; const [fw, fd] = FURN.find(f => f.k === it.k).fp || [1, 1], q = cellPos(it.i, it.j, it.k), hw = fw * RM.c / 2 - 0.12, hd = fd * RM.c / 2 - 0.12;
     return Math.abs(x - q.x) < hw + r * 0.7 && Math.abs(z - q.z) < hd + r * 0.7; });
@@ -1977,6 +2047,9 @@ function roomBlocked(x, z, r) {
 const frontCell = () => { const { W, D } = roomDim(), fx = P.x - Math.sin(yaw) * 0.8, fz = P.z - Math.cos(yaw) * 0.8; return { i: Math.floor((fx - RM.x + W / 2) / RM.c), j: Math.floor((fz - RM.z + D / 2) / RM.c), fx, fz }; };
 const myCell = () => { const { W, D } = roomDim(); return { i: Math.floor((P.x - RM.x + W / 2) / RM.c), j: Math.floor((P.z - RM.z + D / 2) / RM.c) }; };
 function roomSpot() {
+  if (roomShop) { const { g } = roomDim(), me2 = myCell(), sh = SHOPS[roomShop];
+    if (me2.j === g.d - 1 && me2.i === g.door[0] && P.z > RM.z + roomDim().D / 2 - RM.c * 0.3) return { k: 'u_door', txt: () => '🚪 外に 出る', go: () => uchiExit('btn') };
+    return { k: 's_buy', txt: () => `${sh.e} ${sh.n}の 帳場`, go: () => sh.open() }; }
   const { g } = roomDim(), its = S().items || [], f = frontCell(), me2 = myCell();
   if (carry >= 0) { const it = its[carry], nm = it && FURN.find(q => q.k === it.k);
     return { k: 'u_put', txt: () => `⬇ ${nm ? nm.n : ''}を ここに 置く`, go: () => { let i = f.i, j = f.j; const [fw, fd] = nm.fp || [1, 1]; if (fw > 1 && f.fx - (RM.x - roomDim().W / 2 + (i + 0.5) * RM.c) < 0) i--; if (fd > 1 && f.fz - (RM.z - roomDim().D / 2 + (j + 0.5) * RM.c) < 0) j--;
@@ -2001,6 +2074,7 @@ function okeHandSync() {   // 🪣 桶を 持って いる あいだは 手に�
 }
 window.uchiEnter = () => {
   if (inRoom || !S() || !S().house || window.edoNight()) return;
+  roomShop = null;
   outP = { x: P.x, z: P.z, yaw }; inRoom = true; carry = -1; uchiT0 = performance.now(); stop();
   roomLit0 = { bg: scene.background.getHex(), sun: sun.intensity, amb: amb.intensity, hemi: hemi.intensity, ac: amb.color.getHex() };
   scene.background.set(0x1a120c); scene.fog.color.set(0x1a120c);
@@ -2010,12 +2084,12 @@ window.uchiEnter = () => {
   const its = S().items || []; logEvent('uchi_in', { house: S().house, n: its.length, placed: its.filter(it => it.i != null).length, water: S().water || 0, oke: S().oke || 0 });
 };
 function uchiExit(how) {
-  if (!inRoom) return; inRoom = false; carry = -1; setCarryMesh();
+  if (!inRoom) return; inRoom = false; carry = -1; setCarryMesh(); const was = roomShop; roomShop = null;
   if (roomG) { scene.remove(roomG); roomG = null; }
   if (roomLit0) { scene.background.set(roomLit0.bg); scene.fog.color.set(roomLit0.bg); sun.intensity = roomLit0.sun; amb.intensity = roomLit0.amb; hemi.intensity = roomLit0.hemi; amb.color.setHex(roomLit0.ac); }
   document.body.classList.remove('inroom'); placeName = '';
   if (outP) { P.set(outP.x, 0, outP.z); yaw = outP.yaw + Math.PI; camera.position.set(P.x + Math.sin(yaw) * 6.5, 5, P.z + Math.cos(yaw) * 6.5); }
-  logEvent('uchi_out', { how, ms: Math.round(performance.now() - uchiT0) });
+  logEvent(was ? 'shop_out' : 'uchi_out', { how, ms: Math.round(performance.now() - uchiT0), ...(was ? { k: was } : {}) });
 }
 window.uchiExit = uchiExit;
 window.uchiCarry = idx => { if (!inRoom) return; carry = idx; logEvent('uchi_carry', { k: (S().items[idx] || {}).k }); roomBuild(); setCarryMesh(); };
@@ -2177,10 +2251,11 @@ function tick(now) {
   if (waterTex) waterTex.offset.set(now / 90000, now / 140000);
   { const mv = Math.hypot(P.x - (me.userData.px ?? P.x), P.z - (me.userData.pz ?? P.z)); me.userData.ph = (me.userData.ph || 0) + mv * 3.2; me.position.y = mv > 0.001 ? Math.abs(Math.sin(me.userData.ph)) * 0.07 : 0; me.userData.px = P.x; me.userData.pz = P.z; }
   homeL2.visible = !!S().house; homeB.userData.label.visible = !S().house;
+  { const m = window.edoMise(), t = m ? m.n : ''; if (miseK.userData.text !== t) { miseK.userData.text = t; if (t) { miseK.material.map.dispose(); miseK.material.map = kanbanTex(t); miseK.material.needsUpdate = true; } } miseK.visible = !!t; }
   okeHandSync();
   if (inRoom) {   // 🏠 家の 中：町の 戸口・町の 人・地名・つぎの 印は 見ない
     if (P.z > RM.z + roomDim().D / 2 + 0.1) uchiExit('walk');
-    else { const s = S(); if (s.oke === 2) { const its = s.items || [], mi = its.findIndex(it => it.k === 'mizugame' && it.i != null); if (mi >= 0) { const q = cellPos(its[mi].i, its[mi].j, 'mizugame'); if (Math.hypot(P.x - q.x, P.z - q.z) < 1.4) window.mizuIre(); } }
+    else { const s = S(); if (s.oke === 2 && !roomShop) { const its = s.items || [], mi = its.findIndex(it => it.k === 'mizugame' && it.i != null); if (mi >= 0) { const q = cellPos(its[mi].i, its[mi].j, 'mizugame'); if (Math.hypot(P.x - q.x, P.z - q.z) < 1.4) window.mizuIre(); } }
       if (window.__mobTick) window.__mobTick(dt, now, false); netTick(now, dt);
       cur = roomSpot(); { const key = cur ? cur.k + (cur.idx ?? '') : ''; if (key !== roomKey) { roomKey = key; if (cur) logEvent('near', { k: cur.k, room: 1, it: cur.idx }); } }
       const a = $('act'), on = !!cur && active(); if (on) { const t = cur.txt(); if (a.textContent !== t) a.textContent = t; } if (a.classList.contains('on') !== on) a.classList.toggle('on', on);
@@ -2243,7 +2318,7 @@ if ((navigator.maxTouchPoints || 0) > 0) document.body.classList.add('touch');
 logEvent('t3d', { ok: true });
 requestAnimationFrame(tick);
 if (DEV) window.__t = { P, SPOTS, boxes, blocked, get me() { return me; }, PEERS, get inRoom() { return inRoom; }, get carry() { return carry; }, get roomG() { return roomG; }, roomDim, cellPos, IDO, KAGU, get mapOn() { return mapOn; }, get mapLast() { return mapLast; }, mapAll(v) { mapAll = v; mapDraw(); }, callSoon() { callT = 0; }, get callM() { return callM; }, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, get cur() { return cur; }, get frames() { return frames; },
-  warp(k) { const s = SPOTS.find(q => q.k === k); P.set(s.x, 0, s.z); }, MAP, cellAt, nHouse, sil, get silOn() { return silOn; }, silCount() { silhouette(); if (!silOn) return 0; const gl = sil.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); let n = 0; for (let i = 3; i < px.length; i += 4) if (px[i]) n++; return n; }, keys, stick, camera, scene, yatai, udonG, drunk, zz, UPOS, mobs, get mobVis() { return mobVis; }, renderer, mobNear, PEERS, get talkM() { return talkM; } };
+  warp(k) { if (inRoom) uchiExit('warp'); const s = SPOTS.find(q => q.k === k); P.set(s.x, 0, s.z); }, get roomShop() { return roomShop; }, KANBAN, miseK, MAP, cellAt, nHouse, sil, get silOn() { return silOn; }, silCount() { silhouette(); if (!silOn) return 0; const gl = sil.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); let n = 0; for (let i = 3; i < px.length; i += 4) if (px[i]) n++; return n; }, keys, stick, camera, scene, yatai, udonG, drunk, zz, UPOS, mobs, get mobVis() { return mobVis; }, renderer, mobNear, PEERS, get talkM() { return talkM; } };
 } catch (e) { console.warn('⚠ 3D の 町を 出せなかった。ボタンの 画面で 遊べる', e); logEvent('t3d', { ok: false, err: String(e).slice(0, 120) }); }
 </script>
 </body>
