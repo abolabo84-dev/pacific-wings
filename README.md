@@ -6,7 +6,7 @@
 **▶ 遊ぶ: https://abolabo84-dev.github.io/pacific-wings/**
 
 - スマートフォン・タブレット・パソコンのブラウザで動きます（アプリのインストール不要）
-- 1ファイル完結。外部サーバーへの通信は一切ありません
+- 3D描画のライブラリ（three.js）は unpkg から読み込みます。遊んだ記録（操作のログ）は、ゲームの改良のために Google Apps Script に送っています
 
 ## 操作
 
@@ -29,6 +29,6 @@
 
 - ゲーム設計・仕様: 小学4年生の考案者
 - 実装: Claude Code との共同開発
-- 3D描画: [three.js](https://threejs.org/) r149 (MIT License)
+- 3D描画: [three.js](https://threejs.org/) r160（0.160.0） (MIT License)
 
 このゲームは夏休みの自由研究「面白いゲームとは何か」の一部として制作されました。
