@@ -45,7 +45,9 @@
     // 🔧 11/24（10人で 測った：同時に 入ると 240秒で 45本中 11本しか つながらなかった。tools/measure_mesh.js）
     //   ① ICE を 1通ずつ 送らない：集め終わるまで（長くて GATHER_MS）待って、offer／answer の 中に 入れて 1通で 送る（道1本 約10通 → 2通）
     //   ② 手紙が 届かなかった・とちゅうで 止まった 道は 作り直す（送れなかったら すぐ／OPEN_MS たっても ひらかなければ）
-    const GATHER_MS = 2500, OPEN_MS = 20000;
+    // 🔧 12/2：GAS が 1回 1.5〜3秒に おそく なり、offer→answer→ひらく まで 20秒を こえる ことが ある → ひらく 直前に 捨てて 作り直す、を くり返して 3人目が つながらなかった（鋼の 検査・net_retry が 出て いた）
+    //   ⚠ 25秒は こちらの 決め（45秒も ためしたが 本物の GAS で 通ったり 落ちたり＝本当の 原因は 手紙が 消える 方だった・下の since）
+    const GATHER_MS = 2500, OPEN_MS = 25000;
     // ponytail: GAS 中継所は 1列に 並ぶ（1回 約0.27秒・11/24 測定）＝同時に 入るのは 10人まで（手元で 10人 70秒・20人は つながらない）, 20人より 多く・鋼の 430人は まん中で 配る サーバー（WebSocket など）に 移す
     const gathered = pc => pc.iceGatheringState === 'complete' ? Promise.resolve() : new Promise(ok => {
       const t = setTimeout(ok, GATHER_MS); pc.addEventListener('icegatheringstatechange', () => { if (pc.iceGatheringState === 'complete') { clearTimeout(t); ok(); } }); });
@@ -81,13 +83,18 @@
       if (net.stop || gen !== net.gen) return;
       let wait = 3000;
       try {
-        const j = await call({ action: 'poll', room: room(), me: net.me });
+        // 🔧 12/2：GAS の 手紙が ときどき 消えて いた（送ると 受けるが 重なると 12通 中 1通）。受け取ると 箱ごと 消す 作りの ため。
+        //   新しい GAS（12/2 版）は 消さずに 番号（s）を つけて 返す → since より 新しい ものだけ 使う。古い GAS（seq が 来ない）なら 今まで どおり
+        const j = await call({ action: 'poll', room: room(), me: net.me, since: net.since });
         if (gen !== net.gen) return;
         if (!j || !Array.isArray(j.peers)) throw new Error('GAS の 返事に peers が ない');
         if (net.err) { net.err = ''; }
         sweep();
         for (const id of j.peers) if (typeof id === 'string' && id !== net.me && !net.conns[id] && net.me < id) conn(id, true);   // ④ ID の 小さい ほうから
-        for (const it of (j.msgs || [])) await onMsg(it.from, it.m).catch(() => {});
+        let fresh = j.msgs || [];
+        if (typeof j.seq === 'number') { if (j.seq < net.since) net.since = 0;   // 箱が 2分で 消えて 番号が 0から に なった
+          fresh = fresh.filter(it => it.s > net.since); net.since = Math.max(net.since, j.seq); }
+        for (const it of fresh) await onMsg(it.from, it.m).catch(() => {});
         const ids = Object.keys(net.conns), allOpen = ids.length > 0 && ids.every(k => net.conns[k].open);
         wait = allOpen ? 6000 : ids.length ? 1500 : 3000;   // ponytail: ひとりの 間は 3秒ごと（GAS の 1日の 枠を 食わない）, 本番で 会うまでが 遅いと 言われたら 縮める
         setStatus(net.count() ? `👥 ${net.count() + 1}人で あそんでいる（あいことば ${net.word}）` : `👥 あいことば ${net.word} の 部屋で まっている…`);
@@ -101,8 +108,8 @@
       word = String(word || '').trim();
       if (!/^\d{1,8}$/.test(word)) { setStatus('あいことばは 数字だけ／1〜8けたで 打ってね'); return false; }
       if (net.on && net.word === word) return true;   // ② 同じ あいことばの 押し直し・連打は 何も しない
-      net.leave(true); net.gen++; net.word = word; net.on = true; net.stop = false;
-      log('net_join', { word, me: net.me, game: opt.game, v: 'net-1124a' }); setStatus('つないでいます…（すこし まってね）');
+      net.leave(true); net.gen++; net.word = word; net.on = true; net.stop = false; net.since = 0;
+      log('net_join', { word, me: net.me, game: opt.game, v: 'net-1202a' }); setStatus('つないでいます…（すこし まってね）');
       loop(net.gen); return true;
     };
     net.leave = quiet => { if (!net.on) return; net.stop = true; net.gen++; for (const id of Object.keys(net.conns)) drop(id); net.on = false; if (!quiet) { log('net_leave', { word: net.word }); setStatus(''); } net.word = ''; };
