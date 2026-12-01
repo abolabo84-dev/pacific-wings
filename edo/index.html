@@ -235,7 +235,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1201i';   // ⚠ 版の印
+const BUILD = 'edo-1202a';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -346,7 +346,7 @@ function helpGo(shop) { const h = HELP[shop]; if (!h || helpShop || W || J || N)
 // 手伝いの おわり（jgEnd・workEnd から）。e＝うまく できた ぶん
 function helpEnd(e) { const shop = helpShop, h = HELP[shop]; helpShop = null; S.help = S.help || {}; S.help[shop] = (S.help[shop] || 0) + 1; S.mon += HELP_PAY;
   const n = S.help[shop], open = n >= HELP_N && !jobOpen(h.job); if (open) (S.jobsOpen = S.jobsOpen || {})[h.job] = 1;
-  logEvent('help', { shop, job: h.job, n, e, open }); show('town');
+  logEvent('help', { shop, job: h.job, n, e, open }); show('town'); npcTell('help', `${S.name}が ${h.who.replace('の 親方', '').replace('の だんな', '')}を 手伝って いた`);
   news(open ? `📋 ${h.who}「よく 手伝って くれたね。${h.job}の 仕事、やって みるかい」──回覧板に のった。` : `🙋 ${h.who}「助かったよ。お駄賃だ」（+${HELP_PAY}文）`, open ? 'k' : 'good'); save(); refresh(); }
 
 // 🌙 屋台の 仕事（監督 11/4「寿司屋 屋台がもらえる … てんぷらや … 蕎麦屋 … うどん屋 屋台がもらえる」「屋台は、よる屋台担いで歩いて呼ばれてご飯をつくるとお金がもらえる」）＝蕎麦屋の 夜と 同じ 作り
@@ -375,6 +375,7 @@ const readSave = () => { try { return JSON.parse(localStorage.getItem(SAVE_KEY))
 // 🧹 11/29：入らなかったら ほかの ログの 写しを ぜんぶ 消して もう一回 → まだ だめなら 今回の 写しも 消して もう一回（クラウドへは 送る）。失敗は ログに 残す
 let saveFails = 0;
 function save() {
+  if (S && window.__mobMemSave) { try { S.npcMem = window.__mobMemSave(); } catch (e) {} }   // 🧠 プレイヤーの ことを 覚えて いる 人の 記憶
   const txt = JSON.stringify(S), put = () => { try { localStorage.setItem(SAVE_KEY, txt); return true; } catch (e) { return e; } };
   let r = put(); if (r === true) return true;
   const err = String((r && r.name) || r).slice(0, 40), gone = logPrune(0);
@@ -520,7 +521,7 @@ function uriyaSheet(id) { const u = uriyaOf(id); if (!u || !S.house) return; con
   sheet(`<h2>🏠 売り家：${esc(u.k)}</h2><p class="hint">${esc(u.place)}の あたり。買っても、いまの 家は 持った まま。家は ${HOME_MAX}けんまで（いま ${n}けん）。いま 💰 ${S.mon}文</p>` +
     `<div class="row"><button ${S.mon >= h.mon && n < HOME_MAX ? '' : 'disabled'} onclick="uriyaBuy('${id}')">🏠 買う　<span class="cost">${h.label || h.mon + '文'}${n >= HOME_MAX ? '・もう 4けん ある' : ''}</span></button></div>${okBtn2}`); }
 function uriyaBuy(id) { const u = uriyaOf(id), H = homesInit(), h = u && HOUSES.find(q => q.k === u.k); if (!u || H[id] || !h || S.mon < h.mon || Object.keys(H).length >= HOME_MAX) return;
-  S.mon -= h.mon; H[id] = { k: u.k, place: u.place, items: [] }; logEvent('home_buy', { id, k: u.k, mon: h.mon, n: Object.keys(H).length, left: S.mon });
+  S.mon -= h.mon; H[id] = { k: u.k, place: u.place, items: [] }; npcTell('house', `${S.name}が ${u.place}に 家を 買った`); logEvent('home_buy', { id, k: u.k, mon: h.mon, n: Object.keys(H).length, left: S.mon });
   news(`🏠 ${u.place}の ${u.k}を 買った（${h.mon}文）。前の 家も 持った まま。`, 'good'); homeSwitch(id); save(); boardSheet(); }
 function homeSellSheet() { const H = homesInit(), ids = Object.keys(H).filter(id => id !== S.homeId && id !== 'h0');
   sheet(`<h2>🏠 家を 売る</h2><p class="hint">売れるのは、いま いない 家。家具は 押入れごと いまの 家へ はこぶ（入りきらない ときは 売れない）。売ると 買った ときの 半分</p><div class="row">` +
@@ -565,7 +566,7 @@ function giveSheet() { const f = visitF; if (!f) return closeSheet(); const L = 
   sheet(`<h2>🎁 ${esc(f.name)}に あげる</h2><p class="hint">いまの 家（${esc(S.house)}）の 家具から えらぶ</p><div class="row">` +
     (L.length ? L.map(([it, n]) => `<button onclick="giveTo(${n})">${FK(it.k).e} ${FK(it.k).n}</button>`).join('') : '<button disabled>あげられる 物が ない（家具屋で 買える）</button>') + `</div>${okBtn2}`); }
 function giveTo(n) { const f = visitF, it = items()[n]; if (!f || !it || !giveOk(it, n)) return; items().splice(n, 1); const nm = FK(it.k).n;
-  logEvent('give', { id: f.id, k: it.k }); news(`🎁 ${f.name}に ${nm}を あげた。`, 'good'); save(); uchiRedraw();
+  logEvent('give', { id: f.id, k: it.k }); npcTell('give', `${S.name}が ${f.name}に ${nm}を あげた`); news(`🎁 ${f.name}に ${nm}を あげた。`, 'good'); save(); uchiRedraw();
   sheet(`<h2>🎁 ${esc(f.name)}</h2><p class="hint say">「${esc(nm)}を くれるのかい！ ありがとう。大事に するよ」</p>${okBtn2}`); }
 // 大家の 家：長屋に 住む 人だけ（大家さんの 話の 中の ボタンから）
 function ooyaHomeEnter() { if (window.visitEnter) window.visitEnter({ n: '大家さんの 家', e: '🏠', c: 0x3a3a44, talk: '大家さん', open: () => ooyaHomeSheet() }); else ooyaHomeSheet(); }
@@ -728,10 +729,11 @@ function jobPlayBtns(t3d) {
 }
 function workMenu() { const t3d = document.body.classList.contains('t3d'), b = jobPlayBtns(t3d);
   sheet(`<h2>🔨 仕事を する</h2><p class="hint">いま 💰 ${S.mon}文</p><div class="row">${b || '<button disabled>まだ 仕事に 入って いない</button>'}</div>${okBtn2}`); }
+const npcTell = (k, txt) => { if (window.edoTell) window.edoTell(k, txt); };   // 🧠 近くの 町の 人が 見て 覚える
 function takeJob(i = 0) {
   const k = JOBS[i] && JOBS[i][0];
   if (!k || S.mon < JOB_FEE || hasJob(k) || !jobOpen(k)) return;
-  S.mon -= JOB_FEE; logEvent('job', { k, left: S.mon });
+  S.mon -= JOB_FEE; logEvent('job', { k, left: S.mon }); npcTell('job', `${S.name}が ${k}の 仕事に 入った`);
   if (i === 0) { S.job = JOBS[0][0]; S.tool = JOBS[0][1]; news(`${S.job}に 入った（${JOB_FEE}文）。${S.tool}を もらった。`, 'good'); news('🌙 ウナギ屋へ 行って 仕事を しよう。', 'k'); }
   else if (i === SOBA_I) { S.soba = true; news(`蕎麦屋に 入った（${JOB_FEE}文）。屋台を もらった。`, 'good'); news('🌙 じぶんの 家の 回覧板から、屋台を かついで 夜の 町へ 出よう。', 'k'); }
   else { jobsInit().push(k); news(`${k}に 入った（${JOB_FEE}文）。${JOBS[i][1]}を もらった。`, 'good');
@@ -5330,7 +5332,7 @@ function rqPick(i) {
 function rqPay() { const r = S.rq, q = r && rqOf(r.id), st = q && q.steps[r.i]; if (!st || S.mon < st.mon) return; S.mon -= st.mon; logEvent('rq_pay', { id: r.id, mon: st.mon }); rqAdvance(); rqRun(); }
 function rqEnd() {
   const r = S.rq, q = rqOf(r.id); S.rq = null; rqDone()[q.id] = S.day; S.mon += q.pay || 0;
-  logEvent('rq_end', { id: q.id, pay: q.pay || 0, secs: Math.round((Date.now() - r.t0) / 1000), n: Object.keys(rqDone()).length });
+  npcTell('rq', `${S.name}が ${(starOf(q.who) || {}).n || '町の 人'}の たのみを きいて やった`); logEvent('rq_end', { id: q.id, pay: q.pay || 0, secs: Math.round((Date.now() - r.t0) / 1000), n: Object.keys(rqDone()).length });
   news(`📜 噺帳に「${q.t}」が のった。${q.pay ? `（+${q.pay}文）` : ''}`, 'good'); save(); refresh();
   sheet(`<h2>📜 噺帳に のった：${esc(q.t)}</h2><p class="hint say">${q.end || ''}</p><p class="hint">これは 落語の「<b>${esc(q.src || q.t)}</b>」と いう 噺から できた 頼みごと。本物の 落語も 聞いて みてね${q.pay ? `<br>💰 ${q.pay}文 もらった` : ''}</p>${okBtn2}`);
 }
@@ -5380,7 +5382,7 @@ function roomSheet() {
 function roomJoin() { const w = $('roomW').value; if (NETW.join(w)) { try { localStorage.setItem('edoRoom', w.trim()); } catch (e) {} } $('roomOut').disabled = !NETW.on; netBadge(); }
 function roomLeave() { NETW.leave(); roomSheet(); netBadge(); }
 
-if (DEV) window.__e = { get N() { return N; }, get C() { return C; }, get SP() { return SP; }, get MX() { return MX; }, get TK() { return TK; }, CH, TAKE, SG,candlePos, sobaStart, sobaEnd, SB, UDON, get S() { return S; }, set S(v) { S = v; }, get W() { return W; }, UN, HOUSES, FOODS, JOBS, STARVE_DAYS, SAVE_KEY, refresh, workEnd, bowlEnd, save, get J() { return J; }, jgEnd, jtPos, myJobs, RQ, STARS, get helpShop() { return helpShop; } };
+if (DEV) window.__e = { get N() { return N; }, get C() { return C; }, get SP() { return SP; }, get MX() { return MX; }, get TK() { return TK; }, CH, TAKE, SG,candlePos, sobaStart, sobaEnd, SB, UDON, get S() { return S; }, set S(v) { S = v; }, get W() { return W; }, UN, HOUSES, FOODS, JOBS, STARVE_DAYS, SAVE_KEY, refresh, workEnd, bowlEnd, save, get J() { return J; }, jgEnd, jtPos, myJobs, RQ, STARS, get helpShop() { return helpShop; }, npcTell };
 </script>
 
 <!-- 🚶 3D の 町（three.js は 三国志合戦と 同じ 版）。ここが 読めない・動かないときは 上の ボタン画面の まま 遊べる -->
@@ -5792,6 +5794,59 @@ if (G && (MOB_N || ROAD_N)) {
   const SPREAD = new URLSearchParams(location.search).get('spread') || 'even';
   const works = PL.filter(q => SPREAD === 'near' ? Math.hypot(q[1], q[2] + 40) < 260 : true).map(q => ({ v: nearCell(q[1], q[2]), name: q[0] })).filter(w => w.v >= 0);   // 11/25：町じゅうの 地名（前は まん中 260m だけ）
   const EATS = [{ x: 2, z: 2, name: '屋台', dx: 1 }, { x: 2, z: -14, name: '魚屋', dx: 1 }, { x: 2, z: -24, name: '飯屋', dx: 1 }].map(e => ({ v: nearCell(e.x, e.z), name: e.name, dx: e.dx, dz: 0 }));   // はじめの 通りの 東がわの 店
+  // ============ 🧠 町の 人の 記憶と 立ち話（パパ 12/2「NPC住人たちは それぞれのくらしをしており 道で会えばNPC同士も立ち話をし、それぞれの知見記憶経験を会話から共有したり
+  //   していくらかは記憶としてため（昔のことほどわすれやすい）その記憶はときどきふりかえられ次の行動をきめる材料になったりする」）============
+  // しくみ（⚠ 数は こちらの 決め）：
+  //   記憶 1つ＝{ k: 種類, about, txt: 文, s: 強さ 0〜1, t0: できた 時（秒）, r: 思い出した 回数, src: 聞いた 相手の 名前（自分で 見た なら 空）}。1人 6つまで（弱い ものから 消える）
+  //   できる：ごはんを 食べた（うまい／いまいち）・プレイヤーの して いる ことを 見た（近くに いた 人）
+  //   わすれる：時間で 弱まる。古い ほど 早く 弱まる（昔の ことほど わすれやすい）。思い出すと 強く なり、弱まりにくく なる。0.12 より 弱いと 消える
+  //   立ち話：見えて いる 2人が 1.8m より 近づくと、ときどき 4.5秒 立ち止まって 向き合い（💬）、いちばん 強い 記憶を 1つずつ 話す（聞いた 方は 7割の 強さで 覚える）
+  //   ふりかえる：ごはんの 店を えらぶ とき、うまかった 店へ・いまいちの 店は よける（思い出した 記憶は 強く なる）。話しかけられた ときに 覚えて いる ことを 話す
+  // ponytail: 記憶の 種類は ごはん・プレイヤーの こと だけ, 火事・落語の 事件・天気 などを 監督と 決めて 足す
+  const MEM_MAX = 6, MEM_MIN = 0.12, GOSSIP_R = 1.8, GOSSIP_P = 0.35, GOSSIP_T = 4500, GOSSIP_CD = 40000;
+  const memKey = q => q.k + '|' + q.txt;
+  const memAdd = (m, q) => { m.mem = m.mem || []; const old = m.mem.find(x => memKey(x) === memKey(q)); if (old) { old.s = Math.min(1, Math.max(old.s, q.s) + 0.1); return old; }
+    m.mem.push({ r: 0, t0: performance.now() / 1000, src: '', ...q }); if (m.mem.length > MEM_MAX) { m.mem.sort((a, b) => b.s - a.s); m.mem.length = MEM_MAX; } return q; };
+  const memRecall = (m, q) => { q.r++; q.s = Math.min(1, q.s + 0.15); if (memLogN < 60) { memLogN++; logEvent('mem_recall', { id: m.id, k: q.k, s: +q.s.toFixed(2), r: q.r, heard: !!q.src }); } };
+  let memLogN = 0, gossipLogN = 0, memAcc = 0, gossipAcc = 0;
+  const EAT_Q = { 屋台: 0.62, 魚屋: 0.7, 飯屋: 0.5 };   // ⚠ 店の あじの もと（こちらの 決め）
+  // ごはんの 店を えらぶ（ふりかえる）：うまかった 記憶の 店に 重み・いまいちの 店は よける
+  const memEat = m => { const em = (m.mem || []).filter(q => q.k === 'eat'); if (!em.length || mrand() < 0.25) return mpick(EATS);
+    const w = EATS.map(e => { const q = em.find(x => x.about === e.name); return q ? (q.good ? 1 + 3 * q.s : Math.max(0.05, 0.6 - q.s)) : 1; }), sum = w.reduce((a, b) => a + b, 0);
+    let x = mrand() * sum, i = 0; while (i < EATS.length - 1 && (x -= w[i]) > 0) i++; const q = em.find(y => y.about === EATS[i].name); if (q) memRecall(m, q); return EATS[i]; };
+  // わすれる：古い ほど 早く 弱まる・思い出した 回数で ゆっくりに
+  // ⚠ こちらの 決め：新しい 記憶（0.9）は 思い出さないと 10分ほどで 消える。3回 思い出すと 4倍 もつ
+  const memFade = dt => { const now = performance.now() / 1000;
+    for (const m of mobs) { if (!m.mem || !m.mem.length) continue; for (const q of m.mem) { const age = now - q.t0; q.s -= dt * 0.0008 * (1 + age / 600) / (1 + q.r); }
+      m.mem = m.mem.filter(q => q.s >= MEM_MIN); } };
+  // 💬 立ち話の しるし（2人の 頭の 上）
+  const bubbleMat = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.font = '48px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('💬', 32, 34); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false, transparent: true }); })();
+  const bubbleOn = (m, ms) => { if (!m.bub) { m.bub = new THREE.Sprite(bubbleMat); m.bub.scale.set(0.9, 0.9, 1); m.bub.position.y = 2.5; m.mesh.add(m.bub); } m.bub.visible = true; m.bubT = performance.now() + ms; };
+  const gossip = (a, b, now) => {
+    const give = (from, to) => { const q = (from.mem || []).filter(x => !(to.mem || []).some(y => memKey(y) === memKey(x))).sort((x, y) => y.s - x.s)[0]; if (!q) return null;
+      memAdd(to, { k: q.k, about: q.about, good: q.good, txt: q.txt, s: q.s * 0.7, src: from.name, hops: (q.hops || 0) + 1 }); return q.k; };
+    const ka = give(a, b), kb = give(b, a);
+    for (const [m, o] of [[a, b], [b, a]]) { m.talkT = now + GOSSIP_T; m.faceTo = o; m.chatCD = now + GOSSIP_CD; bubbleOn(m, GOSSIP_T); }
+    if (gossipLogN < 80) { gossipLogN++; logEvent('mob_gossip', { a: a.id, b: b.id, ka, kb, d: +Math.hypot(P.x - a.x, P.z - a.z).toFixed(0) }); } };
+  // ⚠ こちらの 決め：見える 所（35m 以内）で、立ち話は 同時に 3組まで・新しく 始まるのは 0.5秒に 1組まで（通りが つまらないように・重くならないように）。通りを 流れる 人（lane）は 立ち止まらない
+  let gossipLive = [];
+  const gossipTick = now => { gossipLive = gossipLive.filter(t => t > now); if (gossipLive.length >= 3) return;
+    const v = mobs.filter(m => !m.lane && m.mesh.visible && m.path && m.t <= 0 && !m.inside && now > (m.chatCD || 0) && now > (m.talkT || 0) && Math.abs(m.x - P.x) < 35 && Math.abs(m.z - P.z) < 35);
+    for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) { const a = v[i], b = v[j]; if (Math.abs(a.x - b.x) > GOSSIP_R || Math.abs(a.z - b.z) > GOSSIP_R) continue;
+      if (Math.hypot(a.x - b.x, a.z - b.z) < GOSSIP_R && mrand() < GOSSIP_P) { gossip(a, b, now); gossipLive.push(now + GOSSIP_T); return; } else { a.chatCD = b.chatCD = now + 8000; } } };
+  // プレイヤーの して いる ことを 近くの 人が 見て 覚える（classic から）
+  window.edoTell = (k, txt) => { const o = window.__outPos ? window.__outPos() : P; let n = 0;
+    for (const m of mobs) { if (Math.hypot(m.x - o.x, m.z - o.z) > 18 || m.inside) continue; memAdd(m, { k: 'player', about: k, txt, s: 1 }); n++; }
+    if (memLogN < 60) { memLogN++; logEvent('mem_form', { k: 'player', about: k, n }); } };
+  // 話しかけられた とき：覚えて いる ことを 話す（プレイヤーの こと＞ごはんの うわさ）
+  window.__mobMemLine = id => { const m = mobs.find(o => o.id === id); if (!m || !m.mem || !m.mem.length) return null;
+    const q = [...m.mem].filter(x => x.s > 0.25).sort((a, b) => (b.k === 'player') - (a.k === 'player') || b.s - a.s)[0]; if (!q || mrand() < 0.35) return null; memRecall(m, q);
+    return q.src ? `${q.src}から 聞いたよ。${q.txt}んだってね` : q.k === 'player' ? `${q.txt}のを 見たよ` : `${q.txt}よ`; };
+  // セーブ：プレイヤーの ことを 覚えて いる 人の 記憶だけ（40人・1人 3つまで）。開き直すと 少し わすれて もどる
+  window.__mobMemSave = () => { const out = {}; let n = 0; for (const m of mobs) { if (n >= 40 || !m.mem) continue; const L = m.mem.filter(q => q.k === 'player' && q.s > 0.25).slice(0, 3); if (!L.length) continue; out[m.id] = L.map(q => [q.txt, +q.s.toFixed(2), q.src || '', q.about]); n++; } return out; };
+  if (DEV) window.__mobMem = { memAdd, memEat, memFade, gossip, gossipTick, EATS };
+  // 開き直した とき：セーブの 記憶を 少し うすめて もどす（S は「つづきから」の あとで 入るので、町が 動きだした 最初に 1回）
+  let memRestored = false; const memRestore = () => { const sv = window.edoS && window.edoS(); if (!sv) return; memRestored = true; const M0 = sv.npcMem; if (M0) for (const m of mobs) { const L = M0[m.id]; if (L) for (const [txt, s0, src, about] of L) memAdd(m, { k: 'player', about, txt, s: s0 * 0.8, src }); } };
   const CLOTH = [0x2e4a7a, 0x6a3a2a, 0x3a5a3a, 0x7a6a4a, 0x5a2a4a, 0x2a5a6a, 0x8a5a2a, 0x4a4a5a, 0x6a6a3a, 0x9a4a3a];
   const mobGeo = mergedGeo;
   const mobMat = new THREE.MeshLambertMaterial({ vertexColors: true }), ROLES = JOBS.map(j => j[0]).filter(r => r !== '油屋');   // 監督 11/4 の 17の 仕事＋11/23 の 魚屋・船頭（19）
@@ -5908,7 +5963,7 @@ if (G && (MOB_N || ROAD_N)) {
     for (let tries = 0; tries < 4; tries++) {
       let kind = [m.town ? 'walk' : 'work', 'eat', m.town ? 'walk' : 'work', 'home'][m.plan]; if (kind === 'eat' && !m.eatOk) kind = 'walk';
       if (kind !== 'home' && kind !== 'eat' && m.near.length > 1) m.work = mpick(m.near);   // 毎回 近くの ちがう 所へ（同じ 所ばかりに ならない）
-      const g = kind === 'home' ? m.home : kind === 'eat' ? mpick(EATS) : m.work;
+      const g = kind === 'home' ? m.home : kind === 'eat' ? memEat(m) : m.work;   // 🧠 ごはんの 店は 記憶を ふりかえって えらぶ
       const p = g.v >= 0 && route(from, g.v);
       if (p && p.length > 1) { m.goal = { ...g, kind }; m.path = p; m.k = first ? Math.floor(mrand() * (p.length - 1)) : 0; m.x = cx(p[m.k]); m.z = cz(p[m.k]); m.inside = false; return; }
       m.plan = (m.plan + 1) % 4; }
@@ -5951,7 +6006,8 @@ if (G && (MOB_N || ROAD_N)) {
     for (const a of act) { const rx = a.x - P.x, rz = a.z - P.z, d = Math.hypot(rx, rz) || 0.01;   // じぶんには 押し分けられる（じぶんは 動かない）
       if (d < 0.9) { const k = (0.9 - d) / d; if (!blocked(a.x + rx * k, a.z + rz * k, 0.45)) { a.x += rx * k; a.z += rz * k; } else if (!blocked(P.x - rx * k, P.z - rz * k, 0.45)) { P.x -= rx * k; P.z -= rz * k; } } }   // 11/25：壁ぎわで 押せない 人には じぶんが 止められる（体に 入らない）
   }
-  const arrive = m => { const g = m.goal; m.t = g.kind === 'home' ? 25 + mrand() * 35 : g.kind === 'eat' ? 12 + mrand() * 13 : g.kind === 'walk' ? 10 + mrand() * 15 : 20 + mrand() * 30; m.inside = g.kind === 'home' || g.kind === 'eat'; };
+  const arrive = m => { const g = m.goal; m.t = g.kind === 'home' ? 25 + mrand() * 35 : g.kind === 'eat' ? 12 + mrand() * 13 : g.kind === 'walk' ? 10 + mrand() * 15 : 20 + mrand() * 30; m.inside = g.kind === 'home' || g.kind === 'eat';
+    if (g.kind === 'eat') { const good = mrand() < (EAT_Q[g.name] ?? 0.6); memAdd(m, { k: 'eat', about: g.name, good, txt: good ? `${g.name}の ごはんが うまかった` : `${g.name}は いまいち だった`, s: 0.9 }); } };   // 🧠 食べた 記憶
   if (ROADS.length) { roadsTick(true, { x: 0, z: 22 });   // はじめの 場所の まわりの 道は 読みこみの 時に 出す（arrive の あと）
     logEvent('road_init', { roads: ROADS.length, on: roadOn, ppl: ROADS.reduce((a, r) => a + r.cnt, 0), ms: Math.round(performance.now() - roadT0) }); }
   const FAR2 = 110 * 110;   // ⚠ こちらの 決め：110m より 遠い 人は ざっと 動かす（見えるのは 80m まで）
@@ -5969,6 +6025,9 @@ if (G && (MOB_N || ROAD_N)) {
   const ACT_R = 50;
   window.__mobTick = (dt, now, night) => {
     mobVis = 0; farN = 0;
+    if (!memRestored) memRestore();
+    if ((memAcc += dt) > 2) { memFade(memAcc); memAcc = 0; }   // 🧠 わすれる
+    if (!night && (gossipAcc += dt) > 0.5) { gossipAcc = 0; gossipTick(now); }   // 🧠 立ち話
     if (ROADS.length && (roadAcc += dt) > 0.25) { roadAcc = 0; roadsTick(false); }
     const act = night || !AVOID ? [] : mobs.filter(m => !m.inside && m.path && Math.hypot(m.x - P.x, m.z - P.z) < Math.min(MOB.see + 10, ACT_R));
     mobAvoid(act, dt);
@@ -5983,7 +6042,7 @@ if (G && (MOB_N || ROAD_N)) {
           if (d <= st) { m.x = q.x; m.z = q.z; m.k++;
             if (m.k >= m.path.length - 1) arrive(m); }
           else { m.x += dx / d * st; m.z += dz / d * st; m.mesh.rotation.y = Math.atan2(-dx, -dz); m.ph += st * 3.2; } }
-        else if (now < m.talkT) m.mesh.rotation.y = Math.atan2(-(P.x - m.x), -(P.z - m.z));
+        else if (now < m.talkT) { const f = m.faceTo && now < (m.bubT || 0) ? m.faceTo : P; m.mesh.rotation.y = Math.atan2(-(f.x - m.x), -(f.z - m.z)); }   // 🧠 立ち話の 相手を 見る
         m.moving = !stopT && m.t <= 0;
       }
     }
@@ -5991,6 +6050,7 @@ if (G && (MOB_N || ROAD_N)) {
     for (const m of mobs) { if (night) continue;
       const ex = m.x - P.x, ez = m.z - P.z, vis = !m.inside && ex * ex + ez * ez < MOB.see * MOB.see; m.mesh.visible = vis;
       if (vis) { mobVis++; m.mesh.position.set(m.x, m.moving && (m.slow ?? 1) > 0 ? Math.abs(Math.sin(m.ph)) * 0.07 : 0, m.z); }
+      if (m.bub && m.bub.visible && now > (m.bubT || 0)) { m.bub.visible = false; m.faceTo = null; }
     }
   };
 }
@@ -6019,7 +6079,8 @@ const MOB_SPOT = { k: 'mob', txt: () => (talkM && talkM === callM ? `💬 ${mobW
     : g.kind === 'walk' ? TOWN_SAY[(m.say || 0) % TOWN_SAY.length](g)
     : g.kind === 'eat' ? `おなかが すいた。${g.name}で 何か 食べよう`
     : `今日の ${m.town ? '用事' : '仕事'}は おしまい。${m.home.name}の 家へ 帰るところだ`;
-  logEvent('mob_talk', { role: m.role, sex: m.sex, id: m.id, kind: g.kind || '', stay: m.t > 0 }); window.mobSheet({ id: m.id, name: m.name, role: m.role, sex: m.sex || '男', town: !!m.town, home: m.home.name, line }); } };
+  const ml = window.__mobMemLine ? window.__mobMemLine(m.id) : null;   // 🧠 覚えて いる ことを 話す
+  logEvent('mob_talk', { role: m.role, sex: m.sex, id: m.id, kind: g.kind || '', stay: m.t > 0, mem: !!ml }); window.mobSheet({ id: m.id, name: m.name, role: m.role, sex: m.sex || '男', town: !!m.town, home: m.home.name, line: ml || line }); } };
 
 // ---- 👥 ほかの プレイヤー（みんなで あそぶ・部品は ../common/net.js）：0.1秒ごとに じぶんの 場所を 送り、届いた 人を 名前つきで 歩かせる ----
 // ⚠ 届いた ものは 形・数・はんいを 見てから 使う（名前は 10文字まで・絵の 字に だけ 使う）。8秒 音さたが ない 人は 消す。ほかの 人には ぶつからない（止められない）
