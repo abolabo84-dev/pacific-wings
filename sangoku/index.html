@@ -20,6 +20,9 @@
   .pick { font-size: clamp(13px, 3vw, 17px); padding: 7px 12px; margin: 4px; opacity: .55; border-width: 2px; }
   .pick.on { opacity: 1; border-color: #ffe066; box-shadow: 0 0 12px #ffe066; }
   #btnGo { background: #7a3b1e; font-size: clamp(20px, 5vw, 30px); }
+  /* 12/2 見直し：電話では「しゅつげき！」まで 2画面 以上 まく 必要が あった → 画面の 下に はりつける／えらぶ ボタンは 指で 押せる 44px に（37px だった） */
+  #btnGo { position: sticky; bottom: 10px; z-index: 3; box-shadow: 0 4px 14px rgba(0,0,0,.6); }
+  .pick { min-height: 44px; }
   #hud { position: absolute; top: 8px; left: 8px; color: #fff; font-size: 14px; text-shadow: 1px 1px 2px #000; z-index: 10; }
   .bar { width: 150px; height: 13px; background: rgba(0,0,0,0.5); border: 1px solid #fff; border-radius: 4px; overflow: hidden; margin: 2px 0 6px; }
   .bar > div { height: 100%; transition: width 0.2s; }
@@ -1422,6 +1425,8 @@ function makeSoldier(color, dark, isMe, outfit, isSaber, isHorse) {
   g.userData.shadow = shadow;
   // 🐴 軍馬：馬を足して、影を 地面（馬の足もと）まで 下げる
   if (isHorse) { addHorse(g); shadow.position.y = -HORSE_H + 0.03; shadow.scale.setScalar(1.5); }
+  // 12/2 見直し：取った 城の 守備兵の 色を ぬりかえる ために、国の 色の 部品を 覚えて おく
+  g.userData.teamMats = []; g.traverse(o => { const m = o.material; if (m && m.color && m.color.getHex() === c.getHex()) g.userData.teamMats.push(m); });
   return g;
 }
 
@@ -2625,6 +2630,10 @@ function tick() {
           if (s2.mission !== 'garrison' || !s2.post) continue;
           if (Math.abs(s2.post.x - F.x) > F.hx + 4 || Math.abs(s2.post.z - F.z) > F.hz + 4) continue;
           s2.faction = F.side;
+          // 12/2 見直し：中身は 味方に なったのに 体の 色が 敵の ままだった・HPバーの ふちも 次に 当たるまで 変わらなかった
+          const tc = new THREE.Color(F.side === 'ally' ? G.myNation.color : G.foeNation.color); if (F.side === 'foe') tc.multiplyScalar(0.55);
+          for (const m of (s2.group.userData.teamMats || [])) m.color.copy(tc);
+          if (s2.hpCv) updateHpBar(s2);
         }
         showMessage(F.side === 'ally'
           ? '🏯 ' + F.name + 'を とった！ ここから 出なおせる'
