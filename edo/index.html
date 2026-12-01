@@ -210,14 +210,14 @@
   <div id="cmd">
     <button id="bHouse" onclick="houseSheet()">🏠 家</button>
     <button id="bBoard" onclick="boardSheet()">📋 回覧板</button>
-    <button id="bWork" onclick="workGo()">🌙 仕事に 行く</button>
+    <button id="bWork" onclick="workMenu()">🔨 仕事を する</button>
     <button id="bEat" onclick="eatSheet()">🍚 食べる</button>
     <button id="bJii" onclick="jiiSheet()" style="grid-column: span 2">👴 物知りな じいさん</button>
   </div>
 </div>
 
 <div id="work" class="screen">
-  <h2>🍱 ウナギ屋：うなぎに タレを かける</h2>
+  <h2 id="wT">🍱 ウナギ屋：うなぎに タレを かける</h2>
   <p class="hint" id="wHint">ゆび（マウス）で うなぎを なぞって、タレを ぬろう</p>
   <canvas id="cv"></canvas>
   <div id="bar"><div id="barIn"></div></div>
@@ -235,7 +235,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1129c';   // ⚠ 版の印
+const BUILD = 'edo-1201a';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -312,6 +312,38 @@ const eatHeal = () => { S.hungry = Math.max(0, S.hungry - HEAL_DAYS); };
 // 監督11/5「屋台は、十三文 ウナギは、20文 … 魚屋は、十八文 飯屋は、三十文」（風呂屋 十三文は ごはんでは ないので まだ 出していない）
 const FOODS = [{ k: '屋台', mon: 13 }, { k: '魚屋', mon: 18 }, { k: 'ウナギ', mon: 20 }, { k: '飯屋', mon: 30 }];
 const SOBA_I = JOBS.findIndex(j => j[0] === '蕎麦屋');
+// 🔨 仕事の やり方（つくる 順番の 7）。監督 11/4 22:36「大工は、たてほしい枠を道具箱で叩いていればお金が入る 十手で泥棒を叩くもお金が入る 力士相撲連打すれば出来る
+//   相撲場で軍配をふっれ場出来る メイクをして舞台で歩けばいい 筆でなぞればいい かまをひこかけて日とを呼べばいい ハサミをきのまえでふればいい 火事の時に提灯をもってそこに走る
+//   指定された場所に行き倉を開けて一つ盗んで売ればいい」・11/5「仕事をミニゲームにしたらどう」
+// ⚠ こちらの 決め：監督の 字が ない 仕事（和傘職人・駕籠屋・魚屋・船頭・油屋）の やり方／する 所（回覧板と、町で その 仕事の 人と 話した とき。相撲場・舞台は まだ ない）／
+//   持ち時間と 一文に なる 数。給料は どれも「うまく できた ぶん（0〜6文）＋ 七文」、奉行だけ ＋七文 足して 1日 二十文まで（監督 11/22「2A」＝奉行が 一番）
+// ponytail: 歌舞伎は メイクだけ（「舞台で歩く」は まだ）・火消しの 火事は 印だけ, 相撲場・舞台・火事（順番 11）を 作る とき そこで する 形に
+const JG = {
+  大工:       { t: 'whack', e: '🔨', what: '家の 枠を たたく', h: '出て きた 枠（🪵）を 道具箱で たたこう', tgt: '🪵' },
+  奉行:       { t: 'whack', e: '🚨', what: '十手で 泥棒を たたく', h: '泥棒（🥷）だけ たたこう。町の 人（🧑）を たたくと へる', tgt: '🥷', bad: '🧑', bonus: 7 },
+  植木屋:     { t: 'whack', e: '✂', what: '木の 前で ハサミを ふる', h: 'のびた 枝（🌿）を ハサミで 切ろう', tgt: '🌿' },
+  魚屋:       { t: 'whack', e: '🐟', what: '魚を 売る', h: '呼んで いる お客（🙋）に 魚を 売ろう', tgt: '🙋' },
+  力士:       { t: 'mash', e: '🤼', what: '相撲を とる', h: 'どこでも いいから 連打して 相手を おし出そう', per: 8 },
+  駕籠屋:     { t: 'mash', e: '👣', what: 'かごを かつぐ', h: '左と 右を かわりばんこに 押そう（えっさ ほいさ）', per: 6, alt: true },
+  行司:       { t: 'timing', e: '🤼', what: '軍配を ふる', h: '力士が 赤い 所に 来たら 押して 軍配を ふろう', mv: '🤼' },
+  茶人:       { t: 'timing', e: '🍵', what: 'お湯を わかして 客を 呼ぶ', h: '湯気が 赤い 所に 来たら 押して お客を 呼ぼう', mv: '♨' },
+  船頭:       { t: 'timing', e: '🛶', what: 'さおを さして 船を 進める', h: '船が 赤い 所に 来たら 押して さおを さそう', mv: '🛶' },
+  油屋:       { t: 'timing', e: '🛢', what: '升に 油を はかる', h: '油が 赤い 所に 来たら 押して 止めよう', mv: '💧' },
+  絵師:       { t: 'trace', e: '🖌', what: '筆で なぞる', h: 'うすい 線を 筆（ゆび）で なぞろう', box: [.06, .44, .88, .12], rows: 1, cols: 16, bg: '#efe6d0', todo: '#cfc6b2', done: '#141414' },
+  歌舞伎役者: { t: 'trace', e: '🎭', what: 'メイクを する', h: '顔を ゆびで なぞって おしろいを ぬろう', box: [.3, .1, .4, .8], rows: 5, cols: 4, bg: '#3b2a1c', todo: '#e8bc94', done: '#fbfbf7' },
+  和傘職人:   { t: 'trace', e: '☂', what: 'かさに のりを ぬる', h: 'かさの 紙を ゆびで なぞって のりを ぬろう', box: [.1, .28, .8, .44], rows: 3, cols: 10, bg: '#3b2a1c', todo: '#e9dcb8', done: '#b5452a' },
+  泥棒:       { t: 'walk', e: '🗝', what: '倉から 一つ 盗んで 売る', h: '親分の 知らせの 倉へ 行って、盗んだ 物を 質屋で 売ろう', secs: 80 },
+  火消し:     { t: 'walk', e: '🏮', what: '火事の 所へ 提灯を 持って 走る', h: '火事の 所へ 走ろう', secs: 40 },
+};
+// 🌙 屋台の 仕事（監督 11/4「寿司屋 屋台がもらえる … てんぷらや … 蕎麦屋 … うどん屋 屋台がもらえる」「屋台は、よる屋台担いで歩いて呼ばれてご飯をつくるとお金がもらえる」）＝蕎麦屋の 夜と 同じ 作り
+// ⚠ こちらの 決め：売り声の 言葉・売れる 所は 蕎麦屋と 同じ 3つ
+const YATAI = { 蕎麦屋: { f: 'そば', call: 'そばーい' }, 寿司屋: { f: 'すし', call: 'すしや、すしー' }, てんぷら屋: { f: 'てんぷら', call: 'あげたての てんぷらー' }, うどん屋: { f: 'うどん', call: 'うどーん、うどん' } };
+const jobsInit = () => (S.jobs || (S.jobs = []));   // 11/30 から 足した 仕事（ウナギ屋＝S.job・蕎麦屋＝S.soba は 前の まま）
+const hasJob = k => (k === 'ウナギ屋' ? !!S.job : k === '蕎麦屋' ? !!S.soba : jobsInit().includes(k));
+const myJobs = () => JOBS.map(j => j[0]).filter(hasJob);
+const jobOpen = k => k === 'ウナギ屋' || k === '蕎麦屋' || !!(S.jobsOpen && S.jobsOpen[k]);
+const needs3d = k => !!YATAI[k] || !!(JG[k] && JG[k].t === 'walk');
+const jobE = k => (k === 'ウナギ屋' ? '🍱' : YATAI[k] ? '🍜' : JG[k] ? JG[k].e : '🔨');
 const STARVE_DAYS = 5;                     // 監督11/5「5日ご飯食べないとゲームオーバ最初から」
 // ⚠ こちらの 決め：一晩に 6ぱい・1ぱい うまく ぬれたら 一文（最高 六文）・その晩に もらえる
 // ✅ 監督 11/22「2A」＝奉行の 給料は 1日で 二十文。ウナギ屋（最高 六文）と 蕎麦屋（最高 三文）は それより 少ない。月に 一回の 回覧板は まだ 作っていない。前の メモ：11/5「奉行が一番給料が高い20文」「給料は 回覧板で わかる・月に いっかい」／11/6「いいお酒は 二十文 奉行の給料二日ぶん」（＝20文が 1日ぶんか 月ぶんか 読みきれない）
@@ -401,13 +433,14 @@ function refresh() {
   if (!S) return;
   const left = STARVE_DAYS - S.hungry;
   // ⚠ 1段に おさめる（11/22 の iPhone で 3段に 折れていた）。仕事は 絵だけ（名前は 画面に 出ない 字で 残す＝読み上げ・テスト用）
-  const jobs = (S.job ? '🍱' : '') + (S.soba ? '🍜' : '') + (S.doc ? '🩺' : ''), jobN = [S.job, S.soba && '蕎麦屋', S.doc && '医者'].filter(Boolean).join('・');
+  // ⚠ 1段に おさめる：仕事が 多い ときは 絵 5つ ＋「+のこり」（20こ 全部 入ると 375px で 2段に なった）
+  const mj = myJobs(), ic = [...mj.map(jobE), ...(S.doc ? ['🩺'] : [])], jobs = ic.length > 6 ? ic.slice(0, 5).join('') + `+${ic.length - 5}` : ic.join(''), jobN = [...mj, S.doc && '医者'].filter(Boolean).join('・');
   // おなか：あと 何日 だいじょうぶかを 5つの ます（5日 食べないと たおれる＝監督 11/5）
   const pips = Array.from({ length: STARVE_DAYS }, (_, i) => `<i class="pip${i < left ? '' : ' e'}"></i>`).join('');
   $('top').innerHTML = `<span class="me">${S.sex === '女' ? '👩' : '👨'}${esc(S.name)}</span><span>${S.day}日目</span><span>💰${S.mon}文</span>` +
     `<span class="${left <= 2 ? 'warn' : ''}">🍚${pips}<i class="sr">${S.hungry === 0 ? 'おなか いっぱい' : `${S.hungry}日 食べていない`}</i></span>` +
     `<span style="grid-column:1/-1">🏠${S.house ? S.house : '家なし'}${S.oke ? (S.oke === 2 ? '　🪣💧' : '　🪣') : ''}${jobs ? '　' + jobs + `<i class="sr">${jobN}</i>` : ''}</span>`;
-  $('bWork').disabled = !S.job;
+  $('bWork').disabled = !myJobs().length;
   if (N) sobaTick(); else $('nextT').textContent = 'つぎは ' + nextSpot().t;
 }
 // 🚶 つぎに 行く 所（じいさんの 台詞と 同じ 状態で 決める。3D の 町で 黄色い 印を 出す）
@@ -417,7 +450,8 @@ function nextSpot() {
   if (!S.house) return { k: 'home', t: '売り家へ。家を 買おう' };
   if (S.oke === 1) return { k: 'ido', t: '井戸へ。桶で 水を くもう' };
   if (S.oke === 2) return { k: 'home', t: 'じぶんの 家へ。水瓶に 水を 入れよう' };
-  if (!S.job && S.soba) return { k: 'home', t: 'じぶんの 家へ。夜、屋台を 出そう' };
+  if (S.jt) return { k: 'quest', t: S.jt.k === '泥棒' ? (S.jt.step ? `${S.jt.place}の 質屋で ${S.jt.item}を 売る` : `${S.jt.place}の 倉へ`) : `🔥 ${S.jt.place}の 火事へ 走る` };
+  if (!S.job && myJobs().length) return { k: 'home', t: myJobs().some(k => YATAI[k]) ? 'じぶんの 家へ。夜、屋台を 出そう' : 'じぶんの 家の 回覧板から 仕事を しよう' };
   if (!S.job) return S.mon < JOB_FEE && !S.lent ? { k: 'jii', t: '物知りな じいさんの 所へ' } : { k: 'home', t: 'じぶんの 家へ。回覧板を 見よう' };
   if (S.mon >= FOODS[0].mon && S.hungry > 0) return { k: 'yatai', t: '屋台へ。何か 食べよう' };
   return { k: 'unagi', t: 'ウナギ屋へ。仕事を しよう' };
@@ -570,23 +604,45 @@ function uchiPut(idx, i, j) { const it = items()[idx]; if (!it || !uchiFits(idx,
 // ============ 回覧板（監督11/4「回覧板が家を買うと来る 回覧板には、お仕事が紹介されている」） ============
 function boardSheet() {
   if (!S.house) return sheet(`<h2>📋 回覧板</h2><p class="hint">回覧板は 家を 買うと 来る。まず 🏠 家を 買おう</p><div class="row two"><button onclick="closeSheet()">とじる</button></div>`);
-  // 🍜 蕎麦屋（11/22）：仕事は いくつ 入っても いい（⚠ こちらの 決め。監督は「仕事入るのに一文必要」まで）。蕎麦屋は 歩ける 町（3D）でだけ
-  const t3d = document.body.classList.contains('t3d'), has = i => (i === 0 ? !!S.job : i === SOBA_I ? !!S.soba : false);
-  sheet(`<h2>📋 回覧板：お仕事</h2><p class="hint">仕事に 入るのに <b>${JOB_FEE}文</b> いる。入ると 道具が もらえる。給料は 1日 <b>${PAY_PLUS}文 ＋ うまく できた ぶん</b>。いま 💰 ${S.mon}文</p><div class="row">` +
-    (S.soba && t3d ? `<button style="background:#35507a" onclick="$('sheet').classList.remove('on'); sobaStart()">🌙 屋台を かついで 夜の 町へ 出る（蕎麦屋）</button>` : '') +
-    JOBS.map(([k, tool], i) => has(i) ? `<button disabled>✓ ${k}（入っている。道具：${tool}）</button>`
-      : i === 0 ? `<button ${S.mon >= JOB_FEE ? '' : 'disabled'} onclick="takeJob(0)">${k}（${tool}が もらえる）　<span class="cost">場所：川ぞいの 店</span></button>`
-      : i === SOBA_I ? `<button ${S.mon >= JOB_FEE && t3d ? '' : 'disabled'} onclick="takeJob(${SOBA_I})">${k}（${tool}が もらえる）　<span class="cost">${t3d ? '夜、屋台を かついで 町を 歩く' : '歩ける 町で だけ'}</span></button>`
-      : S.jobsOpen && S.jobsOpen[k] ? `<button disabled>✓ ${k}（紹介して もらった。遊べるのは これから）</button>`
-      : `<button disabled>🔒 ${k}　<span class="cost">町の ${k}と 友だちに なると のる</span></button>`).join('') +
+  // 🍜 11/22：仕事は いくつ 入っても いい（⚠ こちらの 決め。監督は「仕事入るのに一文必要」まで）。屋台と 泥棒・火消しは 歩ける 町（3D）でだけ
+  // 🔨 11/30：町で 話しかけた 人の 仕事は すぐ 選べる（監督 11/28「話しかけたら瞬間からその仕事は、選べる」）
+  const t3d = document.body.classList.contains('t3d'), play = jobPlayBtns(t3d);
+  sheet(`<h2>📋 回覧板：お仕事</h2><p class="hint">仕事に 入るのに <b>${JOB_FEE}文</b> いる。入ると 道具が もらえる。給料は 1日 <b>${PAY_PLUS}文 ＋ うまく できた ぶん</b>。いま 💰 ${S.mon}文</p>` +
+    (play ? `<div class="row">${play}</div>` : '') + `<div class="row">` +
+    JOBS.map(([k, tool], i) => hasJob(k) ? `<button disabled>✓ ${k}（入っている。道具：${tool}）</button>`
+      : jobOpen(k) ? `<button ${S.mon >= JOB_FEE && (t3d || !needs3d(k)) ? '' : 'disabled'} onclick="takeJob(${i})">${k}（${tool}が もらえる）　<span class="cost">${jobWhere(k, t3d)}</span></button>`
+      : `<button disabled>🔒 ${k}　<span class="cost">町の ${k}に 話しかけると のる</span></button>`).join('') +
     `</div>` + uchiRow() + `<div class="row two"><button onclick="closeSheet()">やめる</button></div>`);
 }
+const jobWhere = (k, t3d) => (k === 'ウナギ屋' ? '場所：川ぞいの 店' : !t3d && needs3d(k) ? '歩ける 町で だけ' : YATAI[k] ? '夜、屋台を かついで 町を 歩く' : JG[k].what);
+// 入って いる 仕事を する ボタン（回覧板・🔨 仕事を する）
+function jobPlayBtns(t3d) {
+  return myJobs().map(k => k === 'ウナギ屋' ? (t3d ? '' : `<button onclick="$('sheet').classList.remove('on'); workGo()">🍱 ウナギ屋の 仕事を する（タレを かける）</button>`)   // 歩ける 町では 川ぞいの 店で する（前の まま）
+    : YATAI[k] ? (t3d && S.house ? `<button style="background:#35507a" onclick="$('sheet').classList.remove('on'); sobaStart('${k}')">🌙 屋台を かついで 夜の 町へ 出る（${k}）</button>` : '')
+    : JG[k].t === 'walk' && !t3d ? '' : `<button style="background:#35507a" onclick="jobGo('${k}')">${JG[k].e} ${k}の 仕事を する（${JG[k].what}）</button>`).join('');
+}
+function workMenu() { const t3d = document.body.classList.contains('t3d'), b = jobPlayBtns(t3d);
+  sheet(`<h2>🔨 仕事を する</h2><p class="hint">いま 💰 ${S.mon}文</p><div class="row">${b || '<button disabled>まだ 仕事に 入って いない</button>'}</div>${okBtn2}`); }
 function takeJob(i = 0) {
-  if (S.mon < JOB_FEE || (i === 0 ? S.job : S.soba)) return;
-  S.mon -= JOB_FEE; logEvent('job', { k: JOBS[i][0], left: S.mon });
+  const k = JOBS[i] && JOBS[i][0];
+  if (!k || S.mon < JOB_FEE || hasJob(k) || !jobOpen(k)) return;
+  S.mon -= JOB_FEE; logEvent('job', { k, left: S.mon });
   if (i === 0) { S.job = JOBS[0][0]; S.tool = JOBS[0][1]; news(`${S.job}に 入った（${JOB_FEE}文）。${S.tool}を もらった。`, 'good'); news('🌙 ウナギ屋へ 行って 仕事を しよう。', 'k'); }
-  else { S.soba = true; news(`蕎麦屋に 入った（${JOB_FEE}文）。屋台を もらった。`, 'good'); news('🌙 じぶんの 家の 回覧板から、屋台を かついで 夜の 町へ 出よう。', 'k'); }
+  else if (i === SOBA_I) { S.soba = true; news(`蕎麦屋に 入った（${JOB_FEE}文）。屋台を もらった。`, 'good'); news('🌙 じぶんの 家の 回覧板から、屋台を かついで 夜の 町へ 出よう。', 'k'); }
+  else { jobsInit().push(k); news(`${k}に 入った（${JOB_FEE}文）。${JOBS[i][1]}を もらった。`, 'good');
+    news(YATAI[k] ? '🌙 じぶんの 家の 回覧板から、屋台を かついで 夜の 町へ 出よう。' : `${JG[k].e} 回覧板か「🔨 仕事を する」で、${k}の 仕事が できる。`, 'k'); }
   save(); closeSheet();
+}
+// 💬 町の 人に 話しかけた 瞬間：その 人の 仕事を 選べるように する（監督 11/28 20:34「話しかけて仕事出来るって書いてあったけどできなくて 話しかけたら瞬間からその仕事は、選べる」）
+// ⚠ 監督 11/28 20:45「同じ職業の人が三人になるとその仕事は、出来るようになる」とは ちがう（ひとりで 開く 方を 先に した。監督に 聞く）
+function jobMeet(o, btns) {
+  const k = o.role, i = JOBS.findIndex(j => j[0] === k); if (o.town || i < 0) return '';
+  let p = '';
+  if (!jobOpen(k)) { S.jobsOpen[k] = 1; logEvent('job_open', { k, by: 'talk', id: o.id }); news(`📋 ${k}の 仕事を 教えて もらった。回覧板に のった。`, 'k'); p = `<p class="hint">📋 <b>${esc(k)}の 仕事が 選べる ように なった</b></p>`; save(); }
+  const t3d = document.body.classList.contains('t3d');
+  if (!hasJob(k)) btns.push(`<button ${S.mon >= JOB_FEE && (t3d || !needs3d(k)) ? '' : 'disabled'} onclick="takeJob(${i})">${jobE(k)} ${esc(k)}に 入る　<span class="cost">${JOB_FEE}文・${esc(JOBS[i][1])}が もらえる</span></button>`);
+  else if (JG[k] && JG[k].t !== 'walk') btns.push(`<button onclick="jobGo('${k}')">${JG[k].e} いっしょに ${esc(k)}の 仕事を する</button>`);
+  return p;
 }
 
 // ============ 食べる（監督11/5 の 値段・「5日ご飯食べないとゲームオーバ最初から」） ============
@@ -605,14 +661,14 @@ function eat(i) {
 function jiiSheet() {
   let t;
   // ⚠ こちらの 決め：母屋を 五文で 買うと 仕事に 入る 一文が なくなって 進めなくなる → じいさんが 一回だけ 一文 かしてくれる
-  if (S.house && !S.job && !S.soba && S.mon < JOB_FEE && !S.lent) { S.lent = true; S.mon += JOB_FEE; logEvent('jii_lend', {}); save();
+  if (S.house && !myJobs().length && S.mon < JOB_FEE && !S.lent) { S.lent = true; S.mon += JOB_FEE; logEvent('jii_lend', {}); save();
     t = '「仕事に 入る 一文も ないのかい。ほら、一文 あげよう。回覧板を 見てごらん」'; }
   else if (!S.house) t = '「江戸では まず 家だよ。長屋なら 三文で 買える。家を 買うと 回覧板が 来るんだ」';
-  else if (!S.job && !S.soba) t = '「回覧板を 見たかい。仕事に 入るには 一文 いる。入れば 道具が もらえるよ」';
+  else if (!myJobs().length) t = '「回覧板を 見たかい。仕事に 入るには 一文 いる。入れば 道具が もらえるよ」';
   else if (S.hungry >= 3) t = `「顔色が わるいね。${STARVE_DAYS}日 食べないと たおれて 最初からだ。屋台なら 十三文だよ」`;
   else if (S.day >= 2 && (S.chiri || 0) < 2) t = '「町の 南の はしの 大きな 店で、旦那が 誕生日の 祝いを しているよ。顔を 出して ごらん」';   // 🎭 ちりとてちんへの 道しるべ（はじめの 向きの うしろに あるので）
   else if (S.mon < FOODS[0].mon) t = '「ウナギ屋は 夜に 行くんだ。うなぎに タレを かけるだけ。むらなく ぬれば 一ぱい 一文に なる」';
-  else t = '「お金が たまったら 何か 食べな。ほかの 仕事や 富くじは、いま 町で じゅんびしている ところだ」';
+  else t = '「町の 人に 話しかけて ごらん。その 人の 仕事が 回覧板に のるよ。富くじは、いま 町で じゅんびしている ところだ」';
   logEvent('jii', { t: t.slice(1, 12) });
   sheet(`<h2>👴 物知りな じいさん</h2><p class="hint say">${t}</p><div class="row two"><button onclick="closeSheet()">ありがとう</button></div>`);
 }
@@ -620,29 +676,32 @@ function jiiSheet() {
 // ============ ウナギ屋の 仕事（監督11/5「ウナギや屋は、うなぎにたれおかけるだけ」「垂れは、よるになったらいく」「仕事をミニゲームにしたらどう」） ============
 let W = null;
 const cv = $('cv'), cx = cv.getContext('2d');
-function workGo() {
-  if (!S.job) return;
-  const w = Math.min(innerWidth - 24, 420), h = 220;
+function workGo(k) {
+  const g = k && JG[k] && JG[k].t === 'trace' ? JG[k] : null;
+  if (g ? !hasJob(k) : !S.job) return;
+  const w = Math.min(innerWidth - 24, 420), h = g ? 260 : 220, b = g ? g.box : [.12, .36, .76, .3];
   cv.width = w; cv.height = h;
-  W = { i: 0, earned: 0, eel: { x: w * .12, y: h * .36, w: w * .76, h: h * .3 }, busy: false };
-  logEvent('work_start', { day: S.day, mon: S.mon, hungry: S.hungry });
+  W = { i: 0, earned: 0, eel: { x: w * b[0], y: h * b[1], w: w * b[2], h: h * b[3] }, busy: false, g, k: g ? k : 'ウナギ屋', rows: g ? g.rows : UN.rows, cols: g ? g.cols : UN.cols };
+  $('wT').textContent = g ? `${g.e} ${k}：${g.what}` : '🍱 ウナギ屋：うなぎに タレを かける'; $('wHint').textContent = g ? g.h : 'ゆび（マウス）で うなぎを なぞって、タレを ぬろう';
+  logEvent('work_start', { k: W.k, day: S.day, mon: S.mon, hungry: S.hungry });
   show('work'); bowlStart();
 }
 function bowlStart() {
-  W.cells = new Uint8Array(UN.cols * UN.rows); W.n = 0; W.busy = false; W.strokes = 0; W.first = null; W.per = [];
+  W.cells = new Uint8Array(W.cols * W.rows); W.n = 0; W.busy = false; W.strokes = 0; W.first = null; W.per = [];
   W.limit = Math.max(UN.tMin, UN.t0 - UN.tStep * W.i); W.t0 = performance.now();
-  $('wMsg').textContent = `${W.i + 1}ぱい目（${UN.bowls}ぱい中）`;
+  $('wMsg').textContent = W.g ? `${W.i + 1}かい目（${UN.bowls}かい中）` : `${W.i + 1}ぱい目（${UN.bowls}ぱい中）`;
   drawBowl(); clearInterval(W.timer);
   W.timer = setInterval(() => { const e = performance.now() - W.t0; $('barIn').style.width = Math.max(0, 100 - e / W.limit * 100) + '%';
     if (e >= W.limit) bowlEnd(); }, 50);
 }
 function drawBowl() {
-  const { x, y, w, h } = W.eel, cw = w / UN.cols, ch = h / UN.rows;
+  const { x, y, w, h } = W.eel, cw = w / W.cols, ch = h / W.rows, g = W.g;
   cx.clearRect(0, 0, cv.width, cv.height);
-  cx.fillStyle = '#1b1b1b'; cx.beginPath(); cx.ellipse(cv.width / 2, cv.height / 2, cv.width * .47, cv.height * .42, 0, 0, 7); cx.fill();   // どんぶり
-  cx.fillStyle = '#f5f1e6'; cx.beginPath(); cx.ellipse(cv.width / 2, cv.height / 2, cv.width * .43, cv.height * .36, 0, 0, 7); cx.fill();   // ごはん
-  for (let r = 0; r < UN.rows; r++) for (let c = 0; c < UN.cols; c++) {
-    cx.fillStyle = W.cells[r * UN.cols + c] ? '#5b2a0c' : '#d9a066';                                                                        // タレ／まだ
+  if (g) { cx.fillStyle = g.bg; cx.fillRect(0, 0, cv.width, cv.height); cx.font = '30px sans-serif'; cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.fillText(g.e, 8, 6); }
+  else { cx.fillStyle = '#1b1b1b'; cx.beginPath(); cx.ellipse(cv.width / 2, cv.height / 2, cv.width * .47, cv.height * .42, 0, 0, 7); cx.fill();   // どんぶり
+    cx.fillStyle = '#f5f1e6'; cx.beginPath(); cx.ellipse(cv.width / 2, cv.height / 2, cv.width * .43, cv.height * .36, 0, 0, 7); cx.fill(); }   // ごはん
+  for (let r = 0; r < W.rows; r++) for (let c = 0; c < W.cols; c++) {
+    cx.fillStyle = W.cells[r * W.cols + c] ? (g ? g.done : '#5b2a0c') : (g ? g.todo : '#d9a066');                                          // ぬった／まだ
     cx.fillRect(x + c * cw, y + r * ch, cw + .5, ch + .5);
   }
   cx.strokeStyle = '#3a1a06'; cx.lineWidth = 2; cx.strokeRect(x, y, w, h);
@@ -650,9 +709,9 @@ function drawBowl() {
 function paint(e) {
   if (!W || W.busy) return;
   const rc = cv.getBoundingClientRect(), px = (e.clientX - rc.left) * cv.width / rc.width, py = (e.clientY - rc.top) * cv.height / rc.height;
-  const { x, y, w, h } = W.eel, cw = w / UN.cols, ch = h / UN.rows, rad = ch * UN.brush;
-  for (let r = 0; r < UN.rows; r++) for (let c = 0; c < UN.cols; c++) {
-    const i = r * UN.cols + c; if (W.cells[i]) continue;
+  const { x, y, w, h } = W.eel, cw = w / W.cols, ch = h / W.rows, rad = ch * UN.brush;
+  for (let r = 0; r < W.rows; r++) for (let c = 0; c < W.cols; c++) {
+    const i = r * W.cols + c; if (W.cells[i]) continue;
     if (Math.hypot(x + (c + .5) * cw - px, y + (r + .5) * ch - py) <= rad) { W.cells[i] = 1; W.n++; }
   }
   drawBowl();
@@ -668,23 +727,135 @@ function bowlEnd() {
   if (W.busy) return; W.busy = true; clearInterval(W.timer);
   const cov = W.n / W.cells.length, ok = cov >= UN.need, ms = Math.round(performance.now() - W.t0);
   if (ok) W.earned += UN.pay;
-  S.bowls++;
+  if (!W.g) S.bowls++;
   // first＝さいしょに さわるまでの ms・per＝なぞり 1本ごとに ぬれた マスの 数（持ち時間と 筆の 太さを ログから 直すため）
   const per = W.per.map((v, k) => (k + 1 < W.per.length ? W.per[k + 1] : W.n) - v);
-  logEvent('bowl', { i: W.i, cov: +cov.toFixed(2), ms, limit: W.limit, ok, strokes: W.strokes, first: W.first, per: per.slice(0, 30) });
-  $('wMsg').textContent = ok ? (cov >= UN.done ? '◎ きれいに ぬれた！ +1文' : '○ よし！ +1文') : '× タレが たりない…';
+  logEvent('bowl', { k: W.k, i: W.i, cov: +cov.toFixed(2), ms, limit: W.limit, ok, strokes: W.strokes, first: W.first, per: per.slice(0, 30) });
+  $('wMsg').textContent = ok ? (cov >= UN.done ? '◎ きれいに できた！ +1文' : '○ よし！ +1文') : (W.g ? '× まだ ぬれて いない 所が 多い…' : '× タレが たりない…');
   W.i++;
   setTimeout(() => (W.i < UN.bowls ? bowlStart() : workEnd()), 800);
 }
 function workEnd() {
-  const e = W.earned; W = null;
+  const e = W.earned, g = W.g, k = W.k; W = null;
   S.mon += e + PAY_PLUS; S.day++; S.hungry++;
-  logEvent('work_end', { earned: e, plus: PAY_PLUS, mon: S.mon, day: S.day, hungry: S.hungry });
+  logEvent('work_end', { k, earned: e, plus: PAY_PLUS, mon: S.mon, day: S.day, hungry: S.hungry });
   show('town');
-  news(`🌙 ウナギ屋で ${UN.bowls}ぱい 作った。うまく できた ぶん ${e}文 ＋ 給料 ${PAY_PLUS}文 ＝ ${e + PAY_PLUS}文 もらった。朝に なった（${S.day}日目）。`, e ? 'good' : 'bad');
+  news(g ? `${g.e} ${k}の 仕事を した。うまく できた ぶん ${e}文 ＋ 給料 ${PAY_PLUS}文 ＝ ${e + PAY_PLUS}文 もらった。つぎの 日に なった（${S.day}日目）。`
+    : `🌙 ウナギ屋で ${UN.bowls}ぱい 作った。うまく できた ぶん ${e}文 ＋ 給料 ${PAY_PLUS}文 ＝ ${e + PAY_PLUS}文 もらった。朝に なった（${S.day}日目）。`, e ? 'good' : 'bad');
+  dayAfter();
+}
+// 1日 はたらいた あと（おなか・セーブ）。ウナギ屋・屋台・ほかの 仕事 ぜんぶ ここを 通る
+function dayAfter() {
   if (S.hungry >= STARVE_DAYS) return starve();
   if (S.hungry >= 3) news(`⚠ もう ${S.hungry}日 食べていない。${STARVE_DAYS}日で たおれる。`, 'bad');
   save(); refresh();
+}
+
+// ============ 🔨 たたく・連打・タイミングの 仕事（表は JG） ============
+// ⚠ こちらの 決め：たたく＝20秒（3こで 一文）・連打＝10秒（per 回で 一文）・タイミング＝6回（ぴったりで 一文）。どれも 最高 六文
+// ponytail: 数字は 仮, ログ（jg_end の taps＝[ms, x, y, 当たり]）を 見て 直す
+const JGT = { whack: 20000, mash: 10000 }, HOLES = 6, JT = { tries: 6, period: 1800, step: 150, min: 900, zone: 11 };
+let J = null;
+function jobGo(k) {
+  const g = JG[k]; if (!S || !g || !hasJob(k) || W || J || N) return;
+  if (g.t === 'trace') { $('sheet').classList.remove('on'); return workGo(k); }
+  if (g.t === 'walk') return jtStart(k);
+  $('sheet').classList.remove('on');
+  const w = Math.min(innerWidth - 24, 420), h = 260; cv.width = w; cv.height = h;
+  $('wT').textContent = `${g.e} ${k}：${g.what}`; $('wHint').textContent = g.h; $('wMsg').textContent = g.t === 'timing' ? `1かい目（${JT.tries}かい中）` : '';
+  J = { k, g, t0: performance.now(), hits: 0, miss: 0, n: 0, taps: [], holes: [], next: 0, i: 0, last: -1, wait: 0, zc: 50 };
+  logEvent('jg_start', { k, t: g.t, day: S.day, mon: S.mon, hungry: S.hungry });
+  show('work'); J.raf = requestAnimationFrame(jgLoop);
+}
+const holeXY = i => ({ x: cv.width * (.2 + .3 * (i % 3)), y: cv.height * (i < 3 ? .32 : .72) });
+const jtPer = () => Math.max(JT.min, JT.period - JT.step * J.i);
+const jtPos = now => { const p = ((now - J.t0) % jtPer()) / jtPer(); return (p < .5 ? p * 2 : 2 - p * 2) * 100; };
+function jgLoop(now) {
+  if (!J) return; const g = J.g, w = cv.width, h = cv.height, e = now - J.t0;
+  cx.clearRect(0, 0, w, h); cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  if (g.t === 'timing') {
+    $('barIn').style.width = (100 - J.i / JT.tries * 100) + '%';
+    const L = w * .08, R = w * .92, X = v => L + (R - L) * v / 100, y = h * .55;
+    cx.fillStyle = '#5a4430'; cx.fillRect(L, y - 18, R - L, 36);
+    cx.fillStyle = '#c0392b'; cx.fillRect(X(J.zc - JT.zone), y - 18, X(J.zc + JT.zone) - X(J.zc - JT.zone), 36);
+    cx.font = '44px sans-serif'; cx.fillText(g.mv, X(J.wait && now < J.wait ? J.stop : jtPos(now)), y - 2);
+    if (J.wait && now >= J.wait) { J.wait = 0; J.zc = 20 + Math.random() * 60; }
+  } else {
+    const lim = JGT[g.t]; $('barIn').style.width = Math.max(0, 100 - e / lim * 100) + '%';
+    if (e >= lim) return jgEnd();
+    if (g.t === 'whack') {
+      if (now >= J.next) { const free = [...Array(HOLES).keys()].filter(i => !J.holes[i]);
+        if (free.length) J.holes[free[Math.floor(Math.random() * free.length)]] = { bad: !!g.bad && Math.random() < .3, t: now, life: Math.max(700, 1300 - e / 30) };
+        J.next = now + Math.max(380, 750 - e / 40); }
+      if (g.bg) { cx.font = '120px sans-serif'; cx.globalAlpha = .35; cx.fillText(g.bg, w / 2, h / 2); cx.globalAlpha = 1; }
+      for (let i = 0; i < HOLES; i++) { const c = holeXY(i), o = J.holes[i];
+        cx.fillStyle = '#1b130c'; cx.beginPath(); cx.ellipse(c.x, c.y + 22, 40, 12, 0, 0, 7); cx.fill();
+        if (o && now - o.t > o.life) J.holes[i] = null;
+        else if (o) { cx.font = '50px sans-serif'; cx.fillText(o.bad ? g.bad : g.tgt, c.x, c.y); } }
+      $('wMsg').textContent = `${g.tgt} ${J.hits}こ` + (g.bad ? `　${g.bad}を たたいた ${J.miss}` : '');
+    } else {   // 連打：相手（右）を おし出す／かごを はこぶ
+      const v = Math.min(1, J.n / (g.per * 6)), x = w * (.15 + .7 * v);
+      cx.fillStyle = '#5a4430'; cx.fillRect(w * .08, h * .62, w * .84, 10);
+      if (g.alt) { cx.fillStyle = J.last === 0 ? '#c0392b' : '#3b2a1c'; cx.fillRect(4, 4, w / 2 - 8, h * .25); cx.fillStyle = J.last === 1 ? '#c0392b' : '#3b2a1c'; cx.fillRect(w / 2 + 4, 4, w / 2 - 8, h * .25);
+        cx.font = 'bold 24px sans-serif'; cx.fillStyle = '#fff'; cx.fillText('えっさ（左）', w / 4, h * .13); cx.fillText('ほいさ（右）', w * .75, h * .13); }
+      cx.font = '56px sans-serif'; cx.fillText(g.e, x, h * .5);
+      $('wMsg').textContent = `${J.n}かい`;
+    }
+  }
+  J.raf = requestAnimationFrame(jgLoop);
+}
+function jgTap(e) {
+  if (!J) return;
+  const rc = cv.getBoundingClientRect(), px = (e.clientX - rc.left) * cv.width / rc.width, py = (e.clientY - rc.top) * cv.height / rc.height, now = performance.now(), g = J.g;
+  let r = 0;
+  if (g.t === 'whack') { let best = -1, bd = 52; for (let i = 0; i < HOLES; i++) { const c = holeXY(i), d = Math.hypot(c.x - px, c.y - py); if (J.holes[i] && d < bd) { bd = d; best = i; } }
+    const o = best >= 0 && J.holes[best]; if (o) { J.holes[best] = null; if (o.bad) { J.miss++; r = -1; } else { J.hits++; r = 1; } } }
+  else if (g.t === 'mash') { const side = px < cv.width / 2 ? 0 : 1; if (!g.alt || side !== J.last) { J.n++; r = 1; } J.last = side; }
+  else { if (J.wait || J.i >= JT.tries) return; const p = jtPos(now); r = Math.abs(p - J.zc) <= JT.zone ? 1 : 0; if (r) J.hits++; J.i++; J.stop = p; J.wait = now + 700;
+    $('wMsg').textContent = (r ? '◎ ぴったり！ +1文' : '× ずれた…') + (J.i < JT.tries ? `　つぎは ${J.i + 1}かい目` : '');
+    if (J.i >= JT.tries) setTimeout(jgEnd, 900); }
+  if (J.taps.length < 150) J.taps.push([Math.round(now - J.t0), Math.round(px), Math.round(py), r]);
+}
+cv.addEventListener('pointerdown', jgTap);
+function jgEnd() {
+  if (!J) return; cancelAnimationFrame(J.raf); const j = J, g = j.g; J = null;
+  const e = g.t === 'whack' ? Math.max(0, Math.min(6, Math.floor((j.hits - 2 * j.miss) / 3))) : g.t === 'mash' ? Math.min(6, Math.floor(j.n / g.per)) : Math.min(6, j.hits), plus = PAY_PLUS + (g.bonus || 0);
+  S.mon += e + plus; S.day++; S.hungry++;
+  logEvent('jg_end', { k: j.k, t: g.t, hits: j.hits, miss: j.miss, n: j.n, earned: e, plus, mon: S.mon, day: S.day, hungry: S.hungry, taps: j.taps });
+  show('town');
+  news(`${g.e} ${j.k}の 仕事を した。うまく できた ぶん ${e}文 ＋ 給料 ${plus}文 ＝ ${e + plus}文 もらった。つぎの 日に なった（${S.day}日目）。`, e ? 'good' : 'bad');
+  dayAfter();
+}
+
+// ============ 🗝 泥棒・🏮 火消し：町の 中の 場所へ 走る（黄色い 印と 矢じるしは 頼みごとと 同じ） ============
+// 監督 11/4「指定された場所に行き倉を開けて一つ盗んで売ればいい」「火事の時に提灯をもってそこに走る」「仕事は、親分から連絡があれば」
+// ⚠ こちらの 決め：場所は 今 いる 所から 40〜120m の 戸口・盗む 物と 値段・早く 着くほど 多く もらえる（泥棒 80秒・火消し 40秒までは 六文、10秒 おそいごとに 一文 へる）
+const LOOT = ['反物', '茶わん', '掛け軸', '銀の かんざし', '米俵'];
+function jtStart(k) {
+  if (S.jt) return sheet(`<h2>${JG[S.jt.k].e} ${esc(S.jt.k)}の とちゅう</h2><p class="hint">黄色い 印の 所へ 行こう（${esc(S.jt.place)}）</p><div class="row"><button onclick="jtDrop()">🙅 この 仕事を やめる（お金は もらえない）</button></div>${okBtn2}`);
+  if (S.quest) return sheet(`<h2>🙏 頼みごとの とちゅう</h2><p class="hint">${esc(S.quest.name)}の 頼みごとが すんでから 行こう</p>${okBtn2}`);
+  const p = window.jobPlace && window.jobPlace(); if (!p) return sheet(`<h2>${JG[k].e} ${esc(k)}</h2><p class="hint">いまは 仕事が ない。町を 歩いてから また 来よう</p>${okBtn2}`);
+  S.jt = { k, step: 0, x: p.x, z: p.z, place: p.place, t0: Date.now() }; save(); logEvent('jt_start', { k, place: p.place, x: p.x, z: p.z });
+  const t = k === '泥棒' ? `親分から 知らせが 来た。「${p.place}の 倉を ねらえ。中の 物を 一つ 盗んで 売って こい」` : `カン カン カン！ 火事だ！ ${p.place}の あたりだ。提灯を 持って 走れ！`;
+  news(k === '泥棒' ? `🗝 ${p.place}の 倉へ` : `🔥 火事だ！ ${p.place}へ 走れ`, 'k');
+  sheet(`<h2>${JG[k].e} ${esc(k)}</h2><p class="hint say">${esc(t)}</p><p class="hint">黄色い 印と 矢じるしが 場所を 教えて くれる</p>${okBtn2}`);
+}
+function jtDrop() { const t = S.jt; if (!t) return closeSheet(); logEvent('jt_drop', { k: t.k, step: t.step, secs: Math.round((Date.now() - t.t0) / 1000) }); S.jt = null; save(); news(`🙅 ${t.k}の 仕事を やめた。`, ''); closeSheet(); }
+// 3D の がわから：場所で「入る」を 押した
+function jtStep() {
+  const t = S.jt; if (!t) return; const secs = Math.round((Date.now() - t.t0) / 1000);
+  if (t.k === '泥棒' && !t.step) {
+    const p = window.jobPlace && window.jobPlace(); t.item = LOOT[Math.floor(Math.random() * LOOT.length)]; t.step = 1;
+    if (p) { t.x = p.x; t.z = p.z; t.place = p.place; } save(); logEvent('jt_step', { k: t.k, secs, item: t.item, place: t.place });
+    news(`🗝 倉から ${t.item}を 一つ 盗んだ。${t.place}の 質屋で 売ろう。`, 'good');
+    return sheet(`<h2>🗝 倉を あけた</h2><p class="hint say">ぎいっ……。${esc(t.item)}を 一つ ふところに 入れた。</p><p class="hint">${esc(t.place)}の 質屋（黄色い 印）で 売ろう</p>${okBtn2}`); }
+  const e = Math.max(0, Math.min(6, 6 - Math.ceil(Math.max(0, secs - JG[t.k].secs) / 10)));
+  S.jt = null; S.mon += e + PAY_PLUS; S.day++; S.hungry++;
+  logEvent('jt_end', { k: t.k, secs, earned: e, plus: PAY_PLUS, mon: S.mon, day: S.day, hungry: S.hungry });
+  const say = t.k === '泥棒' ? `質屋「${t.item}かい。……出どころは 聞かないよ」` : '火消しの 頭「よく 来た！ 提灯の 明かりで みんなが 集まれた。火は 消えたぞ」';
+  news(`${JG[t.k].e} ${t.k}の 仕事を した（${secs}秒）。早さの ぶん ${e}文 ＋ 給料 ${PAY_PLUS}文 ＝ ${e + PAY_PLUS}文 もらった。つぎの 日に なった（${S.day}日目）。`, e ? 'good' : 'bad');
+  sheet(`<h2>${JG[t.k].e} ${esc(t.k)}</h2><p class="hint say">${esc(say)}</p><p class="hint">${secs}秒で 着いた。${e + PAY_PLUS}文 もらった</p>${okBtn2}`);
+  dayAfter();
 }
 function starve() { over('😵 たおれた', `${STARVE_DAYS}日 ごはんを 食べなかった。<br>${S.day}日目で 最初からに なった。`, 'starve'); }
 function over(title, body, type) {
@@ -702,11 +873,11 @@ const SB = { secs: 100, pay: 1 };
 const SB_SELL = { south: '町の 南', sakana: '魚屋の 前', unagi: '川ぞい' };
 let N = null;
 window.edoNight = () => N;
-function sobaStart() {
-  if (!S || !S.soba || N) return;
-  N = { t0: performance.now(), earned: 0, sold: {}, scold: false, calls: 0, seen: 0 };
-  logEvent('soba_start', { day: S.day, mon: S.mon, hungry: S.hungry, beat: S.udonBeat || 0 });
-  news('🌙 夜に なった。屋台を かついで 町を 歩こう。📣 売り声で お客を 呼ぶ。しまう ときは じぶんの 家へ。', 'k');
+function sobaStart(k = '蕎麦屋') {
+  if (!S || !YATAI[k] || !hasJob(k) || N || J || W) return;
+  N = { k, y: YATAI[k], t0: performance.now(), earned: 0, sold: {}, scold: false, calls: 0, seen: 0 };
+  logEvent('soba_start', { k, day: S.day, mon: S.mon, hungry: S.hungry, beat: S.udonBeat || 0 });
+  news(`🌙 夜に なった。${k}の 屋台を かついで 町を 歩こう。📣 売り声で お客を 呼ぶ。しまう ときは じぶんの 家へ。`, 'k');
   N.timer = setInterval(sobaTick, 500); refresh();
 }
 function sobaTick() {
@@ -721,20 +892,18 @@ function sobaCall(zone) {
   N.calls++; let r = 'none';
   if (zone === 'quiet') { r = 'scold'; N.scold = true;
     sheet(`<h2>🤫 しーっ</h2><p class="hint say">戸が あいて、女の人が 出てきた。<br>「子どもが 寝たばかり なんだから、静かに しておくれ」</p>${okBtn}`); }
-  else if (SB_SELL[zone] && !N.sold[zone]) { r = 'sold'; N.sold[zone] = 1; N.earned += SB.pay; news(`🍜 ${SB_SELL[zone]}で そばが 1ぱい 売れた（+${SB.pay}文）。`, 'good'); }
-  else news(SB_SELL[zone] ? '📣 そばーい！ …ここでは もう 売れた。ほかの 所へ 行こう。' : '📣 そばーい！ …だれも 来ない。', '');
-  logEvent('soba_call', { zone, r, earned: N.earned, s: Math.round((performance.now() - N.t0) / 1000) });
+  else if (SB_SELL[zone] && !N.sold[zone]) { r = 'sold'; N.sold[zone] = 1; N.earned += SB.pay; news(`🍜 ${SB_SELL[zone]}で ${N.y.f}が 1つ 売れた（+${SB.pay}文）。`, 'good'); }
+  else news(SB_SELL[zone] ? `📣 ${N.y.call}！ …ここでは もう 売れた。ほかの 所へ 行こう。` : `📣 ${N.y.call}！ …だれも 来ない。`, '');
+  logEvent('soba_call', { k: N.k, zone, r, earned: N.earned, s: Math.round((performance.now() - N.t0) / 1000) });
   sobaTick();
 }
 function sobaEnd(why) {
   if (!N) return;
   clearInterval(N.timer); const e = N.earned, secs = Math.round((performance.now() - N.t0) / 1000), n = N; N = null;
   S.mon += e + PAY_PLUS; S.day++; S.hungry++;
-  logEvent('soba_end', { why, earned: e, plus: PAY_PLUS, secs, calls: n.calls, scold: n.scold, seen: n.seen, mon: S.mon, day: S.day, hungry: S.hungry });
-  news(`🌙 ${why === 'time' ? '夜が 明けた。' : '屋台を しまった。'}そばを ${e}はい 売った。売れた ぶん ${e}文 ＋ 給料 ${PAY_PLUS}文 ＝ ${e + PAY_PLUS}文 もらった。朝に なった（${S.day}日目）。`, e ? 'good' : 'bad');
-  if (S.hungry >= STARVE_DAYS) return starve();
-  if (S.hungry >= 3) news(`⚠ もう ${S.hungry}日 食べていない。${STARVE_DAYS}日で たおれる。`, 'bad');
-  save(); refresh();
+  logEvent('soba_end', { k: n.k, why, earned: e, plus: PAY_PLUS, secs, calls: n.calls, scold: n.scold, seen: n.seen, mon: S.mon, day: S.day, hungry: S.hungry });
+  news(`🌙 ${why === 'time' ? '夜が 明けた。' : '屋台を しまった。'}${n.y.f}を ${e}つ 売った。売れた ぶん ${e}文 ＋ 給料 ${PAY_PLUS}文 ＝ ${e + PAY_PLUS}文 もらった。朝に なった（${S.day}日目）。`, e ? 'good' : 'bad');
+  dayAfter();
 }
 
 // ============ 🎭 落語「うどん屋」（監督 11/22「落語は、愛宕山、死神、うどん屋、ちりとてちん」）＝夜の 町に いる うどん屋（NPC）の 事件 ============
@@ -977,7 +1146,7 @@ function takeTap(k) {
 // 👥 町の 人と 話す（台詞は 3D の がわで その人の いまの ようすから 作る）
 // 🤝 11/25 監督 11/24「話しかけるとボタンに自分も話すをつくって」「話すと友達になれる」／パパ 11/23「街の人と話してイベントをこなすと だんだん やれる 仕事が 増える」（監督「これいいね」）
 // 🙏 パパ 11/25「3回 話すのは 顔見知り。友達に なるには サブクエスト 次第」→ 顔見知りに なると 頼みごとを 聞ける。やりとげると 友だち（1と 2：届けもの・探しもの から）
-// ⚠ こちらの 決め：話の たね 3つ・3回で 顔見知り・頼みごとは 1度に 1つ・友だちに なった 仕事の 人は その 仕事を 回覧板に のせて くれる（遊べるのは これから の 仕事も ある）
+// ⚠ こちらの 決め：話の たね 3つ・3回で 顔見知り・頼みごとは 1度に 1つ・友だちに なった 仕事の 人は その 仕事を 回覧板に のせて くれる（12/1 から は 話しかけた 瞬間に のる＝jobMeet。ここは 前に 開いて いない 時だけ）
 // ponytail: 頼みごとは 届けもの・探しもの の 2つだけ, 買いもの（つくる 順番の 5「お店」）・落語の 噺を 足す とき
 const KNOW_N = 3;
 const TOPICS = [
@@ -992,10 +1161,10 @@ function mobSheet(o) {
   talkO = o; S.fr = S.fr || {}; S.friends = S.friends || []; S.jobsOpen = S.jobsOpen || {};
   const q = S.quest, mine = q && q.from === o.id;
   const fem = o.sex === '女', line = mine ? (q.kind === 'find' && q.step ? (fem ? `${q.item}、見つけて くれたの？ 家に 持って きて ちょうだい` : `${q.item}、見つけて くれたか。家に 持って きて くれ`) : (fem ? 'さっきの 頼みごと、よろしくね' : 'さっきの 頼みごと、よろしく たのむよ')) : o.line;
-  const btns = [`<button onclick="mobTalkMenu()">🗣 じぶんも 話す</button>`];
+  const btns = [`<button onclick="mobTalkMenu()">🗣 じぶんも 話す</button>`], opened = jobMeet(o, btns);
   if (mine) btns.push(`<button onclick="questDrop()">🙅 頼みごとを やめる</button>`);
   else if (isKnown(o.id) && !isFriend(o.id)) btns.push(q ? `<button disabled>🙏 いまは ${esc(q.name)}の 頼みごとの とちゅう</button>` : `<button onclick="questAsk()">🙏 頼みごとを 聞く</button>`);
-  sheet(`<h2>💬 ${esc(mobTitle(o))}</h2><p class="hint say">「${esc(line)}」</p><div class="row">${btns.join('')}</div>${okBtn}`);
+  sheet(`<h2>💬 ${esc(mobTitle(o))}</h2><p class="hint say">「${esc(line)}」</p>${opened}<div class="row">${btns.join('')}</div>${okBtn}`);
 }
 function mobTalkMenu() { const o = talkO; if (!o) return closeSheet();
   sheet(`<h2>🗣 ${esc(mobTitle(o))}と 話す</h2><p class="hint">何の 話を する？</p><div class="row">` + TOPICS.map((t, i) => `<button onclick="mobSay(${i})">${t[0]}</button>`).join('') + `<button onclick="mobFreeMenu()">✏ 自分で 書いて 話す</button></div>${okBtn}`); }
@@ -1048,11 +1217,12 @@ const CALLS = [
 let callK = 0;
 function mobCallSheet(o, k) { talkO = o; S.fr = S.fr || {}; S.friends = S.friends || []; S.jobsOpen = S.jobsOpen || {}; callK = k % CALLS.length;
   const c = CALLS[callK], say = (S.fr[o.id] ? `おや、${S.name}！ ` : '') + c.say;
-  logEvent('mob_call_read', { id: o.id, k: callK });
-  sheet(`<h2>💬 ${esc(mobTitle(o))}が 話しかけて きた</h2><p class="hint say">「${esc(say)}」</p><p class="hint">返事を えらんでね</p><div class="row">${c.re.map((r, i) => `<button onclick="mobReply(${i})">${r[0]}</button>`).join('')}<button onclick="mobTalkMenu()">🗣 ほかの 話を する</button></div>${okBtn}`); }
+  logEvent('mob_call_read', { id: o.id, k: callK }); const jb = [], opened = jobMeet(o, jb);
+  sheet(`<h2>💬 ${esc(mobTitle(o))}が 話しかけて きた</h2><p class="hint say">「${esc(say)}」</p>${opened}<p class="hint">返事を えらんでね</p><div class="row">${c.re.map((r, i) => `<button onclick="mobReply(${i})">${r[0]}</button>`).join('')}<button onclick="mobTalkMenu()">🗣 ほかの 話を する</button>${jb.join('')}</div>${okBtn}`); }
 function mobReply(i) { const o = talkO, r = CALLS[callK].re[i]; if (!o || !r) return closeSheet(); talkDone(o, r[1], 'mob_reply', { k: callK, re: i }); }
 function questAsk() {
-  const o = talkO; if (!o || S.quest || !window.mobQuest) return closeSheet();
+  const o = talkO; if (S && S.jt) return sheet(`<h2>${JG[S.jt.k].e} ${esc(S.jt.k)}の とちゅう</h2><p class="hint">仕事が すんでから 頼みごとを 聞こう</p>${okBtn}`);
+  if (!o || S.quest || !window.mobQuest) return closeSheet();
   const q = window.mobQuest(o); if (!q) return sheet(`<h2>🙏 ${esc(o.name)}</h2><p class="hint say">「いまは だいじょうぶ。また こんど たのむよ」</p>${okBtn}`);
   S.quest = q; save(); logEvent('quest_give', { from: o.id, kind: q.kind, place: q.place });
   const ask = q.kind === 'deliver' ? (o.sex === '女' ? `この 包みを、${q.place}に 住む 親せきの ${q.who}に 届けて くれない？` : `この 包みを、${q.place}に 住む 親せきの ${q.who}に 届けて くれないか`) : o.sex === '女' ? `${q.place}の あたりで ${q.item}を 落として しまったの。見つけたら 家まで 持って きて ちょうだい` : `${q.place}の あたりで ${q.item}を 落として しまった。見つけたら 家まで 持って きて くれ`;
@@ -1062,6 +1232,7 @@ function questAsk() {
 function questDrop() { const q = S.quest; if (!q) return closeSheet(); logEvent('quest_drop', { from: q.from, kind: q.kind, step: q.step }); S.quest = null; save(); news(`🙅 ${q.name}の 頼みごとを やめた。`, ''); closeSheet(); }
 // 3D の がわから：頼みごとの 場所で「入る」を 押した
 function questStep() {
+  if (S.jt) return jtStep();
   const q = S.quest; if (!q) return;
   if (q.kind === 'find' && !q.step) { q.step = 1; save(); logEvent('quest_step', { from: q.from, kind: q.kind, step: 1 }); news(`🔍 ${q.item}を 見つけた！ ${q.name}の 家（${q.home}）へ 返しに 行こう。`, 'good');
     return sheet(`<h2>🔍 ${esc(q.item)}を 見つけた</h2><p class="hint">${esc(q.name)}の 家（${esc(q.home)}の あたり）へ 持って いこう</p>${okBtn}`); }
@@ -1095,7 +1266,7 @@ function roomSheet() {
 function roomJoin() { const w = $('roomW').value; if (NETW.join(w)) { try { localStorage.setItem('edoRoom', w.trim()); } catch (e) {} } $('roomOut').disabled = !NETW.on; netBadge(); }
 function roomLeave() { NETW.leave(); roomSheet(); netBadge(); }
 
-if (DEV) window.__e = { get N() { return N; }, get C() { return C; }, get SP() { return SP; }, get MX() { return MX; }, get TK() { return TK; }, CH, TAKE, SG,candlePos, sobaStart, sobaEnd, SB, UDON, get S() { return S; }, set S(v) { S = v; }, get W() { return W; }, UN, HOUSES, FOODS, JOBS, STARVE_DAYS, SAVE_KEY, refresh, workEnd, bowlEnd, save };
+if (DEV) window.__e = { get N() { return N; }, get C() { return C; }, get SP() { return SP; }, get MX() { return MX; }, get TK() { return TK; }, CH, TAKE, SG,candlePos, sobaStart, sobaEnd, SB, UDON, get S() { return S; }, set S(v) { S = v; }, get W() { return W; }, UN, HOUSES, FOODS, JOBS, STARVE_DAYS, SAVE_KEY, refresh, workEnd, bowlEnd, save, get J() { return J; }, jgEnd, jtPos, myJobs };
 </script>
 
 <!-- 🚶 3D の 町（three.js は 三国志合戦と 同じ 版）。ここが 読めない・動かないときは 上の ボタン画面の まま 遊べる -->
@@ -1501,6 +1672,9 @@ if (G && (MOB_N || ROAD_N)) {
   window.__roadOn = () => roadOn;
   // 🙏 頼みごと（パパ 11/25）：届け先・落とし物の 場所＝いまの 場所から 50〜170m の 戸口。家に 返す ときは 頼んだ 人の 家の 戸口
   const WHO = ['おじさん', 'おばさん', 'じいさま', 'ばあさま', 'いとこ'], ITEM = ['財布', 'かんざし', '手ぬぐい', 'たばこ入れ', '鍵'];
+  // 🗝🏮 泥棒・火消しの 行き先（今 いる 所＝部屋の 中では 入る 前の 場所 から 40〜120m の 戸口）
+  window.jobPlace = () => { const o = window.__outPos ? window.__outPos() : P; const cand = doors.filter(d => { const dd = Math.hypot(cx(d.v) - o.x, cz(d.v) - o.z); return dd > 40 && dd < 120; }); if (!cand.length) return null;
+    const d = cand[Math.floor(Math.random() * cand.length)], x = cx(d.v), z = cz(d.v); return { x: +x.toFixed(1), z: +z.toFixed(1), place: placeAt(x, z) }; };
   window.mobQuest = o => { const m = mobs.find(q => q.id === o.id); if (!m) return null; const s = window.edoS();
     const cand = doors.filter(d => { const dd = Math.hypot(cx(d.v) - P.x, cz(d.v) - P.z); return dd > 50 && dd < 170; }); if (!cand.length) return null;
     const R = rngOf(o.id * 31 + (s.friends || []).length + (s.day || 0)), d = cand[Math.floor(R() * cand.length)], x = cx(d.v), z = cz(d.v);
@@ -1609,8 +1783,8 @@ const mobCaller = now => { if (callM && now > callM.calling) callM = null; if (c
   callT = now + 40000 + Math.random() * 30000; callM = best; best.calling = best.talkT = now + 9000; best.callK = Math.floor(Math.random() * 5);
   window.news(`💬 ${mobWho(best)}が 話しかけて きた`, 'k'); logEvent('mob_call', { id: best.id, role: best.role, k: best.callK, d: +bd.toFixed(1) }); };
 // 💬 監督 11/24「話すとき仕事の他に性別も」「職業不明な人は、話すとき町人」→ ボタンと 札に「仕事（男／女）」
-const questAt = () => { const q = S() && S().quest; return q ? (q.kind === 'find' && q.step ? { x: q.hx, z: q.hz } : { x: q.x, z: q.z }) : null; };
-const QUEST_SPOT = { k: 'quest', txt: () => { const q = S().quest; return q.kind === 'deliver' ? `📦 ${q.who}に 届ける` : q.step ? `🏠 ${q.name}に 返す` : `🔍 ${q.item}を 拾う`; }, go: () => window.questStep() };
+const questAt = () => { const t = S() && S().jt; if (t) return { x: t.x, z: t.z }; const q = S() && S().quest; return q ? (q.kind === 'find' && q.step ? { x: q.hx, z: q.hz } : { x: q.x, z: q.z }) : null; };
+const QUEST_SPOT = { k: 'quest', txt: () => { const t = S().jt; if (t) return t.k === '泥棒' ? (t.step ? `💰 ${t.item}を 質屋で 売る` : '🗝 倉を あける') : '🏮 火消しに くわわる'; const q = S().quest; return q.kind === 'deliver' ? `📦 ${q.who}に 届ける` : q.step ? `🏠 ${q.name}に 返す` : `🔍 ${q.item}を 拾う`; }, go: () => window.questStep() };
 const questNear = () => { const t = questAt(); return t && Math.hypot(P.x - t.x, P.z - t.z) < 3.5 ? QUEST_SPOT : null; };
 const mobWho = m => { const s = window.edoS(), f = s && s.friends && s.friends.some(q => q.id === m.id); return (s && s.fr && s.fr[m.id] ? `${m.name}（${m.role}・${m.sex || '男'}）` : `${m.role}（${m.sex || '男'}）`) + (f ? ' 🤝' : ''); };
 const TOWN_SAY = [g => `${g.name}の ほうへ 用事に 行く ところ`, g => `${g.name}まで 買い物に 行く ところ`, g => `${g.name}に 知り合いが いてね。顔を 見に 行く ところ`];
@@ -1940,7 +2114,8 @@ function mapDraw() {
     g.save(); g.translate(X, Y); g.rotate(a); g.beginPath(); g.moveTo(13, 0); g.lineTo(-8, 8); g.lineTo(-4, 0); g.lineTo(-8, -8); g.closePath();
     g.fillStyle = '#c0392b'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#fff'; g.stroke(); g.restore(); text(X, Y + 20, 'じぶん', { must: true, col: '#c0392b' }); }
   const s = S(), nx = window.edoNext(), q = questAt();
-  if (q) pin(q.x, q.z, s.quest.kind === 'deliver' ? `📦 ${s.quest.who}（届け先）` : s.quest.step ? `🏠 ${s.quest.name}の 家（返す）` : `🔍 ${s.quest.item}（さがす）`, '#f1c40f', { r: 8 });
+  if (q && s.jt) pin(q.x, q.z, s.jt.k === '泥棒' ? (s.jt.step ? `💰 質屋（${s.jt.item}を 売る）` : '🗝 倉') : '🔥 火事', '#f1c40f', { r: 8 });
+  else if (q) pin(q.x, q.z, s.quest.kind === 'deliver' ? `📦 ${s.quest.who}（届け先）` : s.quest.step ? `🏠 ${s.quest.name}の 家（返す）` : `🔍 ${s.quest.item}（さがす）`, '#f1c40f', { r: 8 });
   for (const f of s.friends || []) { const h = window.__mobHomeOf && window.__mobHomeOf(f.id); if (h) pin(h.x, h.z, `🤝 ${f.name}の 家`, '#27ae60'); }
   for (const sp of SPOTS) if (!sp.when || sp.when()) { const nm = SPOT_NAME[sp.k]; if (!nm) continue; const t = nm(); if (nx && nx.k === sp.k) { g.beginPath(); g.arc(sx(sp.x), sy(sp.z), 12, 0, 7); g.lineWidth = 3; g.strokeStyle = '#f1c40f'; g.stroke(); }
     pin(sp.x, sp.z, t, sp.k === 'home' ? '#c0392b' : sp.k === 'unagi' && s.job ? '#8e44ad' : '#d35400'); }
