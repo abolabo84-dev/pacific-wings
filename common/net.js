@@ -23,8 +23,14 @@
   function create(opt) {
     const log = opt.log || (() => {}), MAX = opt.max || 10;
     const net = { me: 'g' + Math.random().toString(36).slice(2, 10), word: '', on: false, err: '', status: '', conns: {}, acts: {}, joinFns: [], leaveFns: [], stop: true, gen: 0 };
-    const call = body => fetch(opt.url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ key: opt.key, sig: 1 }, body)) })
-      .then(r => { if (!r.ok) throw new Error('GAS HTTP ' + r.status); return r.json(); });
+    // 🔧 12/2（見直し）：返事が 来ない 問い合わせを ずっと 待って、見回り（loop）が 二度と 動かなく なって いた（3画面とも 140〜180秒 止まった）。
+    //   CALL_MS で 打ち切る → catch の 道で 4秒後に やり直し。⚠ 12秒は こちらの 決め（GAS の 往復は 12/2 に 1.3〜5秒）
+    const CALL_MS = 12000;
+    const call = body => { const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac && setTimeout(() => ac.abort(), CALL_MS);
+      return fetch(opt.url, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ key: opt.key, sig: 1 }, body)), signal: ac ? ac.signal : undefined })
+        .then(r => { if (!r.ok) throw new Error('GAS HTTP ' + r.status); return r.json(); })
+        .catch(e => { throw (e && e.name === 'AbortError') ? new Error('GAS の 返事が ' + CALL_MS / 1000 + '秒 来ない') : e; })
+        .finally(() => { if (tm) clearTimeout(tm); }); };
     const room = () => opt.game + '-r' + net.word;
     const setStatus = s => { net.status = s; if (net.onStatus) net.onStatus(s); };
     // 監督ルール（9/6）「ネットで同時プレイは最大10人」。みんなが 同じ ならべ方（ID の 順）で 切る＝どの 画面でも 同じ 10人（v6 netSeatOk と 同じ）

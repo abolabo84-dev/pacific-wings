@@ -146,12 +146,13 @@
   <div id="duelNote">ケータイ・タブレットは ボタンを つつきまくる／パソコンは <b>R</b> を連打</div>
 </div>
 
+<script src="../common/store.js"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'kuni-1103a';   // ⚠ 版の印。古い版で測ったデータを 新しい版と読み違えないために出す
+const BUILD = 'kuni-1202a';   // ⚠ 版の印。古い版で測ったデータを 新しい版と読み違えないために出す
 
 // ============ ゲームログ（v6・三国志と同じ・常時ON。テストプレイは全部データ） ============
 const LOG_TAG = URLQ.get('tag') || 'kuni';
@@ -354,7 +355,7 @@ function startGame(w, h, land) {
   if (S.kind === 'poli') news(`🏛 政治型：💰${POLI_WIN.money} か ❤民衆の心 ${POLI_WIN.heart} に なったら 勝ち。`, 'k');
   startTimer();
 }
-function startTimer() { clearInterval(S.timer); S.timer = setInterval(() => { if (!S.paused && !S.over && !sheetOpen() && !duelOn) tick(); }, MONTH_MS); }
+function startTimer() { clearInterval(S.timer); S.timer = setInterval(() => { if (!S.paused && !S.over && !sheetOpen() && !duelOn && !document.hidden) tick(); }, MONTH_MS); }   // 12/2：画面が 裏の 間は 月を すすめない（暗殺の 連打が 見て いない 間に 始まって 負けて いた）
 
 // ============ 💾 セーブ（監督10/29「セーブ出来る様にして」・11/1「3A」） ============
 // ⚠ こちらの 決め：セーブは 1つだけ（前の セーブに 上書き）・自分で 押したときだけ（自動では しない＝いい所で 止めて やりなおせる）
@@ -367,8 +368,9 @@ function saveGame() {
   if (S.over) { warn('おわった ゲームは セーブ しない'); return; }
   const d = { v: 1, build: BUILD, at: new Date().toISOString(), name: me().name, month: S.month,
     S: { ...S, timer: null, mode: null, warOpen: false }, news: [...$('news').children].slice(0, 30).map(x => [x.textContent, x.className]) };
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(d)); }
-  catch (e) { warn('💾 セーブ できなかった（ブラウザが しまわせて くれない）'); logEvent('save', { ok: false, err: String(e) }); return; }
+  // 12/2：いっぱい なら ログの 写しを 消して もう一度（YuStore）。それでも だめなら 言う
+  { const r = window.YuStore ? YuStore.set(SAVE_KEY, JSON.stringify(d)) : (() => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(d)); return true; } catch (e) { return e; } })();
+    if (r !== true) { warn('💾 セーブ できなかった（ブラウザが しまわせて くれない）'); logEvent('save', { ok: false, err: String(r) }); return; } }
   logEvent('save', { ok: true, month: S.month, money: me().money, tiles: tilesOf(0).length });
   news(`💾 セーブした（${saveLabel(d)}）。つぎに 開いたとき「📂 つづきから」で ここから あそべる。`, 'good');
 }
@@ -958,8 +960,10 @@ function duel(title, rate, bonus, role) {
       count--;
       if (count > 0) { $('duelTime').textContent = count; return; }
       clearInterval(cd); live = true; $('mash').disabled = false; t0 = performance.now();
-      const bot = setInterval(() => { if (Math.random() < rate / 10) { them++; $('dThem').textContent = them; } }, 100);
+      const bot = setInterval(() => { if (document.hidden) return; if (Math.random() < rate / 10) { them++; $('dThem').textContent = them; } }, 100);
+      let last = performance.now();
       const tm = setInterval(() => {
+        { const n = performance.now(); if (document.hidden) t0 += n - last; last = n; }   // 12/2：裏の 間は 連打の 時計も 止める
         const left = DUEL_SEC - (performance.now() - t0) / 1000;
         $('duelTime').textContent = left > 0 ? `のこり ${left.toFixed(1)}秒` : 'おわり！';
         if (left > 0) return;
