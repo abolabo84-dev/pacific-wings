@@ -13,7 +13,7 @@
          font-size: 13px; font-weight: bold; text-shadow: 1px 1px 2px #000; pointer-events: none; }
   #msg { position: absolute; left: 0; right: 0; top: 34%; text-align: center; color: #ffeb3b;
          font-size: clamp(15px, 4vw, 24px); font-weight: bold; text-shadow: 2px 2px 4px #000;
-         opacity: 0; transition: opacity .35s; pointer-events: none; }
+         opacity: 0; transition: opacity .35s; pointer-events: none; z-index: 45; }   /* 12/2：タイトルの 上でも お知らせが 見える（「消した」「読めなかった」） */
   #panel { flex: 1; overflow-y: auto; padding: 6px 10px 18px; background: #101820; }
   h2 { font-size: 16px; margin: .1em 0 .2em; color: #ffe082; }
   .sub { font-size: 12px; color: #90a4ae; }
@@ -95,9 +95,10 @@
 </div>
 
 <!-- ⏳ よみこみ画面（3本共通・パパ9/10）。module より先に走らせて 開いた瞬間から出す -->
+<script src="../common/store.js"></script>
 <script src="../common/loading.js" data-title="交易物語" data-sub="🗺 地図を ひろげ中…"></script>
 <script>
-const BUILD = 'koeki-1123a';   // ⚠ 版の印
+const BUILD = 'koeki-1202a';   // ⚠ 版の印
 document.getElementById('buildTag').textContent = BUILD;
 const Q = new URLSearchParams(location.search);
 
@@ -115,15 +116,18 @@ setInterval(saveLog, 10000);
 addEventListener('beforeunload', saveLog);
 window.gameLog = gameLog;
 const CLOUD_URL = 'https://script.google.com/macros/s/AKfycbyMDP1lVKD7YRe3A0Z37qr9W6fMOcIyPiy-c_d2kZs1ywQCeeBrwLz7sm6-5tKqYomX/exec';
-if (!localStorage.getItem('yuujinDevice')) localStorage.setItem('yuujinDevice', 'pc-' + Math.random().toString(36).slice(2, 7));
-if (!localStorage.getItem('yuujinWord')) {
+// 12/2：入れものが いっぱいでも 止まらない（ここで 止まると 読みこみ画面の まま）
+try { if (!localStorage.getItem('yuujinDevice')) localStorage.setItem('yuujinDevice', 'pc-' + Math.random().toString(36).slice(2, 7)); } catch (e) {}
+try { if (!localStorage.getItem('yuujinWord')) {
   const B = ['ねこ','いぬ','くじら','さめ','かめ','たか','わし','ぺんぎん','らっこ','きつね'];
   localStorage.setItem('yuujinWord', B[Math.floor(Math.random()*B.length)] + (100 + Math.floor(Math.random()*900)));
-}
+} } catch (e) {}
 document.getElementById('titleWord').textContent = localStorage.getItem('yuujinWord');
 let sentCount = 0, sending = false;
+// 12/2：?dev=1（検査）と tag=probe は クラウドに 送らない（本物の ログに 検査が まざる）
+const NOSEND = Q.get('dev') === '1' || /probe/.test(LOG_TAG);
 async function sendLog() {
-  if (sending || sentCount >= gameLog.length) return;
+  if (NOSEND || sending || sentCount >= gameLog.length) return;
   sending = true;
   const upto = gameLog.length;
   try {
@@ -138,7 +142,7 @@ async function sendLog() {
 }
 setInterval(sendLog, 60000);
 addEventListener('beforeunload', () => {
-  if (sentCount < gameLog.length)
+  if (!NOSEND && sentCount < gameLog.length)
     navigator.sendBeacon(CLOUD_URL, new Blob([JSON.stringify({ key: 'yuujin2026', runId: LOG_KEY,
       device: localStorage.getItem('yuujinDevice'), ver: location.pathname, tag: LOG_TAG, build: BUILD,
       events: gameLog.slice(sentCount) })], { type: 'text/plain' }));
@@ -688,15 +692,15 @@ const slotKey = i => 'koekiSave1_' + i;
 let curSlot = 0;                      // いま遊んでいる ほぞんの場所
 function saveGame() {
   if (!G.started) return;
-  try {
-    localStorage.setItem(slotKey(curSlot), JSON.stringify({
+  const r = YuStore.set(slotKey(curSlot), JSON.stringify({
       v: 1, build: BUILD, slot: curSlot,
       nation: G.nation.id, at: G.at, day: G.day, money: G.money,
       cargo: G.cargo, own: G.own,
       rails: ROADS.filter(r => r[2] === 'rail' && r[4]).map(r => [r[0], r[1], r[3], r[4]]),
       savedAt: new Date().toISOString(),
     }));
-  } catch (e) { console.warn('⚠ ほぞんできなかった（容量オーバーかも）', e); }
+  // 12/2：だまって 失敗しない（「会社を つくった！」と 出たのに 0日目の ままだった）
+  if (r !== true) { logEvent('save_fail', { err: String(r && r.name || r).slice(0, 40) }); showMessage('⚠ ほぞん できなかった（電話の 入れものが いっぱい）', 3); }
 }
 function readSave(i) {
   try { const d = JSON.parse(localStorage.getItem(slotKey(i)) || 'null'); return (d && d.v === 1) ? d : null; }
@@ -776,8 +780,14 @@ function paintSlots() {
     row.appendChild(wrap);
   }
 }
+// 12/2：はじめに えらぶ 枠は「さいしょの あいてる 枠」（1ばんが 使って いると、出発を 1回 おすだけで 1ばんが 消えて いた）
+{ const e = [...Array(SLOTS).keys()].find(i => !readSave(i)); curSlot = e ?? 0; }
 paintSlots();
+let goArmT = 0;
 $('go').onclick = () => {
+  // 使って いる 枠に 新しく はじめる ときは 2回 おす（🗑 と 同じ。まちがって 消すと 取りかえせない）
+  if (readSave(curSlot) && performance.now() > goArmT) { goArmT = performance.now() + 4000; showMessage('💾 ' + (curSlot + 1) + 'ばんの つづきが 消える。もう一度 おすと 新しく はじめる', 4); logEvent('go_arm', { slot: curSlot }); return; }
+  goArmT = 0;
   // ⚠ 新しく始めるときは 前のほぞんを消す。残すと つぎに開いたとき
   //   「つづきから」が 前の回のままになって、混ざる
   clearSave(curSlot);          // ⚠ えらんだ場所だけ消す（ほかの2つは のこす）
@@ -800,7 +810,7 @@ addEventListener('resize', () => { if (G.started) drawMap(); });
 // ?dev=1：外から数字を見る口（⚠ 目で「動いてる」と 数字が正しいは別）
 if (Q.get('dev') === '1') {
   window.drawMapOverlap = () => drawMap._overlap; window.dbg = () => ({ G, CITIES, dbgDraw: drawMap, GOODS, NATIONS, ROADS, roadOf, price, linked, travel, trade, act,
-    RAIL_PROJECTS, buildRail, clearBuiltRails, roadsBetween, roadFee, saveGame, loadGame, readSave, clearSave, paintSlots, SLOTS, slotKey, get curSlot() { return curSlot; }, set curSlot(v) { curSlot = v; },
+    RAIL_PROJECTS, buildRail, clearBuiltRails, roadsBetween, roadFee, saveGame, loadGame, readSave, clearSave, paintSlots, SLOTS, slotKey, set curSlot(v) { curSlot = v; }, get curSlot() { return curSlot; }, set curSlot(v) { curSlot = v; },
     specialty, companyNations, cargoCount, cityById,
     LAND_COST, FARM_COST, FACTORY_COST, MARKET_COST, MARKET_MUL, SIZE_NAME, CARGO_MAX, START_MONEY, BUILD, render,
     STATION_COST, STATION_INCOME, hasRail, stationIncome });
