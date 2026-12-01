@@ -94,8 +94,9 @@
   /* きりの知らせも、まんなかのレーダーの下へ逃がす（もとの60pxだとレーダーの裏になる） */
   body.radarC #fogNotice { top: calc(var(--rh) + 44px); }
   #stick { position: absolute; left: 0; bottom: 0; width: 45%; height: 55%; z-index: 15; }
-  #stickBase { position: absolute; width: 110px; height: 110px; border: 2px solid rgba(255,255,255,0.4); border-radius: 50%; background: rgba(255,255,255,0.08); display: none; }
-  #stickKnob { position: absolute; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.4); display: none; }
+  /* 12/2 見直し：丸は 指の 画面の 位置（clientX/Y）に 置くので fixed。absolute だと #stick（下半分）の 中の 位置に なり、画面の 高さの 半分 下＝画面の 外に 出て 見えなかった */
+  #stickBase { position: fixed; width: 110px; height: 110px; border: 2px solid rgba(255,255,255,0.4); border-radius: 50%; background: rgba(255,255,255,0.08); display: none; }
+  #stickKnob { position: fixed; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.4); display: none; }
   .fbtn { position: absolute; right: 20px; width: 84px; height: 84px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.7); color: #fff; font-size: 15px; font-weight: bold; z-index: 15; display: none; align-items: center; justify-content: center; text-shadow: 1px 1px 2px #000; text-align: center; }
   #fireBtn { bottom: 40px; background: rgba(229,57,53,0.55); }
   #fireBtn2 { bottom: 140px; background: rgba(255,143,0,0.55); }
@@ -345,6 +346,7 @@
 </div>
 
 <!-- ⏳ よみこみ画面（3本共通・パパ9/10）。module より先に走らせて 開いた瞬間から出す -->
+<script src="../common/store.js"></script>
 <script src="../common/loading.js" data-title="太平洋の翼" data-sub="🎵 曲を よみこみ中…"></script>
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
@@ -2366,17 +2368,21 @@ stickZone.addEventListener('touchmove', e => {
   }
   e.preventDefault();
 }, { passive: false });
-stickZone.addEventListener('touchend', e => {
+const stickUp = e => {
   for (const t of e.changedTouches) {
     if (t.identifier !== stick.id) continue;
     stick.active = false; stick.x = 0; stick.y = 0; stick.id = null;
     stickBase.style.display = stickKnob.style.display = 'none';
   }
-});
+};
+// 12/2 見直し：touchcancel（電話の 通知・ジェスチャーで 指が 横取りされた とき）に 何も して いなかった
+//   → 発射が おしっぱなしの まま 撃ちつづけた（4.2秒 測った）。end と cancel を 同じに・画面を はなれたら（blur）ぜんぶ はなす
+stickZone.addEventListener('touchend', stickUp); stickZone.addEventListener('touchcancel', stickUp);
 fireBtn.addEventListener('touchstart', e => { firePressed = true; e.preventDefault(); }, { passive: false });
-fireBtn.addEventListener('touchend', () => { firePressed = false; });
+fireBtn.addEventListener('touchend', () => { firePressed = false; }); fireBtn.addEventListener('touchcancel', () => { firePressed = false; });
 fireBtn2.addEventListener('touchstart', e => { fire2Pressed = true; e.preventDefault(); }, { passive: false });
-fireBtn2.addEventListener('touchend', () => { fire2Pressed = false; });
+fireBtn2.addEventListener('touchend', () => { fire2Pressed = false; }); fireBtn2.addEventListener('touchcancel', () => { fire2Pressed = false; });
+addEventListener('blur', () => { firePressed = fire2Pressed = false; stick.active = false; stick.x = stick.y = 0; stick.id = null; stickBase.style.display = stickKnob.style.display = 'none'; });
 // 🚶 おりる／のる（監督の新案「アバターで島や艦の上を歩く」）
 const footBtn = document.getElementById('footBtn');
 function footAction() {
@@ -2615,7 +2621,7 @@ updateCheerLabels();
 // v5: むずかしさを画面でえらぶ（監督8/13「選べるだけで、ぐっと面白くなる」／8/14「3個でドン、ドン、ドン」）
 function setDiff(d) {
   DIFF = d;
-  for (const b of document.querySelectorAll('.dbtn')) b.classList.toggle('on', b.dataset.d === d);
+  for (const b of document.querySelectorAll('.dbtn[data-d]')) b.classList.toggle('on', b.dataset.d === d);   // 12/2：「ひとりで」の 光まで 消して いた
   logEvent('diff_select', { diff: d });
 }
 // v6: タイトル画面でも曲を鳴らす。
@@ -3978,7 +3984,7 @@ const NET = { on: false, word: '', me: '', name: localStorage.getItem('pw_name')
 // ⚠ つながらない時に「どこで止まったか」を画面に出す（パパ 9/5・PC×スマホ4Gで入れなかった）。
 // 口で往復するより、1回開けば分かる形にする。止まりうる場所は3つあって、直し方が全部ちがう：
 //   ① リレー（相手さがし）に届かない ② 相手は見つかったがNAT越えできない ③ データが来ない
-const BUILD = 'v6-1125a';   // ⚠ 版の印。古い版で測ったデータを新しい版と読み違えないために出す
+const BUILD = 'v6-1202a';   // ⚠ 版の印。古い版で測ったデータを新しい版と読み違えないために出す
 // v6.1: タイトル画面のすみに小さく出す。⚠ 版が分からないと「どの版で起きた不具合か」が言えなくなる。
 //   前は画面のどこにも無く、つながらない時の診断にしか出ていなかった
 { const bt = document.getElementById('buildTag'); if (bt) bt.textContent = BUILD; }
@@ -4132,8 +4138,10 @@ const GAS_SIG_URL = new URLSearchParams(location.search).get('gasurl') || CLOUD_
 //    **2人が同じIDになって、お互いを自分だと思って無視し合う**（テストで実際に起きかけた）
 const GAS_ME = 'g' + Math.random().toString(36).slice(2, 10);
 async function gasCall(body) {
+  // 12/2 見直し：返事が 来ない 問い合わせを ずっと 待たない（common/net.js と 同じ 12秒で 打ち切り）
+  const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac && setTimeout(() => ac.abort(), 12000);
   const res = await fetch(GAS_SIG_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify(Object.assign({ key: CLOUD_KEY, sig: 1 }, body)) });
+    body: JSON.stringify(Object.assign({ key: CLOUD_KEY, sig: 1 }, body)), signal: ac ? ac.signal : undefined }).finally(() => { if (tm) clearTimeout(tm); });
   if (!res.ok) throw new Error('GAS HTTP ' + res.status);
   return res.json();
 }

@@ -62,8 +62,9 @@
      出すため（前は「歩きながら押す指のところに 押すボタンが置いてあった」）。
      390x844→y422〜／375x667→y333〜／360x640→y320〜 */
   #stick { position: absolute; left: 0; bottom: 0; width: 45%; height: 50%; z-index: 12; }
-  #stickBase { position: absolute; width: calc(110px * var(--ui-scale)); height: calc(110px * var(--ui-scale)); border: 2px solid rgba(255,255,255,0.5); border-radius: 50%; background: rgba(255,255,255,0.08); display: none; }
-  #stickKnob { position: absolute; width: calc(50px * var(--ui-scale)); height: calc(50px * var(--ui-scale)); border-radius: 50%; background: rgba(255,255,255,0.45); display: none; }
+  /* 12/2 見直し：丸は 指の 画面の 位置（clientX/Y）に 置くので fixed。absolute だと #stick（下半分）の 中の 位置に なり、画面の 高さの 半分 下＝画面の 外に 出て 見えなかった */
+  #stickBase { position: fixed; width: calc(110px * var(--ui-scale)); height: calc(110px * var(--ui-scale)); border: 2px solid rgba(255,255,255,0.5); border-radius: 50%; background: rgba(255,255,255,0.08); display: none; }
+  #stickKnob { position: fixed; width: calc(50px * var(--ui-scale)); height: calc(50px * var(--ui-scale)); border-radius: 50%; background: rgba(255,255,255,0.45); display: none; }
 
   /* 🔘 まるボタン。⚠⚠ `.fbtn` は **見た目だけ**を持つ。大きさと位置は 下のクラスが持つ。
      前は 8つの id が てんでに right/bottom/left/top と width/height を書いていた＝
@@ -270,6 +271,7 @@
 </div>
 
 <!-- ⏳ よみこみ画面（3本共通・パパ9/10）。module より先に走らせて 開いた瞬間から出す -->
+<script src="../common/store.js"></script>
 <script src="../common/loading.js" data-title="三国志合戦" data-sub="⚔ 部品を よみこみ中…"></script>
 <script type="importmap">
 { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
@@ -414,7 +416,7 @@ const DEFEND_SEC = 150;
 const MODES = [
   // 監督9/11「攻める側と守る側がいる」＝三国志でも おなじ2つ。ことばだけ「城」にした
   { id: 'attack', name: '⚔ 攻める', desc: '敵の城の旗の下に 3秒立ったら かち！ じぶんの城を おとされたら まけ' },
-  { id: 'defend', name: '🛡 守る',   desc: 'じぶんの城を まもりきったら かち！ ' + Math.round(DEFEND_SEC/60) + '分ちょっと もちこたえろ。おとされたら まけ' },
+  { id: 'defend', name: '🛡 守る',   desc: 'じぶんの城を まもりきったら かち！ ' + (DEFEND_SEC % 60 ? Math.floor(DEFEND_SEC/60) + '分' + (DEFEND_SEC % 60 === 30 ? '半' : DEFEND_SEC % 60 + '秒') : DEFEND_SEC/60 + '分') + ' もちこたえろ。おとされたら まけ' },
 ];
 let pickMode = 0;
 function paintModes() {
@@ -1558,7 +1560,8 @@ function startGame() {
   respawn();
   // 📈 7BC：レベル6〜13のあいだ 体力が上がる（技はふえない）
   G.maxHp = G.cls.hp + rendoHpBonus(); G.hp = G.maxHp;
-  G.gren = 3; G.cannon = 1; G.kills = 0; G.crouch = false; G.scope = false; G.hurtT = 99;
+  G.gren = 3; G.cannon = 1; G.kills = 0; $('killCt').textContent = 'たおした 0';   // 12/2：前の 試合の 数の まま 始まって いた
+  G.crouch = false; G.scope = false; G.hurtT = 99;
   // ⚠ G.paused が もどっていなかった＝**一時停止したまま つぎの試合に入れた**（動かない画面になる）
   G.paused = false; $('pauseBtn').innerHTML = '⏸<br>一時停止';
   camera.fov = 70; camera.updateProjectionMatrix();
@@ -1620,7 +1623,9 @@ function startGame() {
   $('controlsHint').style.display = 'block';
   $('clsName').textContent = G.cls.icon + ' ' + G.cls.name + '（' + G.myNation.name + '）';
   setupControlsUI();
-  showMessage('🚩 敵の**本城**の旗の下に立て！ とちゅうの支城は 取ると そこから出なおせる', 5);
+  // 12/2 見直し：「守る」でも 攻めの 案内が 出て いた
+  if (G.mode === 'defend' && !G.training) showMessage('🛡 じぶんの**本城**を まもれ！ 敵を 旗の 下に 3秒 立たせるな', 5);
+  else showMessage('🚩 敵の**本城**の旗の下に立て！ とちゅうの支城は 取ると そこから出なおせる', 5);
 }
 function respawn() {
   // 🏯 味方の城のうち **いちばん前（+x がわ）**から 出なおす
@@ -1880,7 +1885,7 @@ let lastT = performance.now(), fireCd = 0, grenCd = 0, skillCd = 0, knifeCd = 0;
 const DEVMODE = new URLSearchParams(location.search).get('dev') === '1';
 // ⚠ 版の印。監督がスマホで試して報告してくるので、**どの版を見ているか**が分からないと
 //    直したはずの物を「まだ直ってない」と言われる（古いキャッシュを見ているだけ、が起きる）
-const BUILD = 'sango-1125a';
+const BUILD = 'sango-1202a';
 { const e = document.getElementById('buildTag'); if (e) e.textContent = '版:' + BUILD; }
 const devPump = (() => {
   if (!DEVMODE) return null;
@@ -1957,7 +1962,7 @@ function tick() {
       if (dot < 0.35) continue;
       bestD = d; hit = s2;
     }
-    if (hit) { hitSoldier(hit, 70); showMessage('🔪 さした！', 1); logEvent('knife', { hit: true }); }
+    if (hit) { hitSoldier(hit, 70, 'me'); showMessage('🔪 さした！', 1); logEvent('knife', { hit: true }); }
     else { showMessage('🔪 空ぶり…（もっと近づく）', 0.9); logEvent('knife', { hit: false }); }
   }
   const firing = keys['Space'] || firePressed;
@@ -1976,7 +1981,7 @@ function tick() {
       const dot = (-Math.sin(player.yaw)) * (q.x - P.x) / (d || 1) + (-Math.cos(player.yaw)) * (q.z - P.z) / (d || 1);
       if (dot < SABER_ARC) continue;
       // 📈 7BC：レベル6〜13のあいだ けんが つよくなる
-      hitSoldier(s2, Math.round(G.cls.melee * rendoDmgMul())); hit++;
+      hitSoldier(s2, Math.round(G.cls.melee * rendoDmgMul()), 'me'); hit++;
     }
     // 見た目：けんを ふる
     const w2 = player.group && player.group.userData.weapon;
@@ -2654,7 +2659,8 @@ function tick() {
   //           出すなら ここに足す（「とつげきの残り6秒」が見えないのは 別の課題）
   if (grenCd > 0) cdParts.push('⏳ つぎの手榴弾まで ' + Math.ceil(grenCd) + '秒');
   $('cdRow').textContent = cdParts.join('　');
-  const dx = FORT_FOE.x - P.x, dz = FORT_FOE.z - P.z;
+  const AIM = G.mode === 'defend' && !G.training ? FORT_ALLY : FORT_FOE;   // 12/2：守る ときは じぶんの 城を さす
+  const dx = AIM.x - P.x, dz = AIM.z - P.z;
   const rel = Math.atan2(dx, dz) - (player.yaw + Math.PI);
   $('arrowIcon').style.transform = `rotate(${-rel*180/Math.PI}deg)`;
   $('arrowDist').textContent = Math.round(Math.hypot(dx, dz)) + 'm';
@@ -2756,6 +2762,7 @@ function endCommon() {
     logEvent('map_change', { to: G.mapMoved.to.id });
   }
   paintRendo();
+  $('message').style.opacity = 0; G.msgT = 0;   // 12/2：試合中の 知らせが おわりの 画面に すけて 重なって いた
   $('endScreen').style.display = 'flex';
   $('capBarWrap').style.display = 'none';
   // ⚠ 前は knifeBtn と reviveBtn が この並びから 抜けていた。いま見えないのは
