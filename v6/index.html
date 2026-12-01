@@ -2242,7 +2242,12 @@ function playBgm(name) {
   }).catch(() => {
     if (token !== bgm.seq) return;
     t.volume = BGM_VOL;                            // 下げたままにしない
-    bgm.name = prevName; bgm.current = prev;       // 鳴らせなかった＝前の曲のまま続ける
+    logEvent('bgm_fail', { name, prev: prevName });
+    // 🎵 12/2 パパ「OPからBGMがとまらん」（携帯）：iPhone は 曲ごとに 許しが いる。戦いの 曲が まだ 許されて いないと
+    //   「鳴らせなかったら 前の 曲を 続ける」で **タイトルの 曲が 戦いの 間 ずっと 鳴って いた**（Edge で iPhone の まねを して 再現）
+    // → タイトルの 曲だけは 遊びに 持ちこまない（止める）。つぎに さわった ときに もう一度 鳴らす（retryBgm）
+    if (prevName === 'title' && name !== 'title') { bgm.name = null; bgm.current = null; hushAllBgm(0); return; }
+    bgm.name = prevName; bgm.current = prev;       // 鳴らせなかった＝前の曲のまま続ける（戦いの 中の 切りかえ）
   });
 }
 // v6: 前の曲を下げながら、次の曲を上げる（クロスフェード）。
@@ -2671,8 +2676,10 @@ function startTitleBgm() {
 // ⚠ 機械やブラウザによって、さわった時に出るイベントの種類がちがう。
 //    1種類だけだと「あの機械では鳴らない」が起きるので、まとめて受ける
 // ⚠ 順番は「タイトル曲 → そのあと解禁」。逆にすると 解禁の後始末がタイトル曲を止める
+// 🎵 12/2：さわった ときに「いま 鳴るべき 曲」と ちがえば もう一度（iPhone は さわった 瞬間なら 許しが 出る）
+function retryBgm() { if (!bgmOn || !G.running || FOOT.on) return; const want = bgmScene(); if (bgm.name !== want) playBgm(want); }
 for (const ev of ['pointerdown', 'mousedown', 'touchstart', 'click', 'keydown']) {
-  addEventListener(ev, () => { startTitleBgm(); unlockNextBgm(1); });
+  addEventListener(ev, () => { startTitleBgm(); unlockNextBgm(1); retryBgm(); });
 }
 
 for (const b of document.querySelectorAll('.dbtn')) b.onclick = () => setDiff(b.dataset.d);
