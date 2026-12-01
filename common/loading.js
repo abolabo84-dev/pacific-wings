@@ -47,7 +47,7 @@
   color: #fff; background: #e65100; border: 3px solid #fff; border-radius: 14px; padding: 12px 34px; cursor: pointer; }
 #yuLoadStart:active { transform: scale(.96); }
 #yuLoadSkip { display: block; margin: 16px auto 0; font-family: inherit; font-size: 13px; color: #90a4ae; background: none;
-  border: 1px solid #546e7a; border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+  border: 1px solid #546e7a; border-radius: 8px; padding: 6px 14px; cursor: pointer; min-height: 44px; min-width: 96px; }   /* 12/2 見直し：35px は 指で 押しにくい */
 #yuLoadMsg { margin-top: 12px; font-size: clamp(12px, 3.2vw, 14px); color: #ffab91; line-height: 1.6; }
 #yuLoadTip { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 11px; color: #546e7a; }
 `;

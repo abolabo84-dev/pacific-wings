@@ -49,13 +49,17 @@
   /* v5: レーダー（右上・154px幅）にかぶらないよう、その左へよける（監督8/18） */
   #tutBar { position: absolute; top: 8px; right: 170px; z-index: 31; display: none; white-space: nowrap; }
   /* せまい画面ではレーダーの下へ回す（横に並べると画面から出てしまうため） */
-  @media (max-width: 700px) { #tutBar { right: 8px; top: 172px; } }
-  #tutBar button { font-size: 15px; padding: 8px 14px; border-radius: 10px; border: 2px solid #fff;
+  @media (max-width: 700px) { #tutBar { right: 8px; top: 204px; } }   /* 12/2 見直し：172px だと 一時停止（140〜196px）に かぶって いた */
+  /* 12/2 見直し：せまい たて画面では 字幕が 発射・爆弾の ボタンに かぶって いた → 画面の まんなかより 少し 上へ。霧の 知らせも 左上の 体力と レーダーの 下へ */
+  @media (max-width: 700px) and (orientation: portrait) { #tutSub { bottom: auto; top: 34%; } body:not(.radarC) #fogNotice { top: 210px; } }
+  #tutBar button { min-height: 44px; font-size: 15px; padding: 8px 14px; border-radius: 10px; border: 2px solid #fff;
                    background: rgba(0,0,0,.55); color: #fff; font-weight: bold; cursor: pointer; margin-left: 6px; }
   #btnAllied { background: #1565c0; }
   #btnAxis { background: #c62828; }
   #btnRetry { background: #2e7d32; }
   #btnLaunch { background: #e65100; font-size: clamp(20px, 5vw, 30px); }
+  /* 12/2 見直し：電話では「出撃！」まで 1.4画面 ぶん まく 必要が あった → 画面の 下に はりつける（えらんだら すぐ 押せる） */
+  #btnLaunch { position: sticky; bottom: 10px; z-index: 2; box-shadow: 0 4px 14px rgba(0,0,0,.6); }
   .catBtn { background: #37474f; }
   .catBtn.sel { background: #00695c; border-color: #ffd54f; }
   .typeBtn { display: block; width: min(90vw, 480px); text-align: left; font-size: clamp(13px, 3vw, 17px); padding: 10px 14px; margin: 5px; border: 2px solid #90a4ae; border-radius: 10px; background: #263238; color: #fff; cursor: pointer; }
@@ -111,7 +115,7 @@
   #footBtn.teach { animation: footPulse 1.1s ease-in-out infinite; border-color: #b9f6ca; }
   /* 一時停止は指の届く下段に置くと、爆弾を押すつもりで誤爆する（監督報告 8/21・iPhone）。
      ミニマップの真下（右上）に逃がす＝わざと手をのばさないと押せない位置 */
-  #pauseBtn { top: 140px; right: 8px; width: 56px; height: 56px; font-size: 10px; background: rgba(0,150,200,0.45); border-width: 2px; }
+  #pauseBtn { top: 140px; right: 8px; width: 56px; height: 56px; font-size: 12px;   /* 12/2：10px は 読めない */ background: rgba(0,150,200,0.45); border-width: 2px; }
   #controlsHint { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); color: rgba(255,255,255,0.85); font-size: 11px; z-index: 10; text-shadow: 1px 1px 2px #000; pointer-events: none; text-align: center; }
 
   /* ===== 画面のこみ具合を3段階でえらべる（監督報告 8/21「そもそも画面が混みすぎ」）=====
@@ -302,7 +306,7 @@
   <p style="margin:.4em 16px; font-size:.9rem; color:#ffe066">👉 「🆕 ルームを作る」を押すのは <b>1人だけ</b>。<br>
   ほかの人は その数字を打って「🚪 はいる」。だれかが来るまで そのまま待っていてね</p>
   <p style="margin:.6em 0 .1em; font-size:.95rem">なまえ（かかなくてもいい）</p>
-  <input id="roomName" maxlength="8" placeholder="なまえ" style="font-size:clamp(16px,4vw,22px); padding:.4em .6em; border-radius:10px; border:2px solid #fff; background:#102b40; color:#fff; text-align:center; width:min(60vw,240px)">
+  <input id="roomName" maxlength="8" placeholder="なまえ" style="min-height:44px; font-size:clamp(16px,4vw,22px); padding:.4em .6em; border-radius:10px; border:2px solid #fff; background:#102b40; color:#fff; text-align:center; width:min(60vw,240px)">
   <p style="margin:.8em 0 .1em; font-size:.95rem">あいことば（数字だけ）</p>
   <input id="roomWord" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="1234" style="font-size:clamp(24px,7vw,38px); font-weight:bold; letter-spacing:.15em; padding:.3em .5em; border-radius:10px; border:2px solid #fff; background:#102b40; color:#ffe066; text-align:center; width:min(60vw,240px)">
   <div style="display:flex; flex-wrap:wrap; justify-content:center;">
@@ -2742,8 +2746,13 @@ $('btnLaunch').onclick = () => {
   // v6: ガチャの のりものは「どのそうじゅう方法か」を自分で持っている（船か・潜水艦か・飛行機か）
   startGame(selFaction, selType.mode || selCat, selType);
 };
+// 12/2 見直し：タイトルへ もどる とき、遊びの 表示（体力・レーダー・矢印・知らせ）が タイトルの うしろに すけて 残って いた → しまう 所を 1つに
+function hideGameUi() {
+  for (const id of ['hud', 'minimap', 'targetArrow', 'controlsHint']) { const e = $(id); if (e) e.style.display = 'none'; }
+  for (const id of ['message', 'fogNotice']) { const e = $(id); if (e) e.style.opacity = 0; }
+}
 $('btnRetry').onclick = () => {
-  $('endScreen').style.display = 'none'; $('titleScreen').style.display = 'flex'; updateCheerLabels();
+  $('endScreen').style.display = 'none'; hideGameUi(); $('titleScreen').style.display = 'flex'; updateCheerLabels();
   // v6: タイトルへ戻ったらタイトルの曲にする。
   // ⚠ 勝ち・負けの曲はループしないので、これが無いと「もういちど」を押したあとも
   //    負けの曲が最後まで鳴りつづける（曲が長いほど目立つ）
@@ -4617,6 +4626,7 @@ function endTutorial() {
   $('controlsHint').style.display = 'none';
   $('targetArrow').style.display = 'none';
   footExit(); fireBtn.style.display = fireBtn2.style.display = footBtn.style.display = 'none';
+  hideGameUi();
   $('titleScreen').style.display = 'flex';
   $('unitScreen').style.display = 'none';
   $('endScreen').style.display = 'none';
