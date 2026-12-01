@@ -3993,7 +3993,7 @@ const NET = { on: false, word: '', me: '', name: localStorage.getItem('pw_name')
 // ⚠ つながらない時に「どこで止まったか」を画面に出す（パパ 9/5・PC×スマホ4Gで入れなかった）。
 // 口で往復するより、1回開けば分かる形にする。止まりうる場所は3つあって、直し方が全部ちがう：
 //   ① リレー（相手さがし）に届かない ② 相手は見つかったがNAT越えできない ③ データが来ない
-const BUILD = 'v6-1202a';   // ⚠ 版の印。古い版で測ったデータを新しい版と読み違えないために出す
+const BUILD = 'v6-1202b';   // ⚠ 版の印。古い版で測ったデータを新しい版と読み違えないために出す
 // v6.1: タイトル画面のすみに小さく出す。⚠ 版が分からないと「どの版で起きた不具合か」が言えなくなる。
 //   前は画面のどこにも無く、つながらない時の診断にしか出ていなかった
 { const bt = document.getElementById('buildTag'); if (bt) bt.textContent = BUILD; }
@@ -4156,7 +4156,7 @@ async function gasCall(body) {
 }
 function gasJoinRoom(word) {
   const roomName = 'r' + word;
-  const room = { _acts: {}, _conn: {}, _stop: false, onPeerJoin: null, onPeerLeave: null };
+  const room = { _acts: {}, _conn: {}, _stop: false, onPeerJoin: null, onPeerLeave: null, _since: 0 };   // _since：ここまで 読んだ 手紙の 番号（12/2）
   room.makeAction = name => {
     const a = { onMessage: null, send: d => {
       const msg = JSON.stringify({ a: name, d });
@@ -4216,7 +4216,9 @@ function gasJoinRoom(word) {
     if (room._stop) return;
     let wait = 2000;
     try {
-      const j = await gasCall({ action: 'poll', room: roomName, me: GAS_ME });
+      // 🔧 12/2：前の 中継所は 受け取ると 箱ごと 消す 作りで、待って いる 間に 届いた 手紙が ときどき 消えた（12通 中 1通）。
+      //   新しい 中継所（12/2 版）は 消さずに 番号（s）を つけて 返す → since より 新しい ものだけ 使う（common/net.js と 同じ）。番号が 来ない 古い 中継所なら 今まで どおり
+      const j = await gasCall({ action: 'poll', room: roomName, me: GAS_ME, since: room._since });
       if (!j || !Array.isArray(j.peers)) { NETDIAG.err = 'GASに相手さがしがまだ入っていない'; room._stop = true; return; }
       NETDIAG.joined = true;
       NETDIAG.err = '';   // 一度つまずいても 返事が来たら 直った（残すと 下の「移らない」が効かなくなる）
@@ -4227,7 +4229,10 @@ function gasJoinRoom(word) {
         //    （あずかり役の決め方と同じ理屈：全員が同じ答えを出せる決め方にする）
         if (GAS_ME < id) conn(id, true);
       }
-      for (const it of (j.msgs || [])) await onMsg(it.from, it.m).catch(() => {});
+      let fresh = Array.isArray(j.msgs) ? j.msgs : [];
+      if (typeof j.seq === 'number') { if (j.seq < room._since) room._since = 0;   // 箱が 2分で 消えて 番号が 0から に なった
+        fresh = fresh.filter(it => it.s > room._since); room._since = Math.max(room._since, j.seq); }
+      for (const it of fresh) await onMsg(it.from, it.m).catch(() => {});
       // みんなつながったら、見に行く回数を減らす（GASの1日の枠を食いつぶさない）
       let allOpen = Object.keys(room._conn).length > 0;
       for (const id in room._conn) if (!room._conn[id].open) allOpen = false;
