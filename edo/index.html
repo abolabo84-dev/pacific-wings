@@ -235,7 +235,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1201f';   // ⚠ 版の印
+const BUILD = 'edo-1201g';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -402,7 +402,7 @@ function sheet(html) { $('sheetBox').innerHTML = html; $('sheet').classList.add(
 // ⚠ たおれた あと（S が ない）に ふだの 外を 押しても、町に 残らず はじめの 画面へ（町の ボタンは S が ないと 動かない）
 // 📜 地図の 出典（CC BY 4.0 の クレジット・何が データで 何が 作りか）
 function mapInfo() { const m = window.edoMap; if (!m) return;
-  sheet(`<h2>📜 この 町の 地図に ついて</h2><p class="hint say">日本橋を まんなかに、半径 500m の 町。<br>${esc(m.note)}。<br><br>${m.credit.map(esc).join('<br>')}</p>${okBtn2}`); }
+  sheet(`<h2>📜 この 町の 地図に ついて</h2><p class="hint say">日本橋を まんなかに、半径 500m の 町。<br>${esc(m.note)}。<br><br>${m.credit.map(esc).join('<br>')}${window.edoKaidoCredit ? '<br><br>甲州街道（日本橋〜内藤新宿）：道の 形は データ、高さは 今の 地面（明治より あとの 盛り土や 沈みも 入る ⚠）。道ばたの 木と 家は こちらの 作り<br>' + window.edoKaidoCredit.map(esc).join('<br>') : ''}</p>${okBtn2}`); }
 const okBtn2 = '<div class="row two"><button onclick="closeSheet()">とじる</button></div>';
 function closeSheet() { $('sheet').classList.remove('on'); story = null; SP = null; MX = null; TK = null; if (!S) return show('start'); refresh(); }
 let sheetLock = false;   // 🕯 ろうそくの 場面は、札の 外を 押しても 閉じない（逃げられない・裏で 時間だけ 進まない）
@@ -515,6 +515,25 @@ function homeSellSheet() { const H = homesInit(), ids = Object.keys(H).filter(id
 function homeSell(id) { const H = homesInit(), h = H[id]; if (!h || id === S.homeId || id === 'h0') return; const n = (h.items || []).length; if (items().length + n > (CAP[S.house] ?? 0)) return;
   const v = Math.floor(HOUSES.find(q => q.k === h.k).mon / 2); for (const it of h.items || []) { it.i = it.j = null; items().push(it); }
   S.mon += v; delete H[id]; logEvent('home_sell', { id, k: h.k, mon: v, moved: n, left: S.mon }); news(`🏠 ${h.place}の ${h.k}を 売った（${v}文）。${n ? `家具 ${n}こは 押入れに はこんだ。` : ''}`, 'good'); save(); closeSheet(); }
+
+// ============ 🛤 街道と 旅の 足（地形と 移動・パパ 12/1「地形はできるだけリアルに…遠い距離は、現実の江戸の人らがどうしてたかに沿って、自分の足でもいけるし、なんらかのファストトラベルも条件を満たすと」）============
+// 史実（~/.claude/research/edo-travel.md）：辻駕籠を 拾う／駕籠屋で 呼ぶ・宿場の 旅籠に 泊まる。⚠ 値段は 資料が 弱い → こちらの 決め（奉行の 1日 20文に 合わせた）
+// ⚠ こちらの 決め：駕籠に 乗れるのは 駕籠屋に 知り合い（友だち か じぶんが 駕籠屋）が いる とき（町に ある つながりで 開く＝「解禁」の 表示は 出さない）・駕籠 8文・旅籠 12文
+// ponytail: 道は 甲州街道（日本橋→内藤新宿）1本・足は 駕籠だけ, 監督の「自分もふねにのって」（舟・船宿）と 東海道・品川を つぎに
+const KAGO_MON = 8, YADO_MON = 12;
+window.edoSave = () => save();   // 🛤 3D の がわ（街道の 場所）から セーブ
+const kagoOk = () => myJobs().includes('駕籠屋') || (S.friends || []).some(f => f.role === '駕籠屋');
+function kagoSheet(at) { const to = at === 'nb' ? '内藤新宿' : '日本橋', ok = kagoOk(); logEvent('kago_ask', { at, ok });
+  sheet(`<h2>🛺 駕籠</h2><p class="hint say">${ok ? `駕籠かき「おう、知り合いの たのみだ。${to}まで ひとっ走り だ。${KAGO_MON}文で いいよ」` : '駕籠かき「どこの だれだか わからねえ 人は 乗せられねえな。町の 駕籠屋に 知り合いでも いりゃあ 話は べつだが」'}</p>` +
+    (ok ? `<div class="row"><button ${S.mon >= KAGO_MON ? '' : 'disabled'} onclick="kagoGo('${at}')">🛺 ${to}まで 乗る　<span class="cost">${KAGO_MON}文・いま ${S.mon}文</span></button></div>` : '') + `${okBtn2}`); }
+function kagoGo(at) { if (!kagoOk() || S.mon < KAGO_MON || !window.kaidoWarp) return; S.mon -= KAGO_MON; const to = at === 'nb' ? 'ns' : 'nb';
+  logEvent('kago', { from: at, to, mon: KAGO_MON, left: S.mon }); closeSheet(); window.kaidoWarp(to);
+  news(`🛺 えっさ、ほいさ……${to === 'ns' ? '内藤新宿に 着いた。' : '日本橋の ちかくに 着いた。'}（${KAGO_MON}文）`, 'good'); save(); }
+// 🏮 内藤新宿の 旅籠（監督 11/24「江戸の町に宿をつくって」）：泊まると つぎの 日（おなかは へる）
+function yadoSheet() { logEvent('yado_ask', {});
+  sheet(`<h2>🏮 旅籠（内藤新宿）</h2><p class="hint say">宿の おかみ「おつかれさま。甲州街道の はじめの 宿場だよ。ひと晩 ${YADO_MON}文。あしたの 朝 いちばんに 出られるよ」</p><div class="row"><button ${S.mon >= YADO_MON ? '' : 'disabled'} onclick="yadoStay()">🛏 泊まる　<span class="cost">${YADO_MON}文・いま ${S.mon}文</span></button></div>${okBtn2}`); }
+function yadoStay() { if (S.mon < YADO_MON) return; S.mon -= YADO_MON; S.day++; S.hungry++; logEvent('yado', { mon: YADO_MON, day: S.day, hungry: S.hungry });
+  closeSheet(); news(`🏮 内藤新宿の 旅籠に 泊まった（${YADO_MON}文）。朝に なった（${S.day}日目）。`, 'good'); dayAfter(); }
 
 // ============ 🤝 友だちの 家・🏠 大家の 家（監督 11/28「入れる家のリスト／自分の家、大家の家（長屋にすんでいる人だけ）、友だの家」）============
 // ⚠ こちらの 決め：友だちが 外に 出て いる ときは 留守・あげられる 物（お金の タンス・水の 入った 水瓶・手に 持った 桶・運んで いる 物 は あげない）・話の 中身
@@ -5383,12 +5402,27 @@ const box = (w, h, d, c) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c
 // ⚠ map.json が 読めないときは 今までの 通り 1本の 町（BOUND）で 遊べる
 const MAP = await fetch('map.json').then(r => (r.ok ? r.json() : null)).catch(() => null);
 window.edoMap = MAP; if (MAP) $('mapInfo').style.display = 'inline-block';
+// 🛤 甲州街道（日本橋 → 内藤新宿）の 道の 形（tools/bake_kaido.py）。読めない ときは 街道 なし（町だけ）
+const KAIDO = await fetch('kaido_koshu.json').then(r => (r.ok ? r.json() : null)).catch(() => null); window.edoKaidoCredit = KAIDO && KAIDO.credit;
 const T = { OUT: 0, STREET: 1, BLOCK: 2, WATER: 3, BIG: 4, BRIDGE: 5 };
 let G = null;
 if (MAP) { G = new Uint8Array(MAP.n * MAP.n); let k = 0; for (let i = 0; i < MAP.rle.length; i += 3) { const v = +MAP.rle[i], c = parseInt(MAP.rle.substr(i + 1, 2), 16); G.fill(v, k, k + c); k += c; } }
 const cellAt = (x, z) => { if (!G) return T.STREET; const i = Math.floor((x + MAP.half) / MAP.cell), j = Math.floor((z + MAP.half) / MAP.cell);
   return i < 0 || j < 0 || i >= MAP.n || j >= MAP.n ? T.OUT : G[j * MAP.n + i]; };
 const walk = t => t === T.STREET || t === T.BRIDGE;
+// 🛤 街道：道の 線（20m ごと）・高さ（国土地理院の 標高タイルを その場で 読む。読めるまでは 0）
+// ⚠ こちらの 決め：道はば 8m（歩ける のは 線から 4m）・町（日本橋から 500m）の 中は 高さ 0、外は 町の はしの 高さを 0 に した 差（200m かけて なめらかに）
+const KD = KAIDO ? { p: KAIDO.p, h: new Float32Array(KAIDO.p.length), step: KAIDO.step, ready: false } : null, KW = 4, KTOWN = 500, KNB = 201;
+const kNear = (x, z) => { if (!KD) return null; const p = KD.p; let best = null, bd = 1e9;
+  for (let i = 1; i < p.length; i++) { const ax = p[i - 1][0], az = p[i - 1][1], dx = p[i][0] - ax, dz = p[i][1] - az, L2 = dx * dx + dz * dz; if (Math.abs(x - ax) > 40 && Math.abs(x - p[i][0]) > 40) continue;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)), ex = ax + t * dx - x, ez = az + t * dz - z, d2 = ex * ex + ez * ez; if (d2 < bd) { bd = d2; best = { i, t, off: Math.sqrt(d2), d: (i - 1 + t) * KD.step }; } }
+  return best; };
+const kOn = (x, z) => { const k = kNear(x, z); return !!k && k.off < KW; };
+const kH = d => { if (!KD || !KD.ready) return 0; const f = d / KD.step, i = Math.min(KD.h.length - 2, Math.max(0, Math.floor(f))), t = f - i, h = KD.h[i] * (1 - t) + KD.h[i + 1] * t, w = Math.max(0, Math.min(1, (d + KNB - KTOWN) / 200)); return h * w; };
+const kPoint = d => { const p = KD.p, i = Math.min(p.length - 2, Math.max(0, Math.floor(d / KD.step))), t = d / KD.step - i; return { x: p[i][0] + (p[i + 1][0] - p[i][0]) * t, z: p[i][1] + (p[i + 1][1] - p[i][1]) * t, yaw: Math.atan2(-(p[i + 1][0] - p[i][0]), -(p[i + 1][1] - p[i][1])) }; };
+// 町の 中で 街道が 通る ます（家・塀を 建てない。町の 人の 道は そのまま＝道の 人の 番号は 変わらない）
+const KC = new Set();
+if (KD && G) for (const [x, z] of KD.p) { if (Math.hypot(x, z) > MAP.half + 20) break; for (let a = -6; a <= 6; a += 2) for (let b = -6; b <= 6; b += 2) { const i = Math.floor((x + a + MAP.half) / MAP.cell), j = Math.floor((z + b + MAP.half) / MAP.cell); if (i >= 0 && j >= 0 && i < MAP.n && j < MAP.n) KC.add(j * MAP.n + i); } }
 // 地図が あるとき：地面は ます目から 作る（水の 所は あける）。遠くの 板は 水より 下（y=-1.2）
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(G ? 1600 : 200, G ? 1600 : 200), mat(G ? 0x9a9070 : 0x8a9a5b)); ground.rotation.x = -Math.PI / 2; if (G) ground.position.y = -1.2; scene.add(ground);
 if (!G) { const road = new THREE.Mesh(new THREE.PlaneGeometry(8, 66), mat(0xb9a47a)); road.rotation.x = -Math.PI / 2; road.position.set(0, 0.02, -3); scene.add(road); }   // 地図が あるときは 土の 絵（継ぎ目に 見えた）
@@ -5486,7 +5520,7 @@ if (G) {
   const open = t => t === T.STREET || t === T.BRIDGE || t === T.WATER;
   // 町家：2×2 ます（8m 四方）ごとに 1けん。通りに 面した 家は 二階建て・切妻・庇・ときどき のれん／裏は 低い 屋根だけ
   for (let j = 0; j < n; j += 2) for (let i = 0; i < n; i += 2) {
-    const cells = [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]].filter(([a, b2]) => at(a, b2) === T.BLOCK); if (!cells.length) continue;
+    const cells = [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]].filter(([a, b2]) => at(a, b2) === T.BLOCK); if (!cells.length || cells.some(([a, b2]) => KC.has(b2 * n + a))) continue;   // 🛤 街道の ますは あける
     const x0 = Math.min(...cells.map(q => q[0])) * c - h0, x1 = (Math.max(...cells.map(q => q[0])) + 1) * c - h0, z0 = Math.min(...cells.map(q => q[1])) * c - h0, z1 = (Math.max(...cells.map(q => q[1])) + 1) * c - h0;
     const fr = { '1,0': 0, '-1,0': 0, '0,1': 0, '0,-1': 0 };
     for (const [a, b2] of cells) for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (open(at(a + di, b2 + dj))) fr[di + ',' + dj]++;
@@ -5498,7 +5532,7 @@ if (G) {
   }
   // 武家地など：通りに 面した 所に 白い 塀（入れない）
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    if (at(i, j) !== T.BIG) continue;
+    if (at(i, j) !== T.BIG || KC.has(j * n + i)) continue;
     if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([di, dj]) => walk(at(i + di, j + dj)))) continue;
     const x = i * c - h0, z = j * c - h0; cube(x + .3, 0, z + .3, x + c - .3, 2.6, z + c - .3, 0xffffff, 0x3e4048, 'plaster', 4, 2.6, 'flat');
   }
@@ -5563,6 +5597,56 @@ const KANBAN = [];
 function kanban(text, x, z, rot, y = 3.6) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.86), new THREE.MeshLambertMaterial({ map: kanbanTex(text) })); m.position.set(x, y, z); m.rotation.y = rot; m.userData.text = text; scene.add(m); KANBAN.push(m); return m; }
 // 通りの 店（building）の 正面：のれんと 同じ 面（side 0＝南向き +z・1＝東向き +x・-1＝西向き -x）
 const shopFront = (x, z, w, d) => { const side = x < -1 ? 1 : x > 1 ? -1 : 0; return side ? [x + side * (w / 2 + 0.12), z, side * Math.PI / 2] : [x, z + d / 2 + 0.12, 0]; };
+// 🛤 街道の 見た目：町の 外は 道（はば 8m）と 両がわの 野（はば 40m）を 高さに あわせて 作る。両がわに 木と 家（⚠ ならびは こちらの 決め）
+let kaidoG = null;
+const KSC = { tree: new THREE.InstancedMesh(new THREE.ConeGeometry(2.2, 6, 7), mat(0x3f6b32), 400), trunk: new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.35, 2, 6), mat(0x5a3a1e), 400), house: new THREE.InstancedMesh(new THREE.BoxGeometry(7, 4, 6), mat(0xd9c9a8), 260), roof: new THREE.InstancedMesh(new THREE.ConeGeometry(5.6, 2.2, 4), mat(0x4a4c54), 260) };
+for (const k in KSC) { KSC[k].count = 0; KSC[k].frustumCulled = false; scene.add(KSC[k]); }   // ⚠ 数が 0 の ときの 球で 消されない ように
+function kaidoBuild() {
+  if (!KD) return; if (kaidoG) { scene.remove(kaidoG); kaidoG.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+  kaidoG = new THREE.Group(); scene.add(kaidoG); const p = KD.p, n = p.length, i0 = Math.max(0, Math.floor((KTOWN - KNB - 40) / KD.step));
+  const strip = (w0, w1, col, y0) => { const pos = [], idx = [];
+    for (let i = i0; i < n; i++) { const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], tx = b[0] - a[0], tz = b[1] - a[1], L = Math.hypot(tx, tz) || 1, nx = -tz / L, nz = tx / L, y = kH(i * KD.step) + y0;
+      for (const w of [w0, w1]) pos.push(p[i][0] + nx * w, y, p[i][1] + nz * w); }
+    for (let k = 0; k < n - i0 - 1; k++) { const a = k * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: col, side: THREE.DoubleSide })); kaidoG.add(m); };
+  strip(-KW - 0.2, KW + 0.2, 0xb9a47a, 0.04); strip(KW + 0.2, 40, 0x8a9a5b, -0.05); strip(-40, -KW - 0.2, 0x8a9a5b, -0.05);
+  // 木・家：30m ごと、左右に。内藤新宿（さいごの 250m）は 家が 両がわに ならぶ
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0); let nt = 0, nh = 0;
+  for (let i = i0 + 2; i < n; i += 1.5 | 0 || 1) { if (i % 2) continue; const d = i * KD.step, a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], tx = b[0] - a[0], tz = b[1] - a[1], L = Math.hypot(tx, tz) || 1, nx = -tz / L, nz = tx / L, y = kH(d);
+    const town = d > (n - 1) * KD.step - 260;
+    for (const side of [-1, 1]) { const r = ((i * 7919 + side * 104729) % 97) / 97, house = town || r < 0.18, off = side * (house ? 9.5 : 9 + r * 10);
+      const x = p[i][0] + nx * off, z = p[i][1] + nz * off; q.setFromAxisAngle(UP, Math.atan2(nx, nz)); q2.setFromAxisAngle(UP, Math.atan2(nx, nz) + Math.PI / 4);
+      if (house && nh < 260) { M.compose(v.set(x, y + 2, z), q, sc); KSC.house.setMatrixAt(nh, M); M.compose(v.set(x, y + 5.1, z), q2, sc); KSC.roof.setMatrixAt(nh++, M); }   // ⚠ 12/1：v を 向きの 計算に つかい まわして 屋根が ぜんぶ 町の まん中に いった（q2 に 分けた）
+      else if (!house && nt < 400) { M.compose(v.set(x, y + 1, z), q, sc); KSC.trunk.setMatrixAt(nt, M); M.compose(v.set(x, y + 4.5, z), q, sc); KSC.tree.setMatrixAt(nt++, M); } } }
+  KSC.tree.count = KSC.trunk.count = nt; KSC.house.count = KSC.roof.count = nh; for (const k in KSC) KSC[k].instanceMatrix.needsUpdate = true;
+  // 一里塚（日本橋から 一里＝三十六町。史実：一里ごとの 塚。⚠ 場所は 道のりで 計算）・内藤新宿の 名札
+  for (const [d, t] of [[3927 - KNB, '一里塚（日本橋から 一里）']]) { const k = kPoint(d), a = p[Math.floor(d / KD.step)], b = p[Math.floor(d / KD.step) + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L;
+    for (const side of [-1, 1]) { const mound = new THREE.Mesh(new THREE.SphereGeometry(3, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(0x6e8a4a)); mound.position.set(k.x + nx * side * 7.5, kH(d), k.z + nz * side * 7.5); kaidoG.add(mound);
+      const tr = new THREE.Mesh(new THREE.ConeGeometry(2, 5, 7), mat(0x2f5a2a)); tr.position.set(mound.position.x, kH(d) + 5, mound.position.z); kaidoG.add(tr); }
+    const l = label(t, 9); l.position.set(k.x, kH(d) + 6, k.z); kaidoG.add(l); }
+  { const k = kPoint((n - 1) * KD.step - 40); const l = label('内藤新宿（宿場）', 9); l.position.set(k.x, kH((n - 1) * KD.step - 40) + 7, k.z); kaidoG.add(l); }
+  { const k = kPoint(10); const l = label('甲州街道（内藤新宿まで）', 9); l.position.set(k.x, 4.2, k.z); kaidoG.add(l); }
+}
+// 高さ：国土地理院 標高タイル（DEM5A z15 → だめなら DEM10B z14）を その場で 読む。水の 上など 値が ない 所は となりの 値・5点で ならす
+async function kaidoHeights() {
+  if (!KD) return; const cache = new Map(), tileAt = async (kind, z, x, y) => { const key = `${kind}/${z}/${x}/${y}`; if (cache.has(key)) return cache.get(key);
+    const pr = (async () => { try { const r = await fetch(`https://cyberjapandata.gsi.go.jp/xyz/${kind}/${z}/${x}/${y}.png`); if (!r.ok) return null; const bm = await createImageBitmap(await r.blob()); const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bm, 0, 0); return g.getImageData(0, 0, 256, 256).data; } catch (e) { return null; } })();
+    cache.set(key, pr); return pr; };
+  const hAt = async (lat, lon) => { for (const [kind, z] of [['dem5a_png', 15], ['dem_png', 14]]) { const N = 2 ** z, xt = (lon + 180) / 360 * N, yt = (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * N, d = await tileAt(kind, z, Math.floor(xt), Math.floor(yt)); if (!d) continue;
+    const o = (Math.floor((yt % 1) * 256) * 256 + Math.floor((xt % 1) * 256)) * 4, r = d[o], g = d[o + 1], b = d[o + 2], v = r * 65536 + g * 256 + b; if (v === 8388608 || (r === 128 && g === 0 && b === 0)) continue; return (v < 8388608 ? v : v - 16777216) * 0.01; } return null; };
+  const t0 = performance.now(), raw = await Promise.all(KD.p.map(q => hAt(q[2], q[3])));
+  let ok = raw.filter(v => v != null).length; if (ok < raw.length * 0.5) { logEvent('kaido_h', { ok, n: raw.length, ms: Math.round(performance.now() - t0), fail: 1 }); return; }
+  for (let i = 0; i < raw.length; i++) if (raw[i] == null) raw[i] = raw[i - 1] ?? raw.find(v => v != null);
+  const sm = raw.map((_, i) => { let s = 0, c = 0; for (let k = -2; k <= 2; k++) { const v = raw[i + k]; if (v != null) { s += v; c++; } } return s / c; });
+  const base = sm[Math.max(0, Math.round((KTOWN - KNB) / KD.step))]; for (let i = 0; i < sm.length; i++) KD.h[i] = sm[i] - base; KD.ready = true;
+  logEvent('kaido_h', { ok, n: raw.length, ms: Math.round(performance.now() - t0), min: +Math.min(...KD.h).toFixed(1), max: +Math.max(...KD.h).toFixed(1) }); kaidoBuild();
+}
+if (KD) { kaidoBuild(); kaidoHeights(); }
+window.kaidoWarp = to => { if (!KD) return; const d = to === 'ns' ? (KD.p.length - 1) * KD.step - 30 : 0, k = kPoint(d); if (inRoom) uchiExit('kago'); P.set(k.x, 0, k.z); yaw = k.yaw + (to === 'ns' ? Math.PI : 0); camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(d) + 5, P.z + Math.cos(yaw) * 6.5); kSave(true); };
+// 🛤 街道の 上に いる ときは 場所を セーブ（町に もどったら 消す）。開き直すと そこから
+let kSaveT = 0; function kSave(force) { const s = S(); if (!s || !KD) return; const k = kNear(P.x, P.z), far = Math.hypot(P.x, P.z) > KTOWN, want = far && k && k.off < KW + 1 ? { w: 'koshu', d: Math.round(k.d) } : null;
+  if (JSON.stringify(want) !== JSON.stringify(s.loc || null) && (force || performance.now() - kSaveT > 2000)) { kSaveT = performance.now(); s.loc = want; window.edoSave && window.edoSave(); } }
 const homeB = building('売り家', -8.5, 10, 9, 9, 3.2, 0xc9b28a, 0x4a4a52, 0x35507a);
 // 🏪 家の 半分を お店に したら、じぶんの 家に その 店の 看板（字は 店の 名前・毎回 見て かえる）
 const miseK = kanban('', ...shopFront(-8.5, 10, 9, 9)); miseK.visible = false;
@@ -5964,6 +6048,10 @@ const SPOTS = [
   { k: 'chiri',  x: 2.2,  z: 29, hz: 2.4, when: () => !!S().house, txt: () => ((S().chiri || 0) >= 2 ? '🎂 旦那と 話す' : '🎂 旦那の 誕生日'), go: () => window.chiriSheet() },   // ⚠ はじめの 場所（z=22）は 帯の 外
   { k: 'unagi',  x: 0,    z: -29.1, hz: 2.3, hw: 6.6, txt: () => '🍱 ウナギ屋に 入る', go: () => shopEnter('unagi') },
 ];
+if (KD) { const a = kPoint(30), e = kPoint((KD.p.length - 1) * KD.step - 60), y = kPoint((KD.p.length - 1) * KD.step - 25);
+  SPOTS.push({ k: 'kago_nb', free: true, x: a.x, z: a.z, hw: 6, hz: 6, txt: () => '🛺 駕籠（内藤新宿まで）', go: () => window.kagoSheet('nb') },
+    { k: 'kago_ns', free: true, x: e.x, z: e.z, hw: 6, hz: 6, txt: () => '🛺 駕籠（日本橋まで）', go: () => window.kagoSheet('ns') },
+    { k: 'yado', free: true, x: y.x, z: y.z, hw: 6, hz: 6, txt: () => '🏮 旅籠に 入る', go: () => window.yadoSheet() }); }   // 🛤 街道の 足と 宿
 for (const p of STAR_P) SPOTS.push({ k: 'star_' + p.k, free: true, x: p.x, z: p.z, hw: 1.8, hz: 1.8, when: () => !p.need || p.need(S()), txt: () => `🎭 ${p.n}と 話す`, go: () => window.starSheet(p.k) });   // 🎭 落語の スター（うどん屋は 秘密を 聞いてから）
 window.spotPos = k => { const s = SPOTS.find(q => q.k === k); return s && { x: s.x, z: s.z, place: (SPOT_NAME[k] && SPOT_NAME[k]()) || k }; };
 // 🏠 友だちの 家の 戸口（監督 11/28「友達の家も入れる」）：戸口から 2.2m。町の 人の しくみが ない とき（?mob=0）は 出ない
@@ -6026,10 +6114,11 @@ function spawn() {                                  // ⚠ 場所は セーブ�
   if (me) scene.remove(me);
   me = person(S().sex === '女' ? 0xb5452a : 0x2e4a7a, 0x1a1a1a); scene.add(me); window.dressMe();
   P.set(0, 0, 22); yaw = 0; spawnT = performance.now(); firstDoor = false; cur = null; camera.position.set(0, 5, 28.5);
-  logEvent('spawn', {});
+  { const L = S().loc; if (L && L.w === 'koshu' && KD) { const k = kPoint(L.d); P.set(k.x, 0, k.z); yaw = k.yaw; camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(L.d) + 5, P.z + Math.cos(yaw) * 6.5); } }   // 🛤 街道の とちゅうから
+  logEvent('spawn', { loc: S().loc ? S().loc.d : null });
 }
 const outside = (x, z, r) => (G ? [[r, r], [r, -r], [-r, r], [-r, -r]].some(([a, b]) => !walk(cellAt(x + a, z + b))) : Math.abs(x) > BOUND.x || z < BOUND.zMin || z > BOUND.zMax);
-const blocked = (x, z, r = 0.5) => (inRoom ? roomBlocked(x, z, r) : outside(x, z, r) || boxes.some(b => Math.abs(x - b.x) < b.w / 2 + r && Math.abs(z - b.z) < b.d / 2 + r));
+const blocked = (x, z, r = 0.5) => (inRoom ? roomBlocked(x, z, r) : (outside(x, z, r) && !kOn(x, z)) || boxes.some(b => Math.abs(x - b.x) < b.w / 2 + r && Math.abs(z - b.z) < b.d / 2 + r));   // 🛤 街道の 上は 歩ける
 
 // ---- 🏠 家の 中（つくる 順番の 4）：町から 3km はなれた 所に 部屋を 1つ 作って、そこへ 入る（カメラは 230m より 先を 描かない＝町は 見えない） ----
 // 手前は かべなし（人形の 家の ように 上から のぞく）。1ます 0.9m。手前の 1列は 土間、おくは たたみ
@@ -6263,6 +6352,15 @@ function mapDraw() {
   const cv = $('mapCv'), dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight - $('mapBar').offsetHeight;
   cv.width = W * dpr; cv.height = innerHeight * dpr; cv.style.width = W + 'px'; cv.style.height = innerHeight + 'px';
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (KD && Math.hypot(P.x, P.z) > MAP.half) {   // 🛤 町の 外（街道）：日本橋〜内藤新宿の 道中の 図
+    const p = KD.p, xs = p.map(q => q[0]).concat([0]), zs = p.map(q => q[1]).concat([0]), x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs), s2 = Math.min((W - 60) / (x1 - x0), (H - 120) / (z1 - z0));
+    const X = x => 30 + (x - x0) * s2, Y = z => 80 + (z - z0) * s2; g.fillStyle = '#e8dcc0'; g.fillRect(0, 0, W, innerHeight);
+    g.strokeStyle = '#8a6a3a'; g.lineWidth = 5; g.beginPath(); p.forEach((q, i) => (i ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1])))); g.stroke();
+    g.fillStyle = '#2a2520'; g.font = 'bold 16px sans-serif'; g.textAlign = 'center'; g.fillText('日本橋', X(0), Y(0) - 12); g.fillText('内藤新宿', X(p[p.length - 1][0]), Y(p[p.length - 1][1]) - 14);
+    g.beginPath(); g.arc(X(0), Y(0), 6, 0, 7); g.fill(); g.beginPath(); g.arc(X(p[p.length - 1][0]), Y(p[p.length - 1][1]), 6, 0, 7); g.fill();
+    { const k = kPoint(3927 - KNB); g.fillStyle = '#3f6b32'; g.beginPath(); g.arc(X(k.x), Y(k.z), 5, 0, 7); g.fill(); g.fillText('一里塚', X(k.x), Y(k.z) + 22); }
+    g.fillStyle = '#c0392b'; g.beginPath(); g.arc(X(P.x), Y(P.z), 8, 0, 7); g.fill(); g.fillStyle = '#2a2520'; g.fillText('じぶん', X(P.x), Y(P.z) - 14);
+    g.font = '14px sans-serif'; g.fillText('甲州街道（道の 形：CODH 江戸主要街道）', W / 2, 40); mapLast = ['road']; return; }
   const sc = mapAll ? Math.min(W, H) / (2 * MAP.half) : Math.min(W, H) / 180, c0x = mapAll ? 0 : P.x, c0z = mapAll ? 0 : P.z;
   const sx = x => W / 2 + (x - c0x) * sc, sy = z => H / 2 + (z - c0z) * sc;
   g.fillStyle = '#d8ccb0'; g.fillRect(0, 0, W, innerHeight);
@@ -6345,8 +6443,9 @@ function tick(now) {
     if (!walked && !inRoom && Math.hypot(P.x, P.z - 22) > 3) { walked = true; document.body.classList.add('walking'); logEvent('first_walk', { ms: Math.round(now - spawnT), how: stick.active ? 'stick' : 'key' }); }
   }
   me.position.copy(P); me.rotation.y = yaw;
+  const kOnNow = !inRoom && KD && Math.hypot(P.x, P.z) > KTOWN - 120 ? kNear(P.x, P.z) : null, gy = kOnNow ? kH(kOnNow.d) : 0;   // 🛤 街道の 高さ
   if (waterTex) waterTex.offset.set(now / 90000, now / 140000);
-  { const mv = Math.hypot(P.x - (me.userData.px ?? P.x), P.z - (me.userData.pz ?? P.z)); me.userData.ph = (me.userData.ph || 0) + mv * 3.2; me.position.y = mv > 0.001 ? Math.abs(Math.sin(me.userData.ph)) * 0.07 : 0; me.userData.px = P.x; me.userData.pz = P.z; }
+  { const mv = Math.hypot(P.x - (me.userData.px ?? P.x), P.z - (me.userData.pz ?? P.z)); me.userData.ph = (me.userData.ph || 0) + mv * 3.2; me.position.y = gy + (mv > 0.001 ? Math.abs(Math.sin(me.userData.ph)) * 0.07 : 0); me.userData.px = P.x; me.userData.pz = P.z; }
   homeL2.visible = !!S().house; homeB.userData.label.visible = !S().house;
   for (const p of STAR_P) if (p.need) p.m.visible = p.l.visible = !!p.need(S());   // 🛸 うどん屋（昼の 町）は 秘密を 聞いてから
   { const H = S().homes || {}; for (const u of URIYA) { const own = !!H[u.id]; if (u.l.userData.own !== own) { u.l.userData.own = own; u.l.material.map.dispose(); const nl = label(own ? '🏠 じぶんの 家' : '🏠 売り家'); u.l.material.map = nl.material.map; scene.remove(nl); } u.l.visible = !!S().house; } }
@@ -6394,9 +6493,10 @@ function tick(now) {
   mark.visible = !!ns && !night && !mark.userData.near; if (ns) { mark.position.set(ns.x, 5.6 + Math.sin(now / 300) * 0.4, ns.z); mark.rotation.y = now / 500; }
   // カメラ（うしろ 6.5m・上 5m。⚠ 建物の 中に 入らないように、ぶつかる 手前まで 寄せて そのぶん 上げる）
   let k = 1; for (let i = 10; i >= 0; i--) { k = i / 10; if (!blocked(P.x + Math.sin(yaw) * 6.5 * k, P.z + Math.cos(yaw) * 6.5 * k, 0.4)) break; }   // 壁を 背に したら ま上まで 寄る（k=0）
-  tmp.set(P.x + Math.sin(yaw) * 6.5 * k, 5 + (1 - k) * 3, P.z + Math.cos(yaw) * 6.5 * k);
+  tmp.set(P.x + Math.sin(yaw) * 6.5 * k, gy + 5 + (1 - k) * 3, P.z + Math.cos(yaw) * 6.5 * k);
   camera.position.lerp(tmp, 1 - Math.pow(0.001, dt));
-  camera.lookAt(P.x - Math.sin(yaw) * (1 + 5 * k), 1.6, P.z - Math.cos(yaw) * (1 + 5 * k));   // 寄ったときは 足もとを 見る＝じぶんが 画面から 消えない
+  camera.lookAt(P.x - Math.sin(yaw) * (1 + 5 * k), gy + 1.6, P.z - Math.cos(yaw) * (1 + 5 * k));
+  if (KD && !inRoom) { kSave(false); if (kOnNow && Math.hypot(P.x, P.z) > KTOWN) { const t = `🛤 甲州街道（日本橋から ${((kOnNow.d + KNB) / 3927).toFixed(1)}里）`; if (placeName !== t) { placeName = t; $('place').textContent = t; } } }   // 寄ったときは 足もとを 見る＝じぶんが 画面から 消えない
   fadeLabels(); placeTick(now);
   renderer.render(scene, camera);
   silhouette();
@@ -6407,7 +6507,7 @@ function tick(now) {
 }
 // 📍 いま いる あたりの 地名（地図データ）＝45m より 近い いちばん 近い 名前
 const PLACES = MAP ? MAP.places : []; let placeT = 0, placeName = '';
-function placeTick(now) { if (now - placeT < 400) return; placeT = now; let best = null, bd = 45;
+function placeTick(now) { if (now - placeT < 400) return; placeT = now; if (MAP && Math.hypot(P.x, P.z) > MAP.half) return; let best = null, bd = 45;   // 🛤 町の 外は 街道の 名前（下）
   for (const q of PLACES) { const d = Math.hypot(q[1] - P.x, q[2] - P.z); if (d < bd) { bd = d; best = q; } }
   const t = best ? `📍 ${best[0]} あたり` : ''; if (t !== placeName) { placeName = t; $('place').textContent = t; if (best) logEvent('place', { k: best[0] }); } }
 if (MAP) for (const b of MAP.bridges) if (b.name) { const l = label(b.name, 6); l.position.set((b.a[0] + b.b[0]) / 2, 3.4, (b.a[1] + b.b[1]) / 2); scene.add(l); }
