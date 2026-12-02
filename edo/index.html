@@ -241,7 +241,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1202l';   // ⚠ 版の印
+const BUILD = 'edo-1203b';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -448,7 +448,7 @@ function newGame() {
   news(`${S.name}は 五文 持って 江戸に やって来た。まず 家を 買おう。`, 'k');
   save(); show('town'); refresh();
 }
-$('cont').onclick = () => { bgmStart(); S = readSave(); if (!S) return; $('news').innerHTML = ''; logEvent('continue', { day: S.day, mon: S.mon });
+$('cont').onclick = () => { bgmStart(); S = readSave(); if (!S) return; if (S.house) roomsFix(); $('news').innerHTML = ''; logEvent('continue', { day: S.day, mon: S.mon });
   news(`${S.name}は 江戸の 町に もどって来た。`, 'k'); restoreLost(); show('town'); refresh(); if (S.kami === 1) kamiSheet(); };
 if (readSave()) $('cont').style.display = '';
 
@@ -461,7 +461,7 @@ function refresh() {
   const mj = myJobs(), ic = [...mj.map(jobE), ...(S.doc ? ['🩺'] : [])], jobs = ic.length > 6 ? ic.slice(0, 5).join('') + `+${ic.length - 5}` : ic.join(''), jobN = [...mj, S.doc && '医者'].filter(Boolean).join('・');
   // おなか：あと 何日 だいじょうぶかを 5つの ます（5日 食べないと たおれる＝監督 11/5）
   const pips = Array.from({ length: STARVE_DAYS }, (_, i) => `<i class="pip${i < left ? '' : ' e'}"></i>`).join('');
-  $('top').innerHTML = `<span class="me">${isKid() ? (S.sex === '女' ? '👧' : '👦') : S.sex === '女' ? '👩' : '👨'}${esc(S.name)}${S.age ? `<small>（${S.age}さい）</small>` : ''}</span><span>${dateTxt(S.day)}<i class="sr">${S.day}日目</i></span><span>💰${S.mon}文</span>` +
+  $('top').innerHTML = `<span class="me">${isKid() ? (S.sex === '女' ? '👧' : '👦') : S.sex === '女' ? '👩' : '👨'}${esc(S.name)}${S.age ? `<small>（${S.age}さい）</small>` : ''}</span><span>${dateTxt(S.day)} ${{ 朝: '🌅朝', 昼: '☀昼', 夕: '🌇夕', 夜: '🌙夜' }[clockPh(S.clk || 0)]}<i class="sr">${S.day}日目</i></span><span>💰${S.mon}文</span>` +
     `<span class="${left <= 2 ? 'warn' : ''}">🍚${pips}<i class="sr">${S.hungry === 0 ? 'おなか いっぱい' : `${S.hungry}日 食べていない`}</i></span>` +
     `<span style="grid-column:1/-1">🏠${S.house ? S.house : '家なし'}${S.ryo ? '　🪙' + S.ryo + '両' : ''}${S.oke ? (S.oke === 2 ? '　🪣💧' : '　🪣') : ''}${jobs ? '　' + jobs + `<i class="sr">${jobN}</i>` : ''}</span>`;
   $('bWork').disabled = !myJobs().length;
@@ -664,7 +664,7 @@ function kamiWish(k, text) {
 // 🏯 屋敷（監督 11/4「屋敷が七万両」・11/28 20:27「屋敷は、買ったら庭、家の中を出来る倉が三つつく」）：いまの 家を 屋敷に する（神様の ねがい）
 function yashikiGive() {
   const from = S.house; S.house = '屋敷'; { const H = homesInit(); if (H[S.homeId]) H[S.homeId].k = '屋敷'; }
-  let stored = 0; items().forEach((it, n) => { if (it.i != null && !uchiFits(n, it.i, it.j)) { it.i = it.j = null; stored++; } });
+  const stored = roomsFix();
   logEvent('yashiki', { from, stored, n: items().length }); uchiRedraw();
 }
 
@@ -699,7 +699,7 @@ function ooyaHomeSheet() { logEvent('ooya_home', {}); sheet(`<h2>🏠 大家さ�
 // ponytail: 結婚して できる ことは 家で 話す だけ, 監督に「結婚すると 何が かわる？」を 聞いて 足す
 const WED = { baby: 10, next: 30, kids: 3, nakoP: 0.25, nakoGap: 7, rei: 10 };
 if (DEV) window.__wed = WED;   // 検査で 仲人の たのみを 必ず 出す 用
-const wedTaken = id => !!(S.wed || {})[id] || Object.values(S.wed || {}).includes(id) || (S.spouse && S.spouse.id === id);
+const wedTaken = id => Object.prototype.hasOwnProperty.call(S.wed || {}, id) || Object.values(S.wed || {}).includes(id) || (S.spouse && S.spouse.id === id);   // ⚠ 12/3：町の 人の 番号 0 を「いない」と まちがえて いた
 const wedOk = f => !!f && !!S.house && !S.spouse && !isKid() && f.sex !== S.sex && !wedTaken(f.id);
 const friendOf = id => (S.friends || []).find(q => q.id === id);
 // 町の 人・友だちの 家の 札に 足す ボタン（結婚・仲人）
@@ -857,6 +857,20 @@ $('bgmB').onclick = bgmToggle; $('bgmB').classList.toggle('off', !BGM.on); $('bg
 document.addEventListener('visibilitychange', () => { if (!BGM.ctx) return; if (document.hidden) { clearTimeout(BGM.tm); BGM.ctx.suspend(); } else if (BGM.on) bgmStart(); });   // うらの 画面では 止める
 window.__bgm = BGM;
 
+// ============ 🕰 ねなくても 1日 たつ（監督 12/2 19:40「寝たりしなくても１日たつ」「１日１５分」19:42「五分夜　十分昼間」）============
+// ⚠ こちらの 決め：時計が すすむのは 町か 家に いて 札も 地図も 開いて いない とき（読んで いる あいだ・うらの 画面では 止まる）・
+//   日が すすむ ほかの 道（ねる・仕事・屋台の 夜）では 朝に もどる・夜は 町が 暗く なる（屋台の 夜とは べつ）・夜でも 歩ける
+// ponytail: 夜に できる ことは 昼と 同じ, 監督の「夜の 5分は 何が できる？」の 答えで 足す
+const CLK = { day: 600, night: 300 };   // 秒
+if (DEV) window.__clk = CLK;
+const clockPh = t => t >= CLK.day ? '夜' : t >= CLK.day * 0.8 ? '夕' : t >= CLK.day * 0.3 ? '昼' : '朝';
+window.edoClock = () => (S ? { t: S.clk || 0, ph: clockPh(S.clk || 0), night: (S.clk || 0) >= CLK.day } : null);
+let clkSaveT = 0;
+window.edoClockTick = sec => { if (!S) return; const ph0 = clockPh(S.clk || 0); S.clk = (S.clk || 0) + sec; const ph = clockPh(S.clk);
+  if (S.clk >= CLK.day + CLK.night) { logEvent('clock_day', { day: S.day + 1, hungry: S.hungry + 1 }); S.day++; S.hungry++; news(`🌅 夜が 明けた（${dateTxt(S.day)}）。`, 'good'); dayAfter(); return; }
+  if (ph !== ph0) { logEvent('clock_ph', { ph, day: S.day }); if (ph === '夜') news('🌙 日が くれて 夜に なった。ふとんで ねると 朝に なる。', 'k'); else if (ph === '夕') news('🌇 夕方に なった。もう すぐ 夜。', 'k'); refresh(); }
+  if ((clkSaveT += sec) > 20) { clkSaveT = 0; save(); } };
+
 // ============ 🏠 家の 中・家具・引っこし（つくる 順番の 4） ============
 // 監督 11/23 15:02「自分の買った家の中にはいれて内装を決めたり出来る」／11/24 18:35「3そう（買った家の、中に入れる用に）」
 // 監督 11/24 17:35「お引っ越しできないから出来る様にして」／11/25 17:53「長屋は、家具屋で買ったものをおける」と 家具屋の リスト／11/25 21:46 しまえる 数
@@ -899,18 +913,34 @@ const items = () => (S.items || (S.items = []));
 const owns = k => items().some(it => it.k === k);
 // 戸口（手前の まん中）から 押入れ（おくの かべ）までの 1列は 通り道（自動で 置く ときは あける）
 // 🏯 屋敷の 倉 3つ：部屋の 左の かべぞいに 2×2 ますずつ（⚠ 場所と 大きさは こちらの 決め）。家具は 置けない・中に 家具を しまえる
-const KURA = [[0, 0], [0, 2], [0, 4]], KURA_N = ['一の倉', '二の倉', '三の倉'];
-function uchiGrid() { const [w, d] = ROOM[S.house] || ROOM['長屋'], a = Math.floor(w / 2); return { w, d, door: [a, d - 1], oshi: [a, 0], aisle: a, kura: S.house === '屋敷' ? KURA : [] }; }
-const kuraAt = (g, a, b) => g.kura.findIndex(([ki, kj]) => a >= ki && a < ki + 2 && b >= kj && b < kj + 2);
-function uchiFits(idx, i, j, auto) { const g = uchiGrid(), [fw, fd] = fpOf(items()[idx].k);
+// 🚪 部屋の 数（監督 12/2 19:46「長屋は、一部屋 母屋は、二部屋 通邸は、四部屋 屋敷は、三十部屋」・19:47「二部屋以上は、今の一部屋今の大きさ」）
+// ⚠ こちらの 読み：1部屋ずつが いまの 長屋の 1部屋（4×3 ます）の 大きさ。部屋は 横に ならび、となりへは 土間の 左右の ふすまから。どの 部屋の 戸口からも 外に 出られる
+// ⚠ 大邸は 監督の 数が ない＝1部屋の まま。屋敷の 倉 3つは 二〜四の間（1部屋に 1つ）・庭は 一の間の おく
+const ROOMS = { 長屋: 1, 母屋: 2, 通邸: 4, 屋敷: 30 }, ROOM1 = [4, 3];
+let uchiRN = 0; window.uchiRoom = n => { if (n != null) uchiRN = n; return uchiRN; };
+const roomsN = () => ROOMS[S.house] || 1;
+const roomName = n => { const K = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']; n++; return (n >= 20 ? K[Math.floor(n / 10)] + '十' : n >= 10 ? '十' : '') + K[n % 10] + 'の間'; };
+window.roomName = roomName;
+const KURA = [[0, 0], [0, 0], [0, 0]], KURA_N = ['一の倉', '二の倉', '三の倉'], KURA_D = 1;   // ⚠ 12/3：倉は 横2×おく1（2×2 だと 4×3 の 部屋で 左の ふすまに 行けなく なる）
+window.KURA_D = KURA_D;
+function uchiGrid(r = uchiRN) { const [w, d] = ROOM1, a = Math.floor(w / 2), ki = S.house === '屋敷' && r >= 1 && r <= 3 ? r - 1 : -1;
+  return { w, d, door: [a, d - 1], oshi: [a, 0], aisle: a, kura: ki >= 0 ? [KURA[ki]] : [], kuraN: ki, r, n: roomsN() }; }
+const kuraAt = (g, a, b) => g.kura.findIndex(([ki, kj]) => a >= ki && a < ki + 2 && b >= kj && b < kj + KURA_D);
+// 部屋の あいだの ふすま（土間の 左右）の 前は あける
+const fusumaAt = (g, a, b) => g.n > 1 && b === g.d - 1 && ((a === 0 && g.r > 0) || (a === g.w - 1 && g.r < g.n - 1));
+// 家が かわった・前の 形の セーブ：入らない 家具を ほかの 部屋か 押入れへ
+function roomsFix() { let moved = 0, stored = 0; items().forEach((it, n) => { if (it.i == null) return; const r = it.r || 0;
+    if (r < roomsN() && uchiFits(n, it.i, it.j, false, r)) return; const was = [it.i, it.j, it.r]; it.i = it.j = null; if (uchiAuto(n)) moved++; else stored++; });
+  if (moved || stored) logEvent('rooms_fix', { house: S.house, moved, stored }); return stored; }
+function uchiFits(idx, i, j, auto, r = uchiRN) { const g = uchiGrid(r), [fw, fd] = fpOf(items()[idx].k);
   if (i < 0 || j < 0 || i + fw > g.w || j + fd > g.d) return false;
   for (let a = i; a < i + fw; a++) for (let b = j; b < j + fd; b++) {
     if (a === g.aisle && (b === g.door[1] || b === g.oshi[1] || auto)) return false;
-    if (kuraAt(g, a, b) >= 0) return false;   // 🏯 倉の 所
-    if (items().some((o, n) => n !== idx && o.i != null && a >= o.i && a < o.i + fpOf(o.k)[0] && b >= o.j && b < o.j + fpOf(o.k)[1])) return false; }
+    if (kuraAt(g, a, b) >= 0 || fusumaAt(g, a, b)) return false;   // 🏯 倉の 所・🚪 ふすまの 前
+    if (items().some((o, n) => n !== idx && o.i != null && (o.r || 0) === r && a >= o.i && a < o.i + fpOf(o.k)[0] && b >= o.j && b < o.j + fpOf(o.k)[1])) return false; }
   return true; }
-function uchiAuto(idx) { const g = uchiGrid(), it = items()[idx];
-  for (let j = 0; j < g.d; j++) for (let i = 0; i < g.w; i++) if (uchiFits(idx, i, j, true)) { it.i = i; it.j = j; return true; }
+function uchiAuto(idx) { const it = items()[idx];
+  for (let r = 0; r < roomsN(); r++) { const g = uchiGrid(r); for (let j = 0; j < g.d; j++) for (let i = 0; i < g.w; i++) if (uchiFits(idx, i, j, true, r)) { it.i = i; it.j = j; it.r = r; return true; } }
   it.i = it.j = null; return false; }
 const uchiRedraw = () => { if (window.uchiDraw) window.uchiDraw(); };
 function uchiRow() { const t3d = document.body.classList.contains('t3d');
@@ -948,7 +978,7 @@ function moveSheet() { const cur = HOUSES.findIndex(h => h.k === S.house), back 
 function moveHouse(i) { const h = HOUSES[i], cur = HOUSES.findIndex(q => q.k === S.house), back = Math.floor(HOUSES[cur].mon / 2);
   if (i === cur || S.mon + back < h.mon || items().length > (CAP[h.k] ?? 0)) return;
   const from = S.house; S.mon = S.mon + back - h.mon; S.house = h.k; let stored = 0;
-  items().forEach((it, n) => { if (it.i != null && !uchiFits(n, it.i, it.j)) { it.i = it.j = null; stored++; } });   // 新しい 部屋に 入らない 物は 押入れへ（なくさない）
+  stored += roomsFix();   // 新しい 部屋に 入らない 物は 押入れへ（なくさない）
   { const H = homesInit(); if (H[S.homeId]) H[S.homeId].k = h.k; }
   logEvent('move_house', { from, to: h.k, mon: h.mon, back, left: S.mon, n: items().length, stored, rebuild: true });
   news(`🔨 ${from}を ${h.k}に 建て替えた（${h.mon}文。前の 家の ぶん ${back}文が もどった）。${stored ? `${stored}こは 押入れに しまった。` : ''}`, 'good'); save(); closeSheet(); }
@@ -984,7 +1014,7 @@ function kuraSheet(n) { const L = items().map((it, i) => [it, i]), inK = L.filte
     (inK.length ? inK.map(([it, i]) => `<button onclick="uchiMove(${i})">${FK(it.k).e} ${FK(it.k).n}を 出して 置く</button>`).join('') : '<button disabled>まだ 何も ない</button>') +
     `</div><h3>倉に しまう</h3><div class="row">` + (out.length ? out.map(([it, i]) => `<button onclick="kuraPut(${i}, ${n})">${FK(it.k).e} ${FK(it.k).n}${it.i == null ? '（押入れ）' : ''}</button>`).join('') : '<button disabled>しまえる 物が ない</button>') + `</div>${okBtn2}`); }
 function kuraPut(idx, n) { const it = items()[idx]; if (!it || !KURA[n]) return; if (it.k === 'toro') it.on = false; it.i = it.j = null; it.kura = n; logEvent('kura_put', { k: it.k, n }); save(); uchiRedraw(); kuraSheet(n); }
-function uchiPut(idx, i, j) { const it = items()[idx]; if (!it || !uchiFits(idx, i, j)) return false; const from = it.kura != null ? 'kura' : it.i == null ? 'oshi' : 'room'; it.i = i; it.j = j; delete it.kura; logEvent('uchi_place', { k: it.k, i, j, from }); save(); return true; }
+function uchiPut(idx, i, j) { const it = items()[idx]; if (!it || !uchiFits(idx, i, j)) return false; const from = it.kura != null ? 'kura' : it.i == null ? 'oshi' : 'room'; it.i = i; it.j = j; it.r = uchiRN; delete it.kura; logEvent('uchi_place', { k: it.k, i, j, from }); save(); return true; }
 
 // ============ 🏪 家の 半分を お店に する（つくる 順番の 5・監督 11/28 20:34「長屋から上は、半分お店に出来る」） ============
 // ⚠ こちらの 決め（監督は「出来る」まで）：何の 店に するか 4つから えらぶ・お店に する お金・1日 はたらくと 売れる ぶん（家が 大きいほど 多い）・家の 前に 看板
@@ -1152,6 +1182,7 @@ function workEnd() {
 }
 // 1日 はたらいた あと（おなか・セーブ）。ウナギ屋・屋台・ほかの 仕事 ぜんぶ ここを 通る
 function dayAfter() {
+  S.clk = 0;   // 🕰 朝から
   miseDay();
   if (S.hungry >= STARVE_DAYS) return starve();
   if (S.hungry >= 3) news(`⚠ もう ${S.hungry}日 食べていない。${STARVE_DAYS}日で たおれる。`, 'bad');
@@ -6507,7 +6538,9 @@ const udonG = new THREE.Group(); { const m = person(0x3a5a6a, 0x1a1a1a); const y
 udonG.visible = false; scene.add(udonG);
 const drunk = person(0x6a4a3a, 0x1a1a1a); drunk.rotation.z = 0.18; drunk.visible = false; scene.add(drunk);
 const zz = label('💤 子どもが 寝ている', 6.5); zz.position.set(-8.5, 7.6, -6); zz.visible = false; scene.add(zz);
-let wasNight = false, curN = null;
+let wasNight = false, curN = null, wasPh = null;
+function clockSky(ph) { const L = { 朝: [0xb8d4ec, 1.8, 1.15], 昼: [0x9cc4e4, 2.0, 1.2], 夕: [0xd9a070, 1.3, 0.95], 夜: [0x1c2440, 0.45, 0.75] }[ph] || [0x9cc4e4, 2.0, 1.2];   // ⚠ 色は こちらの 決め
+  scene.background.set(L[0]); scene.fog.color.set(L[0]); sun.intensity = L[1]; amb.intensity = L[2]; }
 function setNight(on) {
   const c = on ? 0x10162a : 0x9cc4e4; scene.background.set(c); scene.fog.color.set(c);
   sun.intensity = on ? 0.35 : 2.0; amb.intensity = on ? 0.6 : 1.2;
@@ -6620,14 +6653,14 @@ const cellPos = (i, j, k) => { const { W, D } = roomDim(), [fw, fd] = k ? (FURN.
 function roomBuild() {
   if (roomG) { scene.remove(roomG); roomG.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
   if (roomShop) return shopBuild();
-  const { g, W, D } = roomDim(), c = RM.c, its = S().items || []; roomG = new THREE.Group(); scene.add(roomG);
+  const { g, W, D } = roomDim(), c = RM.c, R = window.uchiRoom(), its = (S().items || []).map(it => ((it.r || 0) === R ? it : { ...it, i: null })); roomG = new THREE.Group(); scene.add(roomG);   // ほかの 部屋の 物は 置いて いない あつかい
   const add = (m, x, y, z) => { m.position.set(RM.x + x, y, RM.z + z); roomG.add(m); return m; };
   const tt = tatamiTex.clone(); tt.needsUpdate = true; tt.repeat.set(W / 0.9, (D - c) / 1.8);
   add(new THREE.Mesh(new THREE.BoxGeometry(W, 0.1, D - c), rmat(0xffffff, { map: tt })), 0, -0.05, -c / 2);
   add(new THREE.Mesh(new THREE.BoxGeometry(W, 0.1, c), rmat(0x6e5c48)), 0, -0.08, D / 2 - c / 2);   // 土間
   add(new THREE.Mesh(new THREE.BoxGeometry(W, 0.05, 0.08), rmat(0x3a2414)), 0, 0.01, D / 2 - c);   // 上がりかまち
   const wallM = rmat(0xece5d3);
-  const yashiki = S().house === '屋敷';
+  const yashiki = S().house === '屋敷' && R === 0;   // 🌳 庭は 一の間の おく
   if (!yashiki) add(new THREE.Mesh(new THREE.BoxGeometry(W + 0.3, 2.6, 0.15), wallM), 0, 1.3, -D / 2 - 0.075);
   else {   // 🌳 屋敷の 庭（監督 11/28「買ったら庭」）：おくは 縁側（低い 手すり）で、その 向こうが 庭。⚠ 庭の 形は こちらの 作り・見る だけ（歩いて 出られない）
     const wood = rmat(0x4a3220), Z0 = -D / 2, GD = 7;
@@ -6650,24 +6683,28 @@ function roomBuild() {
   const ox = -W / 2 + (g.oshi[0] + 0.5) * c;
   if (!yashiki) for (const s of [-1, 1]) { add(new THREE.Mesh(new THREE.BoxGeometry(c / 2 - 0.02, 1.75, 0.04), rmat(0xf2ead2)), ox + s * c / 4, 0.9, -D / 2 + 0.03); add(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.02), rmat(0x2a2a2a)), ox + s * 0.08, 0.95, -D / 2 + 0.06); }
   if (!yashiki) add(new THREE.Mesh(new THREE.BoxGeometry(c, 0.05, 0.06), rmat(0x3a2414)), ox, 1.8, -D / 2 + 0.05);
-  (g.kura || []).forEach(([ki, kj], n) => { const q = cellPos(ki + 0.5, kj + 0.5), w = 2 * c - 0.1;   // 🏯 倉：白い かべ・黒い こしまき・瓦の 屋根・戸
-    add(new THREE.Mesh(new THREE.BoxGeometry(w, 1.9, w), rmat(0xf0ece0)), q.x - RM.x, 0.95, q.z - RM.z);
-    add(new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, 0.5, w + 0.02), rmat(0x2a2a2e)), q.x - RM.x, 0.25, q.z - RM.z);
-    add(new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.12, w + 0.1), rmat(0x7a7e88)), q.x - RM.x, 1.96, q.z - RM.z); add(new THREE.Mesh(new THREE.BoxGeometry(w - 0.5, 0.1, w - 0.5), rmat(0xf0ece0)), q.x - RM.x, 2.06, q.z - RM.z);   // 屋根の ふち（瓦）と 白い 上
-    add(new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.1, 0.8), rmat(0x3a2414)), q.x - RM.x + w / 2 + 0.01, 0.75, q.z - RM.z);
-    const l = label('🏯 ' + window.KURA_N[n], 3.4); l.position.set(q.x, 2.7, q.z); roomG.add(l); });
+  (g.kura || []).forEach(([ki, kj], n) => { const KD = window.KURA_D, q = cellPos(ki + 0.5, kj + (KD - 1) / 2), w = 2 * c - 0.1, dd = KD * c - 0.1;   // 🏯 倉：白い かべ・黒い こしまき・瓦の 屋根・戸
+    add(new THREE.Mesh(new THREE.BoxGeometry(w, 1.9, dd), rmat(0xf0ece0)), q.x - RM.x, 0.95, q.z - RM.z);
+    add(new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, 0.5, dd + 0.02), rmat(0x2a2a2e)), q.x - RM.x, 0.25, q.z - RM.z);
+    add(new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.12, dd + 0.1), rmat(0x7a7e88)), q.x - RM.x, 1.96, q.z - RM.z); add(new THREE.Mesh(new THREE.BoxGeometry(w - 0.5, 0.1, Math.max(0.2, dd - 0.5)), rmat(0xf0ece0)), q.x - RM.x, 2.06, q.z - RM.z);   // 屋根の ふち（瓦）と 白い 上
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.1, 0.05), rmat(0x3a2414)), q.x - RM.x, 0.75, q.z - RM.z + dd / 2 + 0.01);   // 戸は 手前
+    const l = label('🏯 ' + window.KURA_N[g.kuraN], 3.4); l.position.set(q.x, 2.7, q.z); roomG.add(l); });
   // 入口：戸の わく（手前の まん中）
   const dx = -W / 2 + (g.door[0] + 0.5) * c;
   for (const s of [-1, 1]) add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.08), rmat(0x3a2414)), dx + s * c / 2, 0.02, D / 2);
   its.forEach((it, n) => { if (it.i == null || n === carry || (it.k === 'oke' && S().oke)) return; const m = furnMesh(it.k, it), q = cellPos(it.i, it.j, it.k); m.position.set(q.x, 0, q.z); m.userData.idx = n; roomG.add(m); });
-  { const fam = window.edoFam ? window.edoFam() : [], cells = [], busy = i => its.some(it => { if (it.i == null) return false; const [fw, fd] = FURN.find(q => q.k === it.k).fp || [1, 1]; return i >= it.i && i < it.i + fw && it.j === 0; }); for (let i = 0; i < g.w; i++) if (i !== g.oshi[0] && !busy(i) && !(g.kura || []).some(([ki, kj]) => i >= ki && i < ki + 2 && kj === 0)) cells.push(i); if (!cells.length) cells.push(g.oshi[0] ? 0 : g.w - 1);   // 家具の ない 所   // 👪 つれあい・子ども・お客（おくの 列に 立って こっちを 向く）。⚠ 立つ 所は こちらの 決め・ぶつからない
+  for (const [sx2, has] of [[-1, R > 0], [1, R < g.n - 1]]) if (has) {   // 🚪 となりの 部屋への ふすま（土間の 左右）
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.75, c - 0.1), rmat(0xf2ead2)), sx2 * (W / 2 - 0.02), 0.9, D / 2 - c / 2);
+    add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, c), rmat(0x3a2414)), sx2 * (W / 2 - 0.03), 1.8, D / 2 - c / 2);
+    const l = label(window.roomName(R + sx2), 2.0); l.position.set(RM.x + sx2 * (W / 2 - 0.3), 2.25, RM.z + D / 2 - c / 2); roomG.add(l); }
+  { const fam = R === 0 && window.edoFam ? window.edoFam() : [], cells = [], busy = i => its.some(it => { if (it.i == null) return false; const [fw, fd] = FURN.find(q => q.k === it.k).fp || [1, 1]; return i >= it.i && i < it.i + fw && it.j === 0; }); for (let i = 0; i < g.w; i++) if (i !== g.oshi[0] && !busy(i) && !(g.kura || []).some(([ki, kj]) => i >= ki && i < ki + 2 && kj === 0)) cells.push(i); if (!cells.length) cells.push(g.oshi[0] ? 0 : g.w - 1);   // 家具の ない 所   // 👪 つれあい・子ども・お客（おくの 列に 立って こっちを 向く）。⚠ 立つ 所は こちらの 決め・ぶつからない
     famP = fam.map((f, n) => { const q = cellPos(cells[n % cells.length], 0), m = person(f.sex === '女' ? 0xb5452a : 0x2e4a7a, 0x1a1a1a), dx = n >= cells.length ? 0.3 : 0; if (f.k === 'kid') m.scale.setScalar(0.62); m.rotation.y = Math.PI;   // 入口（こっち）を 向く
       m.position.set(q.x + dx, 0, q.z); roomG.add(m); const l = label(f.name, 2.4); l.position.set(q.x + dx, f.k === 'kid' ? 1.45 : 2.15, q.z); roomG.add(l); return { x: q.x + dx, z: q.z }; }); }
   roomLight();
 }
 function roomLight() {   // 灯籠（監督「明るくなる」）：ついて いる 灯籠が あると 部屋が 明るい
   if (roomShop) return true;
-  const lit = (S().items || []).some(it => it.k === 'toro' && it.on && it.i != null);
+  const lit = (S().items || []).some(it => it.k === 'toro' && it.on && it.i != null && (it.r || 0) === window.uchiRoom());
   sun.intensity = lit ? 1.3 : 0.55; amb.intensity = lit ? 1.0 : 0.35; hemi.intensity = lit ? 0.6 : 0.25; amb.color.setHex(lit ? 0xffd8a0 : 0xb8a888);
   return lit; }
 function roomBlocked(x, z, r) {
@@ -6675,9 +6712,9 @@ function roomBlocked(x, z, r) {
   if (Math.abs(lx) > W / 2 - r || lz < -D / 2 + r) return true;
   if (lz > D / 2 - r && (Math.abs(lx - dx) > RM.c / 2 - 0.1 || lz > D / 2 + 0.6)) return true;   // 手前は 入口だけ 出られる
   if (roomShop) return lz < -D / 2 + RM.c * g.cnt + 0.4 + r;   // 帳場より おくへは 行けない
-  if ((g.kura || []).some(([ki, kj]) => lx > -W / 2 + ki * RM.c - r && lx < -W / 2 + (ki + 2) * RM.c + r && lz > -D / 2 + kj * RM.c - r && lz < -D / 2 + (kj + 2) * RM.c + r)) return true;   // 🏯 倉
-  const its = S().items || [];
-  return its.some((it, n) => { if (it.i == null || n === carry || (it.k === 'oke' && S().oke)) return false; const [fw, fd] = FURN.find(f => f.k === it.k).fp || [1, 1], q = cellPos(it.i, it.j, it.k), hw = fw * RM.c / 2 - 0.12, hd = fd * RM.c / 2 - 0.12;
+  if ((g.kura || []).some(([ki, kj]) => lx > -W / 2 + ki * RM.c - r && lx < -W / 2 + (ki + 2) * RM.c + r && lz > -D / 2 + kj * RM.c - r && lz < -D / 2 + (kj + window.KURA_D) * RM.c + r)) return true;   // 🏯 倉
+  const its = S().items || [], R = window.uchiRoom();
+  return its.some((it, n) => { if (it.i == null || (it.r || 0) !== R || n === carry || (it.k === 'oke' && S().oke)) return false; const [fw, fd] = FURN.find(f => f.k === it.k).fp || [1, 1], q = cellPos(it.i, it.j, it.k), hw = fw * RM.c / 2 - 0.12, hd = fd * RM.c / 2 - 0.12;
     return Math.abs(x - q.x) < hw + r * 0.7 && Math.abs(z - q.z) < hd + r * 0.7; });
 }
 const frontCell = () => { const { W, D } = roomDim(), fx = P.x - Math.sin(yaw) * 0.8, fz = P.z - Math.cos(yaw) * 0.8; return { i: Math.floor((fx - RM.x + W / 2) / RM.c), j: Math.floor((fz - RM.z + D / 2) / RM.c), fx, fz }; };
@@ -6686,7 +6723,10 @@ function roomSpot() {
   if (roomShop) { const { g } = roomDim(), me2 = myCell(), sh = SHOPS[roomShop];
     if (me2.j === g.d - 1 && me2.i === g.door[0] && P.z > RM.z + roomDim().D / 2 - RM.c * 0.3) return { k: 'u_door', txt: () => '🚪 外に 出る', go: () => uchiExit('btn') };
     return { k: 's_buy', txt: () => (sh.talk ? `💬 ${sh.talk}と 話す` : `${sh.e} ${sh.n}の 帳場`), go: () => sh.open() }; }
-  const { g } = roomDim(), its = S().items || [], f = frontCell(), me2 = myCell();
+  const { g } = roomDim(), its = S().items || [], f = frontCell(), me2 = myCell(), R = window.uchiRoom();
+  if (me2.j === g.d - 1) {   // 🚪 ふすま（家具を 運んで いても 通れる＝となりの 部屋へ 運べる）
+    if (me2.i === 0 && R > 0) return { k: 'u_fusuma', txt: () => `🚪 ${window.roomName(R - 1)}へ`, go: () => roomGo(-1) };
+    if (me2.i === g.w - 1 && R < g.n - 1) return { k: 'u_fusuma', txt: () => `🚪 ${window.roomName(R + 1)}へ`, go: () => roomGo(1) }; }
   if (carry >= 0) { const it = its[carry], nm = it && FURN.find(q => q.k === it.k);
     return { k: 'u_put', txt: () => `⬇ ${nm ? nm.n : ''}を ここに 置く`, go: () => { let i = f.i, j = f.j; const [fw, fd] = nm.fp || [1, 1]; if (fw > 1 && f.fx - (RM.x - roomDim().W / 2 + (i + 0.5) * RM.c) < 0) i--; if (fd > 1 && f.fz - (RM.z - roomDim().D / 2 + (j + 0.5) * RM.c) < 0) j--;
       // 🛏 12/2 監督「布団にめり込んだ」：おくを 向いて 2ますの ふとんを 置くと じぶんの ますに かかって 動けなく なった → じぶんに かからない 置き方を さがす
@@ -6696,8 +6736,8 @@ function roomSpot() {
       if (window.uchiPut(carry, i, j)) { carry = -1; roomBuild(); setCarryMesh(); } else { window.news('ここには 置けない（かべ・ほかの 物・入口・押入れの 前）', 'bad'); logEvent('uchi_place_ng', { k: it.k, i, j }); } } }; }
   { let bi = -1, bd = 0.95; famP.forEach((q, n) => { const d = Math.hypot(f.fx - q.x, f.fz - q.z); if (d < bd) { bd = d; bi = n; } });   // 👪 家族の 前
     const fm = bi >= 0 && window.edoFam()[bi]; if (fm) return { k: 'u_fam', idx: bi, txt: () => `💬 ${fm.name}と 話す`, go: () => window.famSheet(bi) }; }
-  { const kn = (g.kura || []).findIndex(([ki, kj]) => f.i >= ki && f.i < ki + 2 && f.j >= kj && f.j < kj + 2); if (kn >= 0) return { k: 'u_kura', idx: kn, txt: () => `🏯 ${window.KURA_N[kn]}を 開ける`, go: () => window.kuraSheet(kn) }; }
-  const hit = its.findIndex((it, n) => { if (it.i == null || (it.k === 'oke' && S().oke)) return false; const [fw, fd] = FURN.find(q => q.k === it.k).fp || [1, 1]; return f.i >= it.i && f.i < it.i + fw && f.j >= it.j && f.j < it.j + fd; });
+  { const kn = (g.kura || []).findIndex(([ki, kj]) => f.i >= ki && f.i < ki + 2 && f.j >= kj && f.j < kj + window.KURA_D), kk = g.kuraN; if (kn >= 0) return { k: 'u_kura', idx: kk, txt: () => `🏯 ${window.KURA_N[kk]}を 開ける`, go: () => window.kuraSheet(kk) }; }
+  const hit = its.findIndex((it, n) => { if (it.i == null || (it.r || 0) !== R || (it.k === 'oke' && S().oke)) return false; const [fw, fd] = FURN.find(q => q.k === it.k).fp || [1, 1]; return f.i >= it.i && f.i < it.i + fw && f.j >= it.j && f.j < it.j + fd; });
   if (hit >= 0) { const nm = FURN.find(q => q.k === its[hit].k); return { k: 'u_item', idx: hit, txt: () => `${nm.e} ${nm.n}`, go: () => window.uchiItemSheet(hit) }; }
   if (me2.i === g.oshi[0] && me2.j === g.oshi[1]) return { k: 'u_oshi', txt: () => '📦 押入れ', go: () => window.oshiSheet() };
   if (me2.i === g.door[0] && me2.j === g.door[1]) return { k: 'u_door', txt: () => '🚪 外に 出る', go: () => uchiExit('btn') };
@@ -6717,12 +6757,13 @@ function okeHandSync() {   // 🪣 桶を 持って いる あいだは 手に�
 }
 window.uchiEnter = () => {
   if (inRoom || !S() || !S().house || window.edoNight()) return;
+  window.roomsFix && window.roomsFix();   // 前の 形の セーブ・べつの 家から 来た 家具
   roomShop = null;
   outP = { x: P.x, z: P.z, yaw }; inRoom = true; carry = -1; uchiT0 = performance.now(); stop();
   roomLit0 = { bg: scene.background.getHex(), sun: sun.intensity, amb: amb.intensity, hemi: hemi.intensity, ac: amb.color.getHex() };
   scene.background.set(0x1a120c); scene.fog.color.set(0x1a120c);
-  roomBuild(); const { g, W, D } = roomDim(); P.set(RM.x - W / 2 + (g.door[0] + 0.5) * RM.c, 0, RM.z + D / 2 - RM.c / 2); yaw = 0; roomCam(1);
-  document.body.classList.add('inroom'); $('place').textContent = `🏠 ${S().house}の 中`;
+  window.uchiRoom(0); roomBuild(); const { g, W, D } = roomDim(); P.set(RM.x - W / 2 + (g.door[0] + 0.5) * RM.c, 0, RM.z + D / 2 - RM.c / 2); yaw = 0; roomCam(1);
+  document.body.classList.add('inroom'); $('place').textContent = `🏠 ${S().house}の 中${g.n > 1 ? `（${window.roomName(0)}・${g.n}部屋）` : ''}`;
   if (!(S().items || []).length) window.news('🪑 家具は 東西の 通りの 家具屋で 買える（地図に ある）', 'k');
   const its = S().items || []; logEvent('uchi_in', { house: S().house, n: its.length, placed: its.filter(it => it.i != null).length, water: S().water || 0, oke: S().oke || 0 });
 };
@@ -6730,11 +6771,14 @@ function uchiExit(how) {
   if (!inRoom) return; inRoom = false; carry = -1; setCarryMesh(); const was = roomShop; roomShop = null;
   if (roomG) { scene.remove(roomG); roomG = null; }
   if (roomLit0) { scene.background.set(roomLit0.bg); scene.fog.color.set(roomLit0.bg); sun.intensity = roomLit0.sun; amb.intensity = roomLit0.amb; hemi.intensity = roomLit0.hemi; amb.color.setHex(roomLit0.ac); }
-  document.body.classList.remove('inroom'); placeName = '';
+  document.body.classList.remove('inroom'); placeName = ''; wasPh = null;   // 🕰 家に いる あいだに 夜に なって いたら 空を かえる
   if (outP) { P.set(outP.x, 0, outP.z); yaw = outP.yaw + Math.PI; camera.position.set(P.x + Math.sin(yaw) * 6.5, 5, P.z + Math.cos(yaw) * 6.5); }
   logEvent(was ? 'shop_out' : 'uchi_out', { how, ms: Math.round(performance.now() - uchiT0), ...(was ? { k: was } : {}) });
 }
 window.uchiExit = uchiExit;
+function roomGo(d) { const R = window.uchiRoom(), n = window.uchiGrid().n, to = Math.max(0, Math.min(n - 1, R + d)); if (to === R) return;
+  window.uchiRoom(to); roomBuild(); setCarryMesh(); const { g, W, D } = roomDim(); P.set(RM.x + (d > 0 ? -W / 2 + 0.65 : W / 2 - 0.65), 0, RM.z + D / 2 - 0.65);   // ⚠ かべから 0.5m より 内（ます の まん中は かべに かかって 動けない） yaw = d > 0 ? -Math.PI / 2 : Math.PI / 2; roomCam(1);
+  $('place').textContent = `🏠 ${S().house}の 中（${window.roomName(to)}）`; logEvent('room_go', { from: R, to, n }); }
 window.uchiCarry = idx => { if (!inRoom) return; carry = idx; logEvent('uchi_carry', { k: (S().items[idx] || {}).k }); roomBuild(); setCarryMesh(); };
 window.KURA_N = ['一の倉', '二の倉', '三の倉'];
 window.uchiDraw = () => { if (inRoom) roomBuild(); okeHandSync(); };
@@ -6923,6 +6967,7 @@ function tick(now) {
   if (mapOn && (!$('town').classList.contains('on') || $('sheet').classList.contains('on') || window.edoNight())) mapClose('auto');
   if (!$('town').classList.contains('on') || !S()) return;
   if (S() !== lastS) { lastS = S(); spawn(); }
+  if (active() && !window.edoNight() && window.edoClockTick) window.edoClockTick(Math.min(raw, 0.25));   // 🕰 ⚠ 遅い 画面でも 本当の 時間で（1コマ 0.25秒まで）
   frames++;
   if (active()) {
     let sx = 0, sy = 0;
@@ -6958,7 +7003,8 @@ function tick(now) {
   // いちばん 近い 戸口
   if (yatai.parent !== me) me.add(yatai);
   const night = window.edoNight();
-  if (!!night !== wasNight) { wasNight = !!night; setNight(wasNight); }
+  if (!!night !== wasNight) { wasNight = !!night; setNight(wasNight); wasPh = null; }
+  if (!night) { const ph = window.edoClock().ph; if (ph !== wasPh) { wasPh = ph; clockSky(ph); } }   // 🕰 朝・昼・夕・夜の 空
   const nz = night ? (NZ.find(z => Math.abs(P.x) < (z.hw || 4.2) && Math.abs(P.z - z.z) < 2.4) || null) : null;
   if (nz !== curN) { curN = nz; if (nz) logEvent('near_n', { k: nz.k, s: Math.round((now - night.t0) / 1000) }); }
   let nearU = false;
