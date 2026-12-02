@@ -235,7 +235,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1202e';   // ⚠ 版の印
+const BUILD = 'edo-1202f';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -573,16 +573,20 @@ function sleepSheet() {
   if (S.hungry + 1 >= STARVE_DAYS) { logEvent('sleep_ng', { hungry: S.hungry }); return sheet(`<h2>🛏 ふとん</h2><p class="hint say">おなかが すいて ねむれない。このまま ねたら、あした たおれて しまう。何か 食べてから ねよう</p>${okBtn2}`); }
   logEvent('sleep_start', { day: S.day, mon: S.mon, hungry: S.hungry, tomi: (S.tomi || []).length });
   sheet(`<h2>🌙 夜 八時ごろ</h2><p class="hint say">ふとんに 入って、うとうと して いると……とん、とん。戸を たたく 音が する。<br><br>富くじ売り「杉森神社の 富くじ、一枚 ${TOMI.mon}文。四月一日に 杉森神社で 当たりが 決まる。当たれば 千両だよ。買って いきなさるかい」</p>` +
-    `<div class="row"><button ${S.mon >= TOMI.mon ? '' : 'disabled'} onclick="sleepEnd(1)">🎫 一枚 買って ねる　<span class="cost">${TOMI.mon}文・いま ${S.mon}文</span></button><button onclick="sleepEnd(0)">🙅 買わないで ねる</button></div>`);
+    `<div class="row"><button ${S.mon >= TOMI.mon ? '' : 'disabled'} onclick="sleepEnd(1)">🎫 一枚 買って ねる　<span class="cost">${TOMI.mon}文・いま ${S.mon}文</span></button><button onclick="sleepEnd(0)">🙅 買わないで ねる</button>${kidOk() ? `<button onclick="sleepEnd(0, 1)">👶 子供</button>` : ''}</div>`);
 }
-function sleepEnd(buy) {
+// 監督 12/2 19:36「家でしか生まれない」19:37「子供っていうのおさないと産まれない」・パパ 12/2「10日後にうまれるのでいい」
+const kidOk = () => !!S.spouse && (S.kids || []).length < WED.kids && !S.babyDay;   // ⚠ 3人までは こちらの 決め（部屋の 広さ）
+let homeSleep = false;   // 家の ふとんで ねた 朝だけ 生まれる
+function sleepEnd(buy, kid) {
   if (!S.house || S.hungry + 1 >= STARVE_DAYS) return closeSheet();
   let t = null;
   if (buy && S.mon >= TOMI.mon) { const d = tomiDraw(S.day), L = (S.tomi = S.tomi || []), win = !L.some(q => q.d === d && q.w) && Math.random() < 1 / TOMI.odds;
     S.mon -= TOMI.mon; t = { no: 1 + Math.floor(Math.random() * 999), b: S.day, d, w: win ? 1 : 0 }; L.push(t); npcTell('tomi', `${S.name}が 富くじを 買った`); }
-  logEvent('sleep', { day: S.day, buy: !!t, no: t && t.no, draw: t && t.d, w: t && t.w, mon: S.mon, hungry: S.hungry + 1 });
-  S.day++; S.hungry++; closeSheet();
-  news(`🌅 朝に なった（${dateTxt(S.day)}）。${t ? `🎫 富くじ ${t.no}番を 買った。当たりは 四月一日に 杉森神社で。` : ''}`, 'good'); dayAfter();
+  const kidNow = !!(kid && kidOk()); if (kidNow) S.babyDay = S.day + WED.baby;   // 👶 10日 あと（家で ねた 朝）に 生まれる
+  logEvent('sleep', { day: S.day, buy: !!t, no: t && t.no, draw: t && t.d, w: t && t.w, kid: kidNow, mon: S.mon, hungry: S.hungry + 1 });
+  S.day++; S.hungry++; closeSheet(); homeSleep = true;
+  news(`🌅 朝に なった（${dateTxt(S.day)}）。${kidNow ? `👶 ${S.spouse.name}の おなかに 子どもが できた。十日ほどで 生まれる。` : ''}${t ? `🎫 富くじ ${t.no}番を 買った。当たりは 四月一日に 杉森神社で。` : ''}`, 'good'); dayAfter();
 }
 // 杉森神社で：四月一日を すぎた 富くじの 当たりを 見る
 function tomiSee() {
@@ -680,7 +684,7 @@ function ooyaHomeSheet() { logEvent('ooya_home', {}); sheet(`<h2>🏠 大家さ�
 
 // ============ 💍 結婚・👶 子ども・🎎 仲人（監督 11/24 18:45「友達と結婚をつくってたまに仲人にされる」「結婚すると子供が生まれる」・11/28 20:45「結婚女の人と友達になると結婚するというのが出てきて押すと結婚する」）============
 // ⚠ こちらの 決め：じぶんが 女の ときは 男の 友だちと（監督の 字は「女の人と」）・家が ある ときだけ・結婚は 一人・相手は じぶんの 家で くらす（町にも 出かける）・
-//   子どもは 結婚して 10日め から 生まれる（3人まで・つぎは 30日 あと）・名前は じぶんで つける・
+//   子どもは ねる ときの「👶 子供」を 押すと 10日 あとに 家で 生まれる（監督 12/2 19:07・19:36・19:37／10日は パパ 12/2。⚠ 3人まで は こちらの 決め）・名前は じぶんで つける・
 //   仲人の たのみは 日が 進む ときに ときどき（4回に 1回・7日に 1回まで・友だちが いる とき）・相手は 町の 人・お礼 10文
 // ponytail: 結婚して できる ことは 家で 話す だけ, 監督に「結婚すると 何が かわる？」を 聞いて 足す
 const WED = { baby: 10, next: 30, kids: 3, nakoP: 0.25, nakoGap: 7, rei: 10 };
@@ -692,9 +696,9 @@ const friendOf = id => (S.friends || []).find(q => q.id === id);
 const famBtns = id => (wedOk(friendOf(id)) ? `<button onclick="wedAsk(${id})">💍 結婚する</button>` : '') + (S.nakodo && S.nakodo.from === id ? `<button onclick="nakoSheet()">🎎 仲人の 話を 聞く</button>` : '') +
   (inviteOk(id) ? `<button onclick="inviteGo(${id})">🏠 家に 招く</button>` : '');   // 🏠 招く（下の かたまり）
 function wedAsk(id) { const f = friendOf(id); if (!wedOk(f)) return closeSheet(); logEvent('wed_ask', { id });
-  sheet(`<h2>💍 ${esc(f.name)}と 結婚する？</h2><p class="hint">結婚すると、${esc(f.name)}は じぶんの 家で いっしょに くらす。しばらく すると 子どもが 生まれる</p><div class="row"><button onclick="wedGo(${id})">💍 結婚する</button><button onclick="closeSheet()">やめる</button></div>`); }
+  sheet(`<h2>💍 ${esc(f.name)}と 結婚する？</h2><p class="hint">結婚すると、${esc(f.name)}は じぶんの 家で いっしょに くらす。ねる ときに「👶 子供」を えらぶと、十日ほどで 子どもが 生まれる</p><div class="row"><button onclick="wedGo(${id})">💍 結婚する</button><button onclick="closeSheet()">やめる</button></div>`); }
 function wedGo(id) { const f = friendOf(id); if (!wedOk(f)) return closeSheet();
-  S.spouse = { id: f.id, name: f.name, sex: f.sex, role: f.role, day: S.day }; S.babyDay = S.day + WED.baby; S.kids = S.kids || [];
+  S.spouse = { id: f.id, name: f.name, sex: f.sex, role: f.role, day: S.day }; S.babyDay = null; S.kids = S.kids || [];
   logEvent('wed', { id: f.id, role: f.role, sex: f.sex, day: S.day }); npcTell('wed', `${S.name}が ${f.name}と 結婚した`);
   news(`💍 ${f.name}と 結婚した！ じぶんの 家で いっしょに くらす。`, 'good'); save(); refresh(); uchiRedraw();
   sheet(`<h2>💍 婚礼</h2><p class="hint say">${esc(f.name)}「${f.sex === '女' ? 'ふつつか者ですが、よろしく おねがい します' : 'これから よろしく たのむよ'}」<br><br>町の みんなが お祝いに 来て くれた。</p>${okBtn2}`); }
@@ -702,7 +706,7 @@ function wedGo(id) { const f = friendOf(id); if (!wedOk(f)) return closeSheet();
 function babySheet() { sheetLock = true; const sp = S.spouse; logEvent('baby_born_ask', { n: (S.kids || []).length });
   sheet(`<h2>👶 子どもが 生まれた！</h2><p class="hint say">${esc(sp ? sp.name : '')}「元気な 子だよ。名前を つけて あげて」</p><input type="text" id="babyW" maxlength="10" placeholder="名前（れい：太郎）" onkeydown="if (event.key === 'Enter' && !event.isComposing) babyName()"><div class="row"><button onclick="babyName()">👶 この 名前に する</button></div>`); }
 function babyName() { const e = $('babyW'), nm = ((e && e.value) || '').trim().slice(0, 10) || (Math.random() < 0.5 ? '太郎' : 'はな'); S.kids = S.kids || [];
-  const kid = { name: nm, sex: Math.random() < 0.5 ? '男' : '女', day: S.day }; S.kids.push(kid); S.babyDay = S.kids.length < WED.kids ? S.day + WED.next : null; sheetLock = false;
+  const kid = { name: nm, sex: Math.random() < 0.5 ? '男' : '女', day: S.day }; S.kids.push(kid); S.babyDay = null; sheetLock = false;
   logEvent('baby', { n: S.kids.length, sex: kid.sex, len: nm.length, name: nm }); npcTell('baby', `${S.name}の 家に 子どもが 生まれた`);
   news(`👶 ${nm}が 生まれた！`, 'good'); save(); refresh(); uchiRedraw(); closeSheet(); }
 // 🎎 仲人（dayAfter で たのまれる → その 友だちに 会って 聞く）
@@ -734,7 +738,8 @@ function famSheet(n) { const f = window.edoFam()[n]; if (!f) return closeSheet()
   else if (f.k === 'kid') say = [`${oya}、あそぼう！`, `${oya}、きょうは 何の 仕事？`, `${oya}、おなか すいた〜`][(S.day + n) % 3];
   else { say = 'おじゃま して います。いい 家だね。まねいて くれて ありがとう'; if (!S.guest.talked) { S.guest.talked = 1; S.fr = S.fr || {}; S.fr[f.id] = (S.fr[f.id] || 0) + 1; save(); } }
   logEvent('fam_talk', { k: f.k, n });
-  sheet(`<h2>💬 ${esc(f.name)}${f.k === 'spouse' ? '（つれあい）' : f.k === 'kid' ? '（子ども）' : '（お客）'}</h2><p class="hint say">「${esc(say)}」</p>${okBtn2}`); }
+  sheet(`<h2>💬 ${esc(f.name)}${f.k === 'spouse' ? '（つれあい）' : f.k === 'kid' ? '（子ども）' : '（お客）'}</h2><p class="hint say">「${esc(say)}」</p>` +
+    (f.k !== 'kid' && window.sakeHave() ? `<div class="row"><button onclick="drinkN = ${n}; sakeSheet('drink')">🍶 お酒を 飲む</button></div>` : '') + okBtn2); }
 
 // ============ 🏠 家に 招く（監督 11/26 06:53「友達には、物をあげれたり、家に招待したり」）============
 // ⚠ こちらの 決め：招くと その 日の うちは じぶんの 家に 来て いる（日が 進むと 帰る）・話すと 仲よく なる（1回）・一度に 一人
@@ -746,25 +751,27 @@ function inviteGo(id) { const f = friendOf(id); if (!inviteOk(id)) return closeS
   sheet(`<h2>🏠 ${esc(f.name)}を 招く</h2><p class="hint say">${esc(f.name)}「${f.sex === '女' ? 'うれしい！ あとで おじゃま するね' : 'おう、あとで 寄らせて もらうよ'}」</p>${okBtn2}`); }
 
 // ============ 🍶 酒屋（監督 11/5 21:56「江戸の町に一番大事な店酒屋 酒屋は、二十文」・11/6「いいお酒は 二十文」・11/28 21:05「酒屋で売ってるリスト／瓢箪酒、口直し、泊酒、坊酒、焼酎、」）============
-// ⚠ こちらの 決め：どれも 二十文・買った お酒は 飲まない（子どもが 遊ぶ ので）＝友だちに あげる（仲よく なる）・杉森神社に お供え する・店の 場所は 家具屋の 西（東西の 通りの 南がわ）
+// ⚠ こちらの 決め：どれも 二十文・友だちに あげる（仲よく なる）・杉森神社に お供え する・家で つれあいや お客と 飲む（監督 12/2「お酒を飲む」）・店の 場所は 家具屋の 西（東西の 通りの 南がわ）
 // ⚠「口直し」「泊酒」「坊酒」は 字の まま（どんな お酒かは 監督に 聞く）
 const SAKE = [{ k: 'hyotan', n: '瓢箪酒' }, { k: 'kuchinaoshi', n: '口直し' }, { k: 'tomari', n: '泊酒' }, { k: 'bou', n: '坊酒' }, { k: 'shochu', n: '焼酎' }], SAKE_MON = 20;
 const sakeN = () => Object.values(S.sake || {}).reduce((a, b) => a + b, 0);
 window.sakeHave = () => !!S && sakeN() > 0;
 function sakayaSheet() {
-  sheet(`<h2>🍶 酒屋</h2><p class="hint">いま 💰 ${S.mon}文。お酒は、友だちに あげたり 神社に お供え したり できる${sakeN() ? `（いま ${sakeN()}本）` : ''}</p><div class="row">` +
+  sheet(`<h2>🍶 酒屋</h2><p class="hint">いま 💰 ${S.mon}文。お酒は、家で いっしょに 飲んだり、友だちに あげたり、神社に お供え したり できる${sakeN() ? `（いま ${sakeN()}本）` : ''}</p><div class="row">` +
     SAKE.map(q => `<button ${S.mon >= SAKE_MON ? '' : 'disabled'} onclick="sakeBuy('${q.k}')">🍶 ${q.n}${(S.sake || {})[q.k] ? `（${S.sake[q.k]}本）` : ''}　<span class="cost">${SAKE_MON}文</span></button>`).join('') +
     `</div><div class="row two"><button onclick="closeSheet()">やめる</button></div>`); }
 function sakeBuy(k) { const q = SAKE.find(x => x.k === k); if (!q || S.mon < SAKE_MON) return; S.mon -= SAKE_MON; S.sake = S.sake || {}; S.sake[k] = (S.sake[k] || 0) + 1;
   logEvent('sake_buy', { k, mon: SAKE_MON, left: S.mon, n: S.sake[k] }); news(`🍶 ${q.n}を 買った（${SAKE_MON}文）。`, 'good'); save(); refresh(); sakayaSheet(); }
-// where＝'jinja'（お供え）／'give'（友だちの 家で あげる）
+// where＝'jinja'（お供え）／'give'（友だちの 家で あげる）／'drink'（家で 家族・お客と 飲む）
+let drinkN = -1;
 function sakeSheet(where) { const L = SAKE.filter(q => (S.sake || {})[q.k]);
-  sheet(`<h2>🍶 ${where === 'jinja' ? 'お酒を お供え する' : 'お酒を あげる'}</h2><div class="row">` + (L.length ? L.map(q => `<button onclick="sakeUse('${q.k}', '${where}')">🍶 ${q.n}（${S.sake[q.k]}本）</button>`).join('') : '<button disabled>お酒が ない（酒屋で 買える）</button>') + `</div>${okBtn2}`); }
-function sakeUse(k, where) { const q = SAKE.find(x => x.k === k), f = where === 'give' ? visitF : null; if (!q || !(S.sake || {})[k] || (where === 'give' && !f)) return closeSheet();
+  sheet(`<h2>🍶 ${where === 'jinja' ? 'お酒を お供え する' : where === 'drink' ? 'お酒を 飲む' : 'お酒を あげる'}</h2><div class="row">` + (L.length ? L.map(q => `<button onclick="sakeUse('${q.k}', '${where}')">🍶 ${q.n}（${S.sake[q.k]}本）</button>`).join('') : '<button disabled>お酒が ない（酒屋で 買える）</button>') + `</div>${okBtn2}`); }
+function sakeUse(k, where) { const q = SAKE.find(x => x.k === k), f = where === 'give' ? visitF : null, fm = where === 'drink' ? (window.edoFam() || [])[drinkN] : null; if (!q || !(S.sake || {})[k] || (where === 'give' && !f) || (where === 'drink' && !fm)) return closeSheet();
   S.sake[k]--; let say;
-  if (f) { S.fr = S.fr || {}; S.fr[f.id] = (S.fr[f.id] || 0) + 1; say = `${f.name}「${q.n}かい！ こいつは うれしいね。大事に いただくよ」`; npcTell('give', `${S.name}が ${f.name}に ${q.n}を あげた`); news(`🍶 ${f.name}に ${q.n}を あげた。`, 'good'); }
+  if (fm) { say = `${fm.name}と ${q.n}を 飲んだ。${fm.name}「${fm.k === 'spouse' ? 'ふたりで 飲む お酒は おいしいね' : 'くう〜、うまい！ もう 一杯！'}」`; if (fm.k === 'guest') { S.fr = S.fr || {}; S.fr[fm.id] = (S.fr[fm.id] || 0) + 1; } news(`🍶 ${fm.name}と ${q.n}を 飲んだ。`, 'good'); }
+  else if (f) { S.fr = S.fr || {}; S.fr[f.id] = (S.fr[f.id] || 0) + 1; say = `${f.name}「${q.n}かい！ こいつは うれしいね。大事に いただくよ」`; npcTell('give', `${S.name}が ${f.name}に ${q.n}を あげた`); news(`🍶 ${f.name}に ${q.n}を あげた。`, 'good'); }
   else { say = `${q.n}を 神様に お供え した。お社の 奥で、鈴が ちりんと 鳴った 気が した。`; news(`🍶 ${q.n}を 杉森神社に お供え した。`, 'good'); }
-  logEvent('sake_use', { k, where, id: f ? f.id : null, left: S.sake[k] }); save(); refresh();
+  logEvent('sake_use', { k, where, id: f ? f.id : fm ? (fm.id ?? fm.k) : null, left: S.sake[k] }); save(); refresh();
   sheet(`<h2>🍶 ${esc(q.n)}</h2><p class="hint say">${esc(say)}</p>${okBtn2}`); }
 
 // ============ 🏠 家の 中・家具・引っこし（つくる 順番の 4） ============
@@ -1069,7 +1076,8 @@ function dayAfter() {
     if (tomiDue().some(t => t.d === S.day)) news('🎫 きょうは 四月一日。杉森神社で 富くじの 当たりが 決まる 日だ。', 'k'); }
   nakoMaybe();   // 🎎 ときどき 仲人を たのまれる
   save(); refresh();
-  if (S.spouse && S.babyDay && S.day >= S.babyDay && (S.kids || []).length < WED.kids) later(() => S.spouse && S.babyDay && S.day >= S.babyDay && babySheet());   // 👶
+  const atHome = homeSleep; homeSleep = false;
+  if (atHome && S.spouse && S.babyDay && S.day >= S.babyDay && (S.kids || []).length < WED.kids) later(() => S.spouse && S.babyDay && S.day >= S.babyDay && babySheet());   // 👶
   if (S.kami === 1) later(() => S.kami === 1 && kamiSheet());   // 🌙 十回めの 夜
 }
 // 日が 進んだ ときの 札（子ども・夢）：ほかの 札が 出て いたら、それを とじた あとに 1つずつ 出す
