@@ -241,7 +241,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1203f';   // ⚠ 版の印
+const BUILD = 'edo-1203g';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -7169,7 +7169,7 @@ function mapDraw() {
     g.beginPath(); g.arc(X(0), Y(0), 6, 0, 7); g.fill(); g.beginPath(); g.arc(X(p[p.length - 1][0]), Y(p[p.length - 1][1]), 6, 0, 7); g.fill();
     if (3927 - KNB < KD.len) { const k = kPoint(3927 - KNB, KD); g.fillStyle = '#3f6b32'; g.beginPath(); g.arc(X(k.x), Y(k.z), 5, 0, 7); g.fill(); g.fillText('一里塚', X(k.x), Y(k.z) + 22); }
     for (const sp of SPOTS) { const nm = SPOT_NAME[sp.k]; if (!nm || Math.hypot(sp.x, sp.z) < MAP.half) continue; const kk = kNear(sp.x, sp.z); if (!kk || kk.R !== KD) continue;   // 🎲🏮 道ぞいの 所（ばくち・茶屋）も 図に（監督 12/3「地図のせといて」）
-      g.fillStyle = '#8e44ad'; g.beginPath(); g.arc(X(sp.x), Y(sp.z), 5, 0, 7); g.fill(); g.fillStyle = '#2a2520'; g.font = '13px sans-serif'; g.fillText(nm(), X(sp.x), Y(sp.z) + 20); } g.font = 'bold 16px sans-serif';
+      g.fillStyle = '#8e44ad'; g.beginPath(); g.arc(X(sp.x), Y(sp.z), 5, 0, 7); g.fill(); g.fillStyle = '#2a2520'; g.font = '13px sans-serif'; const t = nm(), tw = g.measureText(t).width, cx = Math.max(tw / 2 + 6, Math.min(W - tw / 2 - 6, X(sp.x))), cy = Y(sp.z) + 40; g.fillStyle = 'rgba(255,248,232,.92)'; g.fillRect(cx - tw / 2 - 4, cy - 14, tw + 8, 19); g.fillStyle = '#5a2a6a'; g.fillText(t, cx, cy); } g.font = 'bold 16px sans-serif';   // 字は 点の 2行 下・うすい 地の 上（一里塚・じぶん・道の 線と 重なった 12/3）
     g.fillStyle = '#c0392b'; g.beginPath(); g.arc(X(P.x), Y(P.z), 8, 0, 7); g.fill(); g.fillStyle = '#2a2520'; g.fillText('じぶん', X(P.x), Y(P.z) - 14);
     g.font = '14px sans-serif'; g.fillText(`${KD.name}（道の 形：CODH 江戸主要街道）`, W / 2, 40); mapLast = ['road', KD.id]; return; }
   const sc = mapAll ? Math.min(W, H) / (2 * MAP.half) : Math.min(W, H) / 180, c0x = (mapAll ? 0 : P.x) + mapOff.x, c0z = (mapAll ? 0 : P.z) + mapOff.z; mapV = { sc, c0x, c0z, W, H };
