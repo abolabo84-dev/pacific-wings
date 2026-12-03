@@ -241,7 +241,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1203b';   // ⚠ 版の印
+const BUILD = 'edo-1203c';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -543,13 +543,13 @@ function homeSell(id) { const H = homesInit(), h = H[id]; if (!h || id === S.hom
 
 // ============ 🛤 街道と 旅の 足（地形と 移動・パパ 12/1「地形はできるだけリアルに…遠い距離は、現実の江戸の人らがどうしてたかに沿って、自分の足でもいけるし、なんらかのファストトラベルも条件を満たすと」）============
 // 史実（~/.claude/research/edo-travel.md）：辻駕籠を 拾う／駕籠屋で 呼ぶ・宿場の 旅籠に 泊まる。⚠ 値段は 資料が 弱い → こちらの 決め（奉行の 1日 20文に 合わせた）
-// ⚠ こちらの 決め：駕籠に 乗れるのは 駕籠屋に 知り合い（友だち か じぶんが 駕籠屋）が いる とき（町に ある つながりで 開く＝「解禁」の 表示は 出さない）・駕籠 8文・旅籠 12文
+// 監督 12/2 20:31「籠屋にいくと早く運んでくれる」→ 12/3 パパ「ええ」：だれでも 乗れる（前は ⚠ 知り合いが いる ときだけ だった）。知り合いだと 声かけが かわるだけ。⚠ 駕籠 8文・旅籠 12文は こちらの 決め
 // ponytail: 道は 甲州街道（日本橋→内藤新宿）1本・足は 駕籠だけ, 監督の「自分もふねにのって」（舟・船宿）と 東海道・品川を つぎに
 const KAGO_MON = 8, YADO_MON = 12;
 window.edoSave = () => save();   // 🛤 3D の がわ（街道の 場所）から セーブ
-const kagoOk = () => myJobs().includes('駕籠屋') || (S.friends || []).some(f => f.role === '駕籠屋');
-function kagoSheet(at) { const to = at === 'nb' ? '内藤新宿' : '日本橋', ok = kagoOk(); logEvent('kago_ask', { at, ok });
-  sheet(`<h2>🛺 駕籠</h2><p class="hint say">${ok ? `駕籠かき「おう、知り合いの たのみだ。${to}まで ひとっ走り だ。${KAGO_MON}文で いいよ」` : '駕籠かき「どこの だれだか わからねえ 人は 乗せられねえな。町の 駕籠屋に 知り合いでも いりゃあ 話は べつだが」'}</p>` +
+const kagoKnow = () => myJobs().includes('駕籠屋') || (S.friends || []).some(f => f.role === '駕籠屋'), kagoOk = () => true;
+function kagoSheet(at) { const to = at === 'nb' ? '内藤新宿' : '日本橋', ok = kagoOk(), know = kagoKnow(); logEvent('kago_ask', { at, ok, know });
+  sheet(`<h2>🛺 駕籠</h2><p class="hint say">${ok ? (know ? `駕籠かき「おう、知り合いの たのみだ。${to}まで ひとっ走り だ。${KAGO_MON}文で いいよ」` : `駕籠かき「へい、駕籠 だよ。${to}まで ひとっ走り。${KAGO_MON}文で 早く 運ぶよ」`) : '駕籠かき「どこの だれだか わからねえ 人は 乗せられねえな。町の 駕籠屋に 知り合いでも いりゃあ 話は べつだが」'}</p>` +
     (ok ? `<div class="row"><button ${S.mon >= KAGO_MON ? '' : 'disabled'} onclick="kagoGo('${at}')">🛺 ${to}まで 乗る　<span class="cost">${KAGO_MON}文・いま ${S.mon}文</span></button></div>` : '') + `${okBtn2}`); }
 function kagoGo(at) { if (!kagoOk() || S.mon < KAGO_MON || !window.kaidoWarp) return; S.mon -= KAGO_MON; const to = at === 'nb' ? 'ns' : 'nb';
   logEvent('kago', { from: at, to, mon: KAGO_MON, left: S.mon }); closeSheet(); window.kaidoWarp(to);
@@ -915,7 +915,7 @@ const owns = k => items().some(it => it.k === k);
 // 🏯 屋敷の 倉 3つ：部屋の 左の かべぞいに 2×2 ますずつ（⚠ 場所と 大きさは こちらの 決め）。家具は 置けない・中に 家具を しまえる
 // 🚪 部屋の 数（監督 12/2 19:46「長屋は、一部屋 母屋は、二部屋 通邸は、四部屋 屋敷は、三十部屋」・19:47「二部屋以上は、今の一部屋今の大きさ」）
 // ⚠ こちらの 読み：1部屋ずつが いまの 長屋の 1部屋（4×3 ます）の 大きさ。部屋は 横に ならび、となりへは 土間の 左右の ふすまから。どの 部屋の 戸口からも 外に 出られる
-// ⚠ 大邸は 監督の 数が ない＝1部屋の まま。屋敷の 倉 3つは 二〜四の間（1部屋に 1つ）・庭は 一の間の おく
+// ⚠ 大邸は まだ 売って いない（値段が 読みきれない）＝出す ときに 部屋数を 聞く。屋敷の 倉 3つは 二〜四の間（1部屋に 1つ）・庭は 一の間の おく
 const ROOMS = { 長屋: 1, 母屋: 2, 通邸: 4, 屋敷: 30 }, ROOM1 = [4, 3];
 let uchiRN = 0; window.uchiRoom = n => { if (n != null) uchiRN = n; return uchiRN; };
 const roomsN = () => ROOMS[S.house] || 1;
