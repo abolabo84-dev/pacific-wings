@@ -241,7 +241,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1203d';   // ⚠ 版の印
+const BUILD = 'edo-1203e';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -757,15 +757,20 @@ function famSheet(n) { const f = window.edoFam()[n]; if (!f) return closeSheet()
 // 値段の もと（~/.claude/research/edo-yukaku.md「値段」）：吉原の 部屋持 昼夜 一分〜二分（大辞泉）・昼三＝三分（辞典で 意味が 割れる）・呼出し 昼夜 一両一分（田中優子・三次）／品川など 岡場所は 吉原より 安い（世界大百科・ニッポニカ）
 // ⚠ こちらの 決め：一分＝五十文（監督 12/2 20:25 の メモ「一部は五十」を 一分と 読んだ）・品川＝二分（監督）・吉原は 位で 二分／三分／一両一分 に 茶屋へ 一分（茶屋に 一分は 延宝の 本の 話で 時代が 古い ⚠）
 //   三回 会うと なじみ（ゲームの きまり。史実の「初会・裏・なじみ」は まだ 資料で 確かめて いない ⚠）・身請けの 値段（ふつうの 人の 相場は 資料に ない ⚠）・人の 名前（作った 名前）
-const BU = 50;
+// 12/3 パパ「身請けは単なる回数ではなく使った金額も関係するようにする　人気の太夫はとても高い」
+//   need＝身請けの 話が 出るまでに その人の ために 使う お金（茶屋代こみ）・uke＝身請けの 値段。1両＝4分＝200文
+//   いちばん 人気の 太夫は 千両（ニッポニカ「高級遊女の身請けには1000両以上を要したというが」＝伝聞 ⚠）＝20万文。富くじ（一万両）が 当たれば とどく
+//   ⚠ こちらの 決め：ほかの 人の need・uke（ふつうの 人の 相場は 資料に ない）。太夫は 史実では 宝暦〜天明に なくなった 位（調べもの）が、落語（紺屋高尾）の 呼び名に あわせて 使う
+const BU = 50, RYO = 4 * BU;
 const YUK = {
-  yoshiwara: { n: '吉原', cha: BU, uke: 40 * BU, where: '吉原の 引手茶屋', ppl: [
-    { id: 9101, name: '花の井', rank: '部屋持', mon: 2 * BU, from: '上総（いまの 千葉）' },
-    { id: 9102, name: '若竹', rank: '昼三', mon: 3 * BU, from: '越後（いまの 新潟）' },
-    { id: 9103, name: '朝霧', rank: '呼出し', mon: 5 * BU, from: '江戸の 本所' } ] },
-  shinagawa: { n: '品川', cha: 0, uke: 20 * BU, where: '品川宿の 旅籠', ppl: [
-    { id: 9201, name: 'おしま', rank: '', mon: 2 * BU, from: '品川の 漁師町' },
-    { id: 9202, name: 'おとよ', rank: '', mon: 2 * BU, from: '相模（いまの 神奈川）' } ] } };
+  yoshiwara: { n: '吉原', cha: BU, where: '吉原の 引手茶屋', ppl: [
+    { id: 9101, name: '花の井', rank: '部屋持', mon: 2 * BU, need: 750, uke: 10 * RYO, from: '上総（いまの 千葉）' },
+    { id: 9102, name: '若竹', rank: '昼三', mon: 3 * BU, need: 2000, uke: 100 * RYO, from: '越後（いまの 新潟）' },
+    { id: 9103, name: '朝霧', rank: '太夫', mon: 5 * BU, need: 9000, uke: 1000 * RYO, top: true, from: '江戸の 本所' } ] },
+  shinagawa: { n: '品川', cha: 0, where: '品川宿の 旅籠', ppl: [
+    { id: 9201, name: 'おしま', rank: '', mon: 2 * BU, need: 500, uke: 5 * RYO, from: '品川の 漁師町' },
+    { id: 9202, name: 'おとよ', rank: '', mon: 2 * BU, need: 500, uke: 5 * RYO, from: '相模（いまの 神奈川）' } ] } };
+const monTxt = m => (m >= RYO && m % RYO === 0 ? `${m / RYO}両（${m}文）` : `${m}文`);
 const yukOf = id => { for (const k in YUK) { const p = YUK[k].ppl.find(q => q.id === id); if (p) return { ...p, at: k }; } return null; };
 const yukS = id => ((S.yuk || (S.yuk = {}))[id] || (S.yuk[id] = { n: 0 }));
 const NAJIMI = 3;
@@ -777,21 +782,23 @@ const YUK_DO = [
 function yukSheet(at) { const Y = YUK[at]; if (!Y) return; logEvent('yuk_in', { at, mon: S.mon });
   const L = Y.ppl.map(p => { const st = yukS(p.id), cost = p.mon + Y.cha;
     if (st.free) return wedOk(friendOf(p.id)) ? `<button onclick="wedAsk(${p.id})">🕊 ${esc(p.name)}（自由の 身）に 💍 結婚を 申しこむ</button>` : `<p class="hint">🕊 ${esc(p.name)}は もう 自由の 身。町で くらして いる</p>`;
-    return `<button ${S.mon >= cost ? '' : 'disabled'} onclick="yukMeet(${p.id})">${st.n >= NAJIMI ? '💮' : '🏮'} ${esc(p.name)}${p.rank ? `（${p.rank}）` : ''}${st.n ? `・${st.n >= NAJIMI ? 'なじみ' : st.n + '回目'}` : ''}　<span class="cost">${cost}文</span></button>`; }).join('');
+    return `<button ${S.mon >= cost ? '' : 'disabled'} onclick="yukMeet(${p.id})">${st.n >= NAJIMI ? '💮' : '🏮'} ${esc(p.name)}${p.rank ? `（${p.rank}${p.top ? '・江戸で 一番の 人気' : ''}）` : ''}${st.n ? `・${st.n >= NAJIMI ? 'なじみ' : st.n + '回目'}` : ''}　<span class="cost">${cost}文</span></button>`; }).join('');
   sheet(`<h2>🏮 ${Y.where}</h2><p class="hint say">${at === 'yoshiwara' ? '茶屋の おかみ「いらっしゃいまし。どなたを お呼び しましょう」' : '旅籠の 番頭「おいでなさい。二階へ どうぞ」'}<br><small>いま ${S.mon}文${Y.cha ? `・茶屋に ${Y.cha}文（一分）` : ''}</small></p><div class="row">${L}</div>
-    <p class="hint"><small>${at === 'yoshiwara' ? '吉原は 江戸で ただ 一つ、おかみが みとめた 遊郭。' : '品川宿は 東海道の 最初の 宿場。吉原より 近くて 安いと いわれた。'}三回 会うと なじみに なる。</small></p>${okBtn2}`); }
+    <p class="hint"><small>${at === 'yoshiwara' ? '吉原は 江戸で ただ 一つ、おかみが みとめた 遊郭。' : '品川宿は 東海道の 最初の 宿場。吉原より 近くて 安いと いわれた。'}三回 会うと なじみ。身請けの 話が 出るのは、なじみに なって、その人の ために たくさん 通ってから。</small></p>${okBtn2}`); }
 function yukMeet(id) { const p = yukOf(id), Y = p && YUK[p.at]; if (!p) return; const st = yukS(id), cost = p.mon + Y.cha; if (st.free || S.mon < cost) return;
-  S.mon -= cost; st.n++; st.last = S.day; logEvent('yuk_visit', { at: p.at, id, n: st.n, mon: cost, left: S.mon, kid: isKid() }); save(); refresh();
+  S.mon -= cost; st.n++; st.spent = (st.spent || 0) + cost; st.last = S.day; logEvent('yuk_visit', { at: p.at, id, n: st.n, mon: cost, spent: st.spent, left: S.mon, kid: isKid() }); save(); refresh();
   sheet(`<h2>🏮 ${esc(p.name)}</h2><p class="hint say">${st.n === 1 ? `${esc(p.name)}「はじめまして。${esc(p.name)}と 申します」` : st.n === NAJIMI ? `${esc(p.name)}「三度目ですね。もう なじみの お客さん。うれしい」` : `${esc(p.name)}「また 来て くださったんですね」`}</p>
     <h3>何を する？</h3><div class="row">${YUK_DO.map((d, i) => `<button onclick="yukDo(${id}, ${i})">${d[0]}</button>`).join('')}</div>`); }
 function yukDo(id, i) { const p = yukOf(id), d = YUK_DO[i]; if (!p || !d) return; const st = yukS(id), Y = YUK[p.at]; logEvent('yuk_do', { id, k: i, n: st.n });
-  const uke = st.n >= NAJIMI && !st.free;
-  sheet(`<h2>🏮 ${esc(p.name)}</h2><p class="hint say">${d[1](p)}</p>${uke ? `<p class="hint">${esc(p.name)}「わたし、年季（はたらく やくそくの 年）が まだ 何年も 残って いるんです。……ううん、なんでも ありません」</p>
-    <div class="row"><button ${S.mon >= Y.uke ? '' : 'disabled'} onclick="yukUke(${id})">🕊 身請けする（のこりの 年季を はらって 自由に する）　<span class="cost">${Y.uke}文・いま ${S.mon}文</span></button></div>` : ''}${okBtn2}`); }
-function yukUke(id) { const p = yukOf(id), Y = p && YUK[p.at]; if (!p) return; const st = yukS(id); if (st.free || st.n < NAJIMI || S.mon < Y.uke) return;
-  S.mon -= Y.uke; st.free = S.day; S.friends = S.friends || []; S.fr = S.fr || {};
+  const sp = st.spent || 0, uke = st.n >= NAJIMI && sp >= p.need && !st.free;
+  // なじみ度は 数で 出さない（集めるより 没入）。ことばで 近さを 伝える
+  const near = st.free ? '' : uke ? '' : st.n < NAJIMI ? '' : sp >= p.need * 0.6 ? `${esc(p.name)}は、ほかの 人には 話さない ことまで 話して くれる ように なった。` : `${esc(p.name)}と 少し うちとけて きた。${p.top ? '江戸で 一番 人気の 太夫。なかなか 心は 開いて くれない。' : ''}`;
+  sheet(`<h2>🏮 ${esc(p.name)}</h2><p class="hint say">${d[1](p)}</p>${near ? `<p class="hint">${near}</p>` : ''}${uke ? `<p class="hint">${esc(p.name)}「わたし、年季（はたらく やくそくの 年）が まだ 何年も 残って いるんです。……ううん、なんでも ありません」</p>
+    <div class="row"><button ${S.mon >= p.uke ? '' : 'disabled'} onclick="yukUke(${id})">🕊 身請けする（のこりの 年季を はらって 自由に する）　<span class="cost">${monTxt(p.uke)}・いま ${S.mon}文</span></button></div>${p.top ? '<p class="hint"><small>人気の 太夫の 身請けは、千両も かかったと いわれる。</small></p>' : ''}` : ''}${okBtn2}`); }
+function yukUke(id) { const p = yukOf(id), Y = p && YUK[p.at]; if (!p) return; const st = yukS(id); if (st.free || st.n < NAJIMI || (st.spent || 0) < p.need || S.mon < p.uke) return;
+  S.mon -= p.uke; st.free = S.day; S.friends = S.friends || []; S.fr = S.fr || {};
   if (!friendOf(id)) S.friends.push({ id, name: p.name, role: '町人', sex: '女', home: p.at === 'yoshiwara' ? '浅草' : '品川', day: S.day }); S.fr[id] = Math.max(S.fr[id] || 0, 5);
-  logEvent('yuk_uke', { at: p.at, id, mon: Y.uke, left: S.mon }); npcTell('uke', `${S.name}が ${p.name}を 身請けした`);
+  logEvent('yuk_uke', { at: p.at, id, mon: p.uke, spent: st.spent, n: st.n, left: S.mon }); npcTell('uke', `${S.name}が ${p.name}を 身請けした`);
   news(`🕊 ${p.name}を 身請けした。${p.name}は 自由の 身に なって、町で くらす。`, 'good'); save(); refresh();
   sheet(`<h2>🕊 身請け</h2><p class="hint say">${esc(p.name)}「ほんとうに……ありがとう ございます。この ご恩は 一生 わすれません」<br><br>${esc(p.name)}は 大門を 出て、町で くらす ことに なった。友だちに なった。</p>
     <div class="row">${wedOk(friendOf(id)) ? `<button onclick="wedAsk(${id})">💍 結婚を 申しこむ</button>` : ''}</div>${okBtn2}`); }
