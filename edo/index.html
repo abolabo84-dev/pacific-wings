@@ -241,7 +241,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1203g';   // ⚠ 版の印
+const BUILD = 'edo-1204a';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -646,7 +646,34 @@ function sleepEnd(buy, kid) {
   logEvent('sleep', { day: S.day, buy: !!t, no: t && t.no, draw: t && t.d, w: t && t.w, kid: kidNow, mon: S.mon, hungry: S.hungry + 1 });
   S.day++; S.hungry++; closeSheet(); homeSleep = true;
   news(`🌅 朝に なった（${dateTxt(S.day)}）。${kidNow ? `👶 ${S.spouse.name}の おなかに 子どもが できた。十日ほどで 生まれる。` : ''}${t ? `🎫 富くじ ${t.no}番を 買った。当たりは 四月一日に 杉森神社で。` : ''}`, 'good'); dayAfter();
+  if (kidNow) storkShow();
 }
+// 🕊 「👶 子供」を 選ぶと、コウノトリが 富士山を 横切って 飛ぶ（パパ 12/4）。4.5秒・さわると とばせる
+//   ⚠ 絵は こちらの 決め：朝やけの 空・雪の ある 富士山・白い からだに 黒い 羽の はし・赤い 足（ニホンの コウノトリの 色）。赤ちゃんの 包みは 持たせて いない
+function storkShow() { if ($('stork')) return; const t0 = performance.now(); logEvent('stork', { day: S.day });
+  const d = document.createElement('div'); d.id = 'stork';
+  d.innerHTML = `<style>#stork{position:fixed;inset:0;z-index:60;overflow:hidden;background:linear-gradient(#f6c98a 0%,#fbe3b8 45%,#cfe3f2 70%,#9fc2df 100%);animation:stkFade 4.5s forwards}
+    #stork .fuji{position:absolute;left:50%;bottom:0;width:min(150vw,900px);transform:translateX(-50%)}
+    #stork .bird{position:absolute;bottom:calc(min(150vw,900px) * 0.3);left:0;width:min(46vw,260px);animation:stkFly 4.2s linear forwards}
+    #stork .bird svg{animation:stkBob .6s ease-in-out infinite alternate}
+    #stork .wing{transform-origin:50% 62%;animation:stkFlap .5s ease-in-out infinite alternate}
+    #stork p{position:absolute;top:14%;width:100%;text-align:center;color:#5a3a22;font-size:20px;font-weight:bold;text-shadow:0 1px 2px #fff}
+    @keyframes stkFly{from{transform:translateX(105vw)}to{transform:translateX(-60vw)}}
+    @keyframes stkBob{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
+    @keyframes stkFlap{from{transform:scaleY(1)}to{transform:scaleY(-.55)}}
+    @keyframes stkFade{0%{opacity:0}8%{opacity:1}88%{opacity:1}100%{opacity:0}}</style>
+    <svg class="fuji" viewBox="0 0 900 420"><polygon points="0,420 300,90 360,70 420,90 900,420" fill="#4a6a8e"/><polygon points="300,90 360,70 420,90 455,135 425,125 400,150 372,128 348,152 322,128 292,140 268,132" fill="#fff"/></svg>
+    <div class="bird"><svg viewBox="0 0 200 120"><g>
+      <line x1="118" y1="66" x2="196" y2="72" stroke="#d2412f" stroke-width="3"/><line x1="118" y1="70" x2="194" y2="78" stroke="#d2412f" stroke-width="3"/>
+      <ellipse cx="100" cy="64" rx="34" ry="13" fill="#fff" stroke="#ccc"/>
+      <path d="M70 60 Q48 52 36 56" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="34" cy="56" r="7" fill="#fff"/><circle cx="31" cy="54" r="2.4" fill="#d2412f"/>
+      <polygon points="28,54 4,61 28,59" fill="#222"/>
+      <g class="wing"><path d="M84 60 Q100 8 150 2 Q128 30 120 60 Z" fill="#fff" stroke="#ccc"/><path d="M118 18 Q138 6 150 2 Q134 26 126 46 Z" fill="#222"/></g>
+      <path d="M130 60 L146 66 L130 70 Z" fill="#222"/></g></svg></div>
+    <p>コウノトリが 飛んで いった……</p>`;
+  const end = how => { if (!d.parentNode) return; d.remove(); logEvent('stork_end', { how, ms: Math.round(performance.now() - t0) }); };
+  d.addEventListener('click', () => end('tap')); document.body.appendChild(d); setTimeout(() => end('auto'), 4500); }
+window.storkShow = storkShow;
 // 杉森神社で：四月一日を すぎた 富くじの 当たりを 見る
 function tomiSee() {
   const due = tomiDue(); if (!due.length) return jinjaSheet();
