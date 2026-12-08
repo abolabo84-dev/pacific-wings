@@ -241,7 +241,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1204c';   // ⚠ 版の印
+const BUILD = 'edo-1208a';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -560,7 +560,7 @@ function kagoGo(at, to = at === 'nb' ? 'ns' : 'nb') { if (!kagoOk() || S.mon < K
 // 🚣 猪牙舟（監督 12/3「船だと徒歩30分のところ１０分になる」）：日本橋の たもと ↔ 山谷堀（吉原の 手前）。歩く 時間の 3分の1。川の 上では 降りられない
 //   値段：守貞謾稿の 翻刻「柳橋→山谷堀 一艘片路百四十八文」（舟 1そう・片道。三次＝原本の 画像は 見て いない ⚠）
 //   品川へ（監督 12/4「4ほしい」）：日本橋の たもと ↔ 品川の 浜。江戸の 海を 南へ。⚠ 資料に ない 道なので 値段も こちらの 決め（道のりが 長いので 吉原より 高く）
-const FUNE_MON = 148, FUNE_TO = { yo: { n: '山谷堀（吉原の 手前）', mon: 148 }, shi: { n: '品川の 浜', mon: 200 } };
+const FUNE_MON = 148, FUNE_TO = { yo: { n: '山谷堀（吉原の 手前）', mon: 148 }, shi: { n: '品川の 浜', mon: 100 } };   // 12/7「2もっと安く」（前は 200文）⚠ 100文は こちらの 決め
 function funeSheet(at) { logEvent('fune_ask', { at }); const back = at !== 'nb', mon = back ? FUNE_TO[at].mon : 0;
   sheet(`<h2>🚣 船宿</h2><p class="hint say">${!back ? '船宿の おかみ「猪牙舟（ちょきぶね）で 隅田川を のぼれば 山谷堀。そこから 日本堤を 歩けば 吉原だよ。海へ 出て 南へ 行けば 品川さ」' : '船頭「日本橋まで もどるかい」'}</p><p class="hint">歩く 時間の 3分の1で 着く。水の 上では 降りられない。</p>` +
     (back ? [['nb', '日本橋', mon]] : Object.entries(FUNE_TO).map(([k, q]) => [k, q.n, q.mon])).map(([k, n, m]) => `<div class="row"><button ${S.mon >= m ? '' : 'disabled'} onclick="funeGo('${at}','${k}')">🚣 ${n}まで　<span class="cost">${m}文・いま ${S.mon}文</span></button></div>`).join('') + okBtn2); }
@@ -1413,13 +1413,15 @@ function jgEnd() {
 // 🌳 庭園（監督 12/2 20:00「たまに☝のような庭園をもらえる」＋写真・12/3「親方から 屋敷しかおけない」・12/4「2B」＝大工の 親方）
 //   大工の 仕事を した 日に、ときどき 大工の 親方が 屋敷の 庭に 庭園を 作って くれる。屋敷で ないと もらえない（「屋敷が あれば」と 言われる）
 //   庭園の 形＝監督の 写真（白い 砂利の 道・川石の ふち・岩と 滝の ある 池・緑と 赤の 木・灰色 屋根の 木の 建物）
-//   ⚠ こちらの 決め：大工の 仕事を 60日（2か月）した あとから、10回に 1回（平均 70日 くらい）・1つ だけ（2つめは ない）・うまく できなかった 日（0文）は 出ない
+//   ⚠ こちらの 決め：大工の 仕事を 60日（2か月）した あとから、10回に 1回（平均 70日 くらい）・うまく できなかった 日（0文）は 出ない
+//   何回も もらえて だんだん 豪華に（監督 12/4 15:07「１B」）：前に もらって から また 大工を 60日 して、10回に 1回。⚠ 5だんまで（2 太鼓橋と 鯉・3 飛び石と 石灯籠・4 桜・5 茶室）
 //   （12/4 パパ「現実的に考えるとそうそう簡単に庭園もらえるはずない」「だいぶそれ相応のときどきさに」。前は 5回に 1回＝平均 5日 だった）
-const TEIEN_DAYS = 60, TEIEN_P = 0.1;
-function teienMaybe(e) { if (!S || S.teien) return; S.daiku = (S.daiku || 0) + 1; if (S.daiku < TEIEN_DAYS || !e || Math.random() >= TEIEN_P) return;
-  if (S.house !== '屋敷') { if (S.teienHint) return; S.teienHint = 1; logEvent('teien_hint', { daiku: S.daiku, house: S.house || '' }); save(); news('🪚 大工の 親方「いい 腕だ。おめえが 屋敷を 持ったら、写真に とりたく なるような 庭園を 作って やるんだがなあ」', 'k'); return; }
-  S.teien = { day: S.day, daiku: S.daiku }; logEvent('teien', { day: S.day, daiku: S.daiku }); save(); refresh();
-  later(() => sheet(`<h2>🌳 庭園</h2><p class="hint say">大工の 親方「おめえ、よく はたらくなあ。礼に、屋敷の 庭に 庭園を 作って おいたぜ。白い 砂利の 道に、滝の ある 池、赤い もみじも 植えた」</p><p class="hint">屋敷の 一の間の おくから 見られる。</p>${okBtn2}`)); }
+const TEIEN_DAYS = 60, TEIEN_P = 0.1, TEIEN_MAX = 5, TEIEN_ADD = ['', '白い 砂利の 道に、滝の ある 池、赤い もみじも 植えた', '池に 赤い 太鼓橋を かけて、鯉も 放した', '飛び石を ならべて、石灯籠を ふたつ 立てた', '桜の 木を 二本 植えた', '竹垣で かこった 茶室を 建てた'];
+const teienN = () => (S.teien ? S.teien.n || 1 : 0);
+function teienMaybe(e) { if (!S || teienN() >= TEIEN_MAX) return; S.daiku = (S.daiku || 0) + 1; if (S.daiku - (S.teien ? S.teien.daiku || 0 : 0) < TEIEN_DAYS || !e || Math.random() >= TEIEN_P) return;
+  if (S.house !== '屋敷') { if (S.teienHint || S.teien) return; S.teienHint = 1; logEvent('teien_hint', { daiku: S.daiku, house: S.house || '' }); save(); news('🪚 大工の 親方「いい 腕だ。おめえが 屋敷を 持ったら、写真に とりたく なるような 庭園を 作って やるんだがなあ」', 'k'); return; }
+  const n = teienN() + 1; S.teien = { day: S.day, daiku: S.daiku, n }; logEvent('teien', { day: S.day, daiku: S.daiku, n }); save(); refresh();
+  later(() => sheet(`<h2>🌳 庭園${n > 1 ? `（${n}だんめ）` : ''}</h2><p class="hint say">大工の 親方「おめえ、${n > 1 ? 'まだ よく はたらくなあ。また 礼だ。屋敷の 庭園に' : 'よく はたらくなあ。礼に、屋敷の 庭に 庭園を 作って おいたぜ。'}${TEIEN_ADD[n]}」</p><p class="hint">屋敷の 一の間の おくから 見られる。</p>${okBtn2}`)); }
 
 // ============ 🗝 泥棒・🏮 火消し：町の 中の 場所へ 走る（黄色い 印と 矢じるしは 頼みごとと 同じ） ============
 // 監督 11/4「指定された場所に行き倉を開けて一つ盗んで売ればいい」「火事の時に提灯をもってそこに走る」「仕事は、親分から連絡があれば」
@@ -6773,6 +6775,13 @@ if (FUNE2) waterBuild(FUNE2, i => (i >= FUNE2.sea ? 22 : 45), i => i >= FUNE2.se
 // 町の 船宿：日本橋の そばで、水の となりの 歩ける 所（地図から さがす）⚠ こちらの 決め
 const FUNE_NB = (() => { if (!G) return { x: 6, z: -36 }; for (let r = 6; r < 120; r += 2) for (let a = 0; a < 32; a++) { const x = Math.cos(a / 32 * Math.PI * 2) * r, z = Math.sin(a / 32 * Math.PI * 2) * r;
   if (!walk(cellAt(x, z))) continue; if ([[3, 0], [-3, 0], [0, 3], [0, -3]].some(([u, v]) => cellAt(x + u, z + v) === T.WATER)) return { x, z }; } return { x: 6, z: 18 }; })();
+// 🛺 町の 駕籠屋（監督 12/7 15:49「呉服町、通一丁、元町、日本橋あたりに籠宿をつくって」）：どこから 乗っても 日本橋の 駕籠屋と 同じ（行き先 3つ・8文）
+//   場所＝切絵図の 地名の 字の 位置に いちばん 近い 通り（ほかの 入り口から 6m 以上 はなす）。⚠「元町」は 切絵図に ない → となりの「元大工町」と 読んだ（呉服町の となり）
+const KAGO_YA = G ? [['gofuku', '呉服町', -206.2, 158.0], ['toori', '通一丁目', -2.3, 33.7], ['moto', '元大工町', -71.2, 216.4], ['nihon', '日本橋', 0, 0]].map(([k, n, x0, z0]) => {
+  for (let r = 0; r < 80; r += 1.5) for (let a = 0; a < 24; a++) { const x = x0 + Math.cos(a / 24 * Math.PI * 2) * r, z = z0 + Math.sin(a / 24 * Math.PI * 2) * r;
+    if (walk(cellAt(x, z)) && walk(cellAt(x + 2, z)) && walk(cellAt(x - 2, z)) && walk(cellAt(x, z + 2)) && walk(cellAt(x, z - 2)) && SPOTS.every(q => Math.hypot(q.x - x, q.z - z) > 6)) return { k, n, x, z }; }
+  return null; }).filter(Boolean) : [];
+for (const q of KAGO_YA) SPOTS.push({ k: 'kago_' + q.k, free: true, x: q.x, z: q.z, hw: 2.5, hz: 2.5, txt: () => `🛺 駕籠屋（${q.n}）`, go: () => window.kagoSheet('nb') });
 if (FUNE) { const k = kPoint(FUNE.land, YR);
   SPOTS.push({ k: 'fune_nb', free: true, x: FUNE_NB.x, z: FUNE_NB.z, hw: 3, hz: 3, txt: () => '🚣 船宿（猪牙舟）', go: () => window.funeSheet('nb') },
     { k: 'fune_yo', free: true, x: k.x, z: k.z, hw: 6, hz: 6, txt: () => '🚣 船宿（日本橋まで）', go: () => window.funeSheet('yo') }); }
@@ -6791,6 +6800,7 @@ window.edoBakuBuild = G2 => { for (const [k, id, dAt, nm] of BAKU_AT) { const R 
 if (kaidoG) window.edoBakuBuild(kaidoG);
 // 乗る：path（道 または 川）の d0 から d1 へ。v は 速さ（m/秒）
 let RIDE = null; const RIDE_OFF = { k: 'ride_off', txt: () => '🛑 ここで 降りる', go: () => rideEnd('off') };
+setTimeout(() => { for (const q of KAGO_YA) { const g = rideMesh('kago'); g.position.set(q.x + 1.2, 0, q.z); g.scale.setScalar(0.8); scene.add(g); const l = label(`🛺 駕籠屋（${q.n}）`, 4); l.position.set(q.x, 3.4, q.z); scene.add(l); } }, 0);   // 🛺 町の 駕籠屋の 見た目（駕籠と 駕籠かき 2人）
 function rideMesh(kind) { const g = new THREE.Group();
   if (kind === 'kago') { const body = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.3, 1.4), mat(0x6b4a2a)); body.position.y = 0.95; g.add(body); const roof = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.15, 1.6), mat(0x3a2a18)); roof.position.y = 1.7; g.add(roof);
     const pole = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 6), mat(0x8a6a3a)); pole.position.y = 2.0; g.add(pole);
@@ -7029,7 +7039,16 @@ function roomBuild() {
       for (const [x, z, c] of [[-W * 0.45, -2.4, 0xc0392b], [W * 0.46, -6.1, 0xd0502a], [W * 0.05, -2.6, 0x3f7a35]]) {   // もみじ（赤）と 丸い 木（緑）
         add(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 1.6, 8), rmat(0x5a3a1e)), x, 0.6, Z0 + z); sph(0.75, c, x, 1.7, Z0 + z, 0.8); sph(0.5, c, x + 0.4, 1.4, Z0 + z + 0.2, 0.8); }
       const hx = -W * 0.42, hz = Z0 - 6.4;   // 灰色 屋根の 木の 建物（東屋）
-      add(new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.3, 1.2), rmat(0x8a6a44)), hx, 0.45, hz); const rf = add(new THREE.Mesh(new THREE.ConeGeometry(1.6, 0.9, 4), rmat(0x6a6a72)), hx, 1.55, hz); rf.rotation.y = Math.PI / 4; }
+      add(new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.3, 1.2), rmat(0x8a6a44)), hx, 0.45, hz); const rf = add(new THREE.Mesh(new THREE.ConeGeometry(1.6, 0.9, 4), rmat(0x6a6a72)), hx, 1.55, hz); rf.rotation.y = Math.PI / 4;
+      const tn = S().teien.n || 1, cx0 = W * 0.15, cz0 = Z0 - 4.2;   // 🌳 2だんめ から（監督 12/4「１B」だんだん 豪華に）⚠ 置き方は こちらの 決め
+      if (tn >= 2) { for (const dz of [-0.35, 0.35]) { const br = add(new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.1, 6, 16, Math.PI), rmat(0xc0392b)), cx0, -0.15, cz0 + dz); br.scale.y = 0.35; }   // 太鼓橋
+        add(new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.08, 0.7), rmat(0xa0452f)), cx0, 0.5, cz0);
+        for (const [dx, dz] of [[-0.9, 0.3], [0.7, -0.25], [1.1, 0.35]]) sph(0.13, 0xf08a24, cx0 + dx, -0.08, cz0 + dz, 0.5); }   // 鯉
+      if (tn >= 3) { for (let k = 0; k < 4; k++) add(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.08, 10), rmat(0x8c8880)), cx0 - 0.2 + (k % 2) * 0.4, -0.12, Z0 - 1.3 - k * 0.55);   // 飛び石
+        for (const z of [-1.8, -6.8]) { add(new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.8, 0.35), rmat(0x9a968c)), cx0 + 2.6, 0.2, Z0 + z); add(new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.12, 0.65), rmat(0x8c8880)), cx0 + 2.6, 0.66, Z0 + z); } }   // 石灯籠
+      if (tn >= 4) for (const z of [-2.6, -5.6]) { add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.15, 1.8, 8), rmat(0x5a3a1e)), W / 2 + 2.6, 0.7, Z0 + z); sph(0.9, 0xf4b6c8, W / 2 + 2.6, 2.0, Z0 + z, 0.75); sph(0.6, 0xf8cad6, W / 2 + 3.1, 1.7, Z0 + z + 0.3, 0.75); }   // 桜
+      if (tn >= 5) { const tx = -(W / 2 + 2.4), tz = Z0 - 3.6; add(new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.5, 1.8), rmat(0xb89a6a)), tx, 0.55, tz); const r2 = add(new THREE.Mesh(new THREE.ConeGeometry(1.7, 1.0, 4), rmat(0x5a4a3a)), tx, 1.8, tz); r2.rotation.y = Math.PI / 4;   // 茶室
+        for (let k = 0; k < 9; k++) add(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.1, 6), rmat(0x6a8a3a)), tx + 1.3, 0.35, tz - 1.6 + k * 0.4); } }   // 竹垣
     add(new THREE.Mesh(new THREE.BoxGeometry(W + 8, 1.4, 0.12), rmat(0xd8d0bc)), 0, 0.5, Z0 - 0.9 - GD);   // 庭の へい
     for (const s of [-1, 1]) add(new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.4, GD), rmat(0xd8d0bc)), s * (W / 2 + 4), 0.5, Z0 - 0.9 - GD / 2); }
   for (const s of [-1, 1]) add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.6, D), wallM), s * (W / 2 + 0.075), 1.3, 0);
@@ -7218,6 +7237,7 @@ function mapBaseDraw() {                              // 町の 絵（1回だけ
   return cv; }
 const SPOT_NAME = { home: () => (S().house ? '🏠 じぶんの 家' : '🏷 売り家'), yatai: () => '🍜 屋台', jii: () => '👴 じいさん', sakana: () => '🐟 魚屋', meshi: () => '🍚 飯屋',
   unagi: () => (S().job ? '🍱 ウナギ屋（仕事場）' : '🍱 ウナギ屋'), shini: () => (S().doc ? '💀 死神' : '🧓 つえの じいさん'), byo: () => '🩺 病人の 家', chiri: () => '🎂 旦那', kagu: () => '🪑 家具屋', kimono: () => '👘 着物屋', ido: () => '🪣 井戸', jinja: () => '⛩ 杉森神社', saka: () => '🍶 酒屋', kodogu: () => '🏮 小道具屋', fune_nb: () => '🚣 船宿', baku_buke: () => '🎲 中間部屋（ばくち）', baku_tera: () => '🎲 荒れ寺（ばくち）', baku_shuku: () => '🎲 品川の 賭場（ばくち）', kashi: () => '🍡 菓子屋', yoshi_cha: () => '🏮 吉原の 引手茶屋', shina_cha: () => '🏮 品川宿の 旅籠' };
+for (const q of KAGO_YA) SPOT_NAME['kago_' + q.k] = () => `🛺 駕籠屋（${q.n}）`;   // 🛺 12/7
 function mapDraw() {
   const cv = $('mapCv'), dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight - $('mapBar').offsetHeight;
   cv.width = W * dpr; cv.height = innerHeight * dpr; cv.style.width = W + 'px'; cv.style.height = innerHeight + 'px';
