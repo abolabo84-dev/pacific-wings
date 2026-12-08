@@ -245,7 +245,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1209b';   // ⚠ 版の印
+const BUILD = 'edo-1209c';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -5920,6 +5920,10 @@ const view = $('view');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));   // ⚠ 11/23 リアル寄せで 重く なった（ソフト描画で 41→82ms）→ 2 から 1.5 に
 view.appendChild(renderer.domElement);
+// ⬛ 12/9 監督「あの真っ黒になるバグ」（パパ「PCであそんでたらまっくらになった」）：3D の 描く 力（WebGL）を なくしたら 記録して、セーブして 出なおす。⚠ 原因は 未確認
+renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); logEvent('gl_lost', { w: innerWidth, h: innerHeight, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, vis: document.visibilityState });
+  try { if (window.edoS && window.edoS()) save(); } catch (er) {} setTimeout(() => location.reload(), 1500); });   // 出なおすと きに ログは beforeunload で 送る
+renderer.domElement.addEventListener('webglcontextrestored', () => logEvent('gl_restored', {}));
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9cc4e4);
 scene.fog = new THREE.FogExp2(0x9cc4e4, 0.0095);
@@ -7568,7 +7572,7 @@ function tick(now) {
   // ログ：場所（動いた ときだけ 1.5秒ごと）・コマの 重さ（10秒ごと）
   if (now - sampT > 1500 && moved > 0.5) { sampT = now; moved = 0; logEvent('pos', { x: +P.x.toFixed(1), z: +P.z.toFixed(1), yaw: +yaw.toFixed(2) }); }
   frN++; frSum += raw; if (now - frT > 10000) { if (frT && frSum / frN > 0.04 && MOB.see > 50 && mobs.length) { MOB.see -= 15; logEvent('mob_see', { see: MOB.see, ms: +(frSum / frN * 1000).toFixed(1) }); }   // 🐢 25コマ/秒より おそい 電話では 町の 人を 見せる きょりを 15m ずつ ちぢめる（50m まで）。⚠ 30コマ/秒の 電話（省電力）は そのまま
-  if (frT) logEvent('frame', { ms: +(frSum / frN * 1000).toFixed(1), n: frN, mob: mobs.length, vis: mobVis, far: window.__mobFar ? window.__mobFar() : 0, road: window.__roadOn ? window.__roadOn() : 0, calls: renderer.info.render.calls }); frT = now; frN = 0; frSum = 0; }
+  if (frT) logEvent('frame', { ms: +(frSum / frN * 1000).toFixed(1), n: frN, mob: mobs.length, vis: mobVis, far: window.__mobFar ? window.__mobFar() : 0, road: window.__roadOn ? window.__roadOn() : 0, calls: renderer.info.render.calls, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries }); frT = now; frN = 0; frSum = 0; }
 }
 // 📍 いま いる あたりの 地名（地図データ）＝45m より 近い いちばん 近い 名前
 const PLACES = MAP ? MAP.places : []; let placeT = 0, placeName = '';
