@@ -245,7 +245,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1209j';   // ⚠ 版の印
+const BUILD = 'edo-1209k';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -6152,11 +6152,16 @@ const WALLS = [0xffffff, 0xf4ecdc, 0xe9dfc9, 0xfaf3e6, 0xc8a27c], ROOFS = [0xfff
 let nHouse = 0;
 const hsh = (i, j, k = 0) => { let v = (i * 73856093) ^ (j * 19349663) ^ (k * 83492791); v = Math.imul(v ^ (v >>> 13), 1274126177); return ((v ^ (v >>> 16)) >>> 0) / 4294967296; };   // ⚠ 家の 種類は ますの 場所で 決める（rand を ふやすと ほかの 家の 色が ずれる）
 if (DEV) window.__HT = () => HT;
+// 🚶 12/9 パパ「路地にも入れるようにして」：路地と 路地の 口を 歩ける 所として 覚える（ますごとに 引けるように）
+const ROJI = new Map(), rojiAdd = (x0, z0, x1, z1) => { const r = [x0, z0, x1, z1], c = MAP.cell, h = MAP.half;
+  for (let j = Math.floor((z0 + h) / c); j <= Math.floor((z1 - 1e-3 + h) / c); j++) for (let i = Math.floor((x0 + h) / c); i <= Math.floor((x1 - 1e-3 + h) / c); i++) { const k = j * MAP.n + i; if (!ROJI.has(k)) ROJI.set(k, []); ROJI.get(k).push(r); } };
+const inRoji = (x, z) => { if (!ROJI.size) return false; const L = ROJI.get(Math.floor((z + MAP.half) / MAP.cell) * MAP.n + Math.floor((x + MAP.half) / MAP.cell)); return !!L && L.some(r => x > r[0] && x < r[2] && z > r[1] && z < r[3]); };
 const HT = { kido: 0, roji: 0, ido: 0, inari: 0, ita: 0, nuri: 0, kura: 0, kuraS: 0, naga: 0, nagaK: 0, itaK: 0 };
 let waterTex = null;
 if (G) {
   const n = MAP.n, c = MAP.cell, h0 = MAP.half, at = (i, j) => (i < 0 || j < 0 || i >= n || j >= n ? T.OUT : G[j * n + i]);
   const open = t => t === T.STREET || t === T.BRIDGE || t === T.WATER;
+  const backLot = (i, j) => { const cs = [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]].filter(([a, b2]) => at(a, b2) === T.BLOCK); return cs.length > 0 && !cs.some(([a, b2]) => KC.has(b2 * n + a)) && !cs.some(([a, b2]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([di, dj]) => open(at(a + di, b2 + dj)))); };   // 裏の 区画（長屋が 建つ）か
   // 町家：2×2 ます（8m 四方）ごとに 1けん。通りに 面した 家は 二階建て・切妻・庇・ときどき のれん／裏は 低い 屋根だけ
   for (let j = 0; j < n; j += 2) for (let i = 0; i < n; i += 2) {
     const cells = [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]].filter(([a, b2]) => at(a, b2) === T.BLOCK); if (!cells.length || cells.some(([a, b2]) => KC.has(b2 * n + a))) continue;   // 🛤 街道の ますは あける
@@ -6177,7 +6182,7 @@ if (G) {
     // 🚪 12/9 路地の 口：表の 店の ならびの 間に はば 1.8m（6尺。資料は 3〜6尺）の すき間と 木戸。奥の 路地に つながる（深川江戸資料館 資料館ノート 109〜111・三井家屋敷図 1807）
     //   ⚠ 通りが x がわの 家だけ（路地は x の 向きに 通して いる）。隣の 家との 境の 作り（すき間・共有の 壁）は 資料が 見つからなかった（未確認）
     const sdx = fr['1,0'] ? 1 : fr['-1,0'] ? -1 : 0, mouth = front && sdx && !fr['0,1'] && !fr['0,-1'] && !((j >> 1) & 1) && cells.some(q => q[1] === j + 1) && at(i, j + 2) === T.BLOCK && at(i - 2 * sdx, j + 1) === T.BLOCK, Z1 = mouth ? z1 - 1.8 : z1;
-    if (mouth) { HT.kido++; if (DEV) (HT.kidoP = HT.kidoP || []).push([sdx > 0 ? x1 : x0, z1 - .9, sdx, Math.round(Math.hypot(x0, z1))]); const xe = sdx > 0 ? x1 - .3 : x0 + .15; for (const zp of [Z1 + .05, z1 - .2]) cube(xe, 0, zp, xe + .15, 2.2, zp + .15, 0x4a3626, 0x4a3626, 'flat'); cube(xe, 2.2, Z1 + .05, xe + .15, 2.4, z1 - .05, 0x3a2a1c, 0x3a2a1c, 'flat'); }
+    if (mouth) { HT.kido++; rojiAdd(x0, Z1, x1, z1); if (DEV) (HT.kidoP = HT.kidoP || []).push([sdx > 0 ? x1 : x0, z1 - .9, sdx, Math.round(Math.hypot(x0, z1))]); const xe = sdx > 0 ? x1 - .3 : x0 + .15; for (const zp of [Z1 + .05, z1 - .2]) cube(xe, 0, zp, xe + .15, 2.2, zp + .15, 0x4a3626, 0x4a3626, 'flat'); cube(xe, 2.2, Z1 + .05, xe + .15, 2.4, z1 - .05, 0x3a2a1c, 0x3a2a1c, 'flat'); }
     if (front) { const facesW = k => { const [di, dj] = k.split(',').map(Number); return cells.some(([a, b2]) => [1, 2, 3].some(d => at(a + di * d, b2 + dj * d) === T.WATER)); };   // 河岸：水の 前の 通り（はば 2ます）ごしに 水
       const kashi = Object.keys(fr).some(k => fr[k] && facesW(k)), big = Math.abs(xc) < 14 && fr[(xc > 0 ? -1 : 1) + ',0'] > 0;
       const ty = kashi && q < .7 ? 'kuraS' : q < (big ? .2 : .1) ? 'kura' : q < (big ? .3 : .2) ? 'nuri' : 'ita'; HT[ty]++; if (DEV && (ty === 'kura' || ty === 'kuraS')) (HT[ty + 'P'] = HT[ty + 'P'] || []).push([Math.round(xc), Math.round((z0 + Z1) / 2), Math.round(Math.hypot(xc, (z0 + Z1) / 2))]);
@@ -6193,8 +6198,8 @@ if (G) {
       //   路地の まん中に どぶ板（下に 下水）・ときどき 井戸と お稲荷さん（台東区「台東鳥瞰」03・深川江戸資料館 資料館ノート 109・112）。⚠ はば・井戸と お稲荷さんの 数は こちらの 決め。路地には 入れない（見る だけ）。表通りから 入る 木戸は まだ
       const ev = !((j >> 1) & 1), zz0 = ev ? z0 : z0 + 1.8, zz1 = ev ? z1 - 1.8 : z1;
       cube(x0 + .2, 0, zz0 + .2, x1 - .2, 2.7, zz1 - .2, q2 < .4 ? 0x8a7a70 : 0xffffff, 0x4a4c54, 'naga', 2.7, 2.7, 'flat'); gable(x0, zz0, x1, zz1, 2.7, 1.0, true, rk === 'koke' ? 0xd8d4cc : 0xd2d4dc, 0xffffff, .2, .2, rk, 'flat');
-      if (ev && at(i, j + 2) === T.BLOCK) { HT.roji++; if (DEV) (HT.rojiP = HT.rojiP || []).push([Math.round(xc), z1, Math.round(Math.hypot(xc, z1))]); cube(x0, 0, z1 - .28, x1, 0.04, z1 + .28, 0x9a8a78, null, 'wood', 2, 2);   // どぶ板
-        const w = hsh(i, j, 5); if (w < .12) { HT.ido++; cube(x0 + 3.2, 0, z1 - .45 + 1.0, x0 + 4.1, 0.75, z1 + .45 + 1.0, 0xb08a62, 0x2a3a4a, 'wood', 2, 2); }   // 井戸（木の 井戸がわ・水は 暗い 青）
+      if (ev && at(i, j + 2) === T.BLOCK) { HT.roji++; const both = backLot(i, j + 2); rojiAdd(x0, z1 - 1.8, x1, z1 + (both ? 1.8 : 0)); if (DEV) (HT.rojiP = HT.rojiP || []).push([Math.round(xc), z1, Math.round(Math.hypot(xc, z1))]); { const zc = both ? z1 : z1 - .9; cube(x0, 0, zc - .28, x1, 0.04, zc + .28, 0x9a8a78, null, 'wood', 2, 2); }   // どぶ板
+        const w = both ? hsh(i, j, 5) : 1; if (w < .12) { HT.ido++; cube(x0 + 3.2, 0, z1 - .45 + 1.0, x0 + 4.1, 0.75, z1 + .45 + 1.0, 0xb08a62, 0x2a3a4a, 'wood', 2, 2); }   // 井戸（木の 井戸がわ・水は 暗い 青）
         else if (w < .17) { HT.inari++; cube(x0 + .5, 0, z1 - .5, x0 + 1.2, 0.5, z1 + .5, 0x8a7a6a, null, 'flat'); cube(x0 + .55, .5, z1 - .4, x0 + 1.15, 1.2, z1 + .4, 0xc0402a, null, 'flat'); gable(x0 + .55, z1 - .4, x0 + 1.15, z1 + .4, 1.2, .35, false, 0xc8cad2, 0xc0402a, 0, .12, 'roof', 'flat'); } } }   // お稲荷さん（赤い 小さな ほこら）
   }
   // 武家地など：通りに 面した 所に 白い 塀（入れない）
@@ -7286,7 +7291,7 @@ function spawn() {                                  // ⚠ 場所は セーブ�
   { const L = S().loc, R = L && kRoad(L.w); if (R) { const k = kPoint(L.d, R); P.set(k.x, 0, k.z); yaw = k.yaw; camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(L.d, R) + 5, P.z + Math.cos(yaw) * 6.5); } }   // 🛤 街道の とちゅうから
   logEvent('spawn', { loc: S().loc ? S().loc.d : null, w: S().loc ? S().loc.w : null });
 }
-const outside = (x, z, r) => (G ? [[r, r], [r, -r], [-r, r], [-r, -r]].some(([a, b]) => !walk(cellAt(x + a, z + b)) && !inPlaza(x + a, z + b)) : Math.abs(x) > BOUND.x || z < BOUND.zMin || z > BOUND.zMax);
+const outside = (x, z, r) => (G ? [[r, r], [r, -r], [-r, r], [-r, -r]].some(([a, b]) => !walk(cellAt(x + a, z + b)) && !inPlaza(x + a, z + b) && !inRoji(x + a, z + b)) : Math.abs(x) > BOUND.x || z < BOUND.zMin || z > BOUND.zMax);
 const blocked = (x, z, r = 0.5) => (inRoom ? roomBlocked(x, z, r) : (outside(x, z, r) && !kOn(x, z)) || boxes.some(b => Math.abs(x - b.x) < b.w / 2 + r && Math.abs(z - b.z) < b.d / 2 + r));   // 🛤 街道の 上は 歩ける
 
 // ---- 🏠 家の 中（つくる 順番の 4）：町から 3km はなれた 所に 部屋を 1つ 作って、そこへ 入る（カメラは 230m より 先を 描かない＝町は 見えない） ----
