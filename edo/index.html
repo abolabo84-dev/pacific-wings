@@ -245,7 +245,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1209e';   // ⚠ 版の印
+const BUILD = 'edo-1209f';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -5934,6 +5934,29 @@ const sun = new THREE.DirectionalLight(0xffffff, 2.0); sun.position.set(40, 80, 
 const amb = new THREE.AmbientLight(0xd8c8a8, 0.75); scene.add(sun, amb);
 const hemi = new THREE.HemisphereLight(0xdfe9ff, 0x8a7656, 0.7); scene.add(hemi);   // 🎨 空の 青と 地面の 照り返し（11/23 リアル寄せ）
 sun.color.set(0xfff1dc);
+// ============ 🎨 12/9 パパ「出来るだけ軽く動きつつ、チープ感がうすいみためを目指そう」：試作 ============
+// ⚠ 試作：?gfx=all（ぜんぶ）・?gfx=13（番号で えらぶ）の ときだけ。ふだんの 画面は 変えない（パパが えらぶまで）
+//   1＝地面に 建物の 影と 壁ぎわの 暗がりを 焼きこむ（町 ぜんぶで 1まいの 絵。毎コマの 計算は その 絵を 1回 見る だけ）
+//   2＝人の 足もとの 影（1回の 描きで ぜんぶ）  3＝昼の 空の ぼかしと 雲  4＝壁の すそ・地面・着物の なじませ（絵と 色だけ）
+//   ⚠ 影の 向きは 太陽の 置き場所（40, 80, 30）から。1日じゅう 同じ 向き（時刻で 動かさない）。こさ・色・雲の 形は こちらの 決め
+//   ⚠ 影は 箱（cube）で 建てた 物の ぶんだけ。木・屋台・街道の 家の 影は ない。人は 建物の 影に 入っても 暗く ならない
+const GFX = (g => (g === 'all' ? '1234' : g || ''))(URLQ.get('gfx')), gfx = n => GFX.includes(n);
+const GSH = gfx('1') ? [] : null, GSHU = { uShade: { value: null }, uShK: { value: 1 } };
+function buildShade() { const t0 = performance.now(), N = 2048, o = MAP.half, s = N / (o * 2), mk = n => { const cv = document.createElement('canvas'); cv.width = cv.height = n; return cv; };
+  const cv = mk(N), c = cv.getContext('2d', { willReadFrequently: true }), L = mk(N), l = L.getContext('2d'); let r = 99; const R = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  c.fillStyle = 'rgb(234,234,234)'; c.fillRect(0, 0, N, N);
+  for (let k = 0; k < 2600; k++) { const x = R() * N, y = R() * N, rad = 10 + R() * 50, a = 0.10 * R(), v = R() < 0.5 ? '0,0,0' : '255,255,255', g = c.createRadialGradient(x, y, 0, x, y, rad);   // 大きな むら（土の 色が 一様で なくなる）
+    g.addColorStop(0, `rgba(${v},${a})`); g.addColorStop(1, `rgba(${v},0)`); c.fillStyle = g; c.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
+  const soft = (n, alpha) => { const sm = mk(n), sc = sm.getContext('2d'); sc.drawImage(L, 0, 0, n, n); c.globalAlpha = alpha; c.drawImage(sm, 0, 0, N, N); c.globalAlpha = 1; sm.width = sm.height = 0; };   // 小さく して もどす＝ぼかし（ctx.filter は Safari に ない）
+  l.fillStyle = '#000'; for (let i = 0; i < GSH.length; i += 5) { const e = 1.1; l.fillRect((GSH[i] + o - e) * s, (GSH[i + 1] + o - e) * s, (GSH[i + 2] - GSH[i] + 2 * e) * s, (GSH[i + 3] - GSH[i + 1] + 2 * e) * s); }
+  soft(N / 4, 0.24);   // 壁ぎわの 暗がり
+  l.clearRect(0, 0, N, N); for (let i = 0; i < GSH.length; i += 5) { const x0 = (GSH[i] + o) * s, z0 = (GSH[i + 1] + o) * s, x1 = (GSH[i + 2] + o) * s, z1 = (GSH[i + 3] + o) * s, a = GSH[i + 4] * 0.5 * s, b = GSH[i + 4] * 0.375 * s;
+    l.beginPath(); l.moveTo(x1, z1); l.lineTo(x1, z0); l.lineTo(x1 - a, z0 - b); l.lineTo(x0 - a, z0 - b); l.lineTo(x0 - a, z1 - b); l.lineTo(x0, z1); l.closePath(); l.fill(); }
+  soft(N / 2, 0.8);   // 影（重なっても 二重に 暗く ならない ように、いちど まとめて から 重ねる）
+  const d = c.getImageData(0, 0, N, N).data, px = new Uint8Array(N * N); for (let i = 0; i < px.length; i++) px[i] = d[i * 4];
+  const t = new THREE.DataTexture(px, N, N, renderer.capabilities.isWebGL2 ? THREE.RedFormat : THREE.LuminanceFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; GSHU.uShade.value = t;
+  cv.width = cv.height = L.width = L.height = 0;   // 下書きを 返す（のこるのは 1点 1バイトの 絵＝4MB）
+  logEvent('gfx_shade', { n: GSH.length / 5, ms: Math.round(performance.now() - t0) }); }
 const mat = c => new THREE.MeshLambertMaterial({ color: c });
 const box = (w, h, d, c) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c));
 
@@ -6003,12 +6026,19 @@ const TX = {
     c.fillStyle = '#4a3626'; c.fillRect(w * .26, y(4.7), w * .48, y(3.6) - y(4.7));             // 虫籠窓
     for (let x = w * .26 + 6; x < w * .74; x += 22) { c.fillStyle = '#e6dfcc'; c.fillRect(x, y(4.6), 10, y(3.7) - y(4.6)); }
     c.fillStyle = '#3a2a1c'; c.fillRect(0, 0, w * .05, h); c.fillRect(w * .95, 0, w * .05, h);  // 柱
-    c.fillStyle = '#2a2018'; c.fillRect(0, 0, w, y(6.1)); }),
+    c.fillStyle = '#2a2018'; c.fillRect(0, 0, w, y(6.1));
+    if (gfx('4')) { for (let k = 0; k < 26; k++) { c.fillStyle = `rgba(90,80,60,${.03 + .05 * nr()})`; c.fillRect(nr() * w, y(6.1), 2 + nr() * 4, 20 + nr() * 60); }   // 🎨 しっくいの 雨だれ
+      let g = c.createLinearGradient(0, y(2.4), 0, y(1.5)); g.addColorStop(0, 'rgba(0,0,0,.34)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, y(2.4), w, y(1.5) - y(2.4));   // 庇の 下の 暗がり
+      g = c.createLinearGradient(0, y(0), 0, y(0.7)); g.addColorStop(0, 'rgba(176,158,118,.6)'); g.addColorStop(1, 'rgba(176,158,118,0)'); c.fillStyle = g; c.fillRect(0, y(0.7), w, y(0) - y(0.7)); } }),   // すその 土はね（地面との さかいが なじむ）
   roof: ctex(256, 256, (c, w, h) => { c.fillStyle = '#4a4c54'; c.fillRect(0, 0, w, h);
     for (let r = 0; r < 8; r++) { const g = c.createLinearGradient(0, r * 32, 0, r * 32 + 32); g.addColorStop(0, '#6a6d76'); g.addColorStop(.7, '#4a4c54'); g.addColorStop(1, '#2c2e33'); c.fillStyle = g; c.fillRect(0, r * 32, w, 32); }
     for (let x = 0; x < w; x += 16) { c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(x, 0, 2, h); c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(x + 7, 0, 2, h); } noise(c, w, h, 900, .08); }),
-  plaster: ctex(256, 256, (c, w, h) => { c.fillStyle = '#efebe1'; c.fillRect(0, 0, w, h); noise(c, w, h, 1800, .05); c.fillStyle = '#3e4048'; c.fillRect(0, 0, w, h * .12); c.fillStyle = '#7a7266'; c.fillRect(0, h * .9, w, h * .1); }),
-  ground: ctex(256, 256, (c, w, h) => { c.fillStyle = '#c9b78c'; c.fillRect(0, 0, w, h); noise(c, w, h, 5000, .09); for (let k = 0; k < 140; k++) { c.fillStyle = `rgba(110,95,70,${.25 * nr()})`; c.beginPath(); c.arc(nr() * w, nr() * h, 1 + nr() * 2.5, 0, 7); c.fill(); } }),
+  plaster: ctex(256, 256, (c, w, h) => { c.fillStyle = '#efebe1'; c.fillRect(0, 0, w, h); noise(c, w, h, 1800, .05); c.fillStyle = '#3e4048'; c.fillRect(0, 0, w, h * .12); c.fillStyle = '#7a7266'; c.fillRect(0, h * .9, w, h * .1);
+    if (gfx('4')) { let g = c.createLinearGradient(0, h * .12, 0, h * .3); g.addColorStop(0, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, h * .12, w, h * .18);
+      g = c.createLinearGradient(0, h, 0, h * .7); g.addColorStop(0, 'rgba(176,158,118,.5)'); g.addColorStop(1, 'rgba(176,158,118,0)'); c.fillStyle = g; c.fillRect(0, h * .7, w, h * .3); } }),
+  ground: ctex(256, 256, (c, w, h) => { c.fillStyle = '#c9b78c'; c.fillRect(0, 0, w, h); noise(c, w, h, gfx('4') ? 2200 : 5000, gfx('4') ? .06 : .09);
+    if (gfx('4')) for (let k = 0; k < 36; k++) { const x = nr() * w, y2 = nr() * h, r = 18 + nr() * 40, v = nr() < .5 ? '90,75,50' : '235,220,180', a = .05 + .07 * nr();   // 🎨 つぶつぶを へらして、やわらかい むらを 足す（はしで つながる）
+      for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { const g = c.createRadialGradient(x + dx, y2 + dy, 0, x + dx, y2 + dy, r); g.addColorStop(0, `rgba(${v},${a})`); g.addColorStop(1, `rgba(${v},0)`); c.fillStyle = g; c.fillRect(x + dx - r, y2 + dy - r, r * 2, r * 2); } } for (let k = 0; k < 140; k++) { c.fillStyle = `rgba(110,95,70,${.25 * nr()})`; c.beginPath(); c.arc(nr() * w, nr() * h, 1 + nr() * 2.5, 0, 7); c.fill(); } }),
   stone: ctex(256, 256, (c, w, h) => { c.fillStyle = '#5f5b54'; c.fillRect(0, 0, w, h);
     for (let r = 0; r < 4; r++) for (let k = -1; k < 4; k++) { const x = k * 72 + (r % 2) * 36; c.fillStyle = `hsl(35,6%,${42 + nr() * 14}%)`; c.fillRect(x + 3, r * 64 + 3, 66, 58); } noise(c, w, h, 1200, .1); }),
   wood: ctex(256, 256, (c, w, h) => { for (let r = 0; r < 8; r++) { c.fillStyle = `hsl(28,${30 + nr() * 10}%,${28 + nr() * 10}%)`; c.fillRect(0, r * 32, w, 30); c.fillStyle = '#1e140c'; c.fillRect(0, r * 32 + 30, w, 2); } noise(c, w, h, 1500, .08); }),
@@ -6027,6 +6057,7 @@ function quad(b, a, bb, c, d, nx, ny, nz, hex, uv) { col.setHex(hex); const vs =
   vs.forEach((v, k) => { b.p.push(...v); b.n.push(nx, ny, nz); b.c.push(col.r, col.g, col.b); b.u.push(...(us ? us[k] : [0, 0])); }); }
 // 箱：横の 面は u＝横の 長さ/U・v＝高さ/V（地面から そろう）、上の 面は x/U・z/U
 function cube(x0, y0, z0, x1, y1, z1, hex, top, key = 'flat', U = 4, V = 6.4, topKey) {
+  if (GSH && y0 === 0 && y1 > 1.5) GSH.push(x0, z0, x1, z1, y1 + (key === 'wall' ? 0.9 : 0));   // 🎨 影の もと（町家は 屋根の ぶん 高く）
   const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, b = mb(cx, cz, key), bt = mb(cx, cz, topKey || key), v0 = y0 / V, v1 = y1 / V;
   quad(bt, [x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], 0, 1, 0, top ?? hex, [[x0 / U, z0 / U], [x0 / U, z1 / U], [x1 / U, z1 / U], [x1 / U, z0 / U]]);
   quad(b, [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], 0, 0, 1, hex, [[x0 / U, v0], [x1 / U, v0], [x1 / U, v1], [x0 / U, v1]]);
@@ -6099,7 +6130,11 @@ if (G) {
     const x0 = a * c - h0, x1 = i * c - h0, z0 = j * c - h0, z1 = z0 + c; gp.push(x0, 0, z0, x0, 0, z1, x1, 0, z1, x0, 0, z0, x1, 0, z1, x1, 0, z0);
     for (const [x, z] of [[x0, z0], [x0, z1], [x1, z1], [x0, z0], [x1, z1], [x1, z0]]) gu.push(x / 6, z / 6); } }
   const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(gu, 2)); gg.computeVertexNormals();
-  scene.add(new THREE.Mesh(gg, new THREE.MeshLambertMaterial({ map: TX.ground })));
+  const gmat = new THREE.MeshLambertMaterial({ map: TX.ground });
+  if (GSH) gmat.onBeforeCompile = sh => { Object.assign(sh.uniforms, GSHU);   // 🎨 影の 絵を 町の 場所で 見て、土の 色に かける
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vShU;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvShU = (position.xz + ${h0.toFixed(1)}) / ${(h0 * 2).toFixed(1)};`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vShU; uniform sampler2D uShade; uniform float uShK;').replace('#include <map_fragment>', '#include <map_fragment>\n{ float s = texture2D(uShade, vShU).r * 1.09; diffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.36, 0.42, 0.62), vec3(1.0), s), uShK); }'); };
+  scene.add(new THREE.Mesh(gg, gmat));
   // 川・堀：水面（さざなみが ゆっくり 流れる）と 石垣の 岸
   waterTex = TX.water;
   const wp = [], wu = []; for (let j = 0; j < n; j++) { let i = 0; while (i < n) { if (at(i, j) !== T.WATER && at(i, j) !== T.BRIDGE) { i++; continue; } const a = i; while (i < n && (at(i, j) === T.WATER || at(i, j) === T.BRIDGE)) i++;
@@ -6290,12 +6325,15 @@ for (const [x, z] of (G ? [] : [[-20, 24], [18, 16], [-22, -32], [20, -34], [24,
   const t = box(0.6, 2.4, 0.6, 0x5a3a1e); t.position.set(x, 1.2, z); scene.add(t);
   const c = new THREE.Mesh(new THREE.ConeGeometry(2.2, 4.5, 7), mat(0x3f6b32)); c.position.set(x, 4.4, z); scene.add(c); boxes.push({ x, z, w: 1, d: 1 });
 }
-flushMB();
+flushMB(); if (GSH && G) buildShade();
+// 🎨 着物の すそへ 向かって 少し 暗く（形の 点に 色を のせる だけ＝重さは 変わらない）
+const hemShade = (geo, lo) => { if (!gfx('4')) return geo; const p = geo.attributes.position, a = new Float32Array(p.count * 3); geo.computeBoundingBox(); const y0 = geo.boundingBox.min.y, y1 = geo.boundingBox.max.y;
+  for (let i = 0; i < p.count; i++) a[i * 3] = a[i * 3 + 1] = a[i * 3 + 2] = lo + (1 - lo) * Math.min(1, (p.getY(i) - y0) / (y1 - y0) * 1.25); geo.setAttribute('color', new THREE.BufferAttribute(a, 3)); return geo; };
 function person(cloth, hairC, obiC = 0x2a1a0e) {   // 🎨 着物の 人（すそが 広がる・そで・帯・まげ・げた）
   const g = new THREE.Group(), cm = mat(cloth), om = mat(obiC), skin = mat(0xf0c8a0), hair = mat(hairC); g.userData.cm = cm; g.userData.om = om;   // じぶんの 着がえは この 2つを 塗りかえる
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.5, 1.3, 14), cm); body.position.y = 0.8; g.add(body);
+  const body = new THREE.Mesh(hemShade(new THREE.CylinderGeometry(0.3, 0.5, 1.3, 14), 0.58), cm); body.position.y = 0.8; g.add(body); if (gfx('4')) cm.vertexColors = true;
   const obi = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.4, 0.22, 14), om); obi.position.y = 1.05; g.add(obi);
-  for (const sx of [-1, 1]) { const sl = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.2, 0.72, 8), cm); sl.position.set(sx * 0.4, 1.12, 0); sl.rotation.z = sx * 0.28; g.add(sl);
+  for (const sx of [-1, 1]) { const sl = new THREE.Mesh(hemShade(new THREE.CylinderGeometry(0.13, 0.2, 0.72, 8), 0.76), cm); sl.position.set(sx * 0.4, 1.12, 0); sl.rotation.z = sx * 0.28; g.add(sl);
     const hd = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), skin); hd.position.set(sx * 0.5, 0.74, 0); g.add(hd);
     const ft = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.08, 0.3), mat(0x5a3a1e)); ft.position.set(sx * 0.13, 0.04, -0.04); g.add(ft); }
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.16, 8), skin); neck.position.y = 1.5; g.add(neck);
@@ -6342,10 +6380,16 @@ const byoL = label('🩺 病人の 家', 5.5); byoL.position.set(-9.5, 9.4, -21)
 const jl = label('物知りな じいさん', 5.5); jl.position.set(-NPC_L, 3.3, -6); scene.add(jl); boxes.push({ x: -3.45, z: -6, w: 0.6, d: 0.8 });
 
 // 人の 形を 1つに まとめる（町の 人・ほかの プレイヤー）
+// 🎨 人の 足もとの 影：ぼかした だ円を 1回の 描きで ぜんぶ（じぶん＋見えて いる 町の 人）。太陽と 反対の ほうへ 少し のびる
+const BLOB = gfx('2') ? (() => { const CAP = 400, tex = ctex(64, 64, (c, w) => { const g = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(.55, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, w, w); }, false);
+  const geo = new THREE.PlaneGeometry(2.5, 1.35).rotateX(-Math.PI / 2).rotateY(Math.atan2(0.6, -0.8)).translate(-0.8 * 0.5, 0.035, -0.6 * 0.5);   // ⚠ 体（すその 半径 0.5m）より 大きく・太陽の 反対へ 0.5m ずらす（前は 体の 下に かくれて 見えなかった）
+  const m = new THREE.InstancedMesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }), CAP), a = m.instanceMatrix.array; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  for (let i = 0; i < CAP; i++) a[i * 16] = a[i * 16 + 5] = a[i * 16 + 10] = a[i * 16 + 15] = 1; m.count = 0; m.frustumCulled = false; m.renderOrder = -1; scene.add(m);
+  const B = { m, n: 0, put: (x, z) => { if (B.n < CAP) { a[B.n * 16 + 12] = x; a[B.n * 16 + 14] = z; B.n++; } }, done: () => { m.count = B.n; m.instanceMatrix.needsUpdate = true; } }; return B; })() : null;
 const geoC = {}, mergedGeo = (cloth, hair, obi = 0x2a1a0e) => geoC[cloth + '|' + hair + '|' + obi] || (geoC[cloth + '|' + hair + '|' + obi] = (() => {   // ⚠ 1人 1つの 形に まとめる（person() の まま だと 1人 17こ＝100人で 電話が もたない）
   const g = person(cloth, hair, obi); g.updateMatrixWorld(true); const P2 = [], N2 = [], C2 = [];
-  g.traverse(o => { if (!o.isMesh) return; const ge = o.geometry.clone().applyMatrix4(o.matrixWorld).toNonIndexed(), p = ge.attributes.position.array, nn = ge.attributes.normal.array, cl = o.material.color;
-    for (let i = 0; i < p.length; i += 3) { P2.push(p[i], p[i + 1], p[i + 2]); N2.push(nn[i], nn[i + 1], nn[i + 2]); C2.push(cl.r, cl.g, cl.b); } });
+  g.traverse(o => { if (!o.isMesh) return; const ge = o.geometry.clone().applyMatrix4(o.matrixWorld).toNonIndexed(), p = ge.attributes.position.array, nn = ge.attributes.normal.array, cl = o.material.color, vc = ge.attributes.color;
+    for (let i = 0; i < p.length; i += 3) { const f = vc ? vc.array[i] : 1; P2.push(p[i], p[i + 1], p[i + 2]); N2.push(nn[i], nn[i + 1], nn[i + 2]); C2.push(cl.r * f, cl.g * f, cl.b * f); } });
   const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3)); bg.setAttribute('normal', new THREE.Float32BufferAttribute(N2, 3)); bg.setAttribute('color', new THREE.Float32BufferAttribute(C2, 3)); return bg; })());
 // ---- 👥 町の 人（mob）：監督 11/5 16:22「最初に一人でやるは、mobが百人自由に仕事についたり家を買ったりする」／パパ 11/23「色んな人がそれぞれ自律的に生活してる感じ」 ----
 // 1人 1人に 家（町家の 戸口）・仕事（監督の 仕事＝JOBS・11/23 に 魚屋と 船頭を 足して 19）・仕事場（地図の 地名）が あって、仕事場 → ごはん（はじめの 通りの 屋台・魚屋・飯屋）→ 仕事場 → 家 を くり返す
@@ -6611,7 +6655,7 @@ window.mobQuest = o => { const m = mobs.find(q => q.id === o.id); if (!m) return
   // ponytail: 50m の 外の 人は 重なっても よけない, 遠くで 重なって 見えると 言われたら 70m に
   const ACT_R = 50;
   window.__mobTick = (dt, now, night) => {
-    mobVis = 0; farN = 0;
+    mobVis = 0; farN = 0; if (BLOB) { BLOB.n = 0; BLOB.put(P.x, P.z); }
     if (!memRestored) memRestore();
     if ((memAcc += dt) > 2) { memFade(memAcc); memAcc = 0; }   // 🧠 わすれる
     if (!night && (gossipAcc += dt) > 0.5) { gossipAcc = 0; gossipTick(now); }   // 🧠 立ち話
@@ -6636,9 +6680,10 @@ window.mobQuest = o => { const m = mobs.find(q => q.id === o.id); if (!m) return
     mobPush(act);
     for (const m of mobs) { if (night) continue;
       const ex = m.x - P.x, ez = m.z - P.z, vis = !m.inside && ex * ex + ez * ez < MOB.see * MOB.see; m.mesh.visible = vis;
-      if (vis) { mobVis++; m.mesh.position.set(m.x, m.moving && (m.slow ?? 1) > 0 ? Math.abs(Math.sin(m.ph)) * 0.07 : 0, m.z); }
+      if (vis) { mobVis++; if (BLOB) BLOB.put(m.x, m.z); m.mesh.position.set(m.x, m.moving && (m.slow ?? 1) > 0 ? Math.abs(Math.sin(m.ph)) * 0.07 : 0, m.z); }
       if (m.bub && m.bub.visible && now > (m.bubT || 0)) { m.bub.visible = false; m.faceTo = null; }
     }
+    if (BLOB) BLOB.done();
   };
 }
 // 💬 話しかけられる 人（いちばん 近い・見えている・家の 中に いない）
@@ -6900,11 +6945,34 @@ const udonG = new THREE.Group(); { const m = person(0x3a5a6a, 0x1a1a1a); const y
 udonG.visible = false; scene.add(udonG);
 const drunk = person(0x6a4a3a, 0x1a1a1a); drunk.rotation.z = 0.18; drunk.visible = false; scene.add(drunk);
 const zz = label('💤 子どもが 寝ている', 6.5); zz.position.set(-8.5, 7.6, -6); zz.visible = false; scene.add(zz);
+// 🎨 昼の 空：地平は 霧の 色・上へ 行くほど 青く。雲は 1まいの 絵を ゆっくり 回す。いちばん 奥に 描く（建物に かくれた 所は 計算しない）
+const DSKY = gfx('3') ? (() => { let r = 4321; const R = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  const tex = ctex(1024, 256, (c, w, h) => { c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
+    for (let k = 0; k < 24; k++) { const cx = R() * w, cy = h * (0.2 + 0.62 * R()), n = 6 + R() * 10, sx = 30 + R() * 70, big = 9 + R() * 15;
+      for (let q = 0; q < n; q++) { const x = cx + (R() - .5) * 2 * sx, y = cy + (R() - .5) * 12, rad = big * (0.5 + R());
+        for (const dx of [-w, 0, w]) { const g = c.createRadialGradient(x + dx, y, 0, x + dx, y, rad); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(x + dx - rad, y - rad, rad * 2, rad * 2); } } } });
+  tex.colorSpace = THREE.NoColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; tex.wrapT = THREE.ClampToEdgeWrapping;
+  const u = { uHor: { value: scene.fog.color }, uZen: { value: new THREE.Color(0x4a86cc) }, uG: { value: 1 }, uT: { value: 0 }, tC: { value: tex } };
+  const m = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), new THREE.ShaderMaterial({ uniforms: u, side: THREE.BackSide, depthWrite: false, fog: false,
+    vertexShader: `varying vec3 vD; void main(){ vD = position; gl_Position = (projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0)).xyww; }`,
+    fragmentShader: `varying vec3 vD; uniform vec3 uHor, uZen; uniform float uG, uT; uniform sampler2D tC;
+    void main(){ vec3 d = normalize(vD); float a = max(d.y, 0.0);
+      vec3 c = mix(uHor, uZen, uG * (1.0 - exp(-a * 2.5)));
+      float cl = texture2D(tC, vec2(atan(d.z, d.x) / 6.2831853 + uT, a / 0.55)).r * smoothstep(0.03, 0.12, a) * (1.0 - smoothstep(0.42, 0.55, a)) * uG;
+      c = mix(c, mix(uHor, vec3(1.0), 0.7), cl * 0.85);
+      gl_FragColor = vec4(c, 1.0);
+      #include <colorspace_fragment>
+    }` })); m.frustumCulled = false; scene.add(m); return { m, u }; })() : null;
+function gfxTick(h, night, now) { const K = Math.min(1, sun.intensity / 1.6);   // 🎨 夜は 影を うすく・家の 中では 足もとの 影と 空を 消す
+  GSHU.uShK.value = K; if (BLOB) { BLOB.m.visible = !inRoom; BLOB.m.material.opacity = K; }
+  if (DSKY) { DSKY.m.visible = !night && !inRoom; DSKY.u.uG.value = 1 - Math.min(1, Math.max(0, (h - 17) / 0.7)); DSKY.u.uT.value = now * 2e-7; } }
+if (DEV) window.__gfx = { BLOB, DSKY, GSHU, GSH };
 let wasNight = false, curN = null, wasPh = null;
 function clockSky(ph) { const L = { 朝: [0xb8d4ec, 1.8, 1.15], 昼: [0x9cc4e4, 2.0, 1.2], 夕: [0xd9a070, 1.3, 0.95], 夜: [0x1c2440, 0.45, 0.75] }[ph] || [0x9cc4e4, 2.0, 1.2];   // ⚠ 色は こちらの 決め
-  scene.background.set(L[0]); scene.fog.color.set(L[0]); sun.intensity = L[1]; amb.intensity = L[2]; }
+  scene.background.set(L[0]); scene.fog.color.set(L[0]); sun.intensity = L[1]; amb.intensity = L[2];
+  if (DSKY) DSKY.u.uZen.value.set({ 朝: 0x6f9fd8, 昼: 0x4a86cc, 夕: 0x7a7fae, 夜: 0x101830 }[ph] || 0x4a86cc); }   // ⚠ 空の 上の 色は こちらの 決め
 function setNight(on) {
-  const c = on ? 0x10162a : 0x9cc4e4; scene.background.set(c); scene.fog.color.set(c);
+  const c = on ? 0x10162a : 0x9cc4e4; scene.background.set(c); scene.fog.color.set(c); if (DSKY) DSKY.u.uZen.value.set(on ? 0x0a0e1c : 0x4a86cc);
   sun.intensity = on ? 0.35 : 2.0; amb.intensity = on ? 0.6 : 1.2;
   yatai.visible = udonG.visible = zz.visible = on; if (!on) drunk.visible = false;
   document.body.classList.toggle('night', on);
@@ -7016,7 +7084,7 @@ function skyHour(now) { const N = window.edoNight(); if (N) return { h: Math.min
   const h = t < CLK.day ? 17 + (t - CLK.day * 0.8) / (CLK.day * 0.2) * 2 : 19 + (t - CLK.day) / CLK.night * 10;
   return { h, k: Math.min(1, Math.max(0, (h - 17.8) / 1.4)) * Math.min(1, Math.max(0, (29 - h) / 0.8)) }; }
 function skyTick(now) {
-  const { h, k } = skyHour(now), want = k > 0 && !inRoom;
+  const { h, k } = skyHour(now), want = k > 0 && !inRoom; gfxTick(h, want, now);
   if (want !== SKY.on) { SKY.on = want; skyG.visible = want; document.body.classList.toggle('hoshi', want); if (!want && SKY.look) skyLook(false); logEvent('sky', { on: want, h: +h.toFixed(2), day: S().day }); }
   if (!want) return;
   const J = SKY.jd(S().day, h), th = ((280.46061837 + 360.98564736629 * (J - 2451545) + SKY.lon) % 360) * Math.PI / 180, f = SKY.lat * Math.PI / 180;
