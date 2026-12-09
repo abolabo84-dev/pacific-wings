@@ -245,7 +245,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1209i';   // ⚠ 版の印
+const BUILD = 'edo-1209j';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -6152,7 +6152,7 @@ const WALLS = [0xffffff, 0xf4ecdc, 0xe9dfc9, 0xfaf3e6, 0xc8a27c], ROOFS = [0xfff
 let nHouse = 0;
 const hsh = (i, j, k = 0) => { let v = (i * 73856093) ^ (j * 19349663) ^ (k * 83492791); v = Math.imul(v ^ (v >>> 13), 1274126177); return ((v ^ (v >>> 16)) >>> 0) / 4294967296; };   // ⚠ 家の 種類は ますの 場所で 決める（rand を ふやすと ほかの 家の 色が ずれる）
 if (DEV) window.__HT = () => HT;
-const HT = { roji: 0, ido: 0, inari: 0, ita: 0, nuri: 0, kura: 0, kuraS: 0, naga: 0, nagaK: 0, itaK: 0 };
+const HT = { kido: 0, roji: 0, ido: 0, inari: 0, ita: 0, nuri: 0, kura: 0, kuraS: 0, naga: 0, nagaK: 0, itaK: 0 };
 let waterTex = null;
 if (G) {
   const n = MAP.n, c = MAP.cell, h0 = MAP.half, at = (i, j) => (i < 0 || j < 0 || i >= n || j >= n ? T.OUT : G[j * n + i]);
@@ -6174,16 +6174,20 @@ if (G) {
     //     板張りの 屋根は 瓦 55%・こけら 45%、裏長屋は こけら 8割。墨渋ぬりは 板張りの 4割。比べる 数の 資料は 見つからなかった（未確認）。町の 通りの 形は ゲームの 作りの まま（本町通りなどは 地図に ない）
     const wall = WALLS[Math.floor(rand() * WALLS.length)], roof = ROOFS[Math.floor(rand() * ROOFS.length)], h0r = front ? 4.6 + rand() * 1.6 : 0;   // ⚠ rand の 順番は 前と 同じ
     const q = hsh(i, j), q2 = hsh(i, j, 1), q3 = hsh(i, j, 2), xc = (x0 + x1) / 2;
+    // 🚪 12/9 路地の 口：表の 店の ならびの 間に はば 1.8m（6尺。資料は 3〜6尺）の すき間と 木戸。奥の 路地に つながる（深川江戸資料館 資料館ノート 109〜111・三井家屋敷図 1807）
+    //   ⚠ 通りが x がわの 家だけ（路地は x の 向きに 通して いる）。隣の 家との 境の 作り（すき間・共有の 壁）は 資料が 見つからなかった（未確認）
+    const sdx = fr['1,0'] ? 1 : fr['-1,0'] ? -1 : 0, mouth = front && sdx && !fr['0,1'] && !fr['0,-1'] && !((j >> 1) & 1) && cells.some(q => q[1] === j + 1) && at(i, j + 2) === T.BLOCK && at(i - 2 * sdx, j + 1) === T.BLOCK, Z1 = mouth ? z1 - 1.8 : z1;
+    if (mouth) { HT.kido++; if (DEV) (HT.kidoP = HT.kidoP || []).push([sdx > 0 ? x1 : x0, z1 - .9, sdx, Math.round(Math.hypot(x0, z1))]); const xe = sdx > 0 ? x1 - .3 : x0 + .15; for (const zp of [Z1 + .05, z1 - .2]) cube(xe, 0, zp, xe + .15, 2.2, zp + .15, 0x4a3626, 0x4a3626, 'flat'); cube(xe, 2.2, Z1 + .05, xe + .15, 2.4, z1 - .05, 0x3a2a1c, 0x3a2a1c, 'flat'); }
     if (front) { const facesW = k => { const [di, dj] = k.split(',').map(Number); return cells.some(([a, b2]) => [1, 2, 3].some(d => at(a + di * d, b2 + dj * d) === T.WATER)); };   // 河岸：水の 前の 通り（はば 2ます）ごしに 水
       const kashi = Object.keys(fr).some(k => fr[k] && facesW(k)), big = Math.abs(xc) < 14 && fr[(xc > 0 ? -1 : 1) + ',0'] > 0;
-      const ty = kashi && q < .7 ? 'kuraS' : q < (big ? .2 : .1) ? 'kura' : q < (big ? .3 : .2) ? 'nuri' : 'ita'; HT[ty]++; if (DEV && (ty === 'kura' || ty === 'kuraS')) (HT[ty + 'P'] = HT[ty + 'P'] || []).push([Math.round(xc), Math.round((z0 + z1) / 2), Math.round(Math.hypot(xc, (z0 + z1) / 2))]);
+      const ty = kashi && q < .7 ? 'kuraS' : q < (big ? .2 : .1) ? 'kura' : q < (big ? .3 : .2) ? 'nuri' : 'ita'; HT[ty]++; if (DEV && (ty === 'kura' || ty === 'kuraS')) (HT[ty + 'P'] = HT[ty + 'P'] || []).push([Math.round(xc), Math.round((z0 + Z1) / 2), Math.round(Math.hypot(xc, (z0 + Z1) / 2))]);
       const kura = ty === 'kura' || ty === 'kuraS', h = kura ? Math.max(h0r, 5.4) : h0r, wk = ty === 'nuri' ? 'wall' : ty, rk = ty === 'ita' && q3 < .45 ? 'koke' : 'roof';
       const wc = ty === 'nuri' ? wall : ty === 'ita' ? (q2 < .4 ? 0x7a6a60 : 0xffffff) : 0xffffff, rc = rk === 'koke' ? 0xffffff : kura ? 0xc8cad2 : roof, rh = kura ? 2.4 : 1.7; if (rk === 'koke') HT.itaK++;
-      cube(x0 + .15, 0, z0 + .15, x1 - .15, h, z1 - .15, wc, 0x55575e, wk, 4, 6.4, 'flat'); const yR = gable(x0, z0, x1, z1, h, rh, fx, rc, wc, .15, kura ? .45 : .6, rk, wk); nHouse++;
-      if (kura) hakomune(x0, z0, x1, z1, yR, fx, .45);
+      cube(x0 + .15, 0, z0 + .15, x1 - .15, h, Z1 - .15, wc, 0x55575e, wk, 4, 6.4, 'flat'); const yR = gable(x0, z0, x1, Z1, h, rh, fx, rc, wc, .15, kura ? .45 : .6, rk, wk); nHouse++;
+      if (kura) hakomune(x0, z0, x1, Z1, yR, fx, .45);
       for (const key in fr) if (fr[key]) { const [dx, dz] = key.split(',').map(Number), wf = facesW(key), nr0 = rand() < .3, nc = nr0 ? NOREN[Math.floor(rand() * NOREN.length)] : 0;   // ⚠ rand の 回数は 前と 同じ
-        if (ty === 'kuraS') { if (wf) eave(x0 + .15, z0 + .15, x1 - .15, z1 - .15, dx, dz, 0xc8cad2, 1.8); continue; }   // 河岸の 蔵：水の がわに 深い 庇・のれん なし
-        eave(x0 + .15, z0 + .15, x1 - .15, z1 - .15, dx, dz, rc, wf ? 1.8 : 0.9, rk); if (nr0) noren(x0 + .15, z0 + .15, x1 - .15, z1 - .15, dx, dz, nc); } }
+        if (ty === 'kuraS') { if (wf) eave(x0 + .15, z0 + .15, x1 - .15, Z1 - .15, dx, dz, 0xc8cad2, 1.8); continue; }   // 河岸の 蔵：水の がわに 深い 庇・のれん なし
+        eave(x0 + .15, z0 + .15, x1 - .15, Z1 - .15, dx, dz, rc, wf ? 1.8 : 0.9, rk); if (nr0) noren(x0 + .15, z0 + .15, x1 - .15, Z1 - .15, dx, dz, nc); } }
     else { const rk = q3 < .8 ? 'koke' : 'roof', ax = q < .5; HT[rk === 'koke' ? 'nagaK' : 'naga']++;   // 裏長屋：平屋・下見板・ひくい 屋根。となりと 屋根が かさならない ように のきは 出さない
       // 🏘 12/9 パパ「たてものってこんなにみっちりだったの？」→ 路地（ろじ）を 通す。長屋の 列の 間に はば 3.6m（2間。資料では 3尺〜2間）。8m の 区画の かた方 1.8m を あけて、となりの 列と 向かい合わせに する
       //   路地の まん中に どぶ板（下に 下水）・ときどき 井戸と お稲荷さん（台東区「台東鳥瞰」03・深川江戸資料館 資料館ノート 109・112）。⚠ はば・井戸と お稲荷さんの 数は こちらの 決め。路地には 入れない（見る だけ）。表通りから 入る 木戸は まだ
