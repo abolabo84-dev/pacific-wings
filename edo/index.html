@@ -245,7 +245,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1209f';   // ⚠ 版の印
+const BUILD = 'edo-1209g';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -6065,19 +6065,21 @@ function cube(x0, y0, z0, x1, y1, z1, hex, top, key = 'flat', U = 4, V = 6.4, to
   quad(b, [x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], 1, 0, 0, hex, [[-z1 / U, v0], [-z0 / U, v0], [-z0 / U, v1], [-z1 / U, v1]]);
   quad(b, [x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], -1, 0, 0, hex, [[z0 / U, v0], [z1 / U, v0], [z1 / U, v1], [z0 / U, v1]]);
 }
-function gable(x0, z0, x1, z1, y0, h, alongX, hex, wallHex = 0xffffff) {   // 切妻の 屋根（瓦）・妻の 三角は しっくい
-  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, b = mb(cx, cz, 'roof'), bw = mb(cx, cz, 'wall'), o = 0.6; const ix0 = x0, iz0 = z0, ix1 = x1, iz1 = z1; x0 -= o; z0 -= o; x1 += o; z1 += o; const y1 = y0 + h;
+function gable(x0, z0, x1, z1, y0, h, alongX, hex, wallHex = 0xffffff, ins = 0.15) {   // 切妻の 屋根（瓦）・妻の 三角は しっくい。ins＝壁が 敷地の はしから 内がわに 入って いる 長さ
+  // 🏠 12/9 パパ「屋根がまだ浮くねぇ」：屋根の うらが 壁の 上の はしより 0.3m 上に あって、すきまから 奥の 空が 見えた → 屋根を 下げて、壁の 線で 壁の 上の はしに つける（のきは 壁より 下に たれる）
+  const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, b = mb(cx, cz, 'roof'), bw = mb(cx, cz, 'wall'), o = 0.6; const ix0 = x0, iz0 = z0, ix1 = x1, iz1 = z1; x0 -= o; z0 -= o; x1 += o; z1 += o;
+  const yW = y0; y0 -= h * (o + ins) / ((alongX ? z1 - z0 : x1 - x0) / 2); const y1 = y0 + h;
   const tri = (pts, nx, nz, uvs) => { col.setHex(wallHex); pts.forEach((v, k) => { bw.p.push(...v); bw.n.push(nx, 0, nz); bw.c.push(col.r, col.g, col.b); bw.u.push(...uvs[k]); }); };
   if (alongX) { const zm = (z0 + z1) / 2, k = 1 / Math.hypot(h, (z1 - z0) / 2), sl = Math.hypot(h, (z1 - z0) / 2) / 1.6;
     quad(b, [x0, y0, z1], [x1, y0, z1], [x1, y1, zm], [x0, y1, zm], 0, (z1 - z0) / 2 * k, h * k, hex, [[x0 / 2, 0], [x1 / 2, 0], [x1 / 2, sl], [x0 / 2, sl]]);
     quad(b, [x1, y0, z0], [x0, y0, z0], [x0, y1, zm], [x1, y1, zm], 0, (z1 - z0) / 2 * k, -h * k, hex, [[x1 / 2, 0], [x0 / 2, 0], [x0 / 2, sl], [x1 / 2, sl]]);
-    const zmi = (iz0 + iz1) / 2, v0 = y0 / 6.4, ye = y0 + h * o / ((z1 - z0) / 2) * .97, yp = y0 + h * .97, ve = ye / 6.4, vp = yp / 6.4;   // ⚠ 妻は 屋根の うらまで（12/9 まで 8わりで 止めて いて すきまが あいた）
-    for (const [x, n, a0, a1] of [[ix0, -1, iz0, iz1], [ix1, 1, iz1, iz0]]) tri([[x, y0, a0], [x, y0, a1], [x, ye, a1], [x, y0, a0], [x, ye, a1], [x, ye, a0], [x, ye, a0], [x, ye, a1], [x, yp, zmi]], n, 0, [[0, v0], [1, v0], [1, ve], [0, v0], [1, ve], [0, ve], [0, ve], [1, ve], [.5, vp]]); }
+    const zmi = (iz0 + iz1) / 2, yp = y0 + h * .97, vW = 5.0 / 6.4, vp = 6.0 / 6.4;   // ⚠ 妻は 壁の 上の はしから 屋根の うらまで（壁と 同じ 面に）。絵は しっくいの 所（5〜6m）だけを 使う（高さの まま だと 上の 黒い おびが 三角の 上に 出て、穴に 見えた）
+    for (const [x, n, a0, a1] of [[ix0 + ins, -1, iz0 + ins, iz1 - ins], [ix1 - ins, 1, iz1 - ins, iz0 + ins]]) tri([[x, yW, a0], [x, yW, a1], [x, yp, zmi]], n, 0, [[0, vW], [1, vW], [.5, vp]]); }
   else { const xm = (x0 + x1) / 2, k = 1 / Math.hypot(h, (x1 - x0) / 2), sl = Math.hypot(h, (x1 - x0) / 2) / 1.6;
     quad(b, [x1, y0, z1], [x1, y0, z0], [xm, y1, z0], [xm, y1, z1], h * k, (x1 - x0) / 2 * k, 0, hex, [[z1 / 2, 0], [z0 / 2, 0], [z0 / 2, sl], [z1 / 2, sl]]);
     quad(b, [x0, y0, z0], [x0, y0, z1], [xm, y1, z1], [xm, y1, z0], -h * k, (x1 - x0) / 2 * k, 0, hex, [[z0 / 2, 0], [z1 / 2, 0], [z1 / 2, sl], [z0 / 2, sl]]);
-    const xmi = (ix0 + ix1) / 2, v0 = y0 / 6.4, ye = y0 + h * o / ((x1 - x0) / 2) * .97, yp = y0 + h * .97, ve = ye / 6.4, vp = yp / 6.4;
-    for (const [z, n, a0, a1] of [[iz0, -1, ix1, ix0], [iz1, 1, ix0, ix1]]) tri([[a0, y0, z], [a1, y0, z], [a1, ye, z], [a0, y0, z], [a1, ye, z], [a0, ye, z], [a0, ye, z], [a1, ye, z], [xmi, yp, z]], 0, n, [[0, v0], [1, v0], [1, ve], [0, v0], [1, ve], [0, ve], [0, ve], [1, ve], [.5, vp]]); }
+    const xmi = (ix0 + ix1) / 2, yp = y0 + h * .97, vW = 5.0 / 6.4, vp = 6.0 / 6.4;
+    for (const [z, n, a0, a1] of [[iz0 + ins, -1, ix1 - ins, ix0 + ins], [iz1 - ins, 1, ix0 + ins, ix1 - ins]]) tri([[a0, yW, z], [a1, yW, z], [xmi, yp, z]], 0, n, [[0, vW], [1, vW], [.5, vp]]); }
 }
 // 庇（ひさし）：正面の 2.7m の 高さに 0.9m 張り出す 瓦の 小屋根
 function eave(x0, z0, x1, z1, dx, dz, roof) {
@@ -6174,7 +6176,7 @@ function building(name, x, z, w, d, h, wall, roof, nor) {
   const g = new THREE.Group(); g.position.set(x, 0, z);
   const side = x < -1 ? 1 : x > 1 ? -1 : 0;                                // 戸口と のれんは 通りの がわ
   const x0 = x - w / 2, x1 = x + w / 2, z0 = z - d / 2, z1 = z + d / 2, H = Math.max(h + 1.2, 4.4);   // 🎨 二階建てに 見える 高さ（当たりは 同じ）
-  cube(x0, 0, z0, x1, H, z1, 0xffffff, 0x55575e, 'wall', 4, 6.4, 'flat'); gable(x0, z0, x1, z1, H, 1.6, side === 0, 0xffffff);
+  cube(x0, 0, z0, x1, H, z1, 0xffffff, 0x55575e, 'wall', 4, 6.4, 'flat'); gable(x0, z0, x1, z1, H, 1.6, side === 0, 0xffffff, 0xffffff, 0);
   const dx = side, dz = side ? 0 : 1; if (w > 3) eave(x0, z0, x1, z1, dx, dz, 0xffffff); noren(x0, z0, x1, z1, dx, dz, nor);
   const l = label(name); l.position.y = H + 2.6; g.add(l); g.userData.label = l;
   scene.add(g); boxes.push({ x, z, w, d }); return g;
