@@ -245,7 +245,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1209h';   // ⚠ 版の印
+const BUILD = 'edo-1209i';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -6152,7 +6152,7 @@ const WALLS = [0xffffff, 0xf4ecdc, 0xe9dfc9, 0xfaf3e6, 0xc8a27c], ROOFS = [0xfff
 let nHouse = 0;
 const hsh = (i, j, k = 0) => { let v = (i * 73856093) ^ (j * 19349663) ^ (k * 83492791); v = Math.imul(v ^ (v >>> 13), 1274126177); return ((v ^ (v >>> 16)) >>> 0) / 4294967296; };   // ⚠ 家の 種類は ますの 場所で 決める（rand を ふやすと ほかの 家の 色が ずれる）
 if (DEV) window.__HT = () => HT;
-const HT = { ita: 0, nuri: 0, kura: 0, kuraS: 0, naga: 0, nagaK: 0, itaK: 0 };
+const HT = { roji: 0, ido: 0, inari: 0, ita: 0, nuri: 0, kura: 0, kuraS: 0, naga: 0, nagaK: 0, itaK: 0 };
 let waterTex = null;
 if (G) {
   const n = MAP.n, c = MAP.cell, h0 = MAP.half, at = (i, j) => (i < 0 || j < 0 || i >= n || j >= n ? T.OUT : G[j * n + i]);
@@ -6185,7 +6185,13 @@ if (G) {
         if (ty === 'kuraS') { if (wf) eave(x0 + .15, z0 + .15, x1 - .15, z1 - .15, dx, dz, 0xc8cad2, 1.8); continue; }   // 河岸の 蔵：水の がわに 深い 庇・のれん なし
         eave(x0 + .15, z0 + .15, x1 - .15, z1 - .15, dx, dz, rc, wf ? 1.8 : 0.9, rk); if (nr0) noren(x0 + .15, z0 + .15, x1 - .15, z1 - .15, dx, dz, nc); } }
     else { const rk = q3 < .8 ? 'koke' : 'roof', ax = q < .5; HT[rk === 'koke' ? 'nagaK' : 'naga']++;   // 裏長屋：平屋・下見板・ひくい 屋根。となりと 屋根が かさならない ように のきは 出さない
-      cube(x0 + .2, 0, z0 + .2, x1 - .2, 2.7, z1 - .2, q2 < .4 ? 0x8a7a70 : 0xffffff, 0x4a4c54, 'naga', 2.7, 2.7, 'flat'); gable(x0, z0, x1, z1, 2.7, 1.0, ax, rk === 'koke' ? 0xd8d4cc : 0xd2d4dc, 0xffffff, .2, .2, rk, 'flat'); }
+      // 🏘 12/9 パパ「たてものってこんなにみっちりだったの？」→ 路地（ろじ）を 通す。長屋の 列の 間に はば 3.6m（2間。資料では 3尺〜2間）。8m の 区画の かた方 1.8m を あけて、となりの 列と 向かい合わせに する
+      //   路地の まん中に どぶ板（下に 下水）・ときどき 井戸と お稲荷さん（台東区「台東鳥瞰」03・深川江戸資料館 資料館ノート 109・112）。⚠ はば・井戸と お稲荷さんの 数は こちらの 決め。路地には 入れない（見る だけ）。表通りから 入る 木戸は まだ
+      const ev = !((j >> 1) & 1), zz0 = ev ? z0 : z0 + 1.8, zz1 = ev ? z1 - 1.8 : z1;
+      cube(x0 + .2, 0, zz0 + .2, x1 - .2, 2.7, zz1 - .2, q2 < .4 ? 0x8a7a70 : 0xffffff, 0x4a4c54, 'naga', 2.7, 2.7, 'flat'); gable(x0, zz0, x1, zz1, 2.7, 1.0, true, rk === 'koke' ? 0xd8d4cc : 0xd2d4dc, 0xffffff, .2, .2, rk, 'flat');
+      if (ev && at(i, j + 2) === T.BLOCK) { HT.roji++; if (DEV) (HT.rojiP = HT.rojiP || []).push([Math.round(xc), z1, Math.round(Math.hypot(xc, z1))]); cube(x0, 0, z1 - .28, x1, 0.04, z1 + .28, 0x9a8a78, null, 'wood', 2, 2);   // どぶ板
+        const w = hsh(i, j, 5); if (w < .12) { HT.ido++; cube(x0 + 3.2, 0, z1 - .45 + 1.0, x0 + 4.1, 0.75, z1 + .45 + 1.0, 0xb08a62, 0x2a3a4a, 'wood', 2, 2); }   // 井戸（木の 井戸がわ・水は 暗い 青）
+        else if (w < .17) { HT.inari++; cube(x0 + .5, 0, z1 - .5, x0 + 1.2, 0.5, z1 + .5, 0x8a7a6a, null, 'flat'); cube(x0 + .55, .5, z1 - .4, x0 + 1.15, 1.2, z1 + .4, 0xc0402a, null, 'flat'); gable(x0 + .55, z1 - .4, x0 + 1.15, z1 + .4, 1.2, .35, false, 0xc8cad2, 0xc0402a, 0, .12, 'roof', 'flat'); } } }   // お稲荷さん（赤い 小さな ほこら）
   }
   // 武家地など：通りに 面した 所に 白い 塀（入れない）
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
