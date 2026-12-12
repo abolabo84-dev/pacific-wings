@@ -247,7 +247,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1212g';   // ⚠ 版の印
+const BUILD = 'edo-1212h';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -777,7 +777,7 @@ function friendDrink() { const f = visitF; if (!f || isKid()) return closeSheet(
   logEvent('friend_drink', { id: f.id, k: q.k, up: once }); news(`🍶 ${f.name}の 家で ${q.n}を 飲んだ。`, 'good'); save(); refresh();
   sheet(`<h2>🍶 ${esc(f.name)}の 家で</h2><p class="hint say">${esc(f.name)}が ${esc(q.n)}を とくとくと ついで くれた。<br>${esc(f.name)}「${f.sex === '女' ? 'さあ、どうぞ。いい お酒が 手に 入ったの' : 'まあ 一杯 やってくれ。こいつは うまいぞ'}」</p>${okBtn2}`); }
 function friendChat() { const f = visitF; if (!f) return closeSheet(); const L = [`この 町に 住んで 長いけど、${f.role}の 仕事は あきないね`, 'こんど いっしょに 屋台で なにか 食べよう', '家に 来て くれる 友だちが いると うれしいよ', `${nabeFav(f.id).n}に 目が なくてね。鍋に 入って いたら たまらないよ`];   // 🍲 好物の ヒント
-  const t = L[(f.id + S.day) % L.length]; logEvent('friend_chat', { id: f.id }); sheet(`<h2>🏠 ${esc(f.name)}の 家</h2><p class="hint say">「${esc(t)}」</p>${okBtn2}`); }
+  const t = L[(f.id + S.day) % L.length]; logEvent('friend_chat', { id: f.id }); sheet(`<h2>🏠 ${esc(f.name)}（${npcAge(f)}さい）の 家</h2><p class="hint say">「${esc(t)}」</p>${okBtn2}`); }
 const giveOk = (it, n) => !(it.k === 'tansuM' && (S.safe || 0) > 0) && !(it.k === 'mizugame' && (S.water || 0) > 0) && !(it.k === 'oke' && S.oke);
 function giveSheet() { const f = visitF; if (!f) return closeSheet(); const L = items().map((it, n) => [it, n]).filter(([it, n]) => giveOk(it, n));
   sheet(`<h2>🎁 ${esc(f.name)}に あげる</h2><p class="hint">いまの 家（${esc(S.house)}）の 家具と、持って いる お酒から えらぶ</p><div class="row">` +
@@ -933,17 +933,18 @@ function inviteGo(id) { const f = friendOf(id); if (!inviteOk(id)) return closeS
 const SAKE = [{ k: 'hyotan', n: '瓢箪酒' }, { k: 'kuchinaoshi', n: '口直し' }, { k: 'tomari', n: '泊酒' }, { k: 'bou', n: '坊酒' }, { k: 'shochu', n: '焼酎' }], SAKE_MON = 20;
 const sakeN = () => Object.values(S.sake || {}).reduce((a, b) => a + b, 0);
 window.sakeHave = () => !!S && sakeN() > 0;
-function sakayaSheet() {
+function sakayaSheet() {   // 👦 監督 12/12 21:27「子供は、お酒は、買えない」
+  if (isKid()) { logEvent('sake_kid', { age: S.age }); return sheet(`<h2>🍶 酒屋</h2><p class="hint say">酒屋の だんな「おや、${S.sex === '女' ? 'おじょうちゃん' : 'ぼうや'}。お酒は 大人に なってからだよ」</p>${okBtn2}`); }
   sheet(`<h2>🍶 酒屋</h2><p class="hint">いま 💰 ${S.mon}文。お酒は、家で いっしょに 飲んだり、友だちに あげたり、神社に お供え したり できる${sakeN() ? `（いま ${sakeN()}本）` : ''}</p><div class="row">` +
     SAKE.map(q => `<button ${S.mon >= SAKE_MON ? '' : 'disabled'} onclick="sakeBuy('${q.k}')">🍶 ${q.n}${(S.sake || {})[q.k] ? `（${S.sake[q.k]}本）` : ''}　<span class="cost">${SAKE_MON}文</span></button>`).join('') +
     `</div><div class="row two"><button onclick="closeSheet()">やめる</button></div>`); }
-function sakeBuy(k) { const q = SAKE.find(x => x.k === k); if (!q || S.mon < SAKE_MON) return; S.mon -= SAKE_MON; S.sake = S.sake || {}; S.sake[k] = (S.sake[k] || 0) + 1;
+function sakeBuy(k) { const q = SAKE.find(x => x.k === k); if (!q || S.mon < SAKE_MON || isKid()) return; S.mon -= SAKE_MON; S.sake = S.sake || {}; S.sake[k] = (S.sake[k] || 0) + 1;
   logEvent('sake_buy', { k, mon: SAKE_MON, left: S.mon, n: S.sake[k] }); news(`🍶 ${q.n}を 買った（${SAKE_MON}文）。`, 'good'); save(); refresh(); sakayaSheet(); }
 // where＝'jinja'（お供え）／'give'（友だちの 家で あげる）／'drink'（家で 家族・お客と 飲む）
 let drinkN = -1;
 function sakeSheet(where) { const L = SAKE.filter(q => (S.sake || {})[q.k]);
   sheet(`<h2>🍶 ${where === 'jinja' ? 'お酒を お供え する' : where === 'drink' ? 'お酒を 飲む' : 'お酒を あげる'}</h2><div class="row">` + (L.length ? L.map(q => `<button onclick="sakeUse('${q.k}', '${where}')">🍶 ${q.n}（${S.sake[q.k]}本）</button>`).join('') : '<button disabled>お酒が ない（酒屋で 買える）</button>') + `</div>${okBtn2}`); }
-function sakeUse(k, where) { const q = SAKE.find(x => x.k === k), f = where === 'give' ? visitF : null, fm = where === 'drink' ? (window.edoFam() || [])[drinkN] : null; if (!q || !(S.sake || {})[k] || (where === 'give' && !f) || (where === 'drink' && !fm)) return closeSheet();
+function sakeUse(k, where) { const q = SAKE.find(x => x.k === k), f = where === 'give' ? visitF : null, fm = where === 'drink' ? (window.edoFam() || [])[drinkN] : null; if (!q || !(S.sake || {})[k] || (where === 'give' && !f) || (where === 'drink' && (!fm || isKid()))) return closeSheet();
   S.sake[k]--; let say;
   if (fm) { say = `${fm.name}と ${q.n}を 飲んだ。${fm.name}「${fm.k === 'spouse' ? 'ふたりで 飲む お酒は おいしいね' : 'くう〜、うまい！ もう 一杯！'}」`; if (fm.k === 'guest') { S.fr = S.fr || {}; S.fr[fm.id] = (S.fr[fm.id] || 0) + 1; } news(`🍶 ${fm.name}と ${q.n}を 飲んだ。`, 'good'); }
   else if (f) { S.fr = S.fr || {}; S.fr[f.id] = (S.fr[f.id] || 0) + 1; say = `${f.name}「${q.n}かい！ こいつは うれしいね。大事に いただくよ」`; npcTell('give', `${S.name}が ${f.name}に ${q.n}を あげた`); news(`🍶 ${f.name}に ${q.n}を あげた。`, 'good'); }
@@ -1081,7 +1082,8 @@ const owns = k => items().some(it => it.k === k);
 // 戸口（手前の まん中）から 押入れ（おくの かべ）までの 1列は 通り道（自動で 置く ときは あける）
 // 🏯 屋敷の 倉 3つ：部屋の 左の かべぞいに 2×2 ますずつ（⚠ 場所と 大きさは こちらの 決め）。家具は 置けない・中に 家具を しまえる
 // 🚪 部屋の 数（監督 12/2 19:46「長屋は、一部屋 母屋は、二部屋 通邸は、四部屋 屋敷は、三十部屋」・19:47「二部屋以上は、今の一部屋今の大きさ」）
-// ⚠ こちらの 読み：1部屋ずつが いまの 長屋の 1部屋（4×3 ます）の 大きさ。部屋は 横に ならび、となりへは 土間の 左右の ふすまから。どの 部屋の 戸口からも 外に 出られる
+// 🏠 12/12 監督 21:32「家をおおきくしていくごとに一部屋もおおきくして」「これ大事」→ 12/2 の「今の大きさ」を やめて、1部屋の 大きさは 上の ROOM（長屋 4×3・母屋 6×4・通邸 8×6・屋敷 12×8）。⚠ 大きさの 数は こちらの 決め
+// （前の 読み：1部屋ずつが いまの 長屋の 1部屋（4×3 ます）の 大きさ。）部屋は 横に ならび、となりへは 土間の 左右の ふすまから。どの 部屋の 戸口からも 外に 出られる
 // ⚠ 大邸は まだ 売って いない（値段が 読みきれない）＝出す ときに 部屋数を 聞く。屋敷の 倉 3つは 二〜四の間（1部屋に 1つ）・庭は 一の間の おく
 const ROOMS = { 長屋: 1, 母屋: 2, 通邸: 4, 屋敷: 30 }, ROOM1 = [4, 3];
 let uchiRN = 0; window.uchiRoom = n => { if (n != null) uchiRN = n; return uchiRN; };
@@ -1090,7 +1092,7 @@ const roomName = n => { const K = ['', '一', '二', '三', '四', '五', '六',
 window.roomName = roomName;
 const KURA = [[0, 0], [0, 0], [0, 0]], KURA_N = ['一の倉', '二の倉', '三の倉'], KURA_D = 1;   // ⚠ 12/3：倉は 横2×おく1（2×2 だと 4×3 の 部屋で 左の ふすまに 行けなく なる）
 window.KURA_D = KURA_D;
-function uchiGrid(r = uchiRN) { const [w, d] = ROOM1, a = Math.floor(w / 2), ki = S.house === '屋敷' && r >= 1 && r <= 3 ? r - 1 : -1;
+function uchiGrid(r = uchiRN) { const [w, d] = ROOM[S.house] || ROOM1, a = Math.floor(w / 2), ki = S.house === '屋敷' && r >= 1 && r <= 3 ? r - 1 : -1;
   return { w, d, door: [a, d - 1], oshi: [a, 0], aisle: a, kura: ki >= 0 ? [KURA[ki]] : [], kuraN: ki, r, n: roomsN() }; }
 const kuraAt = (g, a, b) => g.kura.findIndex(([ki, kj]) => a >= ki && a < ki + 2 && b >= kj && b < kj + KURA_D);
 // 部屋の あいだの ふすま（土間の 左右）の 前は あける
@@ -1241,7 +1243,7 @@ const DEEDS = {   // 行動（ログの 名前）→ [評判, 粋, 徳, 何で �
   // 👎 悪い 評判
   baku: () => [-0.3, 0, 0, 'baku'], baku_raid: () => [-3, 0, -0.5, 'baku'], quest_drop: () => [-1, -0.5, -0.5, 'nage'], rq_drop: () => [-1, -0.5, -0.5, 'nage'],
   jt_drop: () => [-0.5, 0, 0, 'nage'], trick: () => [0, 0, -1, ''],
-  saifu: d => (d.todoke ? [1, 0.5, 2, 'shojiki'] : [d.seen ? -2 : 0, -0.5, -2, d.seen ? 'nekobaba' : '']) };
+  saifu: d => (d.todoke ? [1, 0.5, 2, 'shojiki'] : null) };   // 👛 監督 12/12 21:10「拾っても罪にならない」・パパ「もらう事もできる 徳は上がらない」→ もらうのは 上がりも 下がりも しない
 window.edoDeed = (type, data) => { if (!S || type === 'deed') return; const d0 = S.hyoDay ?? S.day; if (S.day > d0 && S.hyo) S.hyo = +(S.hyo * Math.pow(0.97, S.day - d0)).toFixed(2); S.hyoDay = S.day;
   const f = DEEDS[type], v = f && f(data || {}); if (!v) return; const [h, i, t, tag] = v;
   S.hyo = +((S.hyo || 0) + h).toFixed(2); S.iki = +((S.iki || 0) + i).toFixed(2); S.toku = +((S.toku || 0) + t).toFixed(2);
@@ -1268,7 +1270,7 @@ let rjO = null;
 const rojiGu = o => (o.kind !== 'sell' ? [] : /魚/.test(o.txt) ? ['sakana'] : /野菜/.test(o.txt) ? ['negi', 'daikon'] : /豆腐/.test(o.txt) ? ['tofu'] : []);
 function rojiTalk(o) { if (o) { rjO = o; logEvent('roji_talk', { id: o.id, kind: o.kind }); } o = rjO; if (!o || !S) return closeSheet();
   const rl = o.kind === 'sell' ? null : repLine(o), L = ROJI_SAY[o.kind] || ROJI_SAY.live, say = rl && (o.id + S.day) % 2 ? rl : L[(o.id + S.day) % L.length], G2 = rojiGu(o);
-  sheet(`<h2>💬 ${esc(o.txt)}</h2><p class="hint say">「${esc(say)}」</p>${G2.length ? `<p class="hint">いま 💰 ${S.mon}文</p><div class="row">` + G2.map(k => NABE_GU.find(q => q.k === k)).map(q => `<button ${S.mon >= q.mon ? '' : 'disabled'} onclick="rojiBuy('${q.k}')">${q.e} ${q.n}${(S.gu || {})[q.k] ? `（${S.gu[q.k]}こ）` : ''}　<span class="cost">${q.mon}文</span></button>`).join('') + '</div>' : ''}${okBtn2}`); }
+  sheet(`<h2>💬 ${esc(o.txt)}（${npcAge(o)}さい）</h2><p class="hint say">「${esc(say)}」</p>${G2.length ? `<p class="hint">いま 💰 ${S.mon}文</p><div class="row">` + G2.map(k => NABE_GU.find(q => q.k === k)).map(q => `<button ${S.mon >= q.mon ? '' : 'disabled'} onclick="rojiBuy('${q.k}')">${q.e} ${q.n}${(S.gu || {})[q.k] ? `（${S.gu[q.k]}こ）` : ''}　<span class="cost">${q.mon}文</span></button>`).join('') + '</div>' : ''}${okBtn2}`); }
 function rojiBuy(k) { const q = NABE_GU.find(x => x.k === k); if (!q || S.mon < q.mon || !rjO || !rojiGu(rjO).includes(k)) return; S.mon -= q.mon; S.gu = S.gu || {}; S.gu[k] = (S.gu[k] || 0) + 1;
   logEvent('gu_buy', { k, mon: q.mon, left: S.mon, n: S.gu[k], from: 'roji' }); news(`${q.e} ${q.n}を 買った（${q.mon}文）。`, 'good'); save(); refresh(); rojiTalk(); }
 function takeJob(i = 0) {
@@ -1360,7 +1362,7 @@ function nabeEat() { const d = S.nabeDish; if (!d) return closeSheet(); const fa
 //   ⚠ 殺生と 徳（パパ 11/6）：魚釣りでは 徳を 下げて いない（食べる ため）。下げるかは パパに 聞く
 const FISH = [{ k: 'iwashi', n: 'イワシ', e: '🐟', mon: 2, w: 30 }, { k: 'haze', n: 'ハゼ', e: '🐟', mon: 3, w: 25 }, { k: 'aji', n: 'アジ', e: '🐟', mon: 4, w: 20 }, { k: 'kisu', n: 'キス', e: '🐟', mon: 5, w: 12 }, { k: 'karei', n: 'カレイ', e: '🐟', mon: 6, w: 8 }, { k: 'tai', n: 'タイ', e: '🎏', mon: 30, w: 3 }];
 const FISH_ODD = [...FISH, { k: 'zori', w: 5 }, { k: 'saifu', w: 3 }], fishN = () => Object.values(S.fish || {}).reduce((a, b) => a + b, 0);
-let FI = null, saifuMon = 0, fishMode = 'umi';
+let FI = null, fishMode = 'umi';
 // 🎣 ハゼ釣り（パパ 12/12「ハゼ釣りもできるようにしよう」）：川では ほとんど ハゼ。さかりは 夏〜秋（6〜11月）、ほかの 月は あまり かからない。⚠ 月の さかい目と 出やすさは こちらの 決め
 const hazeSeason = () => { const m = calOf(S.day).m; return m >= 6 && m <= 11; };
 const fishOdd = () => (fishMode === 'haze' ? [{ ...FISH.find(f => f.k === 'haze'), w: 80 }, { k: 'zori', w: 8 }, { k: 'saifu', w: 2 }, ...(hazeSeason() ? [] : [{ k: 'none', w: 120 }])] : FISH_ODD);
@@ -1379,15 +1381,29 @@ function fishPull() { const F = FI; if (!F) return; FI = null; const t = perform
   logEvent('fish_end', { got: c.k, t: Math.round(t - F.bite), mode: fishMode });
   if (c.k === 'none') return fishDone('……かかったと 思ったら、ごみだった。<br>ハゼが よく 釣れるのは 夏から 秋だよ。');
   if (c.k === 'zori') return fishDone('👡 ……古い ぞうりが 釣れた。');
-  if (c.k === 'saifu') { saifuMon = 20 + Math.floor(Math.random() * 10) * 10; save();
-    return sheet(`<h2>👛 財布が 釣れた！</h2><p class="hint say">ずっしり 重い 財布だ。中に ${saifuMon}文 入って いる。<br>だれかが 落とした ものらしい。どう する？</p><div class="row"><button onclick="saifuGo(1)">🏮 番屋に とどける</button><button onclick="saifuGo(0)">💰 もらって おく</button></div>`); }
+  if (c.k === 'saifu') { S.saifuF = { mark: SAIFU_MARK[Math.floor(Math.random() * SAIFU_MARK.length)], day: S.day }; save();
+    return saifuSheet(); }
   S.fish = S.fish || {}; S.fish[c.k] = (S.fish[c.k] || 0) + 1; save(); refresh();
   fishDone(`${c.e} ${c.n}が 釣れた！${c.k === 'tai' ? '<br>大きな タイだ！ これは 高く 売れそう。' : ''}<br>鍋に 入れたり、飯屋に 売ったり できる（いま ${fishN()}ぴき）`); }
-function saifuGo(todoke) { const m = saifuMon; if (!m) return closeSheet(); saifuMon = 0; const seen = !todoke && Math.random() < 0.4;
-  if (!todoke) S.mon += m; logEvent('saifu', { todoke: !!todoke, mon: m, seen });
-  if (todoke) npcTell('saifu', `${S.name}が 拾った 財布を 番屋に とどけた`); else if (seen) npcTell('saifu', `${S.name}が 拾った 財布を ふところに 入れた`);
-  save(); refresh();
-  sheet(`<h2>👛 財布</h2><p class="hint say">${todoke ? '番屋の 人「えらいねえ！ 落とし主が 見つかったら、きっと よろこぶよ」' : `${m}文 もらって おいた。${seen ? '<br>……船着き場の 人が、じっと こっちを 見て いた 気が する。' : ''}`}</p>${okBtn2}`); }
+// 👛 財布（監督 12/12 21:11「5両にしよ」・21:10「けど拾っても罪にならない」・21:16「財布届けデワナクもらいたい」／パパ 21:12「持ち主の手がかりがある財布は、持ち主探して届けると、金は手に入らないけど徳が積める…聞き込みして届ける」・21:17「もらう事もできる 徳は上がらないがこれでどう？」→監督「OK」）
+// ⚠ こちらの 決め：手がかり＝根付の 形・聞きこみは 町の 人 2人目で わかる・落とし主の 名前
+const SAIFU_RYO = 5, SAIFU_MARK = ['鶴の 根付', '亀の 根付', '梅の 根付', '打ち出の 小づちの 根付'], SAIFU_WHO = ['越後屋の だんな', '大黒屋の おかみさん', '伊勢屋の 番頭さん', '紙屋の ご隠居'];
+function saifuSheet() { const f = S.saifuF; if (!f) return closeSheet();
+  sheet(`<h2>👛 財布が 釣れた！</h2><p class="hint say">ずっしり 重い 財布だ。中を 見ると、小判が ${SAIFU_RYO}まい（${SAIFU_RYO}両）！<br>${f.mark}が ついて いる。だれかが 落とした ものらしい。どう する？</p><div class="row"><button onclick="saifuGo(1)">🔍 持ち主を さがして 届ける（町の 人に 聞きこみ）</button><button onclick="saifuGo(0)">💰 もらって おく</button></div>`); }
+function saifuGo(todoke) { const f = S.saifuF; if (!f) return closeSheet(); S.saifuF = null;
+  if (!todoke) { S.ryo = (S.ryo || 0) + SAIFU_RYO; logEvent('saifu', { todoke: false, ryo: SAIFU_RYO, mark: f.mark }); save(); refresh();
+    return sheet(`<h2>👛 財布</h2><p class="hint say">${SAIFU_RYO}両 もらって おいた。両は 文とは べつに しまって おく（いま ${S.ryo}両）。</p>${okBtn2}`); }
+  S.saifuQ = { mark: f.mark, ask: 0, day: S.day }; logEvent('saifu_seek', { mark: f.mark }); save();
+  news(`👛 町の 人に「${f.mark}の 財布を 落とした 人を 知らない？」と 聞いて みよう。`, 'k');
+  sheet(`<h2>🔍 持ち主を さがす</h2><p class="hint">町の 人に 話しかけて「👛 財布の 持ち主を 聞く」を 押そう。手がかりは ${esc(f.mark)}。</p>${okBtn2}`); }
+function saifuAsk() { const Q = S.saifuQ, o = talkO; if (!Q || !o) return closeSheet(); Q.ask++; logEvent('saifu_ask', { id: o.id, n: Q.ask });
+  if (Q.ask < 2) { save(); return sheet(`<h2>👛 ${esc(mobTitle(o))}</h2><p class="hint say">「${esc(Q.mark)}？　さあ、知らないねえ。ほかの 人にも 聞いて ごらん」</p>${okBtn}`); }
+  if (S.quest || !window.saifuTarget) { save(); return sheet(`<h2>👛 ${esc(mobTitle(o))}</h2><p class="hint say">「ああ、それなら 落とした 人を 知って いるよ」</p><p class="hint">いまの 頼みごとが すんでから、もう 一度 聞こう</p>${okBtn}`); }
+  const t = window.saifuTarget(o.id); if (!t) return sheet(`<h2>👛 ${esc(mobTitle(o))}</h2><p class="hint say">「うーん、思い出せないなあ。ほかの 人にも 聞いて ごらん」</p>${okBtn}`);
+  const who = SAIFU_WHO[o.id % SAIFU_WHO.length]; S.quest = { kind: 'saifu', from: -1, name: who, item: '財布', step: 0, x: t.x, z: t.z, place: t.place, mark: Q.mark }; S.saifuQ = null; save();
+  logEvent('quest_give', { from: -1, kind: 'saifu', place: t.place }); news(`👛 ${Q.mark}の 財布は ${t.place}の ${who}の ものらしい。届けに 行こう。`, 'k');
+  sheet(`<h2>👛 ${esc(mobTitle(o))}</h2><p class="hint say">「${esc(Q.mark)}！　それなら ${esc(t.place)}の ${esc(who)}だよ。きのうから 青い 顔で さがして いたっけ」</p><p class="hint">黄色い 印と 矢じるしが 場所を 教えて くれる</p>${okBtn}`); }
+function saifuKeep() { const q = S.quest; if (!q || q.kind !== 'saifu') return closeSheet(); S.quest = null; S.saifuF = { mark: q.mark, day: S.day }; saifuGo(0); }
 // 🟫 品川の 海苔干しの 人（パパ 12/12「土地の感じがもっと反映されるといいな」）。⚠ ことばは こちらの 決め
 function noriTalk(fem) { logEvent('nori_talk', { day: S.day }); const L = ['品川の 海苔は 江戸 いちばんさ。浅草海苔って 名で 売られて いくんだよ', '朝の まだ くらい うちに 舟で 海苔を とって、すいて、こうして お日さまで 干すのさ', '冬の 海は 手が こおるほど つめたいよ。でも いい 海苔が とれるのは 寒い ときなんだ'];
   sheet(`<h2>🟫 海苔を 干して いる 人</h2><p class="hint say">「${L[S.day % L.length]}」</p>${okBtn2}`); }
@@ -1998,7 +2014,9 @@ const TOPICS = [
 ];
 let talkO = null;
 const isFriend = id => (S.friends || []).some(f => f.id === id), isKnown = id => ((S.fr || {})[id] || 0) >= KNOW_N;
-const mobTitle = o => (S.fr && S.fr[o.id] ? `${o.name}（${o.role}・${o.sex}）` : `${o.role}（${o.sex}）`) + (isFriend(o.id) ? ' 🤝 友だち' : isKnown(o.id) ? ' 👋 顔見知り' : '');
+// 🎂 町の 人の 年（監督 12/12 21:31「年もわかるようにして（話すとき）」・21:22「一年たつと一歳上がる」）。⚠ 16〜63さいの 割りふりは こちらの 決め。正月ごとに 1つ 上がる
+const npcAge = o => 16 + ((o.id * 37) % 48) + Math.max(0, calOf(S.day).y - 1); window.npcAge = npcAge;
+const mobTitle = o => (S.fr && S.fr[o.id] ? `${o.name}（${o.role}・${o.sex}・${npcAge(o)}さい）` : `${o.role}（${o.sex}・${npcAge(o)}さい）`) + (isFriend(o.id) ? ' 🤝 友だち' : isKnown(o.id) ? ' 👋 顔見知り' : '');
 function mobSheet(o) {
   talkO = o; S.fr = S.fr || {}; S.friends = S.friends || []; S.jobsOpen = S.jobsOpen || {};
   const q = S.quest, mine = q && q.from === o.id;
@@ -2006,6 +2024,7 @@ function mobSheet(o) {
   const rl = mine ? null : repLine(o), useR = !!rl && ((S.hyo || 0) <= -8 || (o.id * 7 + S.day) % 10 < 5); if (useR) logEvent('rep_line', { id: o.id, hyo: S.hyo, iki: S.iki, toku: S.toku, line: rl });   // 🌸 うわさを 聞いた 人は 半分くらい それを 言う
   const btns = [`<button onclick="mobTalkMenu()">🗣 じぶんも 話す</button>`], opened = jobMeet(o, btns);
   if (isFriend(o.id)) btns.push(famBtns(o.id));   // 💍🎎 12/2
+  if (S.saifuQ) btns.push(`<button onclick="saifuAsk()">👛 財布の 持ち主を 聞く</button>`); else if (q && q.kind === 'saifu') btns.push(`<button onclick="saifuKeep()">💰 財布は やっぱり もらって おく</button>`);
   if (mine) btns.push(`<button onclick="questDrop()">🙅 頼みごとを やめる</button>`);
   else if (isKnown(o.id) && !isFriend(o.id)) btns.push(q ? `<button disabled>🙏 いまは ${esc(q.name)}の 頼みごとの とちゅう</button>` : `<button onclick="questAsk()">🙏 頼みごとを 聞く</button>`);
   sheet(`<h2>💬 ${esc(mobTitle(o))}</h2><p class="hint say">「${esc(useR ? rl : line)}」</p>${opened}<div class="row">${btns.join('')}</div>${okBtn}`);
@@ -2039,7 +2058,7 @@ const FREE = [
   ['thanks', /ありがと/, () => 'どう いたしまして'],
   ['weather', /天気|てんき|雨|あめ|晴|はれ|暑|寒|あつい|さむい/, () => '空を 見ると、あしたも 晴れそうだね'],
   ['home', /家|いえ|すんで|住んで/, o => `${o.home}の あたりに 住んで いるよ`],
-  ['age', /何歳|なんさい|いくつ|年は/, o => ['二十歳だよ', '三十を すぎたよ', 'もう 五十だよ'][o.id % 3]],
+  ['age', /何歳|なんさい|いくつ|年は/, o => `${npcAge(o)}さいだよ`],
   ['edo', /江戸|えど/, () => '江戸は 人が 多くて にぎやかだろう'],
   ['friend', /友だち|友達|ともだち/, o => (isFriend(o.id) ? 'あんたとは もう 友だちだよ' : 'もっと 話せば 仲よく なれるよ')],
 ];
@@ -2078,6 +2097,8 @@ function questDrop() { const q = S.quest; if (!q) return closeSheet(); logEvent(
 // 3D の がわから：頼みごとの 場所で「入る」を 押した
 function questStep() {
   const q = S.quest; if (!q) return;
+  if (q.kind === 'saifu') { S.quest = null; logEvent('saifu', { todoke: true, ryo: 0, mark: q.mark, who: q.name }); npcTell('saifu', `${S.name}が 拾った 財布を 落とし主に 届けた`); save(); refresh();
+    return sheet(`<h2>👛 財布を 届けた</h2><p class="hint say">${esc(q.name)}「こ、これは わたしの 財布！　${esc(q.mark)}も そのまま だ。なんと お礼を 言ったら いいか……ありがとう、ありがとう」</p>${okBtn}`); }
   if (q.kind === 'find' && !q.step) { q.step = 1; save(); logEvent('quest_step', { from: q.from, kind: q.kind, step: 1 }); news(`🔍 ${q.item}を 見つけた！ ${q.name}の 家（${q.home}）へ 返しに 行こう。`, 'good');
     return sheet(`<h2>🔍 ${esc(q.item)}を 見つけた</h2><p class="hint">${esc(q.name)}の 家（${esc(q.home)}の あたり）へ 持って いこう</p>${okBtn}`); }
   const thanks = q.kind === 'deliver' ? `${q.who}「おや、${q.name}から かい。ありがとう。よろしく つたえて おくれ」` : q.sex === '女' ? `${q.name}「ありがとう！ これ、大事な ものだったの」` : `${q.name}「ありがとう！ これは 大事な ものだったんだ」`;
@@ -6119,9 +6140,9 @@ function curTarget() {
     next: t.k === '泥棒' ? (t.step ? `${t.place}の 質屋で ${t.item}を 売る` : `${t.place}の 倉へ`) : `🔥 ${t.place}の 火事へ 走る`, go: jtStep }; }
   if (S.rq && S.rq.x != null) { const r = S.rq, q = rqOf(r.id), st = q && q.steps[r.i]; if (st && st.k === 'go') return { k: 'rq', x: r.x, z: r.z, act: st.act || `${q.e} ${q.t}`, pin: `${q.e} ${q.t}`, next: st.next ? st.next.replace('{place}', r.place) : `${r.place}へ（${q.t}）`, go: rqArrive }; }
   if (S.quest) { const q = S.quest, x = q.kind === 'find' && q.step ? q.hx : q.x, z = q.kind === 'find' && q.step ? q.hz : q.z;
-    return { k: 'quest', x, z, act: q.kind === 'deliver' ? `📦 ${q.who}に 届ける` : q.step ? `🏠 ${q.name}に 返す` : `🔍 ${q.item}を 拾う`,
-      pin: q.kind === 'deliver' ? `📦 ${q.who}（届け先）` : q.step ? `🏠 ${q.name}の 家（返す）` : `🔍 ${q.item}（さがす）`,
-      next: q.kind === 'deliver' ? `${q.place}の ${q.who}に 包みを 届ける` : q.step ? `${q.name}の 家へ ${q.item}を 返す` : `${q.place}で ${q.item}を さがす`, go: questStep, hungryFirst: true }; }
+    return { k: 'quest', x, z, act: q.kind === 'saifu' ? `👛 ${q.name}に 財布を 届ける` : q.kind === 'deliver' ? `📦 ${q.who}に 届ける` : q.step ? `🏠 ${q.name}に 返す` : `🔍 ${q.item}を 拾う`,
+      pin: q.kind === 'saifu' ? `👛 ${q.name}（落とし主）` : q.kind === 'deliver' ? `📦 ${q.who}（届け先）` : q.step ? `🏠 ${q.name}の 家（返す）` : `🔍 ${q.item}（さがす）`,
+      next: q.kind === 'saifu' ? `${q.place}の ${q.name}に 財布を 届ける` : q.kind === 'deliver' ? `${q.place}の ${q.who}に 包みを 届ける` : q.step ? `${q.name}の 家へ ${q.item}を 返す` : `${q.place}で ${q.item}を さがす`, go: questStep, hungryFirst: true }; }
   return null;
 }
 window.edoTarget = () => curTarget();
@@ -6953,7 +6974,9 @@ if (G && (MOB_N || ROAD_N)) {
   window.jobPlace = () => { const o = window.__outPos ? window.__outPos() : P; const cand = doors.filter(d => { const dd = Math.hypot(cx(d.v) - o.x, cz(d.v) - o.z); return dd > 40 && dd < 120; }); if (!cand.length) return null;
     const d = cand[Math.floor(Math.random() * cand.length)], x = cx(d.v), z = cz(d.v); return { x: +x.toFixed(1), z: +z.toFixed(1), place: placeAt(x, z) }; };
   window.__mobPick = (sex, skip) => { const L = mobs.filter(m => m.sex === sex && !skip(m.id)); if (!L.length) return null; const m = L[Math.floor(Math.random() * L.length)]; return { id: m.id, name: m.name, role: m.role, home: (m.home && m.home.name) || '町' }; };   // 🎎 仲人の 相手
-window.mobQuest = o => { const m = mobs.find(q => q.id === o.id); if (!m) return null; const s = window.edoS();
+window.saifuTarget = id => { const cand = doors.filter(d => { const dd = Math.hypot(cx(d.v) - P.x, cz(d.v) - P.z); return dd > 40 && dd < 160; }); if (!cand.length) return null;   // 👛 財布の 落とし主の 家
+    const d = cand[Math.floor(rngOf(id * 17 + 5)() * cand.length)], x = cx(d.v), z = cz(d.v); return { x: +x.toFixed(1), z: +z.toFixed(1), place: placeAt(x, z) }; };
+  window.mobQuest = o => { const m = mobs.find(q => q.id === o.id); if (!m) return null; const s = window.edoS();
     const cand = doors.filter(d => { const dd = Math.hypot(cx(d.v) - P.x, cz(d.v) - P.z); return dd > 50 && dd < 170; }); if (!cand.length) return null;
     const R = rngOf(o.id * 31 + (s.friends || []).length + (s.day || 0)), d = cand[Math.floor(R() * cand.length)], x = cx(d.v), z = cz(d.v);
     return { from: o.id, name: o.name, role: o.role, sex: o.sex, town: !!o.town, home: o.home, kind: (o.id + (s.friends || []).length) % 2 ? 'find' : 'deliver', step: 0,
