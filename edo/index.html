@@ -247,7 +247,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1209p';   // ⚠ 版の印
+const BUILD = 'edo-1212a';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -557,12 +557,15 @@ const kagoKnow = () => myJobs().includes('駕籠屋') || (S.friends || []).some(
 // 🛺 駕籠（監督 12/3「籠だと徒歩30分このところが１５分になる」）：乗ると 道の 上を 自動で 進む。歩きの 半分の 時間。とちゅうで 降りられる
 //   at：nb＝日本橋（町）・ns＝内藤新宿・yo＝吉原（大門の 前）・shi＝品川。⚠ 吉原の 中へは 駕籠で 入らず 大門の 前で 降りる（こちらの 決め）
 const KAGO_TO = { ns: '内藤新宿', yo: '吉原（大門の 前）', shi: '品川宿' };
+// 🐴 馬（監督 12/10「街道をいくと籠屋と馬にのっていくことが出来る」→ 12/12「6A」街道で 馬にも 乗れるように）：駕籠屋で 馬も たのめる。馬子が 馬を 引いて 道を 進む。歩く 時間の 3分の1。とちゅうで 降りられる
+//   ⚠ こちらの 決め：駕籠屋で 馬を たのめる こと・速さ（歩きの 3ばい）・16文。史実の 宿場の 馬（駄賃馬）の 値段や 速さは 調べて いない
+const UMA_MON = 16;
 function kagoSheet(at) { const ok = kagoOk(), know = kagoKnow(), dests = at === 'nb' ? Object.keys(KAGO_TO) : ['nb'], nm = k => (k === 'nb' ? '日本橋' : KAGO_TO[k]); logEvent('kago_ask', { at, ok, know });
-  sheet(`<h2>🛺 駕籠</h2><p class="hint say">${know ? '駕籠かき「おう、知り合いの たのみだ。どこまで だい？」' : '駕籠かき「へい、駕籠 だよ。歩くより 早いよ。どこまで だい？」'}</p><p class="hint">乗って いる 間は 道を 進む。歩く 時間の 半分で 着く。とちゅうで 降りる ことも できる。</p>` +
-    dests.map(k => `<div class="row"><button ${S.mon >= KAGO_MON ? '' : 'disabled'} onclick="kagoGo('${at}','${k}')">🛺 ${nm(k)}まで　<span class="cost">${KAGO_MON}文・いま ${S.mon}文</span></button></div>`).join('') + `${okBtn2}`); }
-function kagoGo(at, to = at === 'nb' ? 'ns' : 'nb') { if (!kagoOk() || S.mon < KAGO_MON || !window.edoRide) return; closeSheet();
-  if (!window.edoRide('kago', at, to)) { news('🛺 駕籠かき「いまは その 道を 行けねえな」', 'bad'); return; }
-  S.mon -= KAGO_MON; logEvent('kago', { from: at, to, mon: KAGO_MON, left: S.mon }); news(`🛺 えっさ、ほいさ……${to === 'nb' ? '日本橋' : KAGO_TO[to]}へ（${KAGO_MON}文）`, 'good'); save(); refresh(); }
+  sheet(`<h2>🛺 駕籠と 🐴 馬</h2><p class="hint say">${know ? '駕籠かき「おう、知り合いの たのみだ。どこまで だい？ 馬も 出せるぜ」' : '駕籠かき「へい、駕籠 だよ。歩くより 早いよ。馬が よけりゃ 馬子を 呼ぶよ。どこまで だい？」'}</p><p class="hint">乗って いる 間は 道を 進む。駕籠は 歩く 時間の 半分、馬は 3分の1で 着く。とちゅうで 降りる ことも できる。</p>` +
+    dests.map(k => `<div class="row"><button ${S.mon >= KAGO_MON ? '' : 'disabled'} onclick="kagoGo('${at}','${k}')">🛺 ${nm(k)}まで　<span class="cost">${KAGO_MON}文</span></button><button ${S.mon >= UMA_MON ? '' : 'disabled'} onclick="kagoGo('${at}','${k}','uma')">🐴 ${nm(k)}まで　<span class="cost">${UMA_MON}文</span></button></div>`).join('') + `<p class="hint"><small>いま ${S.mon}文</small></p>${okBtn2}`); }
+function kagoGo(at, to = at === 'nb' ? 'ns' : 'nb', kind = 'kago') { const mon = kind === 'uma' ? UMA_MON : KAGO_MON; if (!kagoOk() || S.mon < mon || !window.edoRide) return; closeSheet();
+  if (!window.edoRide(kind, at, to)) { news(kind === 'uma' ? '🐴 馬子「いまは その 道を 行けねえな」' : '🛺 駕籠かき「いまは その 道を 行けねえな」', 'bad'); return; }
+  S.mon -= mon; logEvent(kind, { from: at, to, mon, left: S.mon }); news(`${kind === 'uma' ? '🐴 ぱっか、ぱっか……' : '🛺 えっさ、ほいさ……'}${to === 'nb' ? '日本橋' : KAGO_TO[to]}へ（${mon}文）`, 'good'); save(); refresh(); }
 // 🚣 猪牙舟（監督 12/3「船だと徒歩30分のところ１０分になる」）：日本橋の たもと ↔ 山谷堀（吉原の 手前）。歩く 時間の 3分の1。川の 上では 降りられない
 //   値段：守貞謾稿の 翻刻「柳橋→山谷堀 一艘片路百四十八文」（舟 1そう・片道。三次＝原本の 画像は 見て いない ⚠）
 //   品川へ（監督 12/4「4ほしい」）：日本橋の たもと ↔ 品川の 浜。江戸の 海を 南へ。⚠ 資料に ない 道なので 値段も こちらの 決め（道のりが 長いので 吉原より 高く）
@@ -574,7 +577,7 @@ function funeGo(at, to = at === 'nb' ? 'yo' : 'nb') { const mon = FUNE_TO[at ===
   if (!window.edoRide('fune', at, to)) { news('🚣 船頭「いまは 舟を 出せねえな」', 'bad'); return; }
   S.mon -= mon; logEvent('fune', { from: at, to, mon, left: S.mon }); news(`🚣 ぎっ、ぎっ……舟が 出た（${mon}文）`, 'good'); save(); refresh(); }
 window.edoRideDone = (kind, to) => { logEvent('ride_done', { kind, to }); refresh();
-  news(to === 'off' ? '🛺 駕籠を 降りた。' : kind === 'fune' ? (to === 'yo' ? '🚣 山谷堀の 船着き場に 着いた。日本堤を 歩けば 吉原の 大門だよ。' : to === 'shi' ? '🚣 品川の 浜に 着いた。品川宿は すぐ そこだよ。' : '🚣 日本橋の たもとに 着いた。') : `🛺 ${to === 'nb' ? '町の 入り口' : KAGO_TO[to]}に 着いた。`, 'good'); save(); };
+  news(to === 'off' ? (kind === 'uma' ? '🐴 馬を 降りた。' : '🛺 駕籠を 降りた。') : kind === 'fune' ? (to === 'yo' ? '🚣 山谷堀の 船着き場に 着いた。日本堤を 歩けば 吉原の 大門だよ。' : to === 'shi' ? '🚣 品川の 浜に 着いた。品川宿は すぐ そこだよ。' : '🚣 日本橋の たもとに 着いた。') : `${kind === 'uma' ? '🐴' : '🛺'} ${to === 'nb' ? '町の 入り口' : KAGO_TO[to]}に 着いた。`, 'good'); save(); };
 // 🏮 小道具屋と 提灯（監督 12/3 17:06「夜昼間みたいに歩けるけど小道具やで提灯を買って持っとかないと辻斬りに襲われる」）
 //   ⚠ 史実で 提灯を 売ったのは 提灯屋（ニッポニカ・大辞泉）。小道具屋で 売るのは 監督の きめ。値段は 資料に なかった（こちらの 決め）＝edo-yoru.md
 //   ぶら提灯＝ふつうの 人の 提灯（ニッポニカ）。1つ 買えば ずっと 使える ⚠（ろうそくは 数えない）
@@ -6854,6 +6857,26 @@ window.mobQuest = o => { const m = mobs.find(q => q.id === o.id); if (!m) return
       a.lab.visible = a.mesh.visible && Math.hypot(a.x - P.x, a.z - P.z) < 9;
     }
   }
+  // 🛤 街道の 人（監督 12/8「吉原にいくみちには、自分以外の三人」「街道は、四人」「自分抜いて」→ 12/12「2B」＝道に その 人数を おく）
+  //   吉原への 道＝3人・甲州街道と 東海道＝4人ずつ。道を 行き来する（はしの 宿場や 町に 着いたら 少し 休んで もどる）。近づくと わけが 出る。夜は いない（町の 人と 同じ）
+  //   ⚠ こちらの 決め：だれが いるか（飛脚・旅人・百姓・商人・客）・速さ（歩き 1.1〜1.4m/秒・飛脚は 走って 3.2m/秒）・道の まん中から 1.6m 左右
+  const KJ_TXT = { koshu: [['🏃 飛脚（手紙を とどける）', 0, 1], ['🎒 甲州へ 旅を する 人', 0], ['🥬 野菜を 江戸へ 売りに 行く 百姓', 0], ['🧺 内藤新宿へ 行く 商人', 1]],
+    tokaido: [['🏃 飛脚（手紙を とどける）', 0, 1], ['⛩ お伊勢参りの 旅人', 1], ['📦 荷を かついだ 商人', 0], ['🏮 品川へ 遊びに 行く 人', 0]],
+    yoshiwara: [['🏮 吉原へ 遊びに 行く 客', 0], ['🌅 吉原から 帰る 客', 0], ['🙏 浅草の お寺へ お参り', 1]] };
+  let KJ = null;
+  function kjTick(dt, now, night) {
+    if (!KJ) { KJ = []; for (const R of KDS) { const L = KJ_TXT[R.id]; if (!L) continue; const s0 = kStart(R), e0 = kEnd(R), rnd = rngOf(R.p.length * 31 + R.id.length);
+      L.forEach(([txt, fem, run], i) => { const cloth = fem ? FEM[Math.floor(rnd() * FEM.length)] : CLOTH[Math.floor(rnd() * CLOTH.length)], mesh = new THREE.Mesh(mobGeo(cloth, 0x1a1a1a), mobMat);
+        if (fem) mesh.scale.set(.94, .95, .94); mesh.visible = false; scene.add(mesh); const lab = label(txt, 4.2); lab.position.y = 2.3; lab.visible = false; mesh.add(lab);
+        KJ.push({ R, s0, e0, d: s0 + (e0 - s0) * (i + .5) / L.length, dir: i % 2 ? -1 : 1, spd: run ? 3.2 : 1.1 + rnd() * .3, wait: 0, ph: rnd() * 6, rnd, mesh, lab, txt }); }); } }
+    for (const a of KJ) {
+      if (a.wait > 0) a.wait -= dt; else { a.d += a.dir * a.spd * dt; a.ph += a.spd * dt * 3.2;
+        if (a.d >= a.e0 || a.d <= a.s0) { a.d = Math.max(a.s0, Math.min(a.e0, a.d)); a.dir = -a.dir; a.wait = 8 + a.rnd() * 20; } }   // 着いたら 休んで もどる
+      const k = kPoint(a.d, a.R), side = 1.6 * a.dir, x = k.x + Math.cos(k.yaw) * side, z = k.z - Math.sin(k.yaw) * side, ex = x - P.x, ez = z - P.z, near = ex * ex + ez * ez < 160 * 160; a.x = x; a.z = z;
+      a.mesh.visible = !night && !inRoom && near; if (!a.mesh.visible) { a.lab.visible = false; continue; }
+      a.mesh.position.set(x, kH(a.d, a.R) + (a.wait > 0 ? 0 : Math.abs(Math.sin(a.ph)) * .07), z); a.mesh.rotation.y = k.yaw + (a.dir < 0 ? Math.PI : 0);
+      if (BLOB) BLOB.put(x, z); a.lab.visible = ex * ex + ez * ez < 12 * 12; } }
+  if (DEV) window.__kj = () => (KJ || []).map(a => [a.R.id, a.txt, Math.round(a.d), a.dir, a.mesh.visible, +(a.x || 0).toFixed(1), +(a.z || 0).toFixed(1)]);
   if (DEV) window.__rj = () => ({ seg: RJ.length, on: RJON.length, ppl: RJON.reduce((n, s) => n + s.ppl.length, 0), list: RJON.flatMap(s => s.ppl.map(a => [a.kind, +a.x.toFixed(1), +a.z.toFixed(1), a.mesh.visible])) });
   window.__mobTick = (dt, now, night) => {
     mobVis = 0; farN = 0; if (BLOB) { BLOB.n = 0; BLOB.put(P.x, P.z); }
@@ -6884,7 +6907,7 @@ window.mobQuest = o => { const m = mobs.find(q => q.id === o.id); if (!m) return
       if (vis) { mobVis++; if (BLOB) BLOB.put(m.x, m.z); m.mesh.position.set(m.x, m.moving && (m.slow ?? 1) > 0 ? Math.abs(Math.sin(m.ph)) * 0.07 : 0, m.z); }
       if (m.bub && m.bub.visible && now > (m.bubT || 0)) { m.bub.visible = false; m.faceTo = null; }
     }
-    rjTick(dt, now, night);
+    rjTick(dt, now, night); kjTick(dt, now, night);
     if (BLOB) BLOB.done();
   };
 }
@@ -6992,7 +7015,7 @@ window.edoYukPos = () => YD && { ...YD, len: YR.len };
 //   史実：猪牙舟は 吉原 通いの 舟で、山谷堀で 降りて 歩いた（日国・世界大百科・守貞謾稿の 翻刻＝edo-travel.md）。⚠ 船宿の 多くは 柳橋あたり。この ゲームでは 日本橋の たもとから 出る
 //   ⚠ 川の 線＝尾張屋版 切絵図の 地名の 位置（永代橋 1402,119／新大橋 1401,-932／両国橋 633,-1536／御厩河岸之渡 556,-2744／駒形堂 485,-3291／吾妻橋 624,-3590／竹屋ノ渡 824,-4431／今戸橋 650,-4500）を 見て、川の まん中を こちらで 引いた おおよそ。はばも こちらの 決め
 //   時間：歩いて 道を 行く 時間の 3分の1 に なるよう 速さを 合わせる（川の 長さと 道の 長さは ちがう）
-const RIDE_K = { kago: 2, fune: 3 }, FUNE_Y = 0.4;
+const RIDE_K = { kago: 2, fune: 3, uma: 3 }, FUNE_Y = 0.4;
 const kStart = R => (R.id === 'koshu' ? 30 : R.ix * R.step), kEnd = R => (R.id === 'koshu' ? R.len - 60 : R.id === 'yoshiwara' ? YD.daimon - 25 : R.len - 170);
 const rsmp = (pts, step) => { const out = [pts[0]]; let carry = 0; for (let i = 1; i < pts.length; i++) { const [ax, az] = pts[i - 1], [bx, bz] = pts[i], L = Math.hypot(bx - ax, bz - az); let t = step - carry; while (t <= L) { out.push([ax + (bx - ax) * t / L, az + (bz - az) * t / L]); t += step; } carry = L - (t - step); } out.push(pts[pts.length - 1]); return out; };
 const FUNE = YR ? (() => { const p = rsmp([[1244, 151], [1390, 95], [1425, -300], [1405, -930], [1180, -1290], [770, -1560], [660, -2100], [650, -2740], [615, -3290], [690, -3590], [770, -4000], [835, -4410], [740, -4480], [640, -4505], [600, -4508]], 10);
@@ -7055,12 +7078,18 @@ window.edoBakuBuild = G2 => { for (const [k, id, dAt, nm] of BAKU_AT) { const R 
   g.position.set(hx, y, hz); g.rotation.y = Math.atan2(nx, nz); G2.add(g); const l = label(nm, 8); l.position.set(hx, y + 9, hz); G2.add(l); } };
 if (kaidoG) window.edoBakuBuild(kaidoG);
 // 乗る：path（道 または 川）の d0 から d1 へ。v は 速さ（m/秒）
-let RIDE = null; const RIDE_OFF = { k: 'ride_off', txt: () => '🛑 ここで 降りる', go: () => rideEnd('off') };
+let RIDE = null; const UMA_UP = 1.1, RIDE_OFF = { k: 'ride_off', txt: () => '🛑 ここで 降りる', go: () => rideEnd('off') };
 setTimeout(() => { for (const q of KAGO_YA) { const g = rideMesh('kago'); g.position.set(q.x + 1.2, 0, q.z); g.scale.setScalar(0.8); scene.add(g); const l = label(`🛺 駕籠屋（${q.n}）`, 4); l.position.set(q.x, 3.4, q.z); scene.add(l); } }, 0);   // 🛺 町の 駕籠屋の 見た目（駕籠と 駕籠かき 2人）
 function rideMesh(kind) { const g = new THREE.Group();
   if (kind === 'kago') { const body = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.3, 1.4), mat(0x6b4a2a)); body.position.y = 0.95; g.add(body); const roof = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.15, 1.6), mat(0x3a2a18)); roof.position.y = 1.7; g.add(roof);
     const pole = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 6), mat(0x8a6a3a)); pole.position.y = 2.0; g.add(pole);
     for (const z of [-2.6, 2.6]) { const b = person(0x7a6a5a, 0x1a1a1a); b.position.z = z; g.add(b); } }
+  else if (kind === 'uma') { const h = new THREE.Group(), B = mat(0x6e4a2c), D = mat(0x2a1c12); h.position.y = -UMA_UP; g.add(h);   // 🐴 馬（前が −z）と 馬子。じぶんは 鞍の 上（UMA_UP だけ 上げる）⚠ 形は こちらの 決め
+    const add = (geo, m, x, y, z, rx = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.x = rx; h.add(o); return o; };
+    for (const [x, z] of [[-.22, -.7], [.22, -.7], [-.22, .7], [.22, .7]]) add(new THREE.BoxGeometry(.16, .95, .16), B, x, .48, z);
+    add(new THREE.BoxGeometry(.66, .72, 1.9), B, 0, 1.3, 0); add(new THREE.BoxGeometry(.3, .85, .36), B, 0, 1.78, -.98, -.55); add(new THREE.BoxGeometry(.26, .3, .62), B, 0, 2.12, -1.32, -.25);
+    add(new THREE.BoxGeometry(.08, .6, .3), D, 0, 1.95, -.85, -.55); add(new THREE.BoxGeometry(.12, .7, .12), D, 0, 1.05, 1.0, .35); add(new THREE.BoxGeometry(.72, .1, .62), mat(0x8a2a22), 0, 1.7, .05);   // たてがみ・しっぽ・鞍
+    const mago = person(0x4a5a6a, 0x1a1a1a); mago.position.set(.62, 0, -1.55); h.add(mago); g.userData.mago = mago; }
   else { const hull = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.5, 7.6), mat(0x8a6a44)); hull.position.y = -0.05; g.add(hull);   // 猪牙舟：長さ 約7.6m・はば 約1.4m（日国）
     const bow = new THREE.Mesh(new THREE.ConeGeometry(0.7, 1.6, 4), mat(0x8a6a44)); bow.rotation.x = -Math.PI / 2; bow.position.set(0, -0.05, -4.5); g.add(bow);
     const s = person(0x4a5a6a, 0x1a1a1a); s.position.z = 3; g.add(s); const ro = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 3.2), mat(0x8a6a3a)); ro.position.set(0.5, 0.9, 4.2); ro.rotation.x = 0.5; g.add(ro); }
@@ -7076,8 +7105,8 @@ function rideTick(dt) { const R = RIDE; R.d += R.dir * R.v * dt; const fin = R.d
 // 道ごとに 歩いた 時間（町の はしから 行き先まで）を もとに 速さを 決める
 window.edoRide = (kind, from, to) => {
   const id = { nb: null, ns: 'koshu', yo: 'yoshiwara', shi: 'tokaido' };
-  if (kind === 'kago') { const R = kRoad(id[from === 'nb' ? to : from]); if (!R) return false; const out = from === 'nb', a = kStart(R), b = kEnd(R);
-    rideStart({ kind, path: R, d0: out ? a : b, d1: out ? b : a, v: SPEED * RIDE_K.kago, done: how => window.edoRideDone && window.edoRideDone(kind, how === 'off' ? 'off' : out ? to : 'nb') }); return true; }
+  if (kind === 'kago' || kind === 'uma') { const R = kRoad(id[from === 'nb' ? to : from]); if (!R) return false; const out = from === 'nb', a = kStart(R), b = kEnd(R);
+    rideStart({ kind, path: R, d0: out ? a : b, d1: out ? b : a, v: SPEED * RIDE_K[kind], done: how => window.edoRideDone && window.edoRideDone(kind, how === 'off' ? 'off' : out ? to : 'nb') }); return true; }
   const F = kind === 'fune' && (from === 'shi' || to === 'shi' ? FUNE2 : FUNE);
   if (F) { const out = from === 'nb', walkS = (F.land - kStart(F.R)) / SPEED, v = F.len / (walkS / RIDE_K.fune);   // 歩いて 道を 行く 時間の 3分の1
     rideStart({ kind, path: F, d0: out ? 0 : F.len, d1: out ? F.len : 0, v, done: () => { if (out) { const k = kPoint(F.land, F.R); P.set(k.x, 0, k.z); yaw = k.yaw; /* 宿場・吉原の ほうを 向く */ } else { P.set(FUNE_NB.x, 0, FUNE_NB.z); }
@@ -7918,7 +7947,7 @@ function tick(now) {
   me.position.copy(P); me.rotation.y = yaw;
   const kOnNow = !inRoom && KDS.length && Math.hypot(P.x, P.z) > KTOWN - 120 ? kNear(P.x, P.z) : null, gy = RIDE && RIDE.path.fune ? FUNE_Y + 0.1 : kOnNow ? kH(kOnNow.d, kOnNow.R) : 0;   // 🛤 街道の 高さ
   if (waterTex) waterTex.offset.set(now / 90000, now / 140000);
-  { const mv = Math.hypot(P.x - (me.userData.px ?? P.x), P.z - (me.userData.pz ?? P.z)); me.userData.ph = (me.userData.ph || 0) + mv * 3.2; me.position.y = gy + (!RIDE && mv > 0.001 ? Math.abs(Math.sin(me.userData.ph)) * 0.07 : 0); me.userData.px = P.x; me.userData.pz = P.z; }
+  { const mv = Math.hypot(P.x - (me.userData.px ?? P.x), P.z - (me.userData.pz ?? P.z)); me.userData.ph = (me.userData.ph || 0) + mv * 3.2; me.position.y = gy + (!RIDE && mv > 0.001 ? Math.abs(Math.sin(me.userData.ph)) * 0.07 : 0) + (RIDE && RIDE.kind === 'uma' ? UMA_UP + Math.abs(Math.sin(me.userData.ph * .5)) * .05 : 0); me.userData.px = P.x; me.userData.pz = P.z; }
   homeL2.visible = !!S().house; homeB.userData.label.visible = !S().house;
   for (const p of STAR_P) if (p.need) p.m.visible = p.l.visible = !!p.need(S());   // 🛸 うどん屋（昼の 町）は 秘密を 聞いてから
   { const H = S().homes || {}; for (const u of URIYA) { const own = !!H[u.id]; if (u.l.userData.own !== own) { u.l.userData.own = own; u.l.material.map.dispose(); const nl = label(own ? '🏠 じぶんの 家' : '🏠 売り家'); u.l.material.map = nl.material.map; scene.remove(nl); } u.l.visible = !!S().house; } }
@@ -7952,7 +7981,7 @@ function tick(now) {
   netTick(now, dt);
   if (!night) mobCaller(now);
   talkM = night ? null : callM && Math.hypot(callM.x - P.x, callM.z - P.z) < 4.5 ? callM : mobNear();
-  const best = RIDE ? (RIDE.kind === 'kago' ? RIDE_OFF : null) : night ? (nearU ? N_UDON : nz && nz.k === 'home' && now - night.t0 > 3000 ? N_HOME : null) : (questNear() || SPOTS.find(inSpot) || friendNear() || (talkM && MOB_SPOT) || null);   // ⚠ 行き先が いちばん 先（12/1：落語の 頼みごとの 行き先が 店の 前だと 店の ボタンが 勝った）・戸口は 町の 人より 先
+  const best = RIDE ? (RIDE.kind === 'kago' || RIDE.kind === 'uma' ? RIDE_OFF : null) : night ? (nearU ? N_UDON : nz && nz.k === 'home' && now - night.t0 > 3000 ? N_HOME : null) : (questNear() || SPOTS.find(inSpot) || friendNear() || (talkM && MOB_SPOT) || null);   // ⚠ 行き先が いちばん 先（12/1：落語の 頼みごとの 行き先が 店の 前だと 店の ボタンが 勝った）・戸口は 町の 人より 先
   const cb = $('call'), con = !!night && active(); if (cb.classList.contains('on') !== con) cb.classList.toggle('on', con);
   if (best !== cur) { cur = best;
     if (cur && cur.k === 'mob') logEvent('mob_near', { role: talkM.role });
@@ -7966,7 +7995,7 @@ function tick(now) {
   { const cmp = $('compass'); if (ns && !night) { const dx = ns.x - P.x, dz = ns.z - P.z, near = Math.hypot(dx, dz) < 9;   // ➤ つぎの 所の 方角（じぶんの 前が 上）
       const a = Math.atan2(dx, dz) - Math.atan2(-Math.sin(yaw), -Math.cos(yaw)); cmp.style.transform = `rotate(${(-a * 180 / Math.PI).toFixed(0)}deg)`; cmp.style.visibility = near ? 'hidden' : 'visible'; mark.userData.near = near;
       const d = Math.hypot(dx, dz), dT = near ? '' : `あと ${d < 100 ? Math.round(d / 5) * 5 : Math.round(d / 10) * 10}m`; if ($('cmpD').textContent !== dT) $('cmpD').textContent = dT;
-      navArrow.visible = !near && !inRoom; if (navArrow.visible) { const ux = dx / d, uz = dz / d, pu = 1 + .06 * Math.sin(now / 220); navArrow.position.set(P.x, gy + 2.75 + .08 * Math.sin(now / 260), P.z); navArrow.rotation.y = Math.atan2(-ux, -uz); navArrow.scale.setScalar(.75 * pu); /* 頭の 上に うかべる（地面だと 体で かくれたり 画面の 外に 出たり した） */ } }
+      navArrow.visible = !near && !inRoom; if (navArrow.visible) { const ux = dx / d, uz = dz / d, pu = 1 + .06 * Math.sin(now / 220); navArrow.position.set(P.x, gy + 2.75 + (RIDE && RIDE.kind === 'uma' ? UMA_UP : 0) + .08 * Math.sin(now / 260), P.z); navArrow.rotation.y = Math.atan2(-ux, -uz); navArrow.scale.setScalar(.75 * pu); /* 頭の 上に うかべる（地面だと 体で かくれたり 画面の 外に 出たり した） */ } }
     else { cmp.style.visibility = 'hidden'; navArrow.visible = false; $('cmpD').textContent = ''; } }
   mark.visible = !!ns && !night && !mark.userData.near; if (ns) { mark.position.set(ns.x, 5.6 + Math.sin(now / 300) * 0.4, ns.z); mark.rotation.y = now / 500; }
   // カメラ（うしろ 6.5m・上 5m。⚠ 建物の 中に 入らないように、ぶつかる 手前まで 寄せて そのぶん 上げる）
