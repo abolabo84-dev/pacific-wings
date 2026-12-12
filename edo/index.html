@@ -247,7 +247,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1213a';   // ⚠ 版の印
+const BUILD = 'edo-1213b';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -2197,8 +2197,10 @@ function questDrop() { const q = S.quest; if (!q) return closeSheet(); logEvent(
 // 3D の がわから：頼みごとの 場所で「入る」を 押した
 function questStep() {
   const q = S.quest; if (!q) return;
-  if (q.kind === 'saifu') { S.quest = null; logEvent('saifu', { todoke: true, ryo: 0, mark: q.mark, who: q.name }); npcTell('saifu', `${S.name}が 拾った 財布を 落とし主に 届けた`); save(); refresh();
-    return sheet(`<h2>👛 財布を 届けた</h2><p class="hint say">${esc(q.name)}「こ、これは わたしの 財布！　${esc(q.mark)}も そのまま だ。なんと お礼を 言ったら いいか……ありがとう、ありがとう」</p>${okBtn}`); }
+  // 👛 12/13 パパ「財布は ２（届けたら 半分 もらえる・罰金なし）」。史実：公事方御定書 60条「拾ひ物取計之事」＝届けて 落とし主が 出たら 金子は 落とし主と 拾い主で 半分ずつ（~/.claude/research/edo-hou.md・⚠ 個人サイトの 読み下しのみ）
+  //   5両の 半分＝2両2分。2分は このゲームの 決め（1両＝4分＝200文）で 100文に して わたす
+  if (q.kind === 'saifu') { S.quest = null; S.ryo = (S.ryo || 0) + Math.floor(SAIFU_RYO / 2); const bun = SAIFU_RYO % 2 ? 100 : 0; S.mon += bun; logEvent('saifu', { todoke: true, ryo: Math.floor(SAIFU_RYO / 2), mon: bun, mark: q.mark, who: q.name }); npcTell('saifu', `${S.name}が 拾った 財布を 落とし主に 届けた`); save(); refresh();
+    return sheet(`<h2>👛 財布を 届けた</h2><p class="hint say">${esc(q.name)}「こ、これは わたしの 財布！　${esc(q.mark)}も そのまま だ。なんと お礼を 言ったら いいか……ありがとう、ありがとう。<br>これは お礼だ。中の お金の 半分、受けとって おくれ」</p><p class="hint">💰 お礼に ${Math.floor(SAIFU_RYO / 2)}両${SAIFU_RYO % 2 ? '2分（2分は 100文で もらった）' : ''}を もらった（いま ${S.ryo}両）。江戸の 決まりでは、落とし物を 届けて 持ち主が 見つかると、お金は 落とし主と 拾った 人で 半分ずつ だった。</p>${okBtn}`); }
   if (q.kind === 'find' && !q.step) { q.step = 1; save(); logEvent('quest_step', { from: q.from, kind: q.kind, step: 1 }); news(`🔍 ${q.item}を 見つけた！ ${q.name}の 家（${q.home}）へ 返しに 行こう。`, 'good');
     return sheet(`<h2>🔍 ${esc(q.item)}を 見つけた</h2><p class="hint">${esc(q.name)}の 家（${esc(q.home)}の あたり）へ 持って いこう</p>${okBtn}`); }
   const thanks = q.kind === 'deliver' ? `${q.who}「おや、${q.name}から かい。ありがとう。よろしく つたえて おくれ」` : q.sex === '女' ? `${q.name}「ありがとう！ これ、大事な ものだったの」` : `${q.name}「ありがとう！ これは 大事な ものだったんだ」`;
