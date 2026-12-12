@@ -247,7 +247,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1212j';   // ⚠ 版の印
+const BUILD = 'edo-1213a';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -1250,7 +1250,7 @@ const DEEDS = {   // 行動（ログの 名前）→ [評判, 粋, 徳, 何で �
   // 👎 悪い 評判
   baku: () => [-0.3, 0, 0, 'baku'], baku_raid: () => [-3, 0, -0.5, 'baku'], quest_drop: () => [-1, -0.5, -0.5, 'nage'], rq_drop: () => [-1, -0.5, -0.5, 'nage'],
   jt_drop: () => [-0.5, 0, 0, 'nage'], trick: () => [0, 0, -1, ''],
-  yose: () => [0, 0.3, 0, ''], shibai: () => [0, 0.5, 0, ''],   // 🎭 芝居見物も 粋（こちらの 決め）   // 🎙 寄席に 通う＝粋（こちらの 決め）
+  yose: () => [0, 0.3, 0, ''], shibai: () => [0, 0.5, 0, ''], sumo: () => [0, 0.3, 0, ''],   // 🎭 芝居見物も 粋（こちらの 決め）   // 🎙 寄席に 通う＝粋（こちらの 決め）
   saifu: d => (d.todoke ? [1, 0.5, 2, 'shojiki'] : null) };   // 👛 監督 12/12 21:10「拾っても罪にならない」・パパ「もらう事もできる 徳は上がらない」→ もらうのは 上がりも 下がりも しない
 window.edoDeed = (type, data) => { if (!S || type === 'deed') return; const d0 = S.hyoDay ?? S.day; if (S.day > d0 && S.hyo) S.hyo = +(S.hyo * Math.pow(0.97, S.day - d0)).toFixed(2); S.hyoDay = S.day;
   const f = DEEDS[type], v = f && f(data || {}); if (!v) return; const [h, i, t, tag] = v;
@@ -1473,6 +1473,18 @@ function shibaiSheet() { const done = S.shibaiDay === S.day, yaku = hasJob('歌�
     `<button ${done || S.mon < SHIBAI_MON ? 'disabled' : ''} onclick="shibaiGo()">🎭 芝居を 見る　<span class="cost">${SHIBAI_MON}文</span></button>` + (yaku ? `<button onclick="closeSheet(); workGo('歌舞伎役者')">💄 楽屋で メイクを する（役者の 仕事）</button>` : '') + `</div>${okBtn2}`); }
 function shibaiGo() { if (S.shibaiDay === S.day || S.mon < SHIBAI_MON) return; S.mon -= SHIBAI_MON; S.shibaiDay = S.day; logEvent('shibai', { mon: SHIBAI_MON, left: S.mon }); save(); refresh();
   sheet(`<h2>🎭 芝居</h2><p class="hint say">「チョン、チョン」と 拍子木（柝）が 鳴って、幕が あいた。</p><p class="hint say">花道から 役者が あらわれて、ぴたりと 見得を きった！<br>二階の 桟敷から「待ってました！」と 声が とぶ。</p><p class="hint">平土間の 客も 桟敷の 客も、みんな 夢中で 舞台を 見て いる。</p>${okBtn2}`); }
+// ============ 🤼 相撲小屋（回向院）（監督 11/4「相撲場で軍配をふっれ場出来る」・11/23「店の種類…相撲小屋」・12/12 20:45「歌舞伎小屋、寄席、相撲小屋」／パパ 12/13「すすめよう」）============
+// 調べた（~/.claude/research/edo-gekijo.md・edo-ryogoku.md）：天保4年（1833）から 回向院が 定場所・年 2回・番付に「晴天十日」／小屋は 興行ごとの 仮設（よしず張りの 3階の 桟敷）／櫓の 竿の 先に 麻の 出幣・太鼓
+//   土俵は まるい 二重土俵 13尺・四本柱は 赤（今の 4色は 1858年から）・屋形の 妻が 南北／女の 人は 旧幕の ころ 見物できず、明治5年（1872）から
+// ⚠ こちらの 決め：いつでも 見られる（本当は 年 2回 晴天十日）・木戸銭 30文・取組の ようす
+const SUMO_MON = 30;
+function sumoSheet() { const done = S.sumoDay === S.day, riki = hasJob('力士');
+  if (S.sex === '女') { logEvent('sumo_no', { sex: S.sex }); return sheet(`<h2>🤼 相撲小屋（回向院）</h2><p class="hint say">木戸の 男「すまねえ、女の 人は 相撲を 見られねえ 決まりなんだ」</p><p class="hint">江戸の ころ、女の 人は 相撲を 見物できなかった。見られるように なったのは 明治5年（1872年）から</p>${okBtn2}`); }
+  sheet(`<h2>🤼 相撲小屋（回向院）</h2><p class="hint say">木戸の 男「${done ? 'きょうの 取組は おわったよ。また おいで' : `晴天十日の 勧進相撲だ！ 木戸銭 ${SUMO_MON}文`}」</p><div class="row">` +
+    `<button ${done || S.mon < SUMO_MON ? 'disabled' : ''} onclick="sumoGo()">🤼 相撲を 見る　<span class="cost">${SUMO_MON}文</span></button>` + (riki ? `<button onclick="closeSheet(); workGo('力士')">💪 土俵に 上がる（力士の 仕事）</button>` : '') + (hasJob('行司') ? `<button onclick="closeSheet(); workGo('行司')">🪭 軍配を ふる（行司の 仕事）</button>` : '') + `</div>${okBtn2}`); }
+function sumoGo() { if (S.sumoDay === S.day || S.mon < SUMO_MON) return; S.mon -= SUMO_MON; S.sumoDay = S.day; logEvent('sumo', { mon: SUMO_MON, left: S.mon }); save(); refresh();
+  const w = ['寄り切り', '押し出し', '上手投げ'][S.day % 3];
+  sheet(`<h2>🤼 取組</h2><p class="hint say">行司が 軍配を かえすと、二人の 力士が ぶつかった！<br>土俵ぎわで ふんばって……${w}！</p><p class="hint">よしず張りの 桟敷から、どっと 歓声が あがった。</p>${okBtn2}`); }
 // 👛 財布（監督 12/12 21:11「5両にしよ」・21:10「けど拾っても罪にならない」・21:16「財布届けデワナクもらいたい」／パパ 21:12「持ち主の手がかりがある財布は、持ち主探して届けると、金は手に入らないけど徳が積める…聞き込みして届ける」・21:17「もらう事もできる 徳は上がらないがこれでどう？」→監督「OK」）
 // ⚠ こちらの 決め：手がかり＝根付の 形・聞きこみは 町の 人 2人目で わかる・落とし主の 名前
 const SAIFU_RYO = 5, SAIFU_MARK = ['鶴の 根付', '亀の 根付', '梅の 根付', '打ち出の 小づちの 根付'], SAIFU_WHO = ['越後屋の だんな', '大黒屋の おかみさん', '伊勢屋の 番頭さん', '紙屋の ご隠居'];
@@ -6322,7 +6334,7 @@ const MAP = await fetch('map.json').then(r => (r.ok ? r.json() : null)).catch(()
 window.edoMap = MAP; if (MAP) $('mapInfo').style.display = 'inline-block';
 // 🛤 甲州街道（日本橋 → 内藤新宿）の 道の 形（tools/bake_kaido.py）。読めない ときは 街道 なし（町だけ）
 // 12/3：東海道（品川宿へ）・日光道中＋日本堤（吉原へ）を 足した（パパ「行き方は 歩いて 行ける 道」・tools/bake_kaido2.py）。1本 読めなくても ほかは 使える
-const KAIDOS = (await Promise.all(['koshu', 'tokaido', 'yoshiwara'].map(id => fetch(`kaido_${id}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null)))).filter(Boolean);
+const KAIDOS = (await Promise.all(['koshu', 'tokaido', 'yoshiwara', 'ryogoku'].map(id => fetch(`kaido_${id}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null)))).filter(Boolean);
 window.edoKaidoCredit = KAIDOS.length ? [...new Set(KAIDOS.flatMap(k => k.credit))] : null;
 const T = { OUT: 0, STREET: 1, BLOCK: 2, WATER: 3, BIG: 4, BRIDGE: 5 };
 let G = null;
@@ -6336,6 +6348,10 @@ const walk = t => t === T.STREET || t === T.BRIDGE;
 //   r＝点ごとの 日本橋からの きょり（町の 中か 外か・高さを なめらかに する ため。前は みちのりで 見て いた）
 const KW = 4, KTOWN = 500, KNB0 = { koshu: 201 };
 const KDS = KAIDOS.map(K => ({ id: K.id, name: K.name, end: K.end, p: K.p, h: new Float32Array(K.p.length), r: K.p.map(q => Math.hypot(q[0], q[1])), step: K.step, ready: false, nb: KNB0[K.id] ?? Math.round(Math.hypot(K.p[0][0], K.p[0][1])) }));
+// 🤼 12/13 両国の 枝道：日光道中（吉原への 道）の とちゅう（浅草御門の 南詰）から 出る。歩ける 所は「どれかの 道の 近く」なので、はじめの 点を 日光道中の 上に おけば そのまま つながる
+const RIVER_C = [[1180, -1290], [770, -1560], [660, -2100]];   // ゲームの 隅田川の まん中の 線（猪牙舟の 川と 同じ 点）
+const riverD = (x, z) => { let b = 1e9; for (let i = 1; i < RIVER_C.length; i++) { const [ax, az] = RIVER_C[i - 1], dx = RIVER_C[i][0] - ax, dz = RIVER_C[i][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); b = Math.min(b, Math.hypot(ax + t * dx - x, az + t * dz - z)); } return b; };
+for (const K of KAIDOS) if (K.join) { const R = KDS.find(q => q.id === K.id), J = KDS.find(q => q.id === K.join.w); if (R && J) { R.join = { R: J, d: K.join.d }; R.nb = J.nb + K.join.d; R.wet = R.p.map(q => riverD(q[0], q[1]) < 47); } }
 for (const R of KDS) { R.i0 = Math.max(0, R.r.findIndex(v => v > KTOWN - 40)); R.ix = Math.max(0, R.r.findIndex(v => v > KTOWN)); R.len = (R.p.length - 1) * R.step; }   // i0：道を 描きはじめる 点・ix：町を 出る 点
 const KD = KDS.find(R => R.id === 'koshu') || null;   // 甲州街道（駕籠・旅籠）
 window.edoRoads = () => KDS.map(R => ({ id: R.id, name: R.name, end: R.end, len: R.len, ready: R.ready }));
@@ -6674,9 +6690,9 @@ function kaidoBuild() {
 function kaidoBuild1(R, nt, nh) {
   const KD = R, KNB = R.nb, kH2 = d => kH(d, R), kPoint2 = d => kPoint(d, R);
   const p = KD.p, n = p.length, i0 = R.i0;
-  const strip = (w0, w1, tex, y0, uw) => { const pos = [], idx = [], uv = [];
+  const strip = (w0, w1, tex, y0, uw) => { const pos = [], idx = [], uv = [];   // 🌉 R.wet（川の 上）は 道も 野も 作らない（橋は べつに 作る）
     for (let i = i0; i < n; i++) { const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], tx = b[0] - a[0], tz = b[1] - a[1], L = Math.hypot(tx, tz) || 1, nx = -tz / L, nz = tx / L, y = kH2(i * KD.step) + y0;
-      for (const w of [w0, w1]) { pos.push(p[i][0] + nx * w, y + (Math.abs(w) > 12 ? Math.sin(i * 0.7 + w) * 0.4 : 0), p[i][1] + nz * w); uv.push(w / uw, i * KD.step / uw); } }
+      for (const w of (R.wet && R.wet[i] ? [0, 0] : [w0, w1])) { pos.push(p[i][0] + nx * w, y + (Math.abs(w) > 12 ? Math.sin(i * 0.7 + w) * 0.4 : 0), p[i][1] + nz * w); uv.push(w / uw, i * KD.step / uw); } }
     for (let k = 0; k < n - i0 - 1; k++) { const a = k * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide })); kaidoG.add(m); };
@@ -6686,6 +6702,7 @@ function kaidoBuild1(R, nt, nh) {
   const endN = R.id === 'yoshiwara' ? 0 : 260;   // 宿場は さいごの 260m に 家（吉原は 町を べつに 作る）
   for (let i = i0 + 2; i < n; i += 1.5 | 0 || 1) { if (i % 2) continue; const d = i * KD.step, a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], tx = b[0] - a[0], tz = b[1] - a[1], L = Math.hypot(tx, tz) || 1, nx = -tz / L, nz = tx / L, y = kH2(d);
     if (R.id === 'yoshiwara' && d > R.len - 420) continue;   // 吉原の 町と 日本堤の さいごは 木を 植えない
+    if (R.wet && R.wet.slice(Math.max(0, i - 6), i + 7).some(Boolean) || R.id === 'ryogoku') continue;   // 🤼 両国の 道は 広小路と 町（下で べつに 作る）
     const town = d > (n - 1) * KD.step - endN;
     for (const side of [-1, 1]) { const r = ((i * 7919 + side * 104729) % 97) / 97, house = town || r < 0.18, off = side * (house ? 9.5 : 9 + r * 10);
       const x = p[i][0] + nx * off, z = p[i][1] + nz * off; q.setFromAxisAngle(UP, Math.atan2(nx, nz)); q2.setFromAxisAngle(UP, Math.atan2(nx, nz) + Math.PI / 4);
@@ -6693,6 +6710,7 @@ function kaidoBuild1(R, nt, nh) {
       else if (!house && nt < KTREE) { M.compose(v.set(x, y + 1, z), q, sc); KSC.trunk.setMatrixAt(nt, M); M.compose(v.set(x, y + 4.5, z), q, sc); KSC.tree.setMatrixAt(nt++, M); } } }
   for (let i = i0 + 3; i < n - 13; i++) { const a = p[i - 1], b = p[i + 1], tx = b[0] - a[0], tz = b[1] - a[1], L = Math.hypot(tx, tz) || 1, nx = -tz / L, nz = tx / L, y = kH2(i * KD.step);   // 道ばたに 並ぶ 木（20m ごと・左右 7.5m）
     if (R.id === 'yoshiwara' && i * KD.step > R.len - 420) continue;
+    if (R.id === 'ryogoku') continue;
     for (const side of [-1, 1]) { if (nt >= KTREE) break; const x = p[i][0] + nx * side * 7.5, z = p[i][1] + nz * side * 7.5; q.setFromAxisAngle(UP, i); sc.setScalar(0.8 + ((i * 13 + side * 7 + 20) % 9) / 20);
       M.compose(v.set(x, y + 1, z), q, sc); KSC.trunk.setMatrixAt(nt, M); M.compose(v.set(x, y + 4.5 * sc.y, z), q, sc); KSC.tree.setMatrixAt(nt++, M); } } sc.setScalar(1);
   // 一里塚（日本橋から 一里＝三十六町。史実：一里ごとの 塚。⚠ 場所は 道のりで 計算）・内藤新宿の 名札
@@ -6704,7 +6722,7 @@ function kaidoBuild1(R, nt, nh) {
   { const d = R.id === 'koshu' ? 10 : R.ix * R.step, k = kPoint2(d); const l = label(`${R.name}（${R.end}まで）`, 9); l.position.set(k.x, kH2(d) + 4.2, k.z); kaidoG.add(l); }
   // 🌳 12/12 監督「道が品川のはじっこにいったら景色がなくなっていた」：道の さいごで 地面（道の 左右 40m）が 切れて、その 先は 空だった
   //   → 道の さいごに まるい 野原（半径 320m）と 木を 足す・道の はしに 杭と「この 先は まだ 行けない」。⚠ 木の 数・ならびは こちらの 決め（品川の 先の 海は まだ 描いて いない）
-  { const dE = (n - 1) * KD.step, e = kPoint2(dE), y = kH2(dE), g = new THREE.Mesh(new THREE.CircleGeometry(320, 48), mat(0x7f9450)); g.rotation.x = -Math.PI / 2; g.position.set(e.x, y - 0.12, e.z); kaidoG.add(g);
+  if (R.id !== 'ryogoku') { const dE = (n - 1) * KD.step, e = kPoint2(dE), y = kH2(dE), g = new THREE.Mesh(new THREE.CircleGeometry(320, 48), mat(0x7f9450)); g.rotation.x = -Math.PI / 2; g.position.set(e.x, y - 0.12, e.z); kaidoG.add(g);
     const fx = -Math.sin(e.yaw), fz = -Math.cos(e.yaw), tg = new THREE.ConeGeometry(2.2, 6, 7), tm = mat(0x2f5a2a);
     for (let k = 0; k < 70; k++) { const a = k * 2.399, r = 14 + (k * 37 % 97) / 97 * 260, x = e.x + Math.cos(a) * r, z = e.z + Math.sin(a) * r, along = (x - e.x) * fx + (z - e.z) * fz, side = Math.abs((x - e.x) * fz - (z - e.z) * fx);
       if (along < 0 && side < 12 || R.id === 'tokaido' && along > -4) continue; const t = new THREE.Mesh(tg, tm); t.position.set(x, y + 3, z); kaidoG.add(t); }   // 道の 上には 植えない・🌊 品川の 先は 海（木は 町の がわだけ）
@@ -6725,7 +6743,12 @@ async function kaidoHeights(R) {
   let ok = raw.filter(v => v != null).length; if (ok < raw.length * 0.5) { logEvent('kaido_h', { id: R.id, ok, n: raw.length, ms: Math.round(performance.now() - t0), fail: 1 }); return; }
   for (let i = 0; i < raw.length; i++) if (raw[i] == null) raw[i] = raw[i - 1] ?? raw.find(v => v != null);
   const sm = raw.map((_, i) => { let s = 0, c = 0; for (let k = -2; k <= 2; k++) { const v = raw[i + k]; if (v != null) { s += v; c++; } } return s / c; });
-  const base = sm[R.ix]; for (let i = 0; i < sm.length; i++) KD.h[i] = sm[i] - base; KD.ready = true;
+  const base = sm[R.ix]; for (let i = 0; i < sm.length; i++) KD.h[i] = sm[i] - base;
+  if (R.join) { const off = kH(R.join.d, R.join.R) - KD.h[0]; for (let i = 0; i < sm.length; i++) KD.h[i] += off;   // 🤼 枝道は つなぎ目で 日光道中と 同じ 高さ
+    const wi = R.wet.map((w, i) => (w ? i : -1)).filter(i => i >= 0), a = wi[0], b = wi[wi.length - 1], deck = Math.max(1.2, KD.h[Math.max(0, a - 3)], KD.h[Math.min(sm.length - 1, b + 3)]);
+    for (let i = 0; i < sm.length; i++) { const dd = i < a ? a - i : i > b ? i - b : 0; if (dd < 8) KD.h[i] = Math.max(KD.h[i], deck);   // 🌉 川岸の 草（高さ 0.9）より 上に
+      if (i >= a - 1 && i <= b + 1) KD.h[i] = deck + Math.max(0, 6.6 - deck) * Math.sin(Math.PI * (i - a + 1) / (b - a + 2)); } }   // 🌉 両国橋：まん中が 高い 反り橋（猪牙舟が くぐれる 高さ 6.6＝前の 飾りの 橋と 同じ。⚠ こちらの 決め）
+  KD.ready = true;
   logEvent('kaido_h', { id: R.id, ok, n: raw.length, ms: Math.round(performance.now() - t0), min: +Math.min(...KD.h).toFixed(1), max: +Math.max(...KD.h).toFixed(1) }); kaidoBuild();
 }
 if (KDS.length) { kaidoBuild(); (async () => { for (const R of KDS) await kaidoHeights(R); })(); }   // ⚠ 1本ずつ（標高タイルを 同時に 読みすぎない）
@@ -7323,6 +7346,7 @@ const SPOTS = [
   { k: 'nabeya', free: true, x: NABEYA.x, z: NABEYA.z, hw: 2.6, hz: 1.2, txt: () => '🍲 鍋屋に 入る', go: () => shopEnter('nabeya') },
   { k: 'yuya', free: true, x: YUYA.x, z: YUYA.z, hw: 2.6, hz: 1.2, txt: () => '♨ 風呂屋に 入る', go: () => shopEnter('yuya') },   // ♨ 12/12
   { k: 'yose', free: true, x: YOSE.x, z: YOSE.z, hw: 2.6, hz: 1.2, txt: () => '🎙 寄席に 入る', go: () => shopEnter('yose') },   // 🎙 12/12
+  { k: 'sumo', free: true, get x() { return window.EKO_P ? window.EKO_P.x : 1e9; }, get z() { return window.EKO_P ? window.EKO_P.z : 1e9; }, hw: 4, hz: 4, txt: () => '🤼 回向院の 相撲小屋に 入る', go: () => shopEnter('sumo') },   // 🤼 12/13 本所 回向院
   { k: 'shibai', free: true, get x() { return window.SHIBAI_P ? window.SHIBAI_P.x : 1e9; }, get z() { return window.SHIBAI_P ? window.SHIBAI_P.z : 1e9; }, hw: 3.5, hz: 3.5, txt: () => '🎭 芝居小屋に 入る', go: () => shopEnter('shibai') },   // 🎭 12/12 猿若町
   { k: 'terako', free: true, x: TERAKO.x, z: TERAKO.z, hw: 2.6, hz: 1.2, txt: () => '✍ 手習所に 入る', go: () => shopEnter('terako') },   // ✍ 12/12   // 🍲 12/12
   { k: 'saka', free: true, x: SAKA.x, z: SAKA.z, hw: 2.6, hz: 1.2, txt: () => '🍶 酒屋に 入る', go: () => shopEnter('saka') },   // 🍶 12/2
@@ -7394,7 +7418,7 @@ function waterBuild(F, W, sea, bridges, labels) { const g = new THREE.Group(), p
     const l = label(t, 7); l.position.set(p[bi][0], FUNE_Y + 9, p[bi][1]); g.add(l); }
   for (const [i, t] of labels) { const k = p[i < 0 ? n + i : i], l = label(t, 7); l.position.set(k[0], FUNE_Y + 5, k[1]); g.add(l); }
   scene.add(g); }
-if (FUNE) waterBuild(FUNE, i => (i >= FUNE.canal ? 9 : 45), () => false, [[1405, -930, '新大橋'], [800, -1555, '両国橋'], [690, -3590, '吾妻橋'], [700, -4490, '今戸橋']], [[FUNE.canal, '山谷堀'], [-1, '船着き場']]);   // ⚠ はば：隅田川 90m・山谷堀 18m
+if (FUNE) waterBuild(FUNE, i => (i >= FUNE.canal ? 9 : 45), () => false, [[1405, -930, '新大橋'], [690, -3590, '吾妻橋'], [700, -4490, '今戸橋']], [[FUNE.canal, '山谷堀'], [-1, '船着き場']]);   // ⚠ はば：隅田川 90m・山谷堀 18m
 // 🚣 品川へ の 舟（監督 12/4「4ほしい」）：豊海橋 → 隅田川の 口 → 江戸の 海（江戸湾）を 南へ → 浜御殿・芝・高輪の 沖 → 品川の 浜。
 //   ⚠ 「舟で 品川へ 行くのが ふつう だった」と 書いた 資料は 見つかって いない（edo-yoru.md）。監督の 注文で 作った。道すじ（西の 岸から 22m の 所を 岸ぞいに。たての 画面では 横が せまく、50m 先の 岸は 霧で 見えなかった）・値段は こちらの 決め
 //   点：豊海橋 1244,151・永代橋 1402,119・浜御殿 310,2804（切絵図の 字の 位置）の 東の 沖を 通る。高輪・品川は 東海道の 線の 東 300m あまり
@@ -7515,7 +7539,8 @@ window.edoWakeTown = () => { if (RIDE) rideEnd('spawn'); if (inRoom) uchiExit('t
 if (DEV) window.__tsuji = TSUJI;
 window.edoRiding = () => RIDE && { kind: RIDE.kind, w: RIDE.path.id, d: RIDE.d, d1: RIDE.d1, v: RIDE.v };
 if (DEV) window.__ride = { skip: () => { if (RIDE) RIDE.d = RIDE.d1 - RIDE.dir * 2; }, fune: (w) => { const F = w === 'shi' ? FUNE2 : FUNE; return F && { len: F.len, land: F.land, nb: FUNE_NB }; } };
-window.edoRoadPlace = k => { if (k.R === YR) { if (Math.abs(k.d - 4260) < 45) return '🎭 浅草 猿若町（芝居町）'; if (k.d > YD.daimon - 6) return '🏮 吉原（仲の町）'; if (k.d > YD.tsutsumi) return '🛤 日本堤（吉原へ）'; }
+window.edoRoadPlace = k => { if (k.R.id === 'ryogoku') { const w = k.R.wet, i = Math.round(k.d / k.R.step); return w && w.slice(Math.max(0, i - 2), i + 3).some(Boolean) ? '🌉 両国橋（九十六間）' : k.d > k.R.len - 60 ? '🤼 本所 回向院' : k.d < 330 ? '🏮 両国広小路（西両国）' : k.d > 520 ? '🏘 東両国（本所元町）' : '🛤 両国広小路'; }
+  if (k.R === YR) { if (Math.abs(k.d - 4260) < 45) return '🎭 浅草 猿若町（芝居町）'; if (k.d > YD.daimon - 6) return '🏮 吉原（仲の町）'; if (k.d > YD.tsutsumi) return '🛤 日本堤（吉原へ）'; }
   if (k.R === TR && k.d > TR.len - 300) return '🏮 品川宿'; return null; };
 window.edoRoadExtra = G2 => {
   const side = (R, d, w) => { const k = kPoint(d, R), nx = Math.cos(k.yaw), nz = -Math.sin(k.yaw); return { x: k.x + nx * w, z: k.z + nz * w, yaw: k.yaw, y: kH(d, R) }; };
@@ -7523,6 +7548,43 @@ window.edoRoadExtra = G2 => {
   const chaya = (R, d, sd, c) => { const q = side(R, d, sd * 9.5), ry = q.yaw;   // 二階建ての 茶屋・赤い ちょうちん
     box(6, 3.2, 8, c, q.x, q.y + 1.6, q.z, ry); box(6.6, 0.3, 8.6, 0x2a2a2e, q.x, q.y + 3.3, q.z, ry); box(5.4, 2.4, 7.4, c, q.x, q.y + 4.6, q.z, ry); box(6, 0.4, 8, 0x2a2a2e, q.x, q.y + 6, q.z, ry);   // 道に そって 8m
     const f = side(R, d, sd * 6.3); for (const o of [-2.2, 2.2]) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff5a3a })); l.position.set(f.x + Math.sin(ry) * o, f.y + 2.6, f.z + Math.cos(ry) * o); l.scale.y = 1.3; G2.add(l); } };
+  { const R = KDS.find(q => q.id === 'ryogoku'); if (R && R.ready) {   // 🤼 両国広小路・両国橋・回向院（12/13。調べた：~/.claude/research/edo-ryogoku.md・edo-gekijo.md・edo-yokai.md）
+    const n = R.p.length, add = m => { G2.add(m); return m; }, bx2 = (w, h, dd, c) => new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), mat(c));
+    const wi = R.wet.map((w, i) => (w ? i : -1)).filter(i => i >= 0), a = wi[0] - 1, b = wi[wi.length - 1] + 1;
+    for (let i = a; i < b; i++) { const k0 = kPoint(i * R.step, R), k1 = kPoint((i + 1) * R.step, R), y0 = kH(i * R.step, R), y1 = kH((i + 1) * R.step, R), L = Math.hypot(k1.x - k0.x, k1.z - k0.z);   // 🌉 橋板（木）
+      const dk = add(bx2(8.4, 0.35, L + 0.2, 0x8a6a44)); dk.position.set((k0.x + k1.x) / 2, (y0 + y1) / 2 - 0.15, (k0.z + k1.z) / 2); dk.rotation.order = 'YXZ'; dk.rotation.y = k0.yaw; dk.rotation.x = Math.atan2(y1 - y0, L);
+      for (const sd of [-1, 1]) { const rl = add(bx2(0.18, 0.18, L + 0.2, 0x5a3a22)); rl.position.set(dk.position.x + Math.cos(k0.yaw) * sd * 4.1, dk.position.y + 1.0, dk.position.z - Math.sin(k0.yaw) * sd * 4.1); rl.rotation.copy(dk.rotation);   // 欄干
+        const po = add(bx2(0.2, 1.1, 0.2, 0x5a3a22)); po.position.set(k0.x + Math.cos(k0.yaw) * sd * 4.1, y0 + 0.45, k0.z - Math.sin(k0.yaw) * sd * 4.1);
+        if (i % 2 === 0 && R.wet[i]) { const pl = add(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, y0 + 1, 8), mat(0x4a3420))); pl.position.set(k0.x + Math.cos(k0.yaw) * sd * 3.2, (y0 - 1) / 2, k0.z - Math.sin(k0.yaw) * sd * 3.2); } } }   // 橋ぐい
+    for (const i of [a - 1, Math.round((a + b) / 2), b + 1]) { const k = kPoint(i * R.step, R), y = kH(i * R.step, R), sd = i === a - 1 ? 1 : -1, x = k.x + Math.cos(k.yaw) * sd * (i === Math.round((a + b) / 2) ? 4.9 : 7), z = k.z - Math.sin(k.yaw) * sd * (i === Math.round((a + b) / 2) ? 4.9 : 7);   // 番屋（東西の きわと まん中）
+      const h = add(bx2(1.6, 1.9, 1.6, 0x8a7458)); h.position.set(x, y + 0.95, z); h.rotation.y = k.yaw; const r = add(bx2(2.0, 0.2, 2.0, 0x3a3530)); r.position.set(x, y + 2.0, z); r.rotation.y = k.yaw; }
+    { const k = kPoint(((a + b) / 2) * R.step, R), l = label('🌉 両国橋（九十六間）', 9); l.position.set(k.x, kH(((a + b) / 2) * R.step, R) + 6, k.z); add(l); }
+    const NOBO = [0xc8402a, 0x2a4a8a, 0xe8b030, 0x2a7a4a], gm2 = mat(0xc4b48c);
+    for (let d = 0; d < (a - 2) * R.step; d += 20) { const k = kPoint(d + 10, R), y = kH(d + 10, R), gr = add(new THREE.Mesh(new THREE.PlaneGeometry(46, 21), gm2)); gr.rotation.order = 'YXZ'; gr.rotation.y = k.yaw; gr.rotation.x = -Math.PI / 2; gr.position.set(k.x, y + 0.02, k.z);   // 広小路の 土の 広場（火除地）
+      for (const sd of [-1, 1]) for (const o of [-5, 5]) { const x = k.x + Math.cos(k.yaw) * sd * 28 + Math.sin(k.yaw) * -o, z = k.z - Math.sin(k.yaw) * sd * 28 + Math.cos(k.yaw) * -o, h = add(bx2(9, 4.2, 9, 0x8a7a68)); h.position.set(x, y + 2.1, z); h.rotation.y = k.yaw; const r = add(bx2(10, 0.5, 10, 0x4a4c54)); r.position.set(x, y + 4.45, z); r.rotation.y = k.yaw; } }   // 北が 吉川町・南が 米沢町（地名大系）の 町家
+    for (let d = 40, j = 0; d < (a - 3) * R.step; d += 22, j++) for (const sd of [-1, 1]) { const k = kPoint(d, R), y = kH(d, R), off = sd * (7 + (j % 2)), x = k.x + Math.cos(k.yaw) * off, z = k.z - Math.sin(k.yaw) * off;   // 🏮 両国広小路：床見世（動かせる 小さな 店）と 見世物小屋（地名大系・世界大百科）。⚠ ならびは こちらの 決め
+      if ((j + (sd > 0 ? 0 : 1)) % 4 === 0) { const g = add(bx2(5, 3.2, 8, 0x7a6a52)); g.position.set(x + Math.cos(k.yaw) * sd * 2, y + 1.6, z - Math.sin(k.yaw) * sd * 2); g.rotation.y = k.yaw; const rf = add(bx2(5.6, 0.25, 8.6, 0x5a4a3a)); rf.position.set(g.position.x, y + 3.35, g.position.z); rf.rotation.y = k.yaw;   // 見世物小屋（よしず張り）
+        for (const o of [-3, 0, 3]) { const pl = add(bx2(0.08, 4.6, 0.08, 0x5a3a22)); const px = x + Math.sin(k.yaw) * -o, pz = z + Math.cos(k.yaw) * -o; pl.position.set(px, y + 2.3, pz); const fl = add(new THREE.Mesh(new THREE.PlaneGeometry(0.6, 2.4), new THREE.MeshLambertMaterial({ color: NOBO[(j + o + 9) % 4], side: THREE.DoubleSide }))); fl.position.set(px + Math.sin(k.yaw) * 0.32, y + 3.2, pz + Math.cos(k.yaw) * 0.32); fl.rotation.y = k.yaw + Math.PI / 2; } }   // 幟
+      else { const st = add(bx2(2.2, 0.9, 2.6, 0x8a6a44)); st.position.set(x, y + 0.45, z); st.rotation.y = k.yaw; const sh = add(bx2(2.6, 0.08, 3.0, NOBO[j % 4] === 0x2a4a8a ? 0xd8ccb0 : 0xcab890)); sh.position.set(x, y + 2.1, z); sh.rotation.y = k.yaw; for (const c of [-1, 1]) { const po = add(bx2(0.07, 2.1, 0.07, 0x5a3a22)); po.position.set(x + Math.sin(k.yaw) * c * 1.3, y + 1.05, z + Math.cos(k.yaw) * c * 1.3); }   // 床見世
+        const pp = person([0x2e4a7a, 0xb5452a, 0x4a5262][j % 3], 0x1a1a1a); pp.position.set(x + Math.cos(k.yaw) * sd * 1.4, y, z - Math.sin(k.yaw) * sd * 1.4); pp.rotation.y = k.yaw + (sd > 0 ? -Math.PI / 2 : Math.PI / 2); add(pp); } }
+    { const k = kPoint(160, R), l = label('🏮 両国広小路（火除地・見世物小屋）', 10); l.position.set(k.x, kH(160, R) + 7, k.z); add(l); }
+    for (let d = (b + 3) * R.step; d < R.len - 40; d += 12) for (const sd of [-1, 1]) { const k = kPoint(d, R), y = kH(d, R), x = k.x + Math.cos(k.yaw) * sd * 9.5, z = k.z - Math.sin(k.yaw) * sd * 9.5;   // 🏘 東両国（元町）の 町家
+      const h = add(bx2(9, 4.2, 10, 0x8a7a68)); h.position.set(x, y + 2.1, z); h.rotation.y = k.yaw; const r = add(bx2(10, 0.5, 11, 0x4a4c54)); r.position.set(x, y + 4.45, z); r.rotation.y = k.yaw; }
+    const E = kPoint(R.len, R), yE = kH(R.len, R), fx = -Math.sin(E.yaw), fz = -Math.cos(E.yaw), rx = Math.cos(E.yaw), rz = -Math.sin(E.yaw), at = (f, r2) => [E.x + fx * f + rx * r2, E.z + fz * f + rz * r2];   // 🙏 回向院（明暦3年の 万人塚から・門は 西＝橋を わたった 突き当たり（二次 1件⚠））
+    { const gr = add(new THREE.Mesh(new THREE.PlaneGeometry(90, 80), mat(0xcbbd98))); gr.rotation.x = -Math.PI / 2; gr.rotation.z = E.yaw; const [x, z] = at(40, 0); gr.position.set(x, yE + 0.02, z); }
+    { for (const sd of [-1, 1]) { const [x, z] = at(2, sd * 3.6), po = add(bx2(0.6, 4.4, 0.6, 0x5a2a1a)); po.position.set(x, yE + 2.2, z); }   // 山門
+      const [x, z] = at(2, 0), rf = add(bx2(9.5, 0.6, 3.4, 0x3a3530)); rf.position.set(x, yE + 4.7, z); rf.rotation.y = E.yaw; const bm = add(bx2(8, 0.4, 0.5, 0x5a2a1a)); bm.position.set(x, yE + 4.1, z); bm.rotation.y = E.yaw;
+      const l = label('🙏 回向院（本所）', 9); l.position.set(x, yE + 7.2, z); add(l); }
+    { const [x, z] = at(52, 0), hd = add(bx2(18, 6, 14, 0x8a3a20)); hd.position.set(x, yE + 3.5, z); hd.rotation.y = E.yaw; const bs = add(bx2(21, 0.6, 17, 0x8a857a)); bs.position.set(x, yE + 0.3, z); bs.rotation.y = E.yaw;   // 本堂
+      const rf = add(new THREE.Mesh(new THREE.ConeGeometry(15, 6, 4), mat(0x3a3530))); rf.position.set(x, yE + 9.5, z); rf.rotation.y = E.yaw + Math.PI / 4; rf.scale.set(1, 1, 0.8); }
+    for (let r2 = 0; r2 < 4; r2++) for (let k2 = 0; k2 < 7; k2++) { const [x, z] = at(18 + k2 * 3.2, 14 + r2 * 3), st = add(bx2(0.55, 1.1 + (k2 * 7 + r2) % 3 * 0.25, 0.4, 0x8a8a84)); st.position.set(x, yE + 0.55, z); st.rotation.y = E.yaw; const bs = add(bx2(0.9, 0.25, 0.8, 0x6a6a64)); bs.position.set(x, yE + 0.12, z); bs.rotation.y = E.yaw; }   // 🪦 墓地（万人塚の 寺）
+    { const [x, z] = at(26, -20), rr = add(new THREE.Mesh(new THREE.CylinderGeometry(12, 12, 6, 16, 1, true), new THREE.MeshLambertMaterial({ color: 0xc8b07a, side: THREE.DoubleSide }))); rr.position.set(x, yE + 3, z);   // 🤼 相撲小屋（興行ごとの 仮設・よしず張り）
+      for (let k2 = 0; k2 < 16; k2++) { const an = k2 / 16 * Math.PI * 2, po = add(bx2(0.2, 6.4, 0.2, 0x5a3a22)); po.position.set(x + Math.cos(an) * 12, yE + 3.2, z + Math.sin(an) * 12); }
+      const tp = add(new THREE.Mesh(new THREE.CylinderGeometry(12.6, 12.6, 0.3, 16), mat(0x9a8a6a))); tp.position.set(x, yE + 6.2, z); tp.scale.set(1, 1, 1);
+      const [tx, tz] = at(14, -10), ya = add(bx2(0.35, 16, 0.35, 0x5a3a22)); ya.position.set(tx, yE + 8, tz); const pf = add(bx2(2.6, 0.3, 2.6, 0x5a3a22)); pf.position.set(tx, yE + 13, tz);   // 櫓（竿の 先に 麻の 出幣・太鼓）
+      const dr = add(new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.6, 12), mat(0x8a3a20))); dr.rotation.z = Math.PI / 2; dr.position.set(tx, yE + 13.6, tz); const de = add(new THREE.Mesh(new THREE.PlaneGeometry(0.5, 2.2), new THREE.MeshLambertMaterial({ color: 0xf2ecdc, side: THREE.DoubleSide }))); de.position.set(tx, yE + 15, tz);
+      const l = label('🤼 相撲小屋（晴天十日）', 9); l.position.set(x, yE + 9, z); add(l); }
+    window.EKO_P = { x: E.x, z: E.z }; } }
   if (YR) { const R = YR, SARU = { x: 489.5, z: -4216.5 }, d = 4260;   // 🎭 猿若町（尾張屋版 今戸箕輪浅草絵図「猿若町」の 字の 位置＝道から 西へ 約100m。⚠ 道の 上を 歩く ので、道ぞいの いちばん 近い 所に 置く）
     const sd = Math.hypot(side(R, d, 10).x - SARU.x, side(R, d, 10).z - SARU.z) < Math.hypot(side(R, d, -10).x - SARU.x, side(R, d, -10).z - SARU.z) ? 1 : -1;
     const q = side(R, d, sd * 7), T = new THREE.Group(); T.position.set(q.x, q.y, q.z); T.rotation.y = q.yaw + (sd > 0 ? 0 : Math.PI); G2.add(T);   // T の 中：x＝道から はなれる 向き（正面は x=0）・z＝道ぞい
@@ -7979,6 +8041,7 @@ const SHOPS = { kagu: { n: '家具屋', e: '🪑', c: 0x6a4a2a, open: () => wind
   terako: { n: '手習所', e: '✍', c: 0x4a4a5a, talk: 'お師匠さん', desks: 1, open: () => window.terakoSheet() },
   yuya: { n: '風呂屋', e: '♨', c: 0x1e2a5a, g: { w: 9, d: 7, door: [4, 6], oshi: [-9, -9], cnt: 0 }, build: o => yuyaBuild(o), open: () => window.yuyaSheet() },
   yose: { n: '寄席', e: '🎙', c: 0x5a3a1e, g: { w: 8, d: 6, door: [4, 5], oshi: [-9, -9], cnt: 0 }, build: o => yoseBuild(o), open: () => window.yoseSheet() },
+  sumo: { n: '相撲小屋', e: '🤼', c: 0x8a3a20, g: { w: 12, d: 10, door: [6, 9], oshi: [-9, -9], cnt: 0 }, build: o => sumoBuild(o), open: () => window.sumoSheet() },
   shibai: { n: '芝居小屋', e: '🎭', c: 0x2a2a5a, g: { w: 12, d: 10, door: [9, 9], oshi: [-9, -9], cnt: 0 }, build: o => shibaiBuild(o), open: () => window.shibaiSheet() } };
 const SHOP_G = { w: 6, d: 4, door: [3, 3], oshi: [-9, -9], cnt: 1 };
 // 🏠 友だちの 家・大家の 家（つくる 順番の 4）も 同じ 表で：SHOPS._visit に { n, e, c, talk, open } を 入れて 入る（家の 人＝talk は おくに すわる）   // cnt＝帳場の 列（これより おくへは 行けない）
@@ -8021,6 +8084,17 @@ function shibaiBuild({ add, bx, W, D, c }) {
     if ((r2 + k2) % 4 !== 3) { const p = person([0x2e4a7a, 0xb5452a, 0x4a5262, 0x8a6a44][(r2 * 2 + k2) % 4], 0x1a1a1a); p.scale.set(0.9, 0.62, 0.9); p.rotation.y = Math.PI; add(p, x, 0, z); } }
   for (const [y, h] of [[0, 1.0], [1.0, 1.1]]) { add(bx(1.4, 0.15, D - 3, 0x6a4a2a), W / 2 - 0.7, y + h, 1.0); add(bx(0.08, 0.45, D - 3, 0xb02a22), W / 2 - 1.4, y + h + 0.2, 1.0);   // 桟敷（上下 2階）と 赤い 毛氈
     for (let k2 = 0; k2 < 4; k2++) { const p = person([0x6a2a5a, 0x2a5a6a][k2 % 2], 0x1a1a1a); p.scale.set(0.85, 0.62, 0.85); p.rotation.y = -Math.PI / 2; add(p, W / 2 - 0.6, y + h + 0.07, -0.6 + k2 * 1.4); } } }
+// 🤼 相撲小屋の 中：まん中に 土俵（江戸は まるい 二重土俵・13尺）、四本柱は 赤（1858年までの 錦絵）、柱の 上に 屋形（妻が 南北）、土俵の まわりに 土間の 客、それを よしず張りの 桟敷（3階）が かこむ。⚠ 広さ・人数は こちらの 決め
+function sumoBuild({ add, bx, W, D, c }) { const cz = -0.6;
+  add(bx(5.2, 0.6, 5.2, 0xb8a070), 0, 0.3, cz);   // 土俵の 土台
+  for (const r of [2.0, 1.75]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.07, 6, 32), rmat(0x8a7438)); ring.rotation.x = Math.PI / 2; add(ring, 0, 0.62, cz); }   // 二重土俵（13尺＝約 3.9m）
+  for (const [x, z] of [[-2.3, -2.3], [2.3, -2.3], [-2.3, 2.3], [2.3, 2.3]]) add(bx(0.22, 3.6, 0.22, 0xb02a22), x, 2.4, cz + z);   // 四本柱（赤）
+  const yk = rmat(0x3a3530, { transparent: true, opacity: 0.28, depthWrite: false }); add(new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.3, 5.4), yk), 0, 4.3, cz); const rf = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 3.9, 1.3, 4, 1), yk);   // ⚠ 上から 見る 部屋なので 屋形は すける（土俵が かくれた 12/13 写真） rf.rotation.y = Math.PI / 4; add(rf, 0, 5.1, cz);   // 屋形
+  for (const [x, cc] of [[-0.45, 0xe8bc94], [0.45, 0xe8bc94]]) { const r = person(cc, 0x1a1a1a, 0x2a1a6a); r.scale.set(1.25, 1.1, 1.25); r.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; add(r, x, 0.6, cz); }   // 力士（まわし）
+  const gy = person(0x5a3a7a, 0x1a1a1a); gy.rotation.y = Math.PI; add(gy, 0, 0.6, cz - 1.5);   // 行司
+  for (let k = 0; k < 18; k++) { const an = k / 18 * Math.PI * 2, rr = 3.6 + (k % 2) * 0.7, p = person([0x2e4a7a, 0x4a5262, 0x8a6a44, 0x26262e][k % 4], 0x1a1a1a); p.scale.set(0.9, 0.62, 0.9); p.rotation.y = -an - Math.PI / 2; const x = Math.cos(an) * rr, z = cz + Math.sin(an) * rr; if (Math.abs(x) < W / 2 - 1.2 && Math.abs(z) < D / 2 - 0.8) add(p, x, 0, z); }   // 土間の 客（男だけ）
+  for (let t = 0; t < 3; t++) for (const s2 of [-1, 1]) add(bx(1.0, 0.12, D - 1, 0x9a8a5a), s2 * (W / 2 - 0.5), 0.9 + t * 0.9, 0);   // 桟敷（よしず張り 3階）
+  for (const s2 of [-1, 1]) add(bx(0.08, 3.4, D, 0xc8b07a), s2 * (W / 2 - 0.05), 1.7, 0); }
 function shopBuild() {
   const { W, D } = roomDim(), c = RM.c, sh = SHOPS[roomShop]; roomG = new THREE.Group(); scene.add(roomG);
   const add = (m, x, y, z) => { m.position.set(RM.x + x, y, RM.z + z); roomG.add(m); return m; }, bx = (w, h, d, col) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), rmat(col));
@@ -8153,7 +8227,7 @@ const myCell = () => { const { W, D } = roomDim(); return { i: Math.floor((P.x -
 function roomSpot() {
   if (roomShop) { const { g } = roomDim(), me2 = myCell(), sh = SHOPS[roomShop];
     if (me2.j === g.d - 1 && me2.i === g.door[0] && P.z > RM.z + roomDim().D / 2 - RM.c * 0.3) return { k: 'u_door', txt: () => '🚪 外に 出る', go: () => uchiExit('btn') };
-    return { k: 's_buy', txt: () => (sh.talk ? `💬 ${sh.talk}と 話す` : roomShop === 'yuya' ? '♨ 番台' : roomShop === 'yose' ? '🎙 下足番' : roomShop === 'shibai' ? '🎭 木戸芸者' : `${sh.e} ${sh.n}の 帳場`), go: () => sh.open() }; }
+    return { k: 's_buy', txt: () => (sh.talk ? `💬 ${sh.talk}と 話す` : roomShop === 'yuya' ? '♨ 番台' : roomShop === 'yose' ? '🎙 下足番' : roomShop === 'shibai' ? '🎭 木戸芸者' : roomShop === 'sumo' ? '🤼 木戸' : `${sh.e} ${sh.n}の 帳場`), go: () => sh.open() }; }
   const { g } = roomDim(), its = S().items || [], f = frontCell(), me2 = myCell(), R = window.uchiRoom();
   if (me2.j === g.d - 1) {   // 🚪 ふすま（家具を 運んで いても 通れる＝となりの 部屋へ 運べる）
     if (me2.i === 0 && R > 0) return { k: 'u_fusuma', txt: () => `🚪 ${window.roomName(R - 1)}へ`, go: () => roomGo(-1) };
@@ -8294,7 +8368,7 @@ function mapBaseDraw() {                              // 町の 絵（1回だけ
   for (const R of KDS) { g.strokeStyle = '#d9b860'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); let on = false; R.p.forEach(q => { if (Math.hypot(q[0], q[1]) > MAP.half + 10 || !kIn(R, q[0], q[1])) return; const x = q[0] + MAP.half, z = q[1] + MAP.half; on ? g.lineTo(x, z) : g.moveTo(x, z); on = true; }); g.stroke(); }
   return cv; }
 const SPOT_NAME = { home: () => (S().house ? '🏠 じぶんの 家' : '🏷 売り家'), yatai: () => '🍜 屋台', jii: () => '👴 じいさん', sakana: () => '🐟 魚屋', meshi: () => '🍚 飯屋',
-  unagi: () => (S().job ? '🍱 ウナギ屋（仕事場）' : '🍱 ウナギ屋'), shini: () => (S().doc ? '💀 死神' : '🧓 つえの じいさん'), byo: () => '🩺 病人の 家', chiri: () => '🎂 旦那', kagu: () => '🪑 家具屋', kimono: () => '👘 着物屋', ido: () => '🪣 井戸', jinja: () => '⛩ 杉森神社', saka: () => '🍶 酒屋', kodogu: () => '🏮 小道具屋', fune_nb: () => '🚣 船宿', baku_buke: () => '🎲 中間部屋（ばくち）', baku_tera: () => '🎲 荒れ寺（ばくち）', baku_shuku: () => '🎲 品川の 賭場（ばくち）', kashi: () => '🍡 菓子屋', nabeya: () => '🍲 鍋屋', terako: () => '✍ 手習所', yuya: () => '♨ 風呂屋', yose: () => '🎙 寄席', shibai: () => '🎭 芝居小屋（猿若町）', yoshi_cha: () => '🏮 吉原の 引手茶屋', shina_cha: () => '🏮 品川宿の 旅籠', yoshi_cha1: () => '🏮 ' + YUK.yoshiwara.houses[1], kago_yo2: () => '🛺 駕籠屋（吉原）', tsuri_shi: () => '🎣 品川の 釣り場', haze: () => '🎣 ハゼ釣り（日本橋の 川）', nori: () => '🟫 品川の 海苔干し', yoshi_cha2: () => '🏮 ' + YUK.yoshiwara.houses[2], shina_cha1: () => '🏮 ' + YUK.shinagawa.houses[1], shina_cha2: () => '🏮 ' + YUK.shinagawa.houses[2] };
+  unagi: () => (S().job ? '🍱 ウナギ屋（仕事場）' : '🍱 ウナギ屋'), shini: () => (S().doc ? '💀 死神' : '🧓 つえの じいさん'), byo: () => '🩺 病人の 家', chiri: () => '🎂 旦那', kagu: () => '🪑 家具屋', kimono: () => '👘 着物屋', ido: () => '🪣 井戸', jinja: () => '⛩ 杉森神社', saka: () => '🍶 酒屋', kodogu: () => '🏮 小道具屋', fune_nb: () => '🚣 船宿', baku_buke: () => '🎲 中間部屋（ばくち）', baku_tera: () => '🎲 荒れ寺（ばくち）', baku_shuku: () => '🎲 品川の 賭場（ばくち）', kashi: () => '🍡 菓子屋', nabeya: () => '🍲 鍋屋', terako: () => '✍ 手習所', yuya: () => '♨ 風呂屋', yose: () => '🎙 寄席', shibai: () => '🎭 芝居小屋（猿若町）', sumo: () => '🤼 相撲小屋（回向院）', yoshi_cha: () => '🏮 吉原の 引手茶屋', shina_cha: () => '🏮 品川宿の 旅籠', yoshi_cha1: () => '🏮 ' + YUK.yoshiwara.houses[1], kago_yo2: () => '🛺 駕籠屋（吉原）', tsuri_shi: () => '🎣 品川の 釣り場', haze: () => '🎣 ハゼ釣り（日本橋の 川）', nori: () => '🟫 品川の 海苔干し', yoshi_cha2: () => '🏮 ' + YUK.yoshiwara.houses[2], shina_cha1: () => '🏮 ' + YUK.shinagawa.houses[1], shina_cha2: () => '🏮 ' + YUK.shinagawa.houses[2] };
 for (const q of KAGO_YA) SPOT_NAME['kago_' + q.k] = () => `🛺 駕籠屋（${q.n}）`;   // 🛺 12/7
 function mapDraw() {
   const cv = $('mapCv'), dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight - $('mapBar').offsetHeight;
