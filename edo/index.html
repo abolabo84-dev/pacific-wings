@@ -247,7 +247,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1213i';   // ⚠ 版の印
+const BUILD = 'edo-1214a';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -7915,9 +7915,9 @@ window.edoRide = (kind, from, to) => {
 // 時計の 夜に 外を 歩くと：提灯が あれば 手に あかり。なければ 5m で 注意 → さらに 歩いて 合わせて 80m で 辻斬り（⚠ きょりは こちらの 決め）。駕籠・舟の 上は 出ない（担ぎ手・船頭が いる）
 // 史実：辻斬りは 江戸の はじめに 多く、中ごろ へり、幕末に また ふえた（ニッポニカ）。提灯なしの ひとり歩きを 止める 町触は 文久3年（1863）の ものが 見つかった（edo-yoru.md）⚠
 const TSUJI = { walk: 0, warned: false, px: 0, pz: 0, M: 80 };
-const lantern = (() => { const g = new THREE.Group(), body = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.42, 12), new THREE.MeshBasicMaterial({ color: 0xffcf70 })); body.position.y = -0.3; g.add(body);
-  const st = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.55, 0.03), mat(0x5a3a1e)); st.position.y = 0.12; g.add(st); const L = new THREE.PointLight(0xffc070, 3, 16, 1); L.position.y = -0.3; g.add(L);
-  g.position.set(0.45, 1.25, -0.35); g.visible = false; return g; })();
+const lantern = (() => { const g = new THREE.Group(), body = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.42, 12), new THREE.MeshBasicMaterial({ color: 0xffdf88 })); body.position.y = -0.3; g.add(body);
+  const st = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.55, 0.03), mat(0x5a3a1e)); st.position.y = 0.12; g.add(st); const L = new THREE.PointLight(0xffb85c, 3.4, 18, 1.1); L.position.y = -0.3; g.add(L);
+  g.userData.light = L; g.position.set(0.45, 1.25, -0.35); g.visible = false; return g; })();
 // 👻 回向院の 夜：狐火・ガイコツ（肝試し）・墓あらし・お盆の 妖怪盆踊り（12/13）。⚠ 出る 場所・回数は こちらの 決め
 let yokaiT = 0;
 function yokaiTick(now) { const Y = window.YOKAI; if (!Y || !Y.gai.parent) return; const s = S(), ck = window.edoClock && window.edoClock(), dark = !!ck && ck.ph === '夜' && !RIDE && !window.edoNight() && !inRoom, bon = dark && !!(window.edoBon && window.edoBon()), t = now / 1000;
@@ -8170,7 +8170,7 @@ if (DEV) window.__gfx = { BLOB, DSKY, GSHU, GSH };
 if (DEV) window.__shot = (x, y, z, tx, ty, tz) => { const c = camera.clone(); c.position.set(x, y, z); c.lookAt(tx, ty, tz); c.updateMatrixWorld(); renderer.setRenderTarget(null); renderer.render(scene, c); return renderer.domElement.toDataURL('image/jpeg', 0.9); };   // テスト用：上から 撮る
 let wasNight = false, curN = null, wasPh = null;
 function clockSky(ph) { const L = { 朝: [0xb8d4ec, 1.8, 1.15], 昼: [0x9cc4e4, 2.0, 1.2], 夕: [0xd9a070, 1.3, 0.95], 夜: [0x1c2440, 0.45, 0.75] }[ph] || [0x9cc4e4, 2.0, 1.2];   // ⚠ 色は こちらの 決め
-  scene.background.set(L[0]); scene.fog.color.set(L[0]); sun.intensity = L[1]; amb.intensity = L[2];
+  scene.background.set(L[0]); scene.fog.color.set(L[0]); scene.fog.density = 0.0095; sun.intensity = L[1]; amb.intensity = L[2]; amb.color.setHex(0xd8c8a8); hemi.intensity = 0.7;
   if (DSKY) DSKY.u.uZen.value.set({ 朝: 0x6f9fd8, 昼: 0x4a86cc, 夕: 0x7a7fae, 夜: 0x101830 }[ph] || 0x4a86cc); }   // ⚠ 空の 上の 色は こちらの 決め
 function setNight(on) {
   const c = on ? 0x10162a : 0x9cc4e4; scene.background.set(c); scene.fog.color.set(c); if (DSKY) DSKY.u.uZen.value.set(on ? 0x0a0e1c : 0x4a86cc);
@@ -8364,9 +8364,203 @@ function hanabiTick(now, h, want) { const c = calOf(S().day), on = want && c.m =
     for (let i = 0; i < v.length; i += 3) { v[i + 1] -= 9 * dt; v[i] *= 0.985; v[i + 1] *= 0.985; v[i + 2] *= 0.985; A.array[i] += v[i] * dt; A.array[i + 1] += v[i + 1] * dt; A.array[i + 2] += v[i + 2] * dt; }
     A.needsUpdate = true; b.pt.material.opacity = Math.max(0, 1 - age / 2.4); if (age > 2.4 || !on && age > 0.2 && inRoom) { scene.remove(b.pt); b.pt.geometry.dispose(); b.pt.material.dispose(); b.dead = 1; } }
   if (HANABI.L.some(b => b.dead)) HANABI.L = HANABI.L.filter(b => !b.dead); }
+// ============ 🏮 町内ごとの 夜の 屋台（街灯がわりの 行灯と、油が つきた 後の 本当の 闇：12/14 パパ案）============
+// 史実メモ：『守貞謾稿』巻5「生業上」に、夜も人通りの多い所なら一町ごとに寿司・天ぷらなどの屋台が三、四軒出た旨の記述（検索要約・原文未目視⚠）。
+//   公設街灯の乏しかった江戸では、屋台の行灯が夜の通りの目印・街灯がわりとなり、夜四つ（22時ごろ）を過ぎて店じまい・油が尽きると本当の闇が訪れた。
+// ⚠ こちらの決め：18時ごろ〜19時前に順次点灯 → 21時半〜23時すぎに油が尽きかけてチカチカ明滅しながら消灯 → 23:15〜翌4時は本当の闇（月齢で微かに明るさが変わる）。?ny=0 で無効
+const NY = URLQ.get('ny') === '0' ? null : (() => {
+  const glowTex = (r0, g0, b0, a0, mid, pow = 1.6) => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d'), g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, `rgba(${r0},${g0},${b0},${a0})`); g.addColorStop(mid, `rgba(${r0},${Math.round(g0 * .78)},${Math.round(b0 * .5)},${(a0 * .48).toFixed(2)})`);
+    g.addColorStop(0.75, `rgba(${Math.round(r0 * .8)},${Math.round(g0 * .45)},${Math.round(b0 * .2)},${(a0 * .12).toFixed(2)})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+  };
+  const poolTex = glowTex(255, 168, 72, 0.72, 0.36);
+  const haloTex = glowTex(255, 210, 118, 0.88, 0.28);
+  const andonTex = word => {
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 96; const c = cv.getContext('2d');
+    c.fillStyle = '#fff0c2'; c.fillRect(0, 0, 64, 96);
+    c.strokeStyle = '#3a2210'; c.lineWidth = 6; c.strokeRect(3, 3, 58, 90);
+    c.fillStyle = '#24140a'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const chs = [...word], fs = chs.length <= 2 ? 28 : 22; c.font = `bold ${fs}px "Hiragino Mincho ProN","Yu Mincho",serif`;
+    chs.forEach((ch, i) => c.fillText(ch, 32, (96 / (chs.length + 1)) * (i + 1)));
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+  };
+  const KINDS = [
+    { w: 'そば',   nor: 0x22385e, rf: 0x6b4528 },
+    { w: 'すし',   nor: 0x1e2c4a, rf: 0x7a4f2c },
+    { w: '天ぷら', nor: 0xa84024, rf: 0x8a522a },
+    { w: 'おでん', nor: 0x7a2824, rf: 0x5e3c24 },
+  ].map(k => ({ ...k, aTex: andonTex(k.w), norM: mat(k.nor), rfM: mat(k.rf) }));
+  const gAll = new THREE.Group(); gAll.visible = false; scene.add(gAll);
+  const gBase = new THREE.BoxGeometry(1.55, 0.86, 0.85), gPole = new THREE.BoxGeometry(0.07, 1.95, 0.07), gRoof = new THREE.BoxGeometry(1.92, 0.10, 1.24);
+  const gNor = new THREE.BoxGeometry(1.52, 0.42, 0.05), gAndon = new THREE.BoxGeometry(0.32, 0.46, 0.32), gPool = new THREE.PlaneGeometry(9.6, 9.6);
+  const mWood = mat(0x6e4726), mPole = mat(0x4a2e16);
+  // 町内ごとの 屋台候補を 通りの 軒先（路肩）から 収集（既存の 戸口や 通行の 邪魔に ならない 位置）
+  const stalls = [];
+  const avoid = [[0, 22], [-4.7, 4.75], [5.4, 2], [-8.5, 10], [-8.5, -6], [-9.5, -21], [8.5, -14], [8.5, -24], [0, -34.5]];
+  for (const s of SPOTS) avoid.push([s.x, s.z]);
+  const okPos = (x, z) => {
+    for (const [ax, az] of avoid) if (Math.hypot(x - ax, z - az) < 4.2) return false;
+    for (const q of stalls) if (Math.hypot(x - q.x, z - q.z) < 11.5) return false;
+    return true;
+  };
+  const addStall = (x, z, rotY, mainSt, seed) => {
+    const kd = KINDS[Math.floor(seed * 997) % KINDS.length];
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rotY;
+    const b = new THREE.Mesh(gBase, mWood); b.position.y = 0.48; g.add(b);
+    for (const px of [-0.72, 0.72]) for (const pz of [-0.36, 0.36]) { const po = new THREE.Mesh(gPole, mPole); po.position.set(px, 0.98, pz); g.add(po); }
+    const rf = new THREE.Mesh(gRoof, kd.rfM); rf.position.set(0, 1.98, 0.04); rf.rotation.x = 0.14; g.add(rf);
+    const nr = new THREE.Mesh(gNor, kd.norM); nr.position.set(0, 1.62, 0.42); g.add(nr);
+    const aMat = new THREE.MeshBasicMaterial({ map: kd.aTex, color: 0xffe4a0, transparent: true, opacity: 1 });
+    const an = new THREE.Mesh(gAndon, aMat); an.position.set(0.76, 1.56, 0.38); g.add(an);
+    const hMat = new THREE.SpriteMaterial({ map: haloTex, color: 0xffcc70, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false });
+    const halo = new THREE.Sprite(hMat); halo.position.set(0.76, 1.56, 0.38); halo.scale.set(2.8, 2.8, 1); g.add(halo);
+    const pMat = new THREE.MeshBasicMaterial({ map: poolTex, color: 0xffa642, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    const pool = new THREE.Mesh(gPool, pMat); pool.rotation.x = -Math.PI / 2; pool.position.set(0.45, 0.05, 0.95); g.add(pool);
+    gAll.add(g);
+    const r2 = ((seed * 48271) % 1000) / 1000, r3 = ((seed * 16807) % 1000) / 1000;
+    // 大通りは 少し 長く 粘る（22:30〜23:25）・裏通りや 脇道は 早めに 油が つきる（21:40〜22:50）
+    const onH = 17.90 + r2 * 0.80, outH = mainSt ? 22.50 + r3 * 0.92 : 21.65 + r3 * 1.15;
+    const lx = x + Math.cos(rotY) * 0.76 + Math.sin(rotY) * 0.55, lz = z - Math.sin(rotY) * 0.76 + Math.cos(rotY) * 0.55;
+    stalls.push({ x, z, lx, lz, g, aMat, hMat, pMat, halo, pool, onH, outH, seed: seed * 19.7, lit: 0, main: mainSt });
+  };
+  // 1) 日本橋 大通り（x=0 付近の南北通り）と 東西の 店通り（z=-4 付近）に まず 優先配置（一町ごとに 3〜4軒の にぎわい）
+  const coreSpots = [
+    [-3.1, 16, Math.PI / 2], [3.1, 13, -Math.PI / 2], [-3.1, 2, Math.PI / 2], [3.1, -9, -Math.PI / 2],
+    [-3.1, -15, Math.PI / 2], [3.1, -28, -Math.PI / 2], [-3.1, -29, Math.PI / 2],
+    [3.1, 26, -Math.PI / 2], [-3.1, 28, Math.PI / 2], [3.1, 38, -Math.PI / 2], [-3.1, 40, Math.PI / 2],
+    [3.1, -43, -Math.PI / 2], [-3.1, -46, Math.PI / 2], [3.1, -56, -Math.PI / 2], [-3.1, -60, Math.PI / 2],
+    [-12, -1.6, Math.PI], [12, -6.4, 0], [36, -1.6, Math.PI], [36, -6.4, 0], [64, -1.6, Math.PI], [64, -6.4, 0],
+    [-32, -1.6, Math.PI], [-32, -6.4, 0], [-48, -1.6, Math.PI], [-48, -6.4, 0],
+  ];
+  coreSpots.forEach(([x, z, ry], idx) => {
+    if (G && cellAt(x, z) !== T.STREET) return;
+    if (okPos(x, z)) addStall(x, z, ry, true, (idx + 1) * 0.137 % 1);
+  });
+  // 2) 地図グリッド（G）上の 各町内の 通りに 軒先屋台を 自動配置（半径 175m・最大 88軒）
+  if (G) {
+    const n = MAP.n, c = MAP.cell, h0 = MAP.half, at = (i, j) => (i < 0 || j < 0 || i >= n || j >= n ? T.OUT : G[j * n + i]);
+    const dirs = [[1, 0, -Math.PI / 2], [-1, 0, Math.PI / 2], [0, 1, Math.PI], [0, -1, 0]];
+    for (let j = 2; j < n - 2 && stalls.length < 88; j++) for (let i = 2; i < n - 2 && stalls.length < 88; i++) {
+      if (at(i, j) !== T.STREET) continue;
+      const cx = (i + 0.5) * c - h0, cz = (j + 0.5) * c - h0, dist = Math.hypot(cx, cz);
+      if (dist > 175) continue;
+      const hv = hsh(i, j, 31); if (hv > 0.28) continue;
+      for (const [di, dj, ry] of dirs) {
+        if (at(i + di, j + dj) === T.BLOCK && at(i - di, j - dj) === T.STREET) {
+          const sx = cx + di * (c * 0.5 - 0.85), sz = cz + dj * (c * 0.5 - 0.85);
+          if (okPos(sx, sz)) { addStall(sx, sz, ry, Math.abs(sx) < 16 || Math.abs(sz + 4) < 14, hv); break; }
+        }
+      }
+    }
+  }
+  // 既存の 常設屋台（x=5.4, z=2）の 行灯グローも 追加して 統一感を 出す
+  const mainLamp = (() => {
+    const g = new THREE.Group(); g.position.set(3.95, 0, 2.0);
+    const an = new THREE.Mesh(gAndon, new THREE.MeshBasicMaterial({ map: KINDS[0].aTex, color: 0xffe4a0, transparent: true, opacity: 1 })); an.position.set(0, 1.75, 0.9); g.add(an);
+    const hMat = new THREE.SpriteMaterial({ map: haloTex, color: 0xffcc70, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false });
+    const halo = new THREE.Sprite(hMat); halo.position.set(0, 1.75, 0.9); halo.scale.set(3.2, 3.2, 1); g.add(halo);
+    const pMat = new THREE.MeshBasicMaterial({ map: poolTex, color: 0xffa642, transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    const pool = new THREE.Mesh(gPool, pMat); pool.rotation.x = -Math.PI / 2; pool.position.set(-0.5, 0.05, 0.3); g.add(pool);
+    g.visible = false; scene.add(g); return { g, aMat: an.material, hMat, pMat, lx: 3.95, lz: 2.9 };
+  })();
+  // 自分の 手元の 提灯にも やわらかい ハローを 足す（本当の 闇で 映える）
+  { const lh = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: 0xffd078, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false }));
+    lh.position.set(0, -0.3, 0); lh.scale.set(1.8, 1.8, 1); lantern.add(lh); lantern.userData.halo = lh; }
+  // プレイヤー近くの 灯った 屋台 4軒を 本物の 3D 光源で 照らす 動的プール（スマホでも 軽い）
+  const lights = Array.from({ length: 4 }, () => { const L = new THREE.PointLight(0xffa040, 0, 24, 1.25); L.position.set(0, 1.75, 0); scene.add(L); return L; });
+  const cYoi = new THREE.Color(0x171b2d), cDark0 = new THREE.Color(0x04060c), cDarkM = new THREE.Color(0x0a1022), cTmp = new THREE.Color(), cBg = new THREE.Color(), cAmbY = new THREE.Color(0xd8c2a0), cAmbD = new THREE.Color(0x687aa8);
+  const FD0 = 0.0095;
+  let newsLitDay = -1, newsOutDay = -1, state = { total: stalls.length, litN: 0, ratio: 0, darkK: 0, h: 12 };
+  if (DEV) window.__ny = () => state;
+  return {
+    tick(now, h) {
+      const N = window.edoNight && window.edoNight();
+      if (inRoom) { gAll.visible = mainLamp.g.visible = false; for (const L of lights) L.intensity = 0; scene.fog.density = FD0; return; }
+      const show = (h >= 17.85 && h < 23.6) || !!N;
+      gAll.visible = show;
+      const t = now / 1000;
+      let litSum = 0, litN = 0;
+      if (show) {
+        for (const w of stalls) {
+          let lit = 0;
+          if (h >= w.onH && h < w.outH + 0.04) {
+            const up = Math.min(1, (h - w.onH) / 0.14);
+            const breath = 0.91 + 0.09 * Math.sin(t * 4.8 + w.seed) * Math.cos(t * 2.3 + w.seed * 1.4);
+            const rem = w.outH - h;
+            if (rem < 0.28) {   // 油が 尽きかけ：チカチカ 明滅して ふっと 消える
+              const f = Math.max(0, rem / 0.28);
+              const sput = 0.5 + 0.5 * Math.sin(t * 21 + w.seed * 3.1) * Math.sin(t * 37 + w.seed * 1.7);
+              const dip = sput < (1 - f) * 0.72 ? 0.14 : 1.0;
+              lit = up * breath * (0.2 + 0.8 * f) * dip;
+            } else lit = up * breath;
+          }
+          w.lit = lit;
+          const vis = h >= w.onH - 0.02 && h < w.outH + 0.06;
+          w.g.visible = vis;
+          if (vis) {
+            const l = Math.max(0, Math.min(1.1, lit));
+            w.aMat.opacity = Math.max(0.08, l);
+            w.hMat.opacity = 0.84 * l;
+            w.pMat.opacity = 0.68 * l;
+            const sc = 2.6 + 0.55 * l; w.halo.scale.set(sc, sc, 1);
+            if (l > 0.08) { litSum += Math.min(1, l); litN++; }
+          }
+        }
+      } else { for (const w of stalls) w.lit = 0; }
+      // 常設の 屋台（x=5.4, z=2）の 行灯
+      const mainLit = show && h >= 18.0 && h < 23.05 ? Math.min(1, (h - 18.0) / 0.14) * (h > 22.8 ? Math.max(0, (23.05 - h) / 0.25) : 1) : 0;
+      mainLamp.g.visible = mainLit > 0.02;
+      if (mainLamp.g.visible) { const fl = 0.92 + 0.08 * Math.sin(t * 5.1); mainLamp.aMat.opacity = mainLit; mainLamp.hMat.opacity = 0.8 * mainLit * fl; mainLamp.pMat.opacity = 0.58 * mainLit * fl; }
+      // 近傍 4基の 動的 PointLight を プレイヤー周辺の いちばん 近い 灯った 屋台へ 割り当て
+      const near = [];
+      if (show) {
+        if (mainLit > 0.05) { const d2 = (mainLamp.lx - P.x) ** 2 + (mainLamp.lz - P.z) ** 2; if (d2 < 1024) near.push({ x: mainLamp.lx, z: mainLamp.lz, lit: mainLit, d2 }); }
+        if (N) { const ux = udonG.position.x, uz = udonG.position.z - 1.2, d2 = (ux - P.x) ** 2 + (uz - P.z) ** 2; if (d2 < 1024) near.push({ x: ux, z: uz, lit: 1, d2 });
+          near.push({ x: P.x - Math.sin(yaw) * 1.2, z: P.z - Math.cos(yaw) * 1.2, lit: 0.95, d2: 0 }); }
+        for (const w of stalls) { if (w.lit <= 0.05) continue; const d2 = (w.lx - P.x) ** 2 + (w.lz - P.z) ** 2; if (d2 < 1024) near.push({ x: w.lx, z: w.lz, lit: w.lit, d2 }); }
+        near.sort((a, b) => a.d2 - b.d2);
+      }
+      for (let i = 0; i < lights.length; i++) {
+        const q = near[i];
+        if (q) { lights[i].position.set(q.x, 1.75, q.z); lights[i].intensity = 4.6 * q.lit; }
+        else lights[i].intensity = 0;
+      }
+      const ratio = stalls.length ? Math.min(1, litSum / stalls.length) : 0;
+      const darkK = h >= 19.45 && h < 28.2 ? 1 - ratio : 0;
+      state = { total: stalls.length, litN, ratio: +ratio.toFixed(3), darkK: +darkK.toFixed(3), h: +h.toFixed(2) };
+      // 提灯の 明かりも 闇が 深まるほど 際立たせる
+      if (lantern.userData.light) lantern.userData.light.intensity = 3.2 + darkK * 1.6;
+      if (lantern.userData.halo) lantern.userData.halo.material.opacity = 0.55 + darkK * 0.35;
+      // 夜の 本番時間帯（19:45〜翌4:12・DUSK が 休んでいる 間）：屋台の 残灯率に 応じて「街灯のある 宵の口」→「油が つきた 本当の 闇」へ 連続遷移
+      const inDeepNight = (!DUSK || !DUSK.on) && (h >= 19.4 && h < 28.25 || !!N);
+      if (inDeepNight) {
+        const moonK = SKYU ? SKYU.uMoon.value : 0;
+        const cDark = cTmp.copy(cDark0).lerp(cDarkM, moonK);
+        const bgC = cBg.copy(cYoi).lerp(cDark, darkK);
+        scene.background.copy(bgC); scene.fog.color.copy(bgC);
+        scene.fog.density = FD0 * (1.06 + darkK * (0.68 - 0.28 * moonK));
+        sun.intensity = (0.36 * (1 - darkK)) + (0.05 + 0.11 * moonK) * darkK;
+        amb.intensity = (0.60 * (1 - darkK)) + (0.12 + 0.14 * moonK) * darkK;
+        amb.color.copy(cAmbY).lerp(cAmbD, darkK);
+        hemi.intensity = (0.50 * (1 - darkK)) + (0.10 + 0.12 * moonK) * darkK;
+      } else if (!DUSK || !DUSK.on) {
+        scene.fog.density = FD0;
+      }
+      // お知らせ テロップ（1日 1回ずつ・屋台の 仕事中や 起動直後は 出さない）
+      const s = S();
+      if (s && !N) {
+        if (h >= 18.6 && h < 20.5 && ratio > 0.5 && newsLitDay !== s.day) { newsLitDay = s.day; window.news('🏮 町内ごとに 屋台が 出て、行灯の 明かりが 夜の 道を 照らし はじめた。', 'k'); }
+        if (h >= 22.8 && h < 26.0 && litN === 0 && newsOutDay !== s.day) { newsOutDay = s.day; window.news('🌑 屋台の 油が つきて 灯りが 消えた……。江戸の 町に 本当の 闇が おとずれた。', 'k'); }
+      }
+    }
+  };
+})();
 function skyTick(now) {
   if (DUSK) DUSK.tick(now);
   const { h, k } = skyHour(now), want = k > 0 && !inRoom; gfxTick(h, want, now); hanabiTick(now, h, want);
+  if (NY) NY.tick(now, h);
   if (want !== SKY.on) { SKY.on = want; skyG.visible = want; document.body.classList.toggle('hoshi', want); if (!want && SKY.look) skyLook(false); logEvent('sky', { on: want, h: +h.toFixed(2), day: S().day }); }
   if (!want) return;
   const J = SKY.jd(S().day, h), th = ((280.46061837 + 360.98564736629 * (J - 2451545) + SKY.lon) % 360) * Math.PI / 180, f = SKY.lat * Math.PI / 180;
