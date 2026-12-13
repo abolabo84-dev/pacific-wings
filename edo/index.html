@@ -97,41 +97,130 @@
   body.t3d #top { position: absolute; left: 8px; top: 8px; width: auto; max-width: calc(100% - 16px); display: grid; grid-template-columns: auto auto; gap: 2px 10px;
                   padding: 7px 12px; border-radius: 12px; font-size: 14px; justify-content: start; }
   body.t3d #top > span, body.t3d.ui2 #top > span, body.t3d.ui3 #top > span { white-space: nowrap; background: none; border: 0; padding: 0; }
-  body.t3d.ui2 #top { border: 1px solid var(--gold); background: rgba(14,10,8,.86); }
+  body.t3d.ui2 #top { border: 2px solid var(--hudBd); background: var(--hudBg); color: var(--hudInk); border-radius: 4px; padding: 6px 10px; font-size: 13.5px; }
   body.t3d.ui3 #top { border: 2px solid var(--sumi); }
-  body.t3d #news { margin-top: 84px; }
-  body.t3d #news { height: 2.3em; max-height: none; overflow: hidden; background: none; text-align: center; padding: 4px 8px 0; }
+  body.t3d #news { margin-top: 76px; }
+  body.t3d #news { height: 2.15em; max-height: none; overflow: hidden; background: none; text-align: center; padding: 3px 8px 0; }
   body.t3d #news div { display: none; }
-  body.t3d #news div:first-child { display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 0;
-                                   padding: 4px 14px; border-radius: 999px; background: rgba(0,0,0,.6); font-size: 14px; transition: opacity .6s; }
+  body.t3d #news div:first-child { display: inline-block; max-width: calc(100% - 124px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 0;
+                                   padding: 3px 12px; border-radius: 999px; background: rgba(0,0,0,.6); font-size: 13.5px; transition: opacity .6s; }
   body.t3d #news div.old { opacity: 0; }
-  body.t3d #next { display: flex; align-items: center; gap: 8px; font-size: 15px; padding: 5px 14px 5px 8px; border-radius: 999px; margin-top: 2px; max-width: calc(100% - 24px); }
+  body.t3d #next { display: flex; align-items: center; gap: 7px; font-size: 14.5px; padding: 4px 12px 4px 7px; border-radius: 999px; margin-top: 2px; max-width: calc(100% - 124px); }
   #nextT { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #compass { display: inline-block; width: 26px; height: 26px; line-height: 26px; text-align: center; border-radius: 50%; background: #ffe066; color: #1a1410; font-size: 16px; flex: 0 0 auto; }
-  body.t3d #act, body.t3d #call { white-space: nowrap; max-width: calc(100% - 28px); min-height: 56px; padding: 10px 20px; border-radius: 999px; font-size: clamp(15px, 4.4vw, 18px); }
-  body.t3d #act { bottom: 26px; }
-  body.t3d #call { bottom: 96px; }
+  #compass { display: inline-block; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: #ffe066; color: #1a1410; font-size: 15px; flex: 0 0 auto; }
+  body.t3d #act, body.t3d #call { white-space: nowrap; max-width: calc(100% - 28px); min-height: 64px; padding: 10px 22px; border-radius: 999px; font-size: clamp(16px, 4.4vw, 19px); }
+  body.t3d #act { bottom: 24px; }
+  body.t3d #call { bottom: 100px; min-height: 54px; }
   #stickHint { bottom: 40px; }
   #place { display: none; }
-  body.t3d #place { display: block; position: relative; z-index: 5; margin-top: 4px; padding: 2px 12px; border-radius: 999px; font-size: 13px; background: rgba(0,0,0,.45); pointer-events: none; }
+  body.t3d #place { display: block; position: relative; z-index: 5; margin-top: 3px; padding: 2px 11px; border-radius: 999px; font-size: 12.5px; background: rgba(0,0,0,.45); pointer-events: none; }
   body.t3d #place:empty { display: none; }
   body.ui3.t3d #place { background: rgba(243,234,216,.9); color: #2a2520; }
 
-  /* ---- 案 2：漆（黒い 漆に 金の 細い 線・見出しは 明朝） ---- */
-  body.ui2 { --pan: rgba(18,14,12,.9); --gold: #c9a24a; --ink: #f4ead7; }
+  /* ---- 案 2（標準）：浮世絵（昼＝奉書紙の錦絵・夕＝茜の一文字ぼかし・夜＝ベロ藍の藍摺絵） ---- */
+  body.ui2 {
+    --paper: #f3ead4; --paper2: #e8dbb9; --ink: #1e1812; --ink2: #4e4234;
+    --ai: #1b3b60; --ai2: #2d5a8a; --shu: #b63622; --shu2: #872012; --gold: #b8892e;
+    --bokashi: linear-gradient(180deg, rgba(27,59,96,.20) 0%, rgba(27,59,96,.05) 54px, rgba(27,59,96,0) 108px);
+    --hudBg: rgba(243,234,212,.92); --hudInk: #1e1812; --hudBd: #1e1812;
+    --btnBg: linear-gradient(180deg, #faf4e6, #eadcc0); --btnInk: #1e1812; --btnBd: #2b2219; --btnSh: 0 2px 0 rgba(30,24,18,.38);
+    --cost: #9c2b18;
+  }
+  body.ui2[data-ph="夕"]:not(.hoshi):not(.night) {
+    --bokashi: linear-gradient(180deg, rgba(182,54,34,.22) 0%, rgba(196,120,56,.08) 56px, rgba(182,54,34,0) 112px);
+  }
+  body.ui2.hoshi, body.ui2.night {
+    --paper: rgba(14,23,41,.95); --paper2: rgba(23,37,63,.92); --ink: #f4ebd8; --ink2: #c9bfa9;
+    --ai: #204570; --ai2: #35669c; --shu: #c43b26; --shu2: #8a2214; --gold: #d4ae5a;
+    --bokashi: linear-gradient(180deg, rgba(53,102,156,.34) 0%, rgba(27,59,96,.10) 56px, rgba(14,23,41,0) 116px);
+    --hudBg: rgba(13,22,38,.90); --hudInk: #f4ebd8; --hudBd: #d4ae5a;
+    --btnBg: linear-gradient(180deg, #1d3252, #132138); --btnInk: #f4ebd8; --btnBd: rgba(212,174,90,.72); --btnSh: 0 2px 0 rgba(0,0,0,.55);
+    --cost: #ffe08a;
+  }
   body.ui2 h1, body.ui2 h2 { font-family: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", serif; letter-spacing: .06em; }
-  body.ui2 button { border: 1px solid var(--gold); background: linear-gradient(#3a2a1c, #22180f); box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 2px 6px rgba(0,0,0,.4); text-shadow: none; color: var(--ink); }
-  body.ui2 #go, body.ui2.t3d #act { background: linear-gradient(#9c3424, #6e2014); border-color: #e8c27a; }
-  body.ui2.t3d #call { background: linear-gradient(#2f4766, #1c2d45); }
-  body.ui2 #top { background: linear-gradient(rgba(14,10,8,.92), rgba(14,10,8,.75)); border-bottom: 1px solid var(--gold); }
-  body.ui2 #top > span { background: none; border: 1px solid rgba(201,162,74,.45); }
-  body.ui2.t3d #next { background: var(--pan); border: 1px solid var(--gold); color: #ffe7a8; }
-  body.ui2 #sheet { background: rgba(0,0,0,.4); -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); }
+  body.ui2 button { border: 1.5px solid var(--btnBd); border-radius: 5px; background: var(--btnBg); box-shadow: var(--btnSh); text-shadow: none; color: var(--btnInk); transition: transform .08s ease, filter .12s ease; }
+  body.ui2 button:active { transform: translateY(1px) scale(.985); }
+  body.ui2 button:disabled { opacity: .42; }
+  body.ui2 #go, body.ui2.t3d #act {
+    background: linear-gradient(180deg, var(--shu), var(--shu2)); border: 2px solid #f4ebd8; color: #fff8ea;
+    box-shadow: inset 0 0 0 1px rgba(244,235,216,.38), 0 4px 12px rgba(0,0,0,.45); border-radius: 6px; text-shadow: 0 1px 2px rgba(0,0,0,.45);
+  }
+  body.ui2.t3d #call {
+    background: linear-gradient(180deg, var(--ai2), var(--ai)); border: 2px solid #f4ebd8; color: #fff8ea;
+    box-shadow: inset 0 0 0 1px rgba(244,235,216,.32), 0 3px 10px rgba(0,0,0,.42); border-radius: 6px;
+  }
+  body.ui2 #top { background: var(--hudBg); color: var(--hudInk); border: 2px solid var(--hudBd); box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px var(--gold), 0 3px 12px rgba(0,0,0,.32); border-radius: 4px; padding: 6px 10px; font-size: 13.5px; }
+  body.ui2 #top .me { color: var(--shu); }
+  body.ui2.hoshi #top .me, body.ui2.night #top .me { color: #ffe39b; }
+  body.ui2 #top .warn { color: var(--shu); }
+  body.ui2.hoshi #top .warn, body.ui2.night #top .warn { color: #ff8a80; }
+  body.ui2 #top .pip.e { background: rgba(128,110,80,.26); }
+  body.ui2.t3d #news div:first-child { background: var(--hudBg); color: var(--hudInk); border: 1.5px solid var(--hudBd); border-left: 5px solid var(--shu); border-radius: 3px; box-shadow: 0 2px 8px rgba(0,0,0,.28); font-weight: bold; }
+  body.ui2.t3d #news .good { border-left-color: #2f7a44; }
+  body.ui2.t3d #news .bad { border-left-color: var(--shu); }
+  body.ui2.t3d #news .k { border-left-color: var(--gold); }
+  body.ui2.t3d #next { background: var(--hudBg); color: var(--hudInk); border: 1.5px solid var(--hudBd); border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(184,137,46,.35), 0 2px 8px rgba(0,0,0,.28); }
+  body.ui2 #compass { background: var(--shu); color: #fff8ea; }
+  body.ui2 #cmpD { color: var(--shu); }
+  body.ui2.hoshi #cmpD, body.ui2.night #cmpD { color: #ffe08a; }
+  body.ui2.t3d #place { background: var(--hudBg); color: var(--hudInk); border: 1px solid var(--hudBd); border-left: 4px solid var(--ai2); border-radius: 3px; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+  /* 浮世絵ウィンドウ（駒絵枠・題箋短冊・朱の丸印✕・一文字ぼかし・摺り出し＋判ポン演出） */
+  @keyframes ukOpen { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+  @keyframes ukTanzaku { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  @keyframes ukStamp { 0% { opacity: 0; transform: scale(1.26) rotate(-12deg); } 70% { opacity: 1; transform: scale(.96) rotate(2deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+  body.ui2 #sheet { background: rgba(12,16,26,.44); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
   body.ui2 #sheet.on { align-items: flex-end; }
-  body.ui2 #sheetBox { margin: 0 10px 12px; width: min(calc(100% - 20px), 600px); background: var(--pan); border: 1px solid var(--gold); border-radius: 16px;
-                       box-shadow: 0 0 0 4px rgba(201,162,74,.12), 0 12px 36px rgba(0,0,0,.6); padding: 14px 16px 18px; color: var(--ink); }
-  body.ui2 #sheetBox h2 { margin: 2px 0 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(201,162,74,.5); color: #ffe7a8; }
-  body.ui2 #sheetBox .row button { border-radius: 10px; }
+  body.ui2 #sheetBox {
+    margin: 0 10px 12px; width: min(calc(100% - 20px), 620px); max-height: 84%;
+    background-color: var(--paper); background-image: var(--bokashi); color: var(--ink);
+    border: 2.5px solid var(--hudBd); border-radius: 3px;
+    box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4.5px var(--gold), 0 14px 36px rgba(0,0,0,.52);
+    padding: 0 16px 18px;
+  }
+  body.ui2 #sheet.on #sheetBox { animation: ukOpen .17s cubic-bezier(.16, 1, .3, 1) both; }
+  body.ui2 #sheetBox.uk-talk { max-width: 580px; border-top-width: 3px; }
+  body.ui2 #sheetBox.uk-talk .uk-tanzaku { background: linear-gradient(180deg, var(--shu), var(--shu2)); }
+  body.ui2 #sheetBox.uk-shop .uk-tanzaku { background: linear-gradient(180deg, var(--ai2), var(--ai)); }
+  body.ui2 #sheetBox.uk-board .uk-tanzaku { background: linear-gradient(180deg, #2d4e3e, #1d352a); }
+  body.ui2 .uk-hd {
+    position: sticky; top: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin: 0 -16px 10px; padding: 11px 16px 9px;
+    background: linear-gradient(180deg, var(--paper) 78%, transparent);
+    border-bottom: 1.5px solid rgba(184,137,46,.55);
+  }
+  body.ui2 .uk-tanzaku {
+    margin: 0; padding: 5px 14px 5px 12px; border-radius: 2px; border: 1.5px solid #f4ebd8;
+    box-shadow: 0 0 0 1.5px var(--hudBd), 2px 2px 0 rgba(0,0,0,.28);
+    color: #fff8ea !important; font-size: clamp(16px, 4.2vw, 20px); text-align: left; line-height: 1.25;
+  }
+  body.ui2 #sheet.on .uk-tanzaku { animation: ukTanzaku .18s cubic-bezier(.16, 1, .3, 1) .02s both; }
+  body.ui2 .uk-x {
+    flex: 0 0 auto; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; margin: 0;
+    border-radius: 50%; background: radial-gradient(circle at 35% 30%, #d4462e, var(--shu2));
+    color: #fff8ea; border: 2px solid #f4ebd8; box-shadow: 0 0 0 1.5px var(--shu2), 0 2px 6px rgba(0,0,0,.35);
+    font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center;
+  }
+  body.ui2 #sheet.on .uk-x { animation: ukStamp .21s cubic-bezier(.22, 1.35, .36, 1) .04s both; }
+  body.ui2 #sheetBox .hint { color: var(--ink2); text-align: left; }
+  body.ui2 #sheetBox .hint.say { color: var(--ink); background: rgba(184,137,46,.10); border-left: 3.5px solid var(--shu); padding: 8px 11px; border-radius: 0 4px 4px 0; margin: 6px 0 10px; }
+  body.ui2 #sheetBox .hint.say.c { text-align: center; border-left: 0; border-top: 2px solid var(--gold); border-bottom: 2px solid var(--gold); border-radius: 2px; }
+  body.ui2 #sheetBox .cost { color: var(--cost); font-weight: bold; }
+  body.ui2 #sheetBox .row button { border-radius: 4px; min-height: 48px; font-size: 16px; padding: 8px 12px; }
+  body.ui2 #sheetBox button.uk-play { background: linear-gradient(180deg, var(--ai2), var(--ai)); color: #fff8ea; border-color: var(--hudBd); }
+  body.ui2 #sheetBox button.uk-play-hot { background: linear-gradient(180deg, var(--shu), var(--shu2)); color: #fff8ea; border-color: var(--hudBd); }
+  /* 🏠 回覧板の色紙タブ（高学年UI：1タップ切替＋未開放折りたたみ） */
+  .uk-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 2px 0 10px; }
+  .uk-tabs button { min-height: 46px; font-size: 14.5px; padding: 6px 6px; text-align: center; border-radius: 4px 4px 2px 2px; opacity: .78; }
+  body.ui2 .uk-tabs button.on { opacity: 1; background: linear-gradient(180deg, var(--shu), var(--shu2)); color: #fff8ea; border-color: var(--hudBd); box-shadow: inset 0 0 0 1px rgba(244,235,216,.38), 0 2px 0 rgba(0,0,0,.3); }
+  .uk-sec { font-size: 13px; font-weight: bold; color: var(--ink2); margin: 10px 0 4px; padding-left: 8px; border-left: 3px solid var(--gold); }
+  .uk-fold { margin: 8px 0; border: 1px dashed rgba(184,137,46,.55); border-radius: 4px; padding: 6px 8px; }
+  .uk-fold > summary { cursor: pointer; font-weight: bold; font-size: 14px; padding: 6px 4px; color: var(--ink2); list-style: none; }
+  .uk-fold > summary::before { content: '▸ '; color: var(--shu); }
+  .uk-fold[open] > summary::before { content: '▾ '; }
+  /* 🛺 駕籠・馬の1行横並び（行き先＋馬） */
+  #sheetBox .kago-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; width: 100%; margin: 5px 0; }
+  #sheetBox .kago-row button { flex: none; min-height: 48px; padding: 7px 11px; font-size: 15.5px; text-align: left; }
+  #sheetBox .kago-row button.uma-b { text-align: center; white-space: nowrap; min-width: 102px; }
 
   /* ---- 案 3：和紙（生成りの 紙・墨の 字・朱の ボタン） ---- */
   body.ui3 { --paper: #f3ead8; --sumi: #2a2520; --shu: #b8432c; }
@@ -157,21 +246,27 @@
   /* 👤 札（ウィンドウ）の 下に かくれた 人を シルエットで 見せる（パパ 11/23「ウィンドウで人が隠れてるところはシルエットで表現」）。札より 上・さわれない */
   #silCv { position: fixed; inset: 0; z-index: 31; pointer-events: none; opacity: .9; }
   #mapInfo { display: none; margin-top: 18px; font-size: 14px; min-height: 52px; padding: 6px 14px; opacity: .85; }
-  #netB { display: none; }
-  body.t3d #netB { display: block; position: absolute; right: 8px; top: 8px; z-index: 6; width: auto; min-width: 52px; min-height: 52px; margin: 0; padding: 4px 10px; border-radius: 999px; font-size: 18px; background: rgba(14,10,8,.86); border: 1px solid #c9a24a; color: #ffe7a8; }
-  /* 🗺 地図を 見る：右上（👥 の 下）。夜（蕎麦屋）は 出さない */
-  #mapB { display: none; }
-  body.t3d #mapB { display: block; position: absolute; right: 8px; top: 68px; z-index: 6; width: auto; min-width: 52px; min-height: 52px; margin: 0; padding: 4px 10px; border-radius: 999px; font-size: 22px; background: rgba(14,10,8,.86); border: 1px solid #c9a24a; color: #ffe7a8; }
+  #netB, #mapB, #bgmB, #skyB { display: none; }
+  body.t3d #netB, body.t3d #mapB, body.t3d #bgmB, body.t3d.hoshi:not(.inroom) #skyB {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    position: absolute; right: 8px; z-index: 6; width: 54px; min-width: 54px; height: 54px; min-height: 54px;
+    margin: 0; padding: 3px 4px; border-radius: 6px; font-size: 20px; line-height: 1.05;
+    background: var(--hudBg, rgba(14,10,8,.86)); border: 1.5px solid var(--hudBd, #c9a24a); color: var(--hudInk, #ffe7a8);
+    box-shadow: inset 0 0 0 1px rgba(184,137,46,.38), 0 2px 7px rgba(0,0,0,.32);
+  }
+  body.t3d #netB::after, body.t3d #mapB::after, body.t3d #bgmB::after, body.t3d.hoshi:not(.inroom) #skyB::after {
+    content: attr(data-lbl); font-size: 10px; line-height: 1; font-weight: bold; letter-spacing: .04em; opacity: .9;
+  }
+  body.t3d #netB { top: 8px; font-size: 17px; }
+  body.t3d #mapB { top: 68px; }
   body.t3d.night #mapB { display: none; }
   body.inroom #mapB, body.inroom #compass, body.inroom #cmpD { display: none !important; }
-  #compass svg { display: block; margin: 3px auto 0; }
-  #cmpD { font-size: 12px; font-weight: bold; color: #ffe066; white-space: nowrap; flex: 0 0 auto; margin-left: -4px; }
-  #bgmB { display: none; }
-  body.t3d #bgmB { display: block; position: absolute; right: 8px; top: 128px; z-index: 6; width: auto; min-width: 52px; min-height: 52px; margin: 0; padding: 4px 10px; border-radius: 999px; font-size: 22px; background: rgba(14,10,8,.86); border: 1px solid #c9a24a; color: #ffe7a8; }
+  #compass svg { display: block; margin: 2px auto 0; }
+  #cmpD { font-size: 12px; font-weight: bold; color: #ffe066; white-space: nowrap; flex: 0 0 auto; margin-left: -3px; }
+  body.t3d #bgmB { top: 128px; }
   body.t3d #bgmB.off { opacity: .55; }
-  #skyB { display: none; }
-  body.t3d.hoshi:not(.inroom) #skyB { display: block; position: absolute; right: 8px; top: 188px; z-index: 6; width: auto; min-width: 52px; min-height: 52px; margin: 0; padding: 4px 10px; border-radius: 999px; font-size: 22px; background: rgba(14,10,8,.86); border: 1px solid #c9a24a; color: #ffe7a8; }   /* 🌌 夜だけ 出る */
-  body.t3d.hoshi #skyB.on { background: rgba(60,40,10,.9); }
+  body.t3d.hoshi:not(.inroom) #skyB { top: 188px; }   /* 🌌 夜だけ 出る */
+  body.t3d.hoshi #skyB.on { background: linear-gradient(180deg, var(--shu, #b63622), var(--shu2, #872012)); color: #fff8ea; border-color: #f4ebd8; }
   #mapV { display: none; position: fixed; inset: 0; z-index: 40; background: #d8ccb0; }
   #mapV.on { display: block; }
   #mapCv { position: absolute; inset: 0; touch-action: none; }
@@ -198,6 +293,11 @@
   </div>
   <label for="ageW">とし（10さいより 下は 子ども）</label>
   <input type="number" id="ageW" min="5" max="80" value="20" inputmode="numeric">
+  <label>🎨 町の 見た目（あとから 家でも 変えられる）</label>
+  <div class="row" id="lookRow">
+    <button class="pick on" data-l="midnight">🏘 ふつうの 3D</button>
+    <button class="pick" data-l="edo">🖼 3D江戸絵（時代劇）</button>
+  </div>
   <button id="go">はじめる</button>
   <button id="cont" style="display:none;margin-top:10px">📂 つづきから</button>
   <button id="mapInfo" onclick="mapInfo()">📜 この 町の 地図に ついて</button>
@@ -214,10 +314,10 @@
   <div id="stick"></div><div id="stickBase"></div><div id="stickKnob"></div>
   <button id="act"></button>
   <button id="call">📣 売り声</button>
-  <button id="netB" onclick="roomSheet()" aria-label="みんなで あそぶ">👥</button>
-  <button id="mapB" aria-label="地図を 見る">🗺</button>
-  <button id="bgmB" aria-label="音楽">🎵</button>
-  <button id="skyB" aria-label="空を 見上げる">🌌</button>
+  <button id="netB" onclick="roomSheet()" aria-label="みんなで あそぶ" data-lbl="通信">👥</button>
+  <button id="mapB" aria-label="地図を 見る" data-lbl="地図">🗺</button>
+  <button id="bgmB" aria-label="音楽" data-lbl="音">🎵</button>
+  <button id="skyB" aria-label="空を 見上げる" data-lbl="空">🌌</button>
   <div id="keyHint">W・↑ すすむ／A・D まがる／S・↓ さがる／E 入る・話す／Q 売り声（夜）／M 地図</div>
   <div id="cmd">
     <button id="bHouse" onclick="houseSheet()">🏠 家</button>
@@ -247,7 +347,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1214b';   // ⚠ 版の印
+const BUILD = 'edo-1214c';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -427,7 +527,26 @@ function restoreLost() {
 }
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 function show(id) { document.querySelectorAll('.screen').forEach(x => x.classList.toggle('on', x.id === id)); }
-function sheet(html) { $('sheetBox').innerHTML = html; $('sheet').classList.add('on'); $('sheetBox').scrollTop = 0; }
+function sheet(html, kind) {
+  const box = $('sheetBox'), sh = $('sheet');
+  box.innerHTML = html;
+  const h2 = box.querySelector(':scope > h2');
+  if (h2) {
+    const hd = document.createElement('div'); hd.className = 'uk-hd';
+    h2.classList.add('uk-tanzaku'); hd.appendChild(h2);
+    if (!sheetLock) {
+      const xb = document.createElement('button'); xb.type = 'button'; xb.className = 'uk-x';
+      xb.setAttribute('aria-label', 'とじる'); xb.textContent = '✕'; xb.onclick = () => closeSheet();
+      hd.appendChild(xb);
+    }
+    box.prepend(hd);
+  }
+  const t = h2 ? h2.textContent : '';
+  const k = kind || (/回覧板/.test(t) ? 'board' : (/💬|👴|落語|噺|うわさ|じいさん|手紙|相談/.test(t) || (box.querySelector('p.say') && box.querySelectorAll('button').length <= 5)) ? 'talk' : 'shop');
+  box.className = 'uk-' + k;
+  sh.classList.remove('on'); void box.offsetWidth; sh.classList.add('on');
+  box.scrollTop = 0;
+}
 // ⚠ たおれた あと（S が ない）に ふだの 外を 押しても、町に 残らず はじめの 画面へ（町の ボタンは S が ないと 動かない）
 // 📜 地図の 出典（CC BY 4.0 の クレジット・何が データで 何が 作りか）
 function mapInfo() { const m = window.edoMap; if (!m) return;
@@ -449,6 +568,27 @@ const AGE = { sake: 15, wed: { 男: 15, 女: 15 }, koi: 15 }; window.EDO_AGE = A
 const ageOk = k => !S || S.age == null || S.age >= (k === 'wed' ? AGE.wed[S.sex] || 18 : AGE[k]);
 $('sexRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sex = b.dataset.s;
   $('sexRow').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+let lookChoice = URLQ.get('look') || localStorage.getItem('edoLook') || 'midnight';
+function syncLookUI() {
+  const cur = lookChoice === 'edo' ? 'edo' : 'midnight';
+  $('lookRow').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.l === cur));
+}
+window.setEdoLook = k => {
+  lookChoice = k === 'edo' ? 'edo' : 'midnight';
+  try { localStorage.setItem('edoLook', lookChoice); } catch (e) {}
+  syncLookUI();
+  if (window.__setLook) window.__setLook(lookChoice);
+  logEvent('look_pick', { k: lookChoice });
+};
+window.getEdoLook = () => lookChoice;
+window.toggleEdoLook = () => {
+  const nxt = lookChoice === 'edo' ? 'midnight' : 'edo';
+  window.setEdoLook(nxt);
+  news(nxt === 'edo' ? '🖼 見た目を「3D江戸絵（時代劇）」に 変えた！' : '🏘 見た目を「ふつうの 3D」に 変えた！', 'good');
+  if ($('sheet').classList.contains('on')) boardSheet('home');
+};
+$('lookRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; window.setEdoLook(b.dataset.l); });
+syncLookUI();
 // ⚠ こちらの 決め：つづきが あるのに「はじめる」を 押したら、消える前に 一回 聞く
 $('go').onclick = () => { bgmStart();
   if (readSave()) return sheet(`<h2>📂 つづきが ある</h2><p class="hint say c">「はじめる」と、前の つづきは 消える。いい？</p><div class="row two"><button onclick="closeSheet()">やめる</button><button onclick="$('sheet').classList.remove('on'); newGame()">消して はじめる</button></div>`);
@@ -475,8 +615,9 @@ function refresh() {
   const mj = myJobs(), ic = [...mj.map(jobE), ...(S.doc ? ['🩺'] : [])], jobs = ic.length > 6 ? ic.slice(0, 5).join('') + `+${ic.length - 5}` : ic.join(''), jobN = [...mj, S.doc && '医者'].filter(Boolean).join('・');
   // おなか：あと 何日 だいじょうぶかを 5つの ます（5日 食べないと たおれる＝監督 11/5）
   const pips = Array.from({ length: STARVE_DAYS }, (_, i) => `<i class="pip${i < left ? '' : ' e'}"></i>`).join('');
-  const wx = weatherOf(S.day), wxTag = wx === 'sun' ? '' : ` ${WX_INFO[wx].e}${WX_INFO[wx].n}`;
-  $('top').innerHTML = `<span class="me">${isKid() ? (S.sex === '女' ? '👧' : '👦') : S.sex === '女' ? '👩' : '👨'}${esc(S.name)}${S.age ? `<small>（${S.age}さい）</small>` : ''}</span><span>${dateTxt(S.day)} ${{ 朝: '🌅朝', 昼: '☀昼', 夕: '🌇夕', 夜: '🌙夜' }[clockPh(S.clk || 0)]}${wxTag}<i class="sr">${S.day}日目</i></span><span>💰${S.mon}文</span>` +
+  const wx = weatherOf(S.day), wxTag = wx === 'sun' ? '' : ` ${WX_INFO[wx].e}${WX_INFO[wx].n}`, phNow = clockPh(S.clk || 0);
+  document.body.dataset.ph = phNow;
+  $('top').innerHTML = `<span class="me">${isKid() ? (S.sex === '女' ? '👧' : '👦') : S.sex === '女' ? '👩' : '👨'}${esc(S.name)}${S.age ? `<small>（${S.age}さい）</small>` : ''}</span><span>${dateTxt(S.day)} ${{ 朝: '🌅朝', 昼: '☀昼', 夕: '🌇夕', 夜: '🌙夜' }[phNow]}${wxTag}<i class="sr">${S.day}日目</i></span><span>💰${S.mon}文</span>` +
     `<span class="${left <= 2 ? 'warn' : ''}">🍚${pips}<i class="sr">${S.hungry === 0 ? 'おなか いっぱい' : `${S.hungry}日 食べていない`}</i></span>` +
     `<span style="grid-column:1/-1">🏠${S.house ? S.house : '家なし'}${S.ryo ? '　🪙' + S.ryo + '両' : ''}${S.oke ? (S.oke === 2 ? '　🪣💧' : '　🪣') : ''}${jobs ? '　' + jobs + `<i class="sr">${jobN}</i>` : ''}</span>`;
   $('bWork').disabled = !myJobs().length;
@@ -571,8 +712,8 @@ const KAGO_TO = { edojo: '江戸城 大手門', ns: '内藤新宿（甲州街道
 //   ⚠ こちらの 決め：駕籠屋で 馬を たのめる こと・速さ（歩きの 3ばい）・16文。史実の 宿場の 馬（駄賃馬）の 値段や 速さは 調べて いない
 const UMA_MON = 16;
 function kagoSheet(at) { const ok = kagoOk(), know = kagoKnow(), all = Object.keys(KAGO_TO), dests = at === 'nb' ? all : ['nb', ...all.filter(k => k !== at)], nm = k => (k === 'nb' ? '日本橋（江戸の 町）' : KAGO_TO[k]); logEvent('kago_ask', { at, ok, know });
-  sheet(`<h2>🛺 駕籠と 🐴 馬</h2><p class="hint say">${know ? '駕籠かき「おう、知り合いの たのみだ。どこまで だい？ 馬も 出せるぜ」' : '駕籠かき「へい、駕籠 だよ。街道の あちこちまで 運ぶよ。馬が よけりゃ 馬子を 呼ぶよ。どこまで だい？」'}</p><p class="hint">乗って いる 間は 道を 進む。駕籠は 歩く 時間の 半分、馬は 3分の1で 着く。とちゅうで 降りる ことも できる。</p>` +
-    dests.map(k => `<div class="row"><button ${S.mon >= KAGO_MON ? '' : 'disabled'} onclick="kagoGo('${at}','${k}')">🛺 ${nm(k)}まで　<span class="cost">${KAGO_MON}文</span></button><button ${S.mon >= UMA_MON ? '' : 'disabled'} onclick="kagoGo('${at}','${k}','uma')">🐴 ${nm(k)}まで　<span class="cost">${UMA_MON}文</span></button></div>`).join('') + `<p class="hint"><small>いま ${S.mon}文</small></p>${okBtn2}`); }
+  sheet(`<h2>🛺 駕籠と 🐴 馬</h2><p class="hint say">${know ? '駕籠かき「おう、知り合いの たのみだ。どこまで だい？ 馬も 出せるぜ」' : '駕籠かき「へい、駕籠 だよ。街道の あちこちまで 運ぶよ。馬が よけりゃ 馬子を 呼ぶよ。どこまで だい？」'}</p><p class="hint">駕籠は 歩きの 半分（${KAGO_MON}文）、馬は 3分の1（${UMA_MON}文）。とちゅうで 降りられる。いま <b>💰 ${S.mon}文</b></p>` +
+    dests.map(k => `<div class="kago-row"><button ${S.mon >= KAGO_MON ? '' : 'disabled'} onclick="kagoGo('${at}','${k}')">🛺 ${nm(k)}まで　<span class="cost">${KAGO_MON}文</span></button><button class="uma-b" ${S.mon >= UMA_MON ? '' : 'disabled'} aria-label="馬で ${nm(k)}まで" onclick="kagoGo('${at}','${k}','uma')">🐴 馬 <span class="cost">${UMA_MON}文</span></button></div>`).join('') + okBtn2, 'shop'); }
 function kagoGo(at, to = at === 'nb' ? 'ns' : 'nb', kind = 'kago') { const mon = kind === 'uma' ? UMA_MON : KAGO_MON; if (!kagoOk() || S.mon < mon || !window.edoRide) return; closeSheet();
   if (!window.edoRide(kind, at, to)) { news(kind === 'uma' ? '🐴 馬子「いまは その 道を 行けねえな」' : '🛺 駕籠かき「いまは その 道を 行けねえな」', 'bad'); return; }
   S.mon -= mon; logEvent(kind, { from: at, to, mon, left: S.mon }); news(`${kind === 'uma' ? '🐴 ぱっか、ぱっか……' : '🛺 えっさ、ほいさ……'}${to === 'nb' ? '日本橋' : KAGO_TO[to]}へ（${mon}文）`, 'good'); save(); refresh(); }
@@ -1245,8 +1386,8 @@ function uchiAuto(idx) { const it = items()[idx];
   for (let r = 0; r < roomsN(); r++) { const g = uchiGrid(r); for (let j = 0; j < g.d; j++) for (let i = 0; i < g.w; i++) if (uchiFits(idx, i, j, true, r)) { it.i = i; it.j = j; it.r = r; return true; } }
   it.i = it.j = null; return false; }
 const uchiRedraw = () => { if (window.uchiDraw) window.uchiDraw(); };
-function uchiRow() { const t3d = document.body.classList.contains('t3d');
-  return '<div class="row two">' + (t3d ? `<button onclick="$('sheet').classList.remove('on'); uchiEnter()">🚪 家の 中に 入る</button><button onclick="$('sheet').classList.remove('on'); uchiEnter(); news('🪑 物の 前で「動かす」を 押すと 置きかえられる', 'k')">🪑 家具を 置く</button>` : '') + `<button onclick="hanashiSheet()">📜 噺帳</button><button onclick="letterSheet()">✉ 手紙を 書く</button>` + (S.hashigo ? `<button onclick="karuwazaStart()">🎪 梯子乗り</button>` : '') + ((S.forged || []).length ? `<button onclick="forgedListSheet()">⚔ 刀・槍・鉄器（${S.forged.length}）</button>` : '') + `<button onclick="miseSheet()">🏪 半分を お店に${S.mise ? '（' + esc(miseOf().n) + '）' : ''}</button>` + '<button onclick="houseSheet()">🔨 建て替える</button>' + `<button onclick="homeSellSheet()">🏠 家を 売る</button></div>`; }
+function uchiRow() { const t3d = document.body.classList.contains('t3d'), isEdo = window.getEdoLook && window.getEdoLook() === 'edo';
+  return '<div class="row two">' + (t3d ? `<button onclick="$('sheet').classList.remove('on'); uchiEnter()">🚪 家の 中に 入る</button><button onclick="$('sheet').classList.remove('on'); uchiEnter(); news('🪑 物の 前で「動かす」を 押すと 置きかえられる', 'k')">🪑 家具を 置く</button>` : '') + `<button onclick="hanashiSheet()">📜 噺帳</button><button onclick="letterSheet()">✉ 手紙を 書く</button>` + (S.hashigo ? `<button onclick="karuwazaStart()">🎪 梯子乗り</button>` : '') + ((S.forged || []).length ? `<button onclick="forgedListSheet()">⚔ 刀・槍・鉄器（${S.forged.length}）</button>` : '') + `<button onclick="miseSheet()">🏪 半分を お店に${S.mise ? '（' + esc(miseOf().n) + '）' : ''}</button>` + (t3d ? `<button onclick="toggleEdoLook()">${isEdo ? '🖼 見た目：3D江戸絵' : '🏘 見た目：ふつうの3D'}</button>` : '') + '<button onclick="houseSheet()">🔨 建て替える</button>' + `<button onclick="homeSellSheet()">🏠 家を 売る</button></div>`; }
 // 🪑 家具屋（町の 東西の 通りの 店）
 function kaguSheet() { const n = items().length, cap = S.house ? CAP[S.house] : 0;
   sheet(`<h2>🪑 家具屋</h2><p class="hint">いま 💰 ${S.mon}文。${S.house ? `買った 物は 家に とどく（${S.house}に しまえるのは ${cap}こ。いま ${n}こ）` : '家具を 置くには、まず 家を 買おう'}</p><div class="row">` +
@@ -1378,25 +1519,48 @@ function miseNandemoServe() { const g = nandemoOrd; if (!g) return miseNandemoSh
     `<div class="row"><button onclick="nandemoNew(); miseNandemoSheet()">🛒 つぎの お客さんを よぶ</button></div>${okBtn2}`); }
 
 // ============ 回覧板（監督11/4「回覧板が家を買うと来る 回覧板には、お仕事が紹介されている」） ============
-function boardSheet() {
-  if (!S.house) return sheet(`<h2>📋 回覧板</h2><p class="hint">回覧板は 家を 買うと 来る。まず 🏠 家を 買おう</p><div class="row two"><button onclick="closeSheet()">とじる</button></div>`);
+let boardTab = 'home';
+function boardSheet(tab) {
+  if (!S.house) return sheet(`<h2>📋 回覧板</h2><p class="hint">回覧板は 家を 買うと 来る。まず 🏠 家を 買おう</p><div class="row two"><button onclick="closeSheet()">とじる</button></div>`, 'board');
   // 🍜 11/22：仕事は いくつ 入っても いい（⚠ こちらの 決め。監督は「仕事入るのに一文必要」まで）。屋台と 泥棒・火消しは 歩ける 町（3D）でだけ
   // 🔨 11/30：町で 話しかけた 人の 仕事は すぐ 選べる（監督 11/28「話しかけたら瞬間からその仕事は、選べる」）
-  const t3d = document.body.classList.contains('t3d'), play = jobPlayBtns(t3d);
-  sheet(`<h2>📋 回覧板：お仕事</h2><p class="hint">仕事に 入るのに <b>${JOB_FEE}文</b> いる。入ると 道具が もらえる。給料は 1日 1回 <b>${PAY_PLUS}文</b> ＋ うまく できた ぶん（1日に 何回でも はたらける）。いま 💰 ${S.mon}文</p>` +
-    (play ? `<div class="row">${play}</div>` : '') + `<div class="row">` +
-    JOBS.map(([k, tool], i) => hasJob(k) ? `<button disabled>✓ ${k}（入っている。道具：${tool}）</button>`
-      : jobOpen(k) ? `<button ${S.mon >= JOB_FEE && (t3d || !needs3d(k)) ? '' : 'disabled'} onclick="takeJob(${i})">${k}（${tool}が もらえる）　<span class="cost">${jobWhere(k, t3d)}</span></button>`
-      : `<button disabled>🔒 ${k}　<span class="cost">町の ${k}に 話しかけると のる</span></button>`).join('') +
-    `</div>` + uchiRow() + `<div class="row two"><button onclick="closeSheet()">やめる</button></div>`);
+  const t3d = document.body.classList.contains('t3d'), play = jobPlayBtns(t3d), mj = myJobs();
+  if (tab) boardTab = tab;
+  else if (!mj.length && boardTab === 'work') boardTab = 'home';
+  const tabs = `<div class="uk-tabs">` +
+    `<button class="${boardTab === 'home' ? 'on' : ''}" onclick="boardSheet('home')">🏠 家のこと</button>` +
+    `<button class="${boardTab === 'work' ? 'on' : ''}" onclick="boardSheet('work')">🔨 仕事${mj.length ? `（${mj.length}）` : ''}</button>` +
+    `<button class="${boardTab === 'join' ? 'on' : ''}" onclick="boardSheet('join')">📋 募集</button></div>`;
+  let body = '';
+  if (boardTab === 'home') {
+    body = `<p class="hint">いま <b>🏠 ${esc(S.house)}</b>　💰 <b>${S.mon}文</b>${S.ryo ? `　🪙 ${S.ryo}両` : ''}</p>` +
+      uchiRow() +
+      (play ? `<div class="uk-sec">🔨 いま できる 仕事</div><div class="row">${play}</div>` : `<div class="row"><button onclick="boardSheet('join')">📋 お仕事募集を 見る（${JOB_FEE}文で 入れる）</button></div>`);
+  } else if (boardTab === 'work') {
+    body = `<p class="hint">給料は 1日 1回 <b>${PAY_PLUS}文</b> ＋ うまく できた ぶん（1日に 何回でも はたらける）。いま <b>💰 ${S.mon}文</b></p>` +
+      (play ? `<div class="row">${play}</div>` : `<p class="hint">まだ 仕事に 入って いない。「📋 募集」から 入ろう！</p><div class="row"><button onclick="boardSheet('join')">📋 お仕事募集へ</button></div>`) +
+      (mj.length ? `<div class="uk-sec">✓ 入って いる 仕事（${mj.length}）</div><p class="hint">${mj.map(k => `${jobE(k)} ${k}`).join('　')}</p>` : '');
+  } else {
+    const openL = [], lockL = [], doneL = [];
+    JOBS.forEach(([k, tool], i) => {
+      if (hasJob(k)) doneL.push(`<button disabled>✓ ${k}（道具：${tool}）</button>`);
+      else if (jobOpen(k)) openL.push(`<button ${S.mon >= JOB_FEE && (t3d || !needs3d(k)) ? '' : 'disabled'} onclick="takeJob(${i})">${jobE(k)} ${k}（${tool}）　<span class="cost">${jobWhere(k, t3d)}</span></button>`);
+      else lockL.push(`<button disabled>🔒 ${k}　<span class="cost">町の ${k}に 話しかける</span></button>`);
+    });
+    body = `<p class="hint">仕事に 入るのに <b>${JOB_FEE}文</b> いる（道具が もらえる）。いま <b>💰 ${S.mon}文</b></p>` +
+      (openL.length ? `<div class="uk-sec">いま 入れる 仕事（${openL.length}）</div><div class="row">${openL.join('')}</div>` : '<p class="hint">いま すぐ 入れる 新しい 仕事は ない（町の 人に 話しかけると 増えるよ）。</p>') +
+      (doneL.length ? `<details class="uk-fold"><summary>✓ 入って いる 仕事（${doneL.length}）</summary><div class="row">${doneL.join('')}</div></details>` : '') +
+      (lockL.length ? `<details class="uk-fold"><summary>🔒 まだ 会って いない 仕事（${lockL.length}）</summary><div class="row">${lockL.join('')}</div></details>` : '');
+  }
+  sheet(`<h2>📋 家の 回覧板</h2>${tabs}${body}<div class="row two"><button onclick="closeSheet()">やめる</button></div>`, 'board');
 }
 const jobWhere = (k, t3d) => (k === 'ウナギ屋' ? '場所：川ぞいの 店' : !t3d && needs3d(k) ? '歩ける 町で だけ' : YATAI[k] ? '夜、屋台を かついで 町を 歩く' : JG[k].what);
 // 入って いる 仕事を する ボタン（回覧板・🔨 仕事を する）
 function jobPlayBtns(t3d) {
   return myJobs().map(k => k === 'ウナギ屋' ? (t3d ? '' : `<button onclick="$('sheet').classList.remove('on'); workGo()">🍱 ウナギ屋の 仕事を する（タレを かける）</button>`)   // 歩ける 町では 川ぞいの 店で する（前の まま）
-    : k === 'てんぷら屋' ? `<button style="background:#8a4f1b" onclick="tempuraStart()">🍤 てんぷら屋：ごま油で 揚げる（1串 4文）</button>` + (t3d && S.house ? `<button style="background:#35507a" onclick="$('sheet').classList.remove('on'); sobaStart('${k}')">🌙 屋台を かついで 夜の 町へ 出る（${k}）</button>` : '')
-    : YATAI[k] ? (t3d && S.house ? `<button style="background:#35507a" onclick="$('sheet').classList.remove('on'); sobaStart('${k}')">🌙 屋台を かついで 夜の 町へ 出る（${k}）</button>` : '')
-    : JG[k].t === 'walk' && !t3d ? '' : `<button style="background:#35507a" onclick="jobGo('${k}')">${JG[k].e} ${k}の 仕事を する（${JG[k].what}）</button>`).join('');
+    : k === 'てんぷら屋' ? `<button class="uk-play-hot" onclick="tempuraStart()">🍤 てんぷら屋：ごま油で 揚げる（1串 4文）</button>` + (t3d && S.house ? `<button class="uk-play" onclick="$('sheet').classList.remove('on'); sobaStart('${k}')">🌙 屋台を かついで 夜の 町へ 出る（${k}）</button>` : '')
+    : YATAI[k] ? (t3d && S.house ? `<button class="uk-play" onclick="$('sheet').classList.remove('on'); sobaStart('${k}')">🌙 屋台を かついで 夜の 町へ 出る（${k}）</button>` : '')
+    : JG[k].t === 'walk' && !t3d ? '' : `<button class="uk-play" onclick="jobGo('${k}')">${JG[k].e} ${k}の 仕事を する（${JG[k].what}）</button>`).join('');
 }
 function workMenu() { const t3d = document.body.classList.contains('t3d'), b = jobPlayBtns(t3d);
   sheet(`<h2>🔨 仕事を する</h2><p class="hint">いま 💰 ${S.mon}文</p><div class="row">${b || '<button disabled>まだ 仕事に 入って いない</button>'}</div>${okBtn2}`); }
@@ -6740,6 +6904,11 @@ const TX = {
   ground: ctex(256, 256, (c, w, h) => { c.fillStyle = '#c9b78c'; c.fillRect(0, 0, w, h); noise(c, w, h, gfx('4') ? 2200 : 5000, gfx('4') ? .06 : .09);
     if (gfx('4')) for (let k = 0; k < 36; k++) { const x = nr() * w, y2 = nr() * h, r = 18 + nr() * 40, v = nr() < .5 ? '90,75,50' : '235,220,180', a = .05 + .07 * nr();   // 🎨 つぶつぶを へらして、やわらかい むらを 足す（はしで つながる）
       for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { const g = c.createRadialGradient(x + dx, y2 + dy, 0, x + dx, y2 + dy, r); g.addColorStop(0, `rgba(${v},${a})`); g.addColorStop(1, `rgba(${v},0)`); c.fillStyle = g; c.fillRect(x + dx - r, y2 + dy - r, r * 2, r * 2); } } for (let k = 0; k < 140; k++) { c.fillStyle = `rgba(110,95,70,${.25 * nr()})`; c.beginPath(); c.arc(nr() * w, nr() * h, 1 + nr() * 2.5, 0, 7); c.fill(); } }),
+  groundEdo: ctex(256, 256, (c, w, h) => {   // 🖼 浮世絵（広重・守貞謾稿）の道：砂利粒を描かず、なめらかな薄黄土〜生成り和紙のべた摺り＋ごく柔らかな刷毛目
+    c.fillStyle = '#dfd2b4'; c.fillRect(0, 0, w, h);
+    for (let y2 = 0; y2 < h; y2 += 4) { c.fillStyle = (y2 % 8 === 0) ? 'rgba(255,248,232,.05)' : 'rgba(138,116,82,.032)'; c.fillRect(0, y2, w, 2); }
+    for (let k = 0; k < 14; k++) { const x = nr() * w, y2 = nr() * h, r = 36 + nr() * 54, v = nr() < .5 ? '252,244,226' : '172,150,112';
+      for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { const g = c.createRadialGradient(x + dx, y2 + dy, 0, x + dx, y2 + dy, r); g.addColorStop(0, `rgba(${v},.055)`); g.addColorStop(1, `rgba(${v},0)`); c.fillStyle = g; c.fillRect(x + dx - r, y2 + dy - r, r * 2, r * 2); } } }),
   stone: ctex(256, 256, (c, w, h) => { c.fillStyle = '#5f5b54'; c.fillRect(0, 0, w, h);
     for (let r = 0; r < 4; r++) for (let k = -1; k < 4; k++) { const x = k * 72 + (r % 2) * 36; c.fillStyle = `hsl(35,6%,${42 + nr() * 14}%)`; c.fillRect(x + 3, r * 64 + 3, 66, 58); } noise(c, w, h, 1200, .1); }),
   wood: ctex(256, 256, (c, w, h) => { for (let r = 0; r < 8; r++) { c.fillStyle = `hsl(28,${30 + nr() * 10}%,${28 + nr() * 10}%)`; c.fillRect(0, r * 32, w, 30); c.fillStyle = '#1e140c'; c.fillRect(0, r * 32 + 30, w, 2); } noise(c, w, h, 1500, .08); }),
@@ -6950,6 +7119,7 @@ if (G) {
     const x0 = a * c - h0, x1 = i * c - h0, z0 = j * c - h0, z1 = z0 + c; gp.push(x0, 0, z0, x0, 0, z1, x1, 0, z1, x0, 0, z0, x1, 0, z1, x1, 0, z0);
     for (const [x, z] of [[x0, z0], [x0, z1], [x1, z1], [x0, z0], [x1, z1], [x1, z0]]) gu.push(x / 6, z / 6); } }
   const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); gg.setAttribute('uv', new THREE.Float32BufferAttribute(gu, 2)); gg.computeVertexNormals();
+  window.__edoGroundSync = () => {};
   const gmat = new THREE.MeshLambertMaterial({ map: TX.ground });
   if (GSH) gmat.onBeforeCompile = sh => { Object.assign(sh.uniforms, GSHU);   // 🎨 影の 絵を 町の 場所で 見て、土の 色に かける
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vShU;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvShU = (position.xz + ${h0.toFixed(1)}) / ${(h0 * 2).toFixed(1)};`);
@@ -6982,10 +7152,10 @@ function label(text, w = 7) {
   else if (UI === '2') { r(8, 14, 496, 100, 50); c.fillStyle = 'rgba(16,12,10,.82)'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#c9a24a'; c.stroke(); c.fillStyle = '#ffe7a8'; c.font = `bold 58px ${mincho}`; }
   else { c.fillStyle = 'rgba(20,14,8,.82)'; c.fillRect(0, 0, 512, 128); c.strokeStyle = '#c9a86a'; c.lineWidth = 8; c.strokeRect(4, 4, 504, 120); c.fillStyle = '#fff'; c.font = `bold 64px ${gothic}`; }
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, 256, 68, 470);
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthWrite: false, transparent: true })); w *= 0.62; sp.scale.set(w, w / 4, 1);   // ⚠ 名札は 前の 6割の 大きさ（町が ごちゃごちゃして 見えた）
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.ZeroFactor })); w *= 0.62; sp.scale.set(w, w / 4, 1);   // ⚠ 名札は 前の 6割の 大きさ・alpha=0 で墨線に 潰されない
   LABELS.push(sp); return sp;
 }
-const LV = { near: 7, nearIn: 11, far: 48, farIn: 36 }, lwp = new THREE.Vector3();
+const LV = { near: 6.5, nearIn: 10.5, far: 28, farIn: 20 }, lwp = new THREE.Vector3();
 function fadeLabels() {
   for (const l of LABELS) { if (!l.visible) continue; l.getWorldPosition(lwp); const d = lwp.distanceTo(camera.position);
     l.material.opacity = d < LV.near || d > LV.far ? 0 : Math.min(1, (d - LV.near) / (LV.nearIn - LV.near), (LV.far - d) / (LV.far - LV.farIn)); }
@@ -6996,7 +7166,7 @@ function building(name, x, z, w, d, h, wall, roof, nor) {
   const x0 = x - w / 2, x1 = x + w / 2, z0 = z - d / 2, z1 = z + d / 2, H = Math.max(h + 1.2, 4.4);   // 🎨 二階建てに 見える 高さ（当たりは 同じ）
   cube(x0, 0, z0, x1, H, z1, 0xffffff, 0x55575e, 'wall', 4, 6.4, 'flat'); gable(x0, z0, x1, z1, H, 1.6, side === 0, 0xffffff, 0xffffff, 0);
   const dx = side, dz = side ? 0 : 1; if (w > 3) eave(x0, z0, x1, z1, dx, dz, 0xffffff); noren(x0, z0, x1, z1, dx, dz, nor);
-  const l = label(name); l.position.y = H + 2.6; g.add(l); g.userData.label = l;
+  const l = label(name); l.position.y = H + 2.8; g.add(l); g.userData.label = l;
   scene.add(g); boxes.push({ x, z, w, d }); return g;
 }
 // ponytail: 家は どれを 買っても この 1けんが「じぶんの 家」に なる, 家の 種類ごとに 建物を 分けるのは 通邸より 上を 買えるように する とき
@@ -7201,7 +7371,7 @@ if (G) { noren(24.15, -15.85, 31.85, -8.15, 0, 1, 0x8a3a5a); kanban('菓子', KA
   if (G) {
     mkYagura(36.5, -17.5); mkYagura(-36.5, 18.5); mkYagura(130, -36);   // 町火消の 火の見櫓 3基
     mkWakuHinomi(12, 6.2, -12); mkWakuHinomi(-20, 6.2, 4); mkWakuHinomi(48, 6.2, 4);   // 屋根上の 枠火の見
-    mkKido(0, 25.5, 0); mkKido(0, -30.5, 0); mkKido(32.5, -4.0, Math.PI / 2);   // 大通りと 東西通りの 町木戸
+    mkKido(0, 25.5, 0); mkKido(-32.5, -4.0, Math.PI / 2); mkKido(32.5, -4.0, Math.PI / 2);   // 大通り南口と 東西通りの 町木戸（ウナギ屋正面の 見通しを 妨げない位置）
     mkJishinban(-5.4, 24.0, Math.PI / 2); mkJishinban(35.0, -0.5, Math.PI);   // 角地の 自身番
   }
 }
@@ -8275,7 +8445,7 @@ const DSKY = gfx('3') ? (() => { const tex = cloudTex();
       vec3 c = mix(uHor, uZen, uG * (1.0 - exp(-a * 2.5)));
       float cl = texture2D(tC, vec2(atan(d.z, d.x) / 6.2831853 + uT, a / 0.55)).r * smoothstep(0.03, 0.12, a) * (1.0 - smoothstep(0.42, 0.55, a)) * uG;
       c = mix(c, mix(uHor, vec3(1.0), 0.7), cl * 0.85);
-      gl_FragColor = vec4(c, 1.0);
+      gl_FragColor = vec4(c, 0.0);
       #include <colorspace_fragment>
     }` })); m.frustumCulled = false; scene.add(m); return { m, u }; })() : null;
 function gfxTick(h, night, now) { const K = Math.min(1, sun.intensity / 1.6);   // 🎨 夜は 影を うすく・家の 中では 足もとの 影と 空を 消す
@@ -8284,7 +8454,7 @@ function gfxTick(h, night, now) { const K = Math.min(1, sun.intensity / 1.6);   
 if (DEV) window.__gfx = { BLOB, DSKY, GSHU, GSH };
 if (DEV) window.__shot = (x, y, z, tx, ty, tz) => { const c = camera.clone(); c.position.set(x, y, z); c.lookAt(tx, ty, tz); c.updateMatrixWorld(); renderer.setRenderTarget(null); renderer.render(scene, c); return renderer.domElement.toDataURL('image/jpeg', 0.9); };   // テスト用：上から 撮る
 let wasNight = false, curN = null, wasPh = null;
-function clockSky(ph) { const L = { 朝: [0xb8d4ec, 1.8, 1.15], 昼: [0x9cc4e4, 2.0, 1.2], 夕: [0xd9a070, 1.3, 0.95], 夜: [0x1c2440, 0.45, 0.75] }[ph] || [0x9cc4e4, 2.0, 1.2];   // ⚠ 色は こちらの 決め
+function clockSky(ph) { document.body.dataset.ph = ph; const L = { 朝: [0xb8d4ec, 1.8, 1.15], 昼: [0x9cc4e4, 2.0, 1.2], 夕: [0xd9a070, 1.3, 0.95], 夜: [0x1c2440, 0.45, 0.75] }[ph] || [0x9cc4e4, 2.0, 1.2];   // ⚠ 色は こちらの 決め
   scene.background.set(L[0]); scene.fog.color.set(L[0]); scene.fog.density = 0.0095; sun.intensity = L[1]; amb.intensity = L[2]; amb.color.setHex(0xd8c8a8); hemi.intensity = 0.7;
   if (DSKY) DSKY.u.uZen.value.set({ 朝: 0x6f9fd8, 昼: 0x4a86cc, 夕: 0x7a7fae, 夜: 0x101830 }[ph] || 0x4a86cc); }   // ⚠ 空の 上の 色は こちらの 決め
 function setNight(on) {
@@ -8336,13 +8506,13 @@ const SKYU = { uK: { value: 0 }, uUp: { value: new THREE.Vector3(0, 0, 1) }, uSu
     float sa = dot(uSun, uUp); vec3 hs = normalize(uSun - uUp * sa + 1e-4), hd = normalize(d - uUp * alt + 1e-4);
     float tw = pow(max(dot(hs, hd), 0.0), 3.0) * exp(-max(alt, 0.0) * 5.0) * smoothstep(-0.33, -0.04, sa);
     c += vec3(0.75, 0.38, 0.16) * tw * 0.8;
-    gl_FragColor = DUSK_ON ? vec4(c, uK) : vec4(mix(uBg, c, uK), 1.0); }`, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
+    gl_FragColor = DUSK_ON ? vec4(c, uK) : vec4(mix(uBg, c, uK), 1.0); }`, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.ZeroFactor }));
   dome.renderOrder = -10; dome.frustumCulled = false; skyG.add(dome); }
 { const raw = atob(SKY_B64), n = raw.length / 6, pos = new Float32Array(n * 3), mag = new Float32Array(n), bv = new Float32Array(n), u = i => raw.charCodeAt(i);
   for (let i = 0; i < n; i++) { const o = i * 6, ra = (u(o) | u(o + 1) << 8) / 65535 * Math.PI * 2, dd = ((u(o + 2) | u(o + 3) << 8) << 16 >> 16) / 32767 * Math.PI / 2;
     pos.set([Math.cos(dd) * Math.cos(ra) * SKY.R, Math.cos(dd) * Math.sin(ra) * SKY.R, Math.sin(dd) * SKY.R], i * 3); mag[i] = u(o + 4) / 30 - 2; bv[i] = (u(o + 5) << 24 >> 24) / 60; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('mag', new THREE.BufferAttribute(mag, 1)); g.setAttribute('bv', new THREE.BufferAttribute(bv, 1));
-  const pts = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: SKYU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  const pts = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: SKYU, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
     vertexShader: `attribute float mag, bv; uniform float uK, uT, uPR, uMoon; uniform vec3 uUp; varying vec3 vC; varying float vA;
     void main(){ vec3 d = normalize(position); float alt = dot(d, uUp), ext = smoothstep(-0.01, 0.22, alt), hs = fract(sin(dot(position, vec3(12.9, 78.2, 37.7))) * 43758.5);
       float t = clamp((bv + 0.3) / 1.9, 0.0, 1.0);
@@ -8355,7 +8525,7 @@ const SKYU = { uK: { value: 0 }, uUp: { value: new THREE.Vector3(0, 0, 1) }, uSu
       float a = exp(-r * r * 9.0) + 0.22 * exp(-r * r * 2.2); gl_FragColor = vec4(vC * a * vA, 1.0); }` }));
   pts.frustumCulled = false; pts.renderOrder = 1; skyG.add(pts); }
 const moonU = { uE: { value: 0 }, uD2: { value: new THREE.Vector2(1, 0) }, uK: SKYU.uK, uPR: SKYU.uPR, uPx: { value: 40 } };
-const moonP = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)), new THREE.ShaderMaterial({ uniforms: moonU, transparent: true, depthWrite: false,
+const moonP = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)), new THREE.ShaderMaterial({ uniforms: moonU, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
   vertexShader: `uniform float uPx; void main(){ gl_PointSize = uPx; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: `uniform float uE, uK; uniform vec2 uD2;
   float h2(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 45758.5); }
@@ -8385,7 +8555,7 @@ const plaGeo = (k, J) => { const T = (J - 2451545) / 36525, p = plaHelio(k, T), 
 const PLA_P = [0.99933174, 0.03351988, 0.01457717, -0.03351988, 0.99943802, -0.00024433, -0.01457716, -0.00024446, 0.99989372];   // J2000 → 1850年の 春分点（bake_edo_sky.py の 歳差の 式で 出した）
 const PLA_K = ['me', 've', 'ma', 'ju', 'sa'], PLA_V = [-0.5, -4.2, 0.6, -2.3, 0.6], PLA_C = [[1, .93, .85], [1, 1, .94], [1, .62, .42], [1, .95, .84], [1, .9, .68]];   // ⚠ 明るさは 決め打ち（本当は 日に よって かわる）・色も こちらの 決め
 const plaPts = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(15), 3)).setAttribute('mag', new THREE.BufferAttribute(new Float32Array(PLA_V), 1)).setAttribute('pc', new THREE.BufferAttribute(new Float32Array(PLA_C.flat()), 3)),
-  new THREE.ShaderMaterial({ uniforms: SKYU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  new THREE.ShaderMaterial({ uniforms: SKYU, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
     vertexShader: `attribute float mag; attribute vec3 pc; uniform float uK, uPR; uniform vec3 uUp; varying vec3 vC; varying float vA;
     void main(){ float alt = dot(normalize(position), uUp); vC = pc; vA = smoothstep(-0.01, 0.12, alt) * uK;   // 惑星は またたかない
       gl_PointSize = clamp(6.0 + (1.0 - mag) * 2.2, 5.0, 18.0) * uPR; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
@@ -8431,7 +8601,7 @@ const DUSK = URLQ.get('dusk') === '0' ? null : (() => {
       c = mix(c, mix(mix(vec3(0.30, 0.27, 0.40), zen * 0.8, 1.0 - g), lit, lk), min(1.0, cl * 1.15));   // 雲：下から 照らされる
       c = mix(c, mix(hor, vec3(0.92, 0.90, 0.94), 0.35) * (0.55 + 0.45 * g), uMist * (1.0 - smoothstep(-0.02, 0.12, a)) * 0.35);   // 朝もや：地平が 白く かすむ
       c *= mix(1.0, 0.6, clamp(-a * 5.0, 0.0, 1.0));
-      gl_FragColor = vec4(c, 1.0);
+      gl_FragColor = vec4(c, 0.0);
       #include <colorspace_fragment>
     }` })); m.renderOrder = -11; m.frustumCulled = false; m.visible = false; scene.add(m);
   const C = (r, g, b) => new THREE.Color(r, g, b), sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, mixC = (a, b, t) => a.clone().lerp(b, t);
@@ -8705,8 +8875,10 @@ $('skyB').addEventListener('click', () => skyLook(!SKY.look));
 //   町を いったん 絵に 描いて、その 絵に 粒・にじみ・色・ゆれ を かける＝札（看板・名前）にも かかる（12/8 テロップと 同じ「質感から うかない」）
 //   ?look=midnight（4）：色づくり（カラグレ）は パパ 12/9 の 見本の 動画（X の 投稿）＝色が こい・はだは もも色・かげは 青むらさき・明るい 所が にじむ・星や 光に 十字の きらめき・やわらかい
 //   ⚠ どの 番組に 似せるか では なく「その ころの テレビの 絵の 感じ」を こちらで 作った（粒・にじみ・色の 強さは みな 決め打ち）
-const LOOK = { m: { off: 0, film: 1, video: 2, tsubushi: 3, midnight: 4 }[URLQ.get('look')] ?? 4,   // 12/9 パパ「midnight：これがいいな」→ ふだんは 4。?look=off で なし
+const LOOK_MAP = { off: 0, film: 1, video: 2, tsubushi: 3, midnight: 4, edo: 5, ukiyoe: 5 };
+const LOOK = { m: LOOK_MAP[URLQ.get('look') || (window.getEdoLook ? window.getEdoLook() : 'midnight')] ?? 4,   // 12/9 パパ「midnight」・12/14 江戸絵×時代劇フィルム（5）と 2パターン切替
   rt: null, v: new THREE.Vector2() };
+window.__setLook = k => { LOOK.m = LOOK_MAP[k] ?? 4; if (window.__edoGroundSync) window.__edoGroundSync(LOOK.m === 5); };
 LOOK.u = { tD: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uT: { value: 0 }, uM: { value: LOOK.m } };
 LOOK.sc = new THREE.Scene(); LOOK.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 LOOK.sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: LOOK.u, depthTest: false, depthWrite: false,
@@ -8727,15 +8899,53 @@ LOOK.sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMateri
       c = c * 0.9 + 0.05; c *= 0.96 + 0.04 * sin(gl_FragCoord.y * 3.14159);
       c += (h2(u * uRes + fr) - 0.5) * (0.035 + 0.25 * inb);
       c *= 1.0 - 0.25 * pow(length(vU - 0.5) * 1.3, 2.5);
+    } else if (uM > 4.5) {   // 🖼 旧来 midnight の色味・空・地面そのまま ＋ 建物・屋根シルエット墨線 ＋ さりげない多色摺り
+      float wa = texture2D(tD, u).a;
+      u += (vec2(h1(fr), h1(fr + 7.3)) - 0.5) * px * 0.7;
+      vec3 c0 = tx(u);
+      vec3 s = vec3(0.0); for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; s += tx(u + vec2(cos(a), sin(a)) * px * 1.5); }
+      c = mix(c0, s / 6.0, 0.45);
+      // 建物・人・屋根（wa >= 0.5）にだけ、さりげない多色摺りと墨線を入れる（空と色味の骨格は旧来そのまま）
+      float ink = 0.0;
+      if (wa >= 0.5) {
+        vec3 tl = tx(u + vec2(-1.0,  1.0) * px * 1.05), tc = tx(u + vec2(0.0,  1.0) * px * 1.05), tr = tx(u + vec2(1.0,  1.0) * px * 1.05);
+        vec3 ml = tx(u + vec2(-1.0,  0.0) * px * 1.05),                                           mr = tx(u + vec2(1.0,  0.0) * px * 1.05);
+        vec3 bl = tx(u + vec2(-1.0, -1.0) * px * 1.05), bc = tx(u + vec2(0.0, -1.0) * px * 1.05), br = tx(u + vec2(1.0, -1.0) * px * 1.05);
+        vec3 gx = -tl - 2.0 * ml - bl + tr + 2.0 * mr + br;
+        vec3 gy = -tl - 2.0 * tc - tr + bl + 2.0 * bc + br;
+        float ed = length(gx) + length(gy);
+        float aMin = min(min(texture2D(tD, u + vec2(0.0, 1.0) * px * 1.25).a, texture2D(tD, u + vec2(0.0, -1.0) * px * 1.25).a),
+                         min(texture2D(tD, u + vec2(1.0, 0.0) * px * 1.25).a, texture2D(tD, u + vec2(-1.0, 0.0) * px * 1.25).a));
+        float silEdge = 1.0 - smoothstep(0.15, 0.85, aMin);
+        float l0 = lum(c);
+        ink = max(smoothstep(0.48, 0.90, ed) * smoothstep(0.14, 0.28, l0) * (1.0 - smoothstep(0.76, 0.94, l0)), silEdge * 0.88);
+        float stp = 7.0;
+        float ql = (floor(l0 * stp) + smoothstep(0.18, 0.82, fract(l0 * stp))) / stp;
+        c = mix(c, c * (ql / max(l0, 0.04)), 0.36);
+      }
+      vec3 gl = vec3(0.0); for (int i = 0; i < 8; i++) { float a = float(i) * 0.785398 + 0.39; vec2 d = vec2(cos(a), sin(a)) * px;
+        vec3 a1 = tx(u + d * 7.0), a2 = tx(u + d * 16.0), a3 = tx(u + d * 30.0); gl += a1 * max(lum(a1) - 0.78, 0.0) + a2 * max(lum(a2) - 0.78, 0.0) * 0.65 + a3 * max(lum(a3) - 0.84, 0.0) * 0.4; }
+      c += gl * 0.10;
+      float st = 0.0; for (int i = 1; i <= 7; i++) { float r = float(i) * 3.2, w = exp(-float(i) * 0.42);
+        st += w * (max(lum(tx(u + vec2(r, 0) * px)) - 0.88, 0.0) + max(lum(tx(u - vec2(r, 0) * px)) - 0.88, 0.0) + max(lum(tx(u + vec2(0, r) * px)) - 0.88, 0.0) + max(lum(tx(u - vec2(0, r) * px)) - 0.88, 0.0)); }
+      c += vec3(0.92, 0.95, 1.0) * st * 0.55;
+      float l = lum(c); c = mix(vec3(l), c, 1.45);
+      c += vec3(0.05, -0.035, 0.04) * smoothstep(0.1, 0.6, l) * (1.0 - smoothstep(0.6, 1.0, l));
+      c = mix(c * vec3(0.72, 0.74, 1.08), c, smoothstep(0.08, 0.5, l));
+      c.g -= 0.06 * max(c.g - max(c.r, c.b), 0.0) * 3.0;
+      c = mix(c, vec3(0.08, 0.06, 0.05), ink * 0.72);
+      c = smoothstep(0.04, 1.03, c) * vec3(1.0, 0.98, 0.97);
+      c += (h2(u * uRes * 0.7 + fr * 17.0) - 0.5) * 0.042;
+      c *= 1.0 - 0.28 * pow(length((vU - 0.5) * vec2(1.0, 1.1)) * 1.25, 2.4);
     } else if (uM > 3.5) {   // 🌈 見本の 色（4）＋ フィルムの ゆれ・粒
       u += (vec2(h1(fr), h1(fr + 7.3)) - 0.5) * px * 0.8;
       c = tx(u); vec3 s = vec3(0.0); for (int i = 0; i < 6; i++) { float a = float(i) * 1.0472; s += tx(u + vec2(cos(a), sin(a)) * px * 1.6); } c = mix(c, s / 6.0, 0.5);   // やわらかく
       vec3 gl = vec3(0.0); for (int i = 0; i < 8; i++) { float a = float(i) * 0.785398 + 0.39; vec2 d = vec2(cos(a), sin(a)) * px;
-        vec3 a1 = tx(u + d * 7.0), a2 = tx(u + d * 16.0), a3 = tx(u + d * 30.0); gl += a1 * max(lum(a1) - 0.72, 0.0) + a2 * max(lum(a2) - 0.72, 0.0) * 0.7 + a3 * max(lum(a3) - 0.78, 0.0) * 0.45; }
-      c += gl * 0.11;   // にじみ（もとの 色の まま）
+        vec3 a1 = tx(u + d * 7.0), a2 = tx(u + d * 16.0), a3 = tx(u + d * 30.0); gl += a1 * max(lum(a1) - 0.78, 0.0) + a2 * max(lum(a2) - 0.78, 0.0) * 0.65 + a3 * max(lum(a3) - 0.84, 0.0) * 0.4; }
+      c += gl * 0.10;   // にじみ（白飛び・名札の ぎらつきを 抑えつつ やわらかく）
       float st = 0.0; for (int i = 1; i <= 7; i++) { float r = float(i) * 3.2, w = exp(-float(i) * 0.42);
-        st += w * (max(lum(tx(u + vec2(r, 0) * px)) - 0.8, 0.0) + max(lum(tx(u - vec2(r, 0) * px)) - 0.8, 0.0) + max(lum(tx(u + vec2(0, r) * px)) - 0.8, 0.0) + max(lum(tx(u - vec2(0, r) * px)) - 0.8, 0.0)); }
-      c += vec3(0.92, 0.95, 1.0) * st * 1.4;   // 十字の きらめき
+        st += w * (max(lum(tx(u + vec2(r, 0) * px)) - 0.88, 0.0) + max(lum(tx(u - vec2(r, 0) * px)) - 0.88, 0.0) + max(lum(tx(u + vec2(0, r) * px)) - 0.88, 0.0) + max(lum(tx(u - vec2(0, r) * px)) - 0.88, 0.0)); }
+      c += vec3(0.92, 0.95, 1.0) * st * 0.55;   // 十字の きらめき（太陽・提灯の 芯だけ ほどよく）
       float l = lum(c); c = mix(vec3(l), c, 1.45);   // 色を こく
       c += vec3(0.05, -0.035, 0.04) * smoothstep(0.1, 0.6, l) * (1.0 - smoothstep(0.6, 1.0, l));   // まん中の 明るさを もも色へ
       c = mix(c * vec3(0.72, 0.74, 1.08), c, smoothstep(0.08, 0.5, l));   // かげを 青むらさきへ
@@ -8762,7 +8972,12 @@ LOOK.sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMateri
 function drawScene() { if (!LOOK.m) return renderer.render(scene, camera);
   renderer.getDrawingBufferSize(LOOK.v);
   if (!LOOK.rt || LOOK.rt.width !== LOOK.v.x || LOOK.rt.height !== LOOK.v.y) { if (LOOK.rt) LOOK.rt.dispose(); LOOK.rt = new THREE.WebGLRenderTarget(LOOK.v.x, LOOK.v.y, { samples: 4 }); LOOK.rt.texture.colorSpace = THREE.SRGBColorSpace; LOOK.u.tD.value = LOOK.rt.texture; LOOK.u.uRes.value.copy(LOOK.v); }
-  renderer.setRenderTarget(LOOK.rt); renderer.render(scene, camera); renderer.setRenderTarget(null); LOOK.u.uT.value = performance.now() / 1000; LOOK.u.uM.value = LOOK.m; renderer.render(LOOK.sc, LOOK.cam); }
+  renderer.setRenderTarget(LOOK.rt);
+  const bg0 = scene.background;
+  if (LOOK.m === 5 && bg0 && bg0.isColor) { renderer.setClearColor(bg0, 0); scene.background = null; }
+  renderer.render(scene, camera);
+  if (bg0 && !scene.background) scene.background = bg0;
+  renderer.setRenderTarget(null); LOOK.u.uT.value = performance.now() / 1000; LOOK.u.uM.value = LOOK.m; renderer.render(LOOK.sc, LOOK.cam); }
 if (LOOK.m) logEvent('look', { m: LOOK.m });
 if (DEV) window.__look = m => { LOOK.m = m; };
 
@@ -9439,7 +9654,7 @@ $('mapZ').addEventListener('click', () => { mapAll = !mapAll; mapOff = { x: 0, z
 $('mapPinX').addEventListener('click', () => { if (!S().pin) return; logEvent('map_pin_off', { how: 'btn' }); S().pin = null; window.save(); window.refresh(); mapDraw(); });
 addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
   if (e.code === 'KeyM' && !e.repeat) { e.preventDefault(); mapOn ? mapClose('key') : active() && mapOpen('key'); }
-  else if (e.code === 'Escape' && mapOn) mapClose('key'); });
+  else if (e.code === 'Escape') { if (mapOn) mapClose('key'); else if ($('sheet').classList.contains('on') && !sheetLock) window.closeSheet(); } });
 addEventListener('resize', () => { if (mapOn) mapDraw(); });
 
 // ---- まわす ----
