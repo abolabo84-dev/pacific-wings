@@ -247,7 +247,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1213f';   // ⚠ 版の印
+const BUILD = 'edo-1213g';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -444,8 +444,8 @@ const isKid = () => !!S && S.age != null && S.age < 10; window.edoKid = isKid;  
 // 🎂 お酒・結婚・男女交際の 年（パパ 12/12「お酒結婚男女交際などは史実の年齢に合わせる」）。調べた：~/.claude/research/edo-nenrei.md
 //   江戸に 年齢を 決めた 法は 見つからなかった（⚠ 見つからなかった だけ）。お酒＝商家の 丁稚が 17、8さいで 本元服して 手代に なると「酒、煙草も許されました」（国立国会図書館 電子展示）
 //   結婚＝郡山宿の 初婚 平均 男22・女17（1729〜1870）・江戸 日本橋と 神田の 夫婦は 男27〜30・女22〜24（斎藤・友部 1988）／交際＝若者組・娘組に 入るのが 15さい前後（村の しくみ）
-//   ⚠ こちらの 決め（資料から えらんだ 数）：お酒 18・結婚 男 18／女 15・交際（遊郭も） 15。年は ゲームの「さい」（数えか 満かは 資料でも 書いて いない）
-const AGE = { sake: 18, wed: { 男: 18, 女: 15 }, koi: 15 }; window.EDO_AGE = AGE;
+//   ⚠ こちらの 決め（12/13 監督 18:06＋パパ判断「お酒だけ15さい」）：お酒 15・結婚 男 18／女 15・交際（遊郭も） 15。年は ゲームの「さい」（数えか 満かは 資料でも 書いて いない）
+const AGE = { sake: 15, wed: { 男: 18, 女: 15 }, koi: 15 }; window.EDO_AGE = AGE;
 const ageOk = k => !S || S.age == null || S.age >= (k === 'wed' ? AGE.wed[S.sex] || 18 : AGE[k]);
 $('sexRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sex = b.dataset.s;
   $('sexRow').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
