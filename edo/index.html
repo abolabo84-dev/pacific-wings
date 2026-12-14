@@ -409,7 +409,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1214f';   // ⚠ 版の印
+const BUILD = 'edo-1214h';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -2524,12 +2524,15 @@ const NZ = [
   { x: '三味線', y: '富くじ', k: 'ひく', a: '弾く', b: '引く', say: 'どちらも ひいて みなけりゃ わからない' },
   { x: '夜の 鈴虫', y: '芝居の 泣かせ場', k: 'なく', a: '鳴く', b: '泣く', say: 'どちらも なくのが 見せ場' },
   { x: '着物屋の 反物', y: '火の見櫓', k: 'たつ', a: '裁つ', b: '立つ', say: 'どちらも たって こそ 役に たつ' },
+  // 📜 ほんとうに 江戸で はやった なぞ（改訂新版 世界大百科事典「謎」高橋康也：「〈破れ障子〉と掛けて〈冬のうぐいす〉と解く，心は〈はるを待つ〉」・コトバンクで目視 12/14）。⚠ 張る／春 の 読みは こちらの 解釈
+  { x: '破れ障子', y: '冬の うぐいす', k: 'はる', a: '紙を 張る', b: '春', say: 'どちらも はるを 待つ', edo: 1 },
 ];
-const NZ_MAME = [];   // 調べて 確かめた 豆知識だけ（未確認は 入れない）
-const NZ_UI = { sub: 'toku', i: 0, step: 0, pickK: null, opts: null, miss: 0 };
+// 調べて 確かめた 豆知識だけ（~/.claude/research/edo-nazokake.md・世界大百科事典「謎」をコトバンクで 目視 12/14）。⚠ 始まった 年・寄席・「ととのいました」（2010年の 流行語）は 入れない
+const NZ_MAME = ['ちょいと 前にゃ「なぞとき坊主」の 春雪（しゅんせつ）って 人が、なぞときの 興行で 大評判 だったそうだ。おまえさんも 負けちゃ いられねえな'];   // ⚠ 12/14 パパ：解説の 囲みに しない（知育っぽく なる）。町の 人が ときどき 口に する だけ
+const NZ_UI = { sub: 'toku', i: 0, step: 0, pickK: null, opts: null, miss: 0, mame: false };
 const nzShuf = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(v => v[1]);
 function nzOpts(e, key) { const others = nzShuf(NZ.filter(q => q !== e && q[key] !== e[key])).slice(0, 3).map(q => q[key]); return nzShuf([e[key], ...others]); }
-function nzNew(sub = NZ_UI.sub) { NZ_UI.sub = sub; NZ_UI.i = Math.floor(Math.random() * NZ.length); NZ_UI.step = 0; NZ_UI.pickK = null; NZ_UI.miss = 0; NZ_UI.opts = nzOpts(NZ[NZ_UI.i], 'k'); nzRender(); }
+function nzNew(sub = NZ_UI.sub) { NZ_UI.sub = sub; NZ_UI.i = Math.floor(Math.random() * NZ.length); NZ_UI.step = 0; NZ_UI.pickK = null; NZ_UI.miss = 0; NZ_UI.mame = Math.random() < 0.2; NZ_UI.opts = nzOpts(NZ[NZ_UI.i], 'k'); nzRender(); }
 function nzRender() { if (!NZ_UI.opts) { NZ_UI.opts = nzOpts(NZ[NZ_UI.i], 'k'); }
   const who = KU_WHO[KU_UI.where] || KU_WHO.terako, e = NZ[NZ_UI.i], toku = NZ_UI.sub === 'toku';
   const tabs = `<div class="ku-tabs">` + [['haiku', '🌸 俳句・川柳'], ['jiguchi', '🎤 地口'], ['oriku', '🧩 折句・沓冠'], ['kaibun', '🪞 回文'], ['nazo', '❓ なぞかけ']].map(([k, lb]) => `<button class="${k === 'nazo' ? 'on' : ''}" onclick="kuSetMode('${k}')">${lb}</button>`).join('') + `</div>`;
@@ -2544,7 +2547,7 @@ function nzRender() { if (!NZ_UI.opts) { NZ_UI.opts = nzOpts(NZ[NZ_UI.i], 'k'); 
   else body = `<p class="hint say">${who.name}「こころは「<b>${e.k}</b>」（${esc(e.a)}）だね。じゃあ、もう 一つの 意味の「${e.k}」を 持つ ものは？ それで とく んだ」</p>` +
     `<p class="hint">「${esc(e.x)}とかけて <b>？</b> と とく。そのこころは ${e.k}」</p>` +
     `<div class="row">${NZ_UI.opts.map(y => `<button onclick="nzAnsY('${esc(y)}')">${esc(y)}</button>`).join('')}</div>`;
-  const mame = NZ_MAME.length ? `<div class="ku-note">📜 ${NZ_MAME[NZ_UI.i % NZ_MAME.length]}</div>` : '';
+  const mame = NZ_UI.mame && NZ_MAME.length && NZ_UI.step === 0 ? `<p class="hint say">${who.name}「${NZ_MAME[NZ_UI.i % NZ_MAME.length]}」</p>` : '';
   sheet(`<h2>${who.title}</h2>${tabs}${sw}${body}${mame}<div class="row two"><button onclick="nzNew()">🔀 ほかの お題</button><button onclick="kuChoSheet()">📜 句帳を 見る（${(S.ku || []).length}）</button><button onclick="closeSheet()">とじる</button></div>`); }
 function nzAns(k) { const e = NZ[NZ_UI.i];
   if (k !== e.k) { NZ_UI.miss++; logEvent('nazo_miss', { sub: NZ_UI.sub, x: e.x, pick: k }); news(`❓「${k}」だと ${NZ_UI.sub === 'toku' ? '二つが' : e.x + 'と'} つながらない みたい。もう 一度！`, 'k'); return nzRender(); }
@@ -2564,7 +2567,7 @@ function nzDone() { const e = NZ[NZ_UI.i], who = KU_WHO[KU_UI.where] || KU_WHO.t
   news(mine ? `🖌 なぞかけを 句帳に 収めた！` : `❓ なぞが とけた！`, 'good');
   sheet(`<h2>❓ ${mine ? 'なぞかけ、できた！' : 'とけた！'}</h2><p class="hint say">${who.name}「${praise}」</p>` +
     `<div class="ku-note" style="font-size:16px;line-height:1.7">${esc(e.x)}と かけて<br>${esc(e.y)}と とく。<br>そのこころは —— <b>${esc(e.say)}</b></div>` +
-    `<p class="hint">「${e.k}」＝ ${esc(e.x)}の「${esc(e.a)}」と、${esc(e.y)}の「${esc(e.b)}」。一つの 音に 二つの 意味！</p>` +
+    `<p class="hint">「${e.k}」＝ ${esc(e.x)}の「${esc(e.a)}」と、${esc(e.y)}の「${esc(e.b)}」。一つの 音に 二つの 意味！</p>` + (e.edo ? `<p class="hint say">${who.name}「こいつは 江戸っ子の あいだで はやった なぞさ。いい 筋して いるだろう？」</p>` : '') +
     `<div class="row two"><button class="uk-play-hot" onclick="nzNew()">❓ つぎの なぞ</button><button onclick="closeSheet()">とじる</button></div>`); }
 window.nzNew = nzNew; window.nzAns = nzAns; window.nzAnsY = nzAnsY;
 function kuSubmit() {
@@ -7621,11 +7624,18 @@ const box = (w, h, d, c) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c
 // ============ 🗺 日本橋 半径 500m の 町（パパ 11/23「範囲は 3」）。map.json は tools/bake_edo_map.py で 地図データから 焼いた ============
 // ⚠ データ（CODH・CC BY 4.0）で 分かるのは 町家の 面・川と 堀の 形・地名の 場所。通り（町割り）と 建物の 並びは こちらの 作り（map.json の note・credit）
 // ⚠ map.json が 読めないときは 今までの 通り 1本の 町（BOUND）で 遊べる
-const MAP = await fetch('map.json').then(r => (r.ok ? r.json() : null)).catch(() => null);
+// 🛟 12/14 監督の iPhone で map.json・kaido_*.json が ときどき 取れず、建物・道・地図が 消えた（ログ 20:21・20:23・20:58）。失敗したら 間を あけて 取り直す。それでも だめなら ログに 残す
+async function fetchJ(url, tries = 4) { let last = '';
+  for (let k = 0; k < tries; k++) { if (k) await new Promise(r => setTimeout(r, 500 * k * k + 300));
+    try { const ac = new AbortController(), to = setTimeout(() => ac.abort(), 15000); const r = await fetch(url, { signal: ac.signal, cache: k ? 'reload' : 'default' }); clearTimeout(to);
+      if (r.ok) { const j = await r.json(); if (k) logEvent('fetch_retry_ok', { url, k }); return j; } last = 'status ' + r.status; } catch (e) { last = String(e && e.message || e).slice(0, 80); } }
+  logEvent('fetch_fail', { url, tries, last }); return null; }
+const MAP = await fetchJ('map.json');
+if (!MAP) window.news && window.news('⚠ 町の 地図が 読みこめなかった。もう 一度 ひらき直してね', 'bad');
 window.edoMap = MAP; if (MAP) $('mapInfo').style.display = 'inline-block';
 // 🛤 甲州街道（日本橋 → 内藤新宿）の 道の 形（tools/bake_kaido.py）。読めない ときは 街道 なし（町だけ）
 // 12/3：東海道（品川宿へ）・日光道中＋日本堤（吉原へ）を 足した（パパ「行き方は 歩いて 行ける 道」・tools/bake_kaido2.py）。1本 読めなくても ほかは 使える
-const KAIDOS = (await Promise.all(['koshu', 'tokaido', 'yoshiwara', 'ryogoku', 'senju', 'edojo'].map(id => fetch(`kaido_${id}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null)))).filter(Boolean);
+const KAIDOS = (await Promise.all(['koshu', 'tokaido', 'yoshiwara', 'ryogoku', 'senju', 'edojo'].map(id => fetchJ(`kaido_${id}.json`)))).filter(Boolean);
 window.edoKaidoCredit = KAIDOS.length ? [...new Set(KAIDOS.flatMap(k => k.credit))] : null;
 const T = { OUT: 0, STREET: 1, BLOCK: 2, WATER: 3, BIG: 4, BRIDGE: 5 };
 let G = null;
@@ -7642,7 +7652,8 @@ const KDS = KAIDOS.map(K => ({ id: K.id, name: K.name, end: K.end, p: K.p, h: ne
 // 🤼 12/13 両国の 枝道・千住への 道：日光道中の とちゅうから 出る。歩ける 所は「どれかの 道の 近く」なので、はじめの 点を 日光道中の 上に おけば そのまま つながる
 const RIVER_C = [[1180, -1290], [770, -1560], [660, -2100]];   // ゲームの 隅田川の まん中の 線（猪牙舟の 川と 同じ 点）
 const riverD = (x, z) => { let b = 1e9; for (let i = 1; i < RIVER_C.length; i++) { const [ax, az] = RIVER_C[i - 1], dx = RIVER_C[i][0] - ax, dz = RIVER_C[i][1] - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); b = Math.min(b, Math.hypot(ax + t * dx - x, az + t * dz - z)); } return b; };
-for (const K of KAIDOS) if (K.join) { const R = KDS.find(q => q.id === K.id), J = KDS.find(q => q.id === K.join.w); if (R && J) { R.join = { R: J, d: K.join.d }; R.nb = J.nb + K.join.d; R.wet = K.bridge ? R.p.map((_, i) => i >= K.bridge[0] && i <= K.bridge[1]) : R.p.map(q => riverD(q[0], q[1]) < 47); } }
+for (const K of KAIDOS) if (K.join) { const R = KDS.find(q => q.id === K.id), J = KDS.find(q => q.id === K.join.w); if (!R) continue; R.wet = K.bridge ? R.p.map((_, i) => i >= K.bridge[0] && i <= K.bridge[1]) : R.p.map(q => riverD(q[0], q[1]) < 47);   // ⚠ 12/14 つなぎ先が 読めなくても 川（橋）の 印は 作る（前は ここで R.wet が 無くなり 両国で 止まった）
+  if (J) { R.join = { R: J, d: K.join.d }; R.nb = J.nb + K.join.d; } }
 for (const R of KDS) { R.i0 = Math.max(0, R.r.findIndex(v => v > KTOWN - 40)); R.ix = Math.max(0, R.r.findIndex(v => v > KTOWN)); R.len = (R.p.length - 1) * R.step; }   // i0：道を 描きはじめる 点・ix：町を 出る 点
 const KD = KDS.find(R => R.id === 'koshu') || null;   // 甲州街道（駕籠・旅籠）
 window.edoRoads = () => KDS.map(R => ({ id: R.id, name: R.name, end: R.end, len: R.len, ready: R.ready }));
@@ -7987,8 +7998,8 @@ function kaidoBuild() {
   kaidoG = new THREE.Group(); scene.add(kaidoG); let nt = 0, nh = 0;
   for (const R of KDS) [nt, nh] = kaidoBuild1(R, nt, nh);
   KSC.tree.count = KSC.trunk.count = nt; KSC.house.count = KSC.roof.count = nh; for (const k in KSC) KSC[k].instanceMatrix.needsUpdate = true;
-  if (window.edoRoadExtra) window.edoRoadExtra(kaidoG);   // 🏮 吉原・品川の 町（あとから 足す）
-  if (window.edoBakuBuild) window.edoBakuBuild(kaidoG);   // 🎲 ばくちの 小屋
+  try { if (window.edoRoadExtra) window.edoRoadExtra(kaidoG); } catch (e) { logEvent('build_err', { at: 'roadExtra', msg: String(e && e.message || e).slice(0, 120) }); }   // 🏮 吉原・品川の 町（あとから 足す）。⚠ 1か所 こけても ほかは 作る
+  try { if (window.edoBakuBuild) window.edoBakuBuild(kaidoG); } catch (e) { logEvent('build_err', { at: 'baku', msg: String(e && e.message || e).slice(0, 120) }); }   // 🎲 ばくちの 小屋
 }
 function kaidoBuild1(R, nt, nh) {
   const KD = R, KNB = R.nb, kH2 = d => kH(d, R), kPoint2 = d => kPoint(d, R);
@@ -8055,7 +8066,7 @@ async function kaidoHeights(R) {
   KD.ready = true;
   logEvent('kaido_h', { id: R.id, ok, n: raw.length, ms: Math.round(performance.now() - t0), min: +Math.min(...KD.h).toFixed(1), max: +Math.max(...KD.h).toFixed(1) }); kaidoBuild();
 }
-if (KDS.length) { kaidoBuild(); (async () => { for (const R of KDS) await kaidoHeights(R); })(); }   // ⚠ 1本ずつ（標高タイルを 同時に 読みすぎない）
+if (KDS.length) { kaidoBuild(); (async () => { for (const R of KDS) { try { await kaidoHeights(R); } catch (e) { logEvent('build_err', { at: 'kaido_h:' + R.id, msg: String(e && e.message || e).slice(0, 120) }); } } })(); }   // ⚠ 1本ずつ（標高タイルを 同時に 読みすぎない）
 // to：'ns'＝おわり（宿場）・ほか＝はじめ。id：道（駕籠は 甲州街道）
 window.kaidoWarp = (to, id = 'koshu') => { const R = kRoad(id); if (!R) return; const d = to === 'ns' || to === 'end' ? R.len - 30 : 0, k = kPoint(d, R); if (inRoom) uchiExit('kago'); P.set(k.x, 0, k.z); yaw = k.yaw + (to === 'ns' || to === 'end' ? Math.PI : 0); camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(d, R) + 5, P.z + Math.cos(yaw) * 6.5); kSave(true); };
 // 🛤 街道の 上に いる ときは 場所を セーブ（町に もどったら 消す）。開き直すと そこから
@@ -8166,7 +8177,7 @@ if (G) { noren(24.15, -15.85, 31.85, -8.15, 0, 1, 0x8a3a5a); kanban('菓子', KA
   if (G) {
     mkYagura(36.5, -17.5); mkYagura(-36.5, 18.5); mkYagura(130, -36);   // 町火消の 火の見櫓 3基
     mkWakuHinomi(12, 6.2, -12); mkWakuHinomi(-20, 6.2, 4); mkWakuHinomi(48, 6.2, 4);   // 屋根上の 枠火の見
-    mkKido(0, 25.5, 0); mkKido(-32.5, -4.0, Math.PI / 2); mkKido(32.5, -4.0, Math.PI / 2);   // 大通り南口と 東西通りの 町木戸（ウナギ屋正面の 見通しを 妨げない位置）
+    mkKido(0, 31, 0); mkKido(-32.5, -4.0, Math.PI / 2);   /* ⚠ 12/14 南口は 25.5 だと 町に 出た 最初の 画面を 横木が ふさいだ（出る 場所 z=22・カメラ z=28.5 の あいだ）。カメラの 後ろへ */ mkKido(32.5, -4.0, Math.PI / 2);   // 大通り南口と 東西通りの 町木戸（ウナギ屋正面の 見通しを 妨げない位置）
     mkJishinban(-5.4, 24.0, Math.PI / 2); mkJishinban(35.0, -0.5, Math.PI);   // 角地の 自身番
   }
 }
@@ -9812,13 +9823,13 @@ const LOOK_MAP = { off: 0, film: 1, video: 2, tsubushi: 3, midnight: 4, edo: 5, 
 const LOOK = { m: LOOK_MAP[URLQ.get('look') || (window.getEdoLook ? window.getEdoLook() : 'midnight')] ?? 4,   // 12/9 パパ「midnight」・12/14 江戸絵×時代劇フィルム（5）と 2パターン切替
   rt: null, v: new THREE.Vector2() };
 window.__setLook = k => { LOOK.m = LOOK_MAP[k] ?? 4; if (window.__edoGroundSync) window.__edoGroundSync(LOOK.m === 5); };
-LOOK.u = { tD: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uT: { value: 0 }, uM: { value: LOOK.m } };
+LOOK.u = { tD: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uT: { value: 0 }, uM: { value: LOOK.m }, uBg: { value: new THREE.Color() }, uBgOn: { value: 0 } };
 LOOK.sc = new THREE.Scene(); LOOK.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 LOOK.sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: LOOK.u, depthTest: false, depthWrite: false,
   vertexShader: `varying vec2 vU; void main(){ vU = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
-  fragmentShader: `varying vec2 vU; uniform sampler2D tD; uniform vec2 uRes; uniform float uT, uM;
+  fragmentShader: `varying vec2 vU; uniform sampler2D tD; uniform vec2 uRes; uniform float uT, uM, uBgOn; uniform vec3 uBg;
   float h1(float n){ return fract(sin(n) * 43758.5453); } float h2(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-  vec3 tx(vec2 u){ return pow(max(texture2D(tD, u).rgb, 0.0), vec3(1.0 / 2.2)); }   // 絵は 明るさの 目もりで（sRGB）
+  vec3 tx(vec2 u){ vec4 t = texture2D(tD, u); return pow(max(t.rgb + uBg * (1.0 - t.a) * uBgOn, 0.0), vec3(1.0 / 2.2)); }   // 絵は 明るさの 目もりで（sRGB）。🌌 12/14 空の 丸天井が ない ときは、透明に した 空へ 空の 色を もどす（three は 透明の クリア色を 黒に して しまう＝昼なのに 空が 真っ黒）
   float lum(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }
   void main(){ vec2 px = 1.0 / uRes, u = vU; float fr = floor(uT * 24.0);   // 1秒 24こま
     vec3 c;
@@ -10042,6 +10053,8 @@ function drawScene() { if (AMB) AMB.tick(performance.now()); if (!LOOK.m) return
   if (!LOOK.rt || LOOK.rt.width !== LOOK.v.x || LOOK.rt.height !== LOOK.v.y) { if (LOOK.rt) LOOK.rt.dispose(); LOOK.rt = new THREE.WebGLRenderTarget(LOOK.v.x, LOOK.v.y, { samples: 4 }); LOOK.rt.texture.colorSpace = THREE.SRGBColorSpace; LOOK.u.tD.value = LOOK.rt.texture; LOOK.u.uRes.value.copy(LOOK.v); }
   renderer.setRenderTarget(LOOK.rt);
   const bg0 = scene.background;
+  const dome = (DSKY && DSKY.m.visible) || (DUSK && DUSK.m.visible);
+  LOOK.u.uBgOn.value = LOOK.m === 5 && bg0 && bg0.isColor && !dome ? 1 : 0; if (LOOK.u.uBgOn.value) LOOK.u.uBg.value.copy(bg0);
   if (LOOK.m === 5 && bg0 && bg0.isColor) { renderer.setClearColor(bg0, 0); scene.background = null; }
   renderer.render(scene, camera);
   if (bg0 && !scene.background) scene.background = bg0;
