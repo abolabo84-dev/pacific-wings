@@ -414,7 +414,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1215a';   // ⚠ 版の印
+const BUILD = 'edo-1215b';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -906,7 +906,7 @@ function dannaVisitSheet() { const m = miseOf(); if (!m) return; S.dannaDay = S.
   npcTell('mise', `${S.name}の ${m.n}に 大店の 旦那が 来て ほめた`); logEvent('danna_visit', { mise: m.k, mon: S.mon }); save(); refresh();
   sheet(`<h2>🏮 大店の 旦那が 来店！</h2><p class="hint say">大店の 旦那「ほほう、ここが うわさの ${m.e} ${m.n} でございますか…… いや、のれんの 構えから して 気が きいて いるねえ。ほんの 気持ちだよ、ご祝儀だ、とっときなさい」</p><p class="hint">💰 ご祝儀 25文 もらった！ お店の 評判が さらに 広がった。</p>${okBtn2}`); }
 function repEventsMaybe() {
-  if (!S) return;
+  if (!S || (window.edoAloft && window.edoAloft())) return;   // 🛶 12/15 舟・駕籠・屋根の 上で 夜が 明けても 出さない（条件は のこるので つぎの 日に 出る）
   const swords = (S.forged || []).filter(x => x.k === 'katana' || x.k === 'yari');
   if (swords.length && S.day - (S.samuraiDay || 0) >= 4) return later(() => samuraiVisitSheet());
   if (S.hashigo && ((S.iki || 0) >= 2 || calOf(S.day).m === 1) && S.day - (S.dezomeDay || 0) >= 7) return later(() => dezomeSheet());
@@ -1373,7 +1373,7 @@ window.__bgm = BGM;
 // ponytail: 夜に できる ことは 昼と 同じ, 監督の「夜の 5分は 何が できる？」の 答えで 足す
 const CLK = { day: 600, night: 300 };   // 秒
 if (DEV) window.__clk = CLK;
-const clockPh = t => t >= CLK.day ? '夜' : t >= CLK.day * 0.8 ? '夕' : t >= CLK.day * 0.3 ? '昼' : '朝';
+const clockPh = t => t >= CLK.day ? '夜' : t >= CLK.day * 0.8 ? '夕' : t >= CLK.day * 0.3 ? '昼' : '朝';   // ⚠ 返すのは '夕'（'夕方' では ない。12/15 くらべ まちがいで 夕方の せりふが 出て いなかった）
 window.edoClock = () => (S ? { t: S.clk || 0, ph: clockPh(S.clk || 0), night: (S.clk || 0) >= CLK.day } : null);
 let clkSaveT = 0;
 window.edoClockTick = sec => { if (!S) return; const ph0 = clockPh(S.clk || 0); S.clk = (S.clk || 0) + sec; const ph = clockPh(S.clk);
@@ -8860,9 +8860,9 @@ function mobLiveLine(m) {
   const met = !!(s && s.fr && s.fr[m.id]);
   const callMe = met && s.name ? (m.sex === '女' ? `おや、${s.name}さん！ ` : `おっ、${s.name}！ `) : '';
   const wx = window.edoWeather ? window.edoWeather() : 'sun';
-  const ck = window.edoClock ? window.edoClock() : { ph: '昼' };
+  const ck = (window.edoClock && window.edoClock()) || { ph: '昼' };
   const ph = ck.ph || '昼';
-  const seed = (m.id * 13 + ((s && s.day) || 1) * 7 + (ph === '朝' ? 1 : ph === '夕方' ? 2 : 0)) % 10;
+  const seed = (m.id * 13 + ((s && s.day) || 1) * 7 + (ph === '朝' ? 1 : ph === '夕' ? 2 : 0)) % 10;
   // 1) 立ち話中なら相手の名前に触れる
   if (m.faceTo && m.talkT > performance.now() && m.faceTo.name) {
     return `${callMe}いま ${m.faceTo.home.name}の ${m.faceTo.name}さんと 立ち話の とちゅうさ。あんたも 混ざるかい？`;
@@ -8895,7 +8895,7 @@ function mobLiveLine(m) {
     return `${callMe}${m.role}の 仕事でね、これから ${m.work.name}へ 行く ところだよ`;
   }
   if (g.kind === 'home') {
-    if (ph === '夕方' || ph === '夜') return `${callMe}ひと仕事 おえたぜ！ そろそろ 日本橋の 屋台に 明かりが つく ころだねえ。${m.home.name}へ 帰るよ`;
+    if (ph === '夕' || ph === '夜') return `${callMe}ひと仕事 おえたぜ！ そろそろ 日本橋の 屋台に 明かりが つく ころだねえ。${m.home.name}へ 帰るよ`;
     return `${callMe}きょうの ${m.town ? '用事' : '仕事'}は おしまいさ。${m.home.name}の 家へ 帰る ところだよ`;
   }
   return callMe + TOWN_SAY[(m.say || 0) % TOWN_SAY.length](g);
@@ -9005,17 +9005,20 @@ const FUNE = YR ? (() => { const p = rsmp([[1244, 151], [1390, 95], [1425, -300]
 function waterBuild(F, W, sea, bridges, labels) { const g = new THREE.Group(), p = F.p, n = p.length;   // ⚠ はば：隅田川 90m・山谷堀 18m（こちらの 決め。広すぎると 海に 見えた）
   const strip = (side, wa, wb, y, m, uw) => { const pos = [], idx = [], uv = []; for (let i = 0; i < n; i++) { const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], tx = b[0] - a[0], tz = b[1] - a[1], L = Math.hypot(tx, tz) || 1, nx = -tz / L, nz = tx / L;
       for (const w of [wa(i) * side, wb(i) * side]) { pos.push(p[i][0] + nx * w, y, p[i][1] + nz * w); uv.push(w / uw, i * 10 / uw); } }
-    for (let k = 0; k < n - 1; k++) { const a = k * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    const ar = (i, j, k) => (pos[j * 3] - pos[i * 3]) * (pos[k * 3 + 2] - pos[i * 3 + 2]) - (pos[j * 3 + 2] - pos[i * 3 + 2]) * (pos[k * 3] - pos[i * 3]), tri = [];
+    for (let k = 0; k < n - 1; k++) { const a = k * 2; tri.push([a, a + 2, a + 1], [a + 1, a + 2, a + 3]); }
+    let sg = 0; for (const t of tri) sg += Math.sign(ar(...t)); sg = Math.sign(sg);
+    for (const t of tri) { const A = ar(...t); if (Math.sign(A) === sg && Math.abs(A) > 1e-6) idx.push(...t); }   // 🛶 12/15 曲がり角で 裏がえった 三角（＝海の 黒い 三角）と、はば 0 の 三角は 描かない
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals(); g.add(new THREE.Mesh(geo, m)); };
   const wm = new THREE.MeshLambertMaterial({ map: waterTex || null, color: waterTex ? 0xffffff : 0x3f7fb5, side: THREE.DoubleSide }), gm = new THREE.MeshLambertMaterial({ map: grassTex, side: THREE.DoubleSide });
-  strip(1, i => -W(i), i => W(i), FUNE_Y - 0.2, wm, 20); strip(1, W, i => W(i) + 60, FUNE_Y + 0.5, gm, 10); strip(-1, W, i => (sea(i) ? W(i) : W(i) + 60), FUNE_Y + 0.5, gm, 10); strip(-1, W, i => (sea(i) ? W(i) + 900 : W(i)), FUNE_Y - 0.2, wm, 20);   // 海の がわ（東）は 水が どこまでも
+  strip(1, i => -W(i), i => W(i), FUNE_Y - 0.2, wm, 20); strip(1, W, i => W(i) + 60, FUNE_Y - 0.3, gm, 10); strip(-1, W, i => (sea(i) ? W(i) : W(i) + 60), FUNE_Y - 0.3, gm, 10); strip(-1, W, i => (sea(i) ? W(i) + 900 : W(i)), FUNE_Y - 0.2, wm, 20);   // 海の がわ（東）は 水が どこまでも。⚠ 12/15 岸の 草は 水より 少し 下（吉原への 水路と 品川への 水路が 川口で かさなり、片方の 草が もう 片方の 水を おおって 舟が 草の 上を 走って いた）
   // 岸の 木と 家（蔵）：15m ごと、左右に ⚠ 数・ならびは こちらの 決め
   { const NT = Math.ceil(n / 1.5) * 2, tr = new THREE.InstancedMesh(new THREE.ConeGeometry(2.2, 6, 7), mat(0x2f5a2a), NT), hs = new THREE.InstancedMesh(new THREE.BoxGeometry(6, 4, 5), mat(0xd8d0c0), NT), rf = new THREE.InstancedMesh(new THREE.ConeGeometry(4.6, 2.2, 4), mat(0x4a4a52), NT);
     const M = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0); let a = 0, b = 0;
     for (let i = 0; i < n; i += 1.5 | 0 || 2) { if (i % 3) continue; const A = p[Math.max(0, i - 1)], B = p[Math.min(n - 1, i + 1)], tx = B[0] - A[0], tz = B[1] - A[1], L = Math.hypot(tx, tz) || 1, nx = -tz / L, nz = tx / L;
       for (const side of [-1, 1]) { if (side < 0 && sea(i)) continue; const r = ((i * 7919 + side * 104729) % 97) / 97, off = side * (W(i) + 6 + r * 20), x = p[i][0] + nx * off, z = p[i][1] + nz * off; q.setFromAxisAngle(UP, Math.atan2(nx, nz));
-        if (r < 0.45) { M.compose(v.set(x, FUNE_Y + 2.5, z), q, sc); hs.setMatrixAt(b, M); q.setFromAxisAngle(UP, Math.atan2(nx, nz) + Math.PI / 4); M.compose(v.set(x, FUNE_Y + 5.6, z), q, sc); rf.setMatrixAt(b++, M); }
-        else { M.compose(v.set(x, FUNE_Y + 3.5, z), q, sc); tr.setMatrixAt(a++, M); } } }
+        if (r < 0.45) { M.compose(v.set(x, FUNE_Y + 1.7, z), q, sc); hs.setMatrixAt(b, M); q.setFromAxisAngle(UP, Math.atan2(nx, nz) + Math.PI / 4); M.compose(v.set(x, FUNE_Y + 4.8, z), q, sc); rf.setMatrixAt(b++, M); }
+        else { M.compose(v.set(x, FUNE_Y + 2.7, z), q, sc); tr.setMatrixAt(a++, M); } } }
     tr.count = a; hs.count = rf.count = b; g.add(tr, hs, rf); }
   // 橋（舟が 下を くぐる）。⚠ 形は こちらの 決め（木の 橋・高さ 6m）
   for (const [x, z, t] of bridges) { let bi = 0, bd = 1e9; p.forEach((q, i) => { const d = Math.hypot(q[0] - x, q[1] - z); if (d < bd) { bd = d; bi = i; } });
@@ -9218,6 +9221,7 @@ function tsujiTick() { const ck = window.edoClock && window.edoClock(), dark = !
 window.edoWakeTown = () => { if (RIDE) rideEnd('spawn'); if (inRoom) uchiExit('tsuji'); roofReset(); P.set(0, 0, 22); yaw = 0; TSUJI.px = 0; TSUJI.pz = 22; camera.position.set(0, 5, 28.5); kSave(true); };   // 町の 南の はし（はじめの 場所）
 if (DEV) window.__tsuji = TSUJI;
 window.edoRiding = () => RIDE && { kind: RIDE.kind, w: RIDE.path.id, d: RIDE.d, d1: RIDE.d1, v: RIDE.v };
+window.edoAloft = () => { try { return !!(RIDE || onRoof); } catch (e) { return false; } };   // 🛶 12/15 乗り物・屋根の 上（招待の 札を 出さない）
 if (DEV) window.__ride = { skip: () => { if (RIDE) { const last = RIDE.segs[RIDE.segs.length - 1]; RIDE.segI = RIDE.segs.length - 1; RIDE.path = last.path; RIDE.d0 = last.d0; RIDE.d1 = last.d1; RIDE.dir = Math.sign(last.d1 - last.d0) || 1; RIDE.d = last.d1 - RIDE.dir * 2; const k = kPoint(RIDE.d, RIDE.path); P.set(k.x, 0, k.z); yaw = k.yaw + (RIDE.dir < 0 ? Math.PI : 0); camera.position.set(P.x + Math.sin(yaw) * 6.5, (RIDE.path.fune ? FUNE_Y : kH(RIDE.d, RIDE.path)) + 5, P.z + Math.cos(yaw) * 6.5); } }, fune: (w) => { const F = w === 'shi' ? FUNE2 : FUNE; return F && { len: F.len, land: F.land, nb: FUNE_NB }; } };
 window.edoRoadPlace = k => { if (k.R.id === 'ryogoku') { const w = k.R.wet, i = Math.round(k.d / k.R.step); return w && w.slice(Math.max(0, i - 2), i + 3).some(Boolean) ? '🌉 両国橋（九十六間）' : k.d > k.R.len - 60 ? '🤼 本所 回向院' : k.d < 330 ? '🏮 両国広小路（西両国）' : k.d > 520 ? '🏘 東両国（本所元町）' : '🛤 両国広小路'; }
   if (k.R.id === 'edojo') return k.d > k.R.len - 60 ? '🏯 江戸城 大手門' : '🏯 大手前（大名小路）';
@@ -10113,8 +10117,8 @@ const AMB = (() => {
     queued.push({ at: now + 1450, m: b, text: lines[1], rumor: isR });
   };
   const pickSolo = (now) => {
-    const wx = window.edoWeather ? window.edoWeather() : 'sun', ck = window.edoClock ? window.edoClock() : { ph: '昼' };
-    const pool = wx === 'rain' ? SOLO.rain : wx === 'wind' ? SOLO.wind : wx === 'snow' ? SOLO.snow : ck.ph === '夕方' ? SOLO.eve : ck.ph === '朝' ? SOLO.morn : SOLO.day;
+    const wx = window.edoWeather ? window.edoWeather() : 'sun', ck = (window.edoClock && window.edoClock()) || { ph: '昼' };
+    const pool = wx === 'rain' ? SOLO.rain : wx === 'wind' ? SOLO.wind : wx === 'snow' ? SOLO.snow : ck.ph === '夕' ? SOLO.eve : ck.ph === '朝' ? SOLO.morn : SOLO.day;
     return pool[Math.floor((now / 977) + Math.random() * pool.length) % pool.length];
   };
   const hideAll = () => {
