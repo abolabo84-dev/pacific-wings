@@ -245,6 +245,34 @@
   body.ui3 .hint b { color: var(--shu); }
   /* 👤 札（ウィンドウ）の 下に かくれた 人を シルエットで 見せる（パパ 11/23「ウィンドウで人が隠れてるところはシルエットで表現」）。札より 上・さわれない */
   #silCv { position: fixed; inset: 0; z-index: 31; pointer-events: none; opacity: .9; }
+  /* 💬 歩いてると町人たちの話が漏れ聞こえる繊細な吹き出しオーバーレイ（最大2つ・距離減衰・和紙と墨） */
+  #ovBub { position: fixed; inset: 0; z-index: 12; pointer-events: none; overflow: hidden; }
+  .ov-b {
+    position: absolute; left: 0; top: 0; max-width: 218px; padding: 6px 10px 7px;
+    background: rgba(251, 246, 234, 0.90); color: #241d15;
+    border: 1px solid rgba(72, 54, 34, 0.28); border-radius: 9px;
+    box-shadow: 0 3px 10px rgba(24, 16, 8, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    font-size: 12.5px; line-height: 1.44; letter-spacing: .02em; word-break: keep-all;
+    opacity: 0; margin-top: 6px;
+    transition: opacity .30s cubic-bezier(.22, 1, .36, 1), margin-top .32s cubic-bezier(.22, 1, .36, 1);
+    will-change: transform, opacity;
+  }
+  .ov-b.in { opacity: var(--da, .92); margin-top: 0; }
+  .ov-b.out { opacity: 0; margin-top: -7px; transition: opacity .52s ease-out, margin-top .52s ease-out; }
+  .ov-b.rumor { border-left: 2.5px solid rgba(182, 54, 34, 0.56); }
+  .ov-b::after {
+    content: ""; position: absolute; left: 50%; bottom: -5px; width: 8px; height: 8px;
+    margin-left: -4px; transform: rotate(45deg);
+    background: inherit; border-right: 1px solid rgba(72, 54, 34, 0.25); border-bottom: 1px solid rgba(72, 54, 34, 0.25);
+  }
+  .ov-b .ov-who { display: block; font-size: 10px; font-weight: bold; color: #6e5232; opacity: .82; margin-bottom: 1px; letter-spacing: .05em; }
+  body.hoshi .ov-b, body.night .ov-b {
+    background: rgba(16, 26, 44, 0.86); color: #f3ead6;
+    border-color: rgba(201, 162, 74, 0.36); box-shadow: 0 4px 14px rgba(0, 0, 0, .38);
+  }
+  body.hoshi .ov-b::after, body.night .ov-b::after { border-color: rgba(201, 162, 74, 0.34); }
+  body.hoshi .ov-b .ov-who, body.night .ov-b .ov-who { color: #e6c97a; }
+  body.hoshi .ov-b.rumor, body.night .ov-b.rumor { border-left-color: rgba(224, 108, 72, 0.72); }
   #mapInfo { display: none; margin-top: 18px; font-size: 14px; min-height: 52px; padding: 6px 14px; opacity: .85; }
   #netB, #mapB, #bgmB, #skyB { display: none; }
   body.t3d #netB, body.t3d #mapB, body.t3d #bgmB, body.t3d.hoshi:not(.inroom) #skyB {
@@ -275,6 +303,40 @@
   #mapBar button { margin: 0; min-height: 52px; font-size: 17px; }
   #mapLeg { font-size: 13px; line-height: 1.5; margin-bottom: 6px; }
   #mapLeg i { display: inline-block; width: 12px; height: 12px; border: 1px solid #555; vertical-align: -1px; margin: 0 3px 0 8px; }
+  /* 🖌 俳句・川柳・地口ラップ・折句回文（縦書き短冊＋浮世絵工房） */
+  .ku-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 4px 0 8px; }
+  #sheetBox .ku-tabs button { min-height: 40px; padding: 5px 3px; font-size: 13px; border-radius: 5px 5px 0 0; border-bottom: 2px solid var(--hudBd, #c9a24a); background: rgba(184,137,46,.12); color: var(--ukInk, #1d1915); margin: 0; }
+  #sheetBox .ku-tabs button.on { background: var(--shu, #b63622); color: #fff8ea; border-color: var(--shu, #b63622); }
+  .ku-stage { display: grid; grid-template-columns: minmax(0, 1fr) 118px; gap: 10px; align-items: start; margin: 6px 0; }
+  @media (max-width: 420px) { .ku-stage { grid-template-columns: minmax(0, 1fr) 98px; gap: 7px; } }
+  .ku-tanzaku { position: relative; min-height: 196px; padding: 14px 10px 18px; background: linear-gradient(180deg, #faf2dc 0%, #f1e3be 55%, #ead6a6 100%); border: 2px solid #b8892e; border-radius: 4px; box-shadow: inset 0 0 0 2px rgba(184,137,46,.32), 2px 4px 10px rgba(0,0,0,.22); color: #1d1915; font-family: "Hiragino Mincho ProN","Yu Mincho","MS Mincho",serif; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+  .ku-tanzaku .ku-v { writing-mode: vertical-rl; text-orientation: upright; font-size: 17px; line-height: 1.55; letter-spacing: .08em; max-height: 176px; }
+  .ku-tanzaku .ku-v .ku-sig { font-size: 11px; color: #6e5030; margin-right: 4px; align-self: flex-end; }
+  .ku-tanzaku .ku-seal { position: absolute; left: 7px; bottom: 7px; width: 22px; height: 22px; border: 1.5px solid #b63622; color: #b63622; border-radius: 3px; font-size: 12px; font-weight: bold; display: flex; align-items: center; justify-content: center; opacity: .88; }
+  .ku-tanzaku .ku-ki { position: absolute; right: 5px; top: 5px; font-size: 10px; background: rgba(29,69,115,.14); color: #1d4573; padding: 1px 5px; border-radius: 3px; font-family: sans-serif; font-weight: bold; }
+  .ku-in-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) 44px; gap: 5px; align-items: center; margin: 5px 0; }
+  .ku-in-row .ku-lbl { font-size: 12px; font-weight: bold; color: var(--ukSub, #5e503b); text-align: center; }
+  .ku-in-row input { width: 100%; padding: 8px 9px; font-size: 16px; border-radius: 6px; border: 1.5px solid var(--hudBd, #c9a24a); background: #fffbf0; color: #1d1915; }
+  .ku-in-row .ku-mora { font-size: 12px; font-weight: bold; text-align: center; padding: 3px 4px; border-radius: 4px; background: rgba(184,137,46,.16); color: var(--ukInk, #1d1915); }
+  .ku-in-row .ku-mora.fit { background: rgba(30,115,62,.18); color: #176234; }
+  .ku-in-row .ku-mora.hacho { background: rgba(182,54,34,.14); color: #9a301e; }
+  .ku-chips-tabs { display: flex; gap: 4px; margin: 8px 0 5px; flex-wrap: wrap; }
+  #sheetBox .ku-chips-tabs button { flex: 1; min-height: 34px; padding: 4px 6px; font-size: 12.5px; margin: 0; }
+  #sheetBox .ku-chips-tabs button.on { background: #1d4573; color: #fff8ea; border-color: #1d4573; }
+  .ku-chips { display: flex; flex-wrap: wrap; gap: 5px; max-height: 118px; overflow-y: auto; padding: 4px 2px; }
+  #sheetBox .ku-chips button.ku-chip { flex: none; min-height: 32px; padding: 4px 8px; font-size: 13px; margin: 0; border-radius: 16px; background: rgba(255,250,238,.92); color: #1d1915; border: 1px solid #c9a24a; }
+  #sheetBox .ku-chips button.ku-chip.cur { border-color: #b63622; background: #fff0e6; font-weight: bold; }
+  .ku-note { font-size: 12.5px; line-height: 1.45; padding: 6px 8px; border-radius: 5px; background: rgba(29,69,115,.08); color: var(--ukInk, #1d1915); margin: 4px 0 6px; }
+  body.hoshi .ku-note, body.night .ku-note { background: rgba(201,162,74,.14); color: #f4ebd8; }
+  .ku-badges { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+  .ku-badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 12.5px; font-weight: bold; background: rgba(182,54,34,.13); border: 1px solid rgba(182,54,34,.45); color: #8c2314; }
+  body.hoshi .ku-badge, body.night .ku-badge { background: rgba(201,162,74,.2); border-color: #d8b25c; color: #ffe7a8; }
+  .ku-rhyme-box { padding: 7px 9px; border-radius: 6px; background: rgba(29,69,115,.09); margin: 5px 0; font-size: 13px; }
+  .ku-vw { display: inline-block; min-width: 18px; text-align: center; padding: 1px 3px; margin: 1px; border-radius: 3px; font-family: monospace; font-weight: bold; background: rgba(0,0,0,.08); }
+  .ku-vw.hit { background: #c9a24a; color: #1d1915; }
+  .ku-cho-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(114px, 1fr)); gap: 8px; margin: 8px 0; }
+  .ku-cho-item { cursor: pointer; transition: transform .12s; }
+  .ku-cho-item:active { transform: scale(.97); }
   #ver { position: absolute; right: 6px; bottom: 4px; font-size: 10px; opacity: .4; pointer-events: none; }
 </style>
 </head>
@@ -347,7 +409,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1214c';   // ⚠ 版の印
+const BUILD = 'edo-1214e';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -712,29 +774,30 @@ const KAGO_TO = { edojo: '江戸城 大手門', ns: '内藤新宿（甲州街道
 //   ⚠ こちらの 決め：駕籠屋で 馬を たのめる こと・速さ（歩きの 3ばい）・16文。史実の 宿場の 馬（駄賃馬）の 値段や 速さは 調べて いない
 const UMA_MON = 16;
 function kagoSheet(at) { const ok = kagoOk(), know = kagoKnow(), all = Object.keys(KAGO_TO), dests = at === 'nb' ? all : ['nb', ...all.filter(k => k !== at)], nm = k => (k === 'nb' ? '日本橋（江戸の 町）' : KAGO_TO[k]); logEvent('kago_ask', { at, ok, know });
-  sheet(`<h2>🛺 駕籠と 🐴 馬</h2><p class="hint say">${know ? '駕籠かき「おう、知り合いの たのみだ。どこまで だい？ 馬も 出せるぜ」' : '駕籠かき「へい、駕籠 だよ。街道の あちこちまで 運ぶよ。馬が よけりゃ 馬子を 呼ぶよ。どこまで だい？」'}</p><p class="hint">駕籠は 歩きの 半分（${KAGO_MON}文）、馬は 3分の1（${UMA_MON}文）。とちゅうで 降りられる。いま <b>💰 ${S.mon}文</b></p>` +
+  sheet(`<h2>🛺 駕籠と 🐴 馬</h2><p class="hint say">${know ? '駕籠かき「おう、お馴染みさんじゃねえか！ 急ぎなら 馬も 出せるぜ——旦那、どこまで だい？」' : '駕籠かき「へい、駕籠 だよ！ 江戸の 街道、どこへでも ひとっ走りさ。急ぎなら 馬子も 呼べるぜ——旦那、どこまで だい？」'}</p><p class="hint">駕籠は 歩きの 半分（${KAGO_MON}文）、馬は 3分の1（${UMA_MON}文）。とちゅうで 降りられる。いま <b>💰 ${S.mon}文</b></p>` +
+    (S.house ? `<div class="kago-row"><button ${S.mon >= KAGO_MON ? '' : 'disabled'} onclick="kagoGo('${at}','home')">🛺 🏠 じぶんの 家まで　<span class="cost">${KAGO_MON}文</span></button><button class="uma-b" ${S.mon >= UMA_MON ? '' : 'disabled'} aria-label="馬で じぶんの 家まで" onclick="kagoGo('${at}','home','uma')">🐴 馬 <span class="cost">${UMA_MON}文</span></button></div>` : '') +
     dests.map(k => `<div class="kago-row"><button ${S.mon >= KAGO_MON ? '' : 'disabled'} onclick="kagoGo('${at}','${k}')">🛺 ${nm(k)}まで　<span class="cost">${KAGO_MON}文</span></button><button class="uma-b" ${S.mon >= UMA_MON ? '' : 'disabled'} aria-label="馬で ${nm(k)}まで" onclick="kagoGo('${at}','${k}','uma')">🐴 馬 <span class="cost">${UMA_MON}文</span></button></div>`).join('') + okBtn2, 'shop'); }
 function kagoGo(at, to = at === 'nb' ? 'ns' : 'nb', kind = 'kago') { const mon = kind === 'uma' ? UMA_MON : KAGO_MON; if (!kagoOk() || S.mon < mon || !window.edoRide) return; closeSheet();
   if (!window.edoRide(kind, at, to)) { news(kind === 'uma' ? '🐴 馬子「いまは その 道を 行けねえな」' : '🛺 駕籠かき「いまは その 道を 行けねえな」', 'bad'); return; }
-  S.mon -= mon; logEvent(kind, { from: at, to, mon, left: S.mon }); news(`${kind === 'uma' ? '🐴 ぱっか、ぱっか……' : '🛺 えっさ、ほいさ……'}${to === 'nb' ? '日本橋' : KAGO_TO[to]}へ（${mon}文）`, 'good'); save(); refresh(); }
+  S.mon -= mon; logEvent(kind, { from: at, to, mon, left: S.mon }); news(`${kind === 'uma' ? '🐴 ぱっか、ぱっか……' : '🛺 えっさ、ほいさ……'}${to === 'home' ? 'じぶんの 家' : to === 'nb' ? '日本橋' : KAGO_TO[to]}へ（${mon}文）`, 'good'); save(); refresh(); }
 // 🚣 猪牙舟（監督 12/3「船だと徒歩30分のところ１０分になる」）：日本橋の たもと ↔ 山谷堀（吉原の 手前）。歩く 時間の 3分の1。川の 上では 降りられない
 //   値段：守貞謾稿の 翻刻「柳橋→山谷堀 一艘片路百四十八文」（舟 1そう・片道。三次＝原本の 画像は 見て いない ⚠）
 //   品川へ（監督 12/4「4ほしい」）：日本橋の たもと ↔ 品川の 浜。江戸の 海を 南へ。⚠ 資料に ない 道なので 値段も こちらの 決め（道のりが 長いので 吉原より 高く）
 const FUNE_MON = 148, FUNE_TO = { yo: { n: '山谷堀（吉原の 手前）', mon: 148 }, shi: { n: '品川の 浜', mon: 100 } };   // 12/7「2もっと安く」（前は 200文）⚠ 100文は こちらの 決め
 function funeSheet(at) { logEvent('fune_ask', { at }); const back = at !== 'nb', mon = back ? FUNE_TO[at].mon : 0;
-  sheet(`<h2>🚣 船宿</h2><p class="hint say">${!back ? '船宿の おかみ「猪牙舟（ちょきぶね）で 隅田川を のぼれば 山谷堀。そこから 日本堤を 歩けば 吉原だよ。海へ 出て 南へ 行けば 品川さ」' : '船頭「日本橋まで もどるかい」'}</p><p class="hint">歩く 時間の 3分の1で 着く。水の 上では 降りられない。</p>` +
-    (back ? [['nb', '日本橋', mon]] : Object.entries(FUNE_TO).map(([k, q]) => [k, q.n, q.mon])).map(([k, n, m]) => `<div class="row"><button ${S.mon >= m ? '' : 'disabled'} onclick="funeGo('${at}','${k}')">🚣 ${n}まで　<span class="cost">${m}文・いま ${S.mon}文</span></button></div>`).join('') + okBtn2); }
+  sheet(`<h2>🚣 船宿</h2><p class="hint say">${!back ? '船宿の おかみ「おや、いらっしゃい！ 猪牙舟（ちょきぶね）なら ひとっ飛びさ。川を のぼれば 山谷堀、堤を 歩けば 吉原だよ。海へ 出りゃあ 品川さ——さあ、どっちに するかい？」' : '船頭「おう、お帰りかい。日本橋まで、ひと漕ぎで もどすぜ」'}</p><p class="hint">歩く 時間の 3分の1で 着く。水の 上では 降りられない。</p>` +
+    (back ? [['nb', '日本橋', mon], ...(S.house ? [['home', '🏠 じぶんの 家', mon]] : [])] : Object.entries(FUNE_TO).map(([k, q]) => [k, q.n, q.mon])).map(([k, n, m]) => `<div class="row"><button ${S.mon >= m ? '' : 'disabled'} onclick="funeGo('${at}','${k}')">🚣 ${n}まで　<span class="cost">${m}文・いま ${S.mon}文</span></button></div>`).join('') + okBtn2); }
 function funeGo(at, to = at === 'nb' ? 'yo' : 'nb') { const mon = FUNE_TO[at === 'nb' ? to : at].mon; if (S.mon < mon || !window.edoRide) return; closeSheet();
   if (!window.edoRide('fune', at, to)) { news('🚣 船頭「いまは 舟を 出せねえな」', 'bad'); return; }
   S.mon -= mon; logEvent('fune', { from: at, to, mon, left: S.mon }); news(`🚣 ぎっ、ぎっ……舟が 出た（${mon}文）`, 'good'); save(); refresh(); }
 window.edoRideDone = (kind, to) => { logEvent('ride_done', { kind, to }); refresh();
-  news(to === 'off' ? (kind === 'uma' ? '🐴 馬を 降りた。' : '🛺 駕籠を 降りた。') : kind === 'fune' ? (to === 'yo' ? '🚣 山谷堀の 船着き場に 着いた。日本堤を 歩けば 吉原の 大門だよ。' : to === 'shi' ? '🚣 品川の 浜に 着いた。品川宿は すぐ そこだよ。' : '🚣 日本橋の たもとに 着いた。') : `${kind === 'uma' ? '🐴' : '🛺'} ${to === 'nb' ? '町の 入り口' : KAGO_TO[to]}に 着いた。`, 'good'); save(); };
+  news(to === 'off' ? (kind === 'uma' ? '🐴 馬を 降りた。' : '🛺 駕籠を 降りた。') : kind === 'fune' && to !== 'home' ? (to === 'yo' ? '🚣 山谷堀の 船着き場に 着いた。日本堤を 歩けば 吉原の 大門だよ。' : to === 'shi' ? '🚣 品川の 浜に 着いた。品川宿は すぐ そこだよ。' : '🚣 日本橋の たもとに 着いた。') : to === 'home' ? `${kind === 'uma' ? '🐴' : kind === 'fune' ? '🚣' : '🛺'} じぶんの 家の 前に 着いた。` : `${kind === 'uma' ? '🐴' : '🛺'} ${to === 'nb' ? '町の 入り口' : KAGO_TO[to]}に 着いた。`, 'good'); save(); };
 // 🏮 小道具屋と 提灯・🪜 はしご（監督 12/3 17:06「小道具やで提灯」・12/13 17:27「小物屋にはしごを入れて」＋パパ 12/13「2B 屋根登り＋火消し」）
 //   ⚠ 史実で 提灯を 売ったのは 提灯屋（ニッポニカ・大辞泉）。小道具屋で 提灯・はしごを 売るのは 監督の きめ。値段は 未確認（こちらの 決め）＝edo-yoru.md / edo-kajiya.md
 //   ぶら提灯＝ふつうの 人の 提灯（ニッポニカ）。1つ 買えば ずっと 使える ⚠（ろうそくは 数えない）
 const CHOCHIN_MON = 24, HASHIGO_MON = 30;
 function kodoguSheet() { logEvent('kodogu_in', { has: !!S.chochin, hashigo: !!S.hashigo, mon: S.mon });
-  sheet(`<h2>🏮 小道具屋</h2><p class="hint say">小道具屋「いらっしゃい。夜道を 歩くなら 提灯が いるよ。建物の 屋根に 登りたい ときや 火消しの 仕事には、はしご（梯子）も あるぜ！」</p><p class="hint">いま 💰 ${S.mon}文</p>` +
+  sheet(`<h2>🏮 小道具屋</h2><p class="hint say">小道具屋「へい、いらっしゃい！ 夜道を 歩くにゃ ぶら提灯、屋根登りや 火消しに かるわざなら 梯子（はしご）が 命さ。どれに しなさるかい？」</p><p class="hint">いま 💰 ${S.mon}文</p>` +
     (S.chochin ? '<p class="hint">🏮 ぶら提灯は もう 持って いる。夜に 外を 歩くと 手に あかりが つく。</p>' : `<div class="row"><button ${S.mon >= CHOCHIN_MON ? '' : 'disabled'} onclick="chochinBuy()">🏮 ぶら提灯　<span class="cost">${CHOCHIN_MON}文</span></button></div>`) +
     (S.hashigo ? '<p class="hint">🪜 はしごは もう 持って いる。建物の そばで「🪜 屋根に 登る」が 出るよ。火消しの 仕事や 梯子乗りでも 大かつやく！</p><div class="row"><button onclick="karuwazaStart()">🎪 はしごで かるわざ（梯子乗り）を する</button></div>' : `<div class="row"><button ${S.mon >= HASHIGO_MON ? '' : 'disabled'} onclick="hashigoBuy()">🪜 はしご（梯子）　<span class="cost">${HASHIGO_MON}文・屋根登り＆軽業＆火消し</span></button></div>`) +
     `<div class="row two"><button onclick="closeSheet()">やめる</button></div>`); }
@@ -757,7 +820,7 @@ const FORGE_SPEC = {
   nanbu:  { n: '南部鉄器', e: '🫖', mon: 30, def: '南部鉄瓶', verb: '溶かした 鉄を 型に 流して 南部鉄器を 作ろう！', base: 45 },
 };
 function kajiyaSheet() { const kj = S.kaji || {}, fg = S.forged || []; logEvent('kajiya_in', { mon: S.mon, owned: Object.keys(kj).filter(k => kj[k]), forged: fg.length });
-  sheet(`<h2>🔨 鍛冶屋（町鍛冶）</h2><p class="hint say">鍛冶屋の 親方「いらっしゃい！ 箱ふいごで 炭火を おこして、包丁や 鳶口だけじゃなく、刀・槍・南部鉄器も 作れるぜ（南部鉄器は ほんとは 盛岡・南部藩の 鋳物師の 名産なんだが、特別だ！）。打った 刀には じぶんの 名前（銘）を つけられるよ！」</p><p class="hint">いま 💰 ${S.mon}文</p>` +
+  sheet(`<h2>🔨 鍛冶屋（町鍛冶）</h2><p class="hint say">鍛冶屋の 親方「おう、よく 来たな！ 包丁、和釘、鳶口まで、鉄の もんなら まかせな。刀や 槍、特別に 南部鉄器も 打てるぜ。仕上げに じぶんの 銘（なまえ）を ほって やんな！」</p><p class="hint">いま 💰 ${S.mon}文<br><small>※南部鉄器は ほんとは 盛岡・南部藩の 鋳物師の 名産。ここでは 特別に 打てるよ。</small></p>` +
     `<div class="row"><button onclick="kajiWork()">🔨 鉄を 打つ（鍛冶屋の 仕事・トンテンカン！）</button>` +
     Object.entries(FORGE_SPEC).map(([k, f]) => `<button ${S.mon >= f.mon ? '' : 'disabled'} onclick="kajiForge('${k}')">${f.e} ${f.n}を 作る（名前をつけられる）　<span class="cost">材料 ${f.mon}文</span></button>`).join('') +
     (fg.length ? `<button onclick="forgedListSheet()">📜 打った 刀・槍・南部鉄器を 見る（${fg.length}点）</button>` : '') + `</div>` +
@@ -782,7 +845,7 @@ function forgeNameSheet(kind, hits) { const f = FORGE_SPEC[kind]; if (!f) return
   const grade = hits >= 5 ? '名作' : hits >= 3 ? '上出来' : '素朴な一品', worth = f.base + hits * 6;
   pendingForge = { kind, hits, grade, worth };
   sheet(`<h2>${f.e} ${f.n}が できた！（${grade}）</h2>` +
-    `<p class="hint say">鍛冶屋の 親方「${hits >= 5 ? 'うおおっ！ すばらしい 輝きだ！ 一生もんの 名作だぜ！' : hits >= 3 ? 'いい 出来だ！ しっかり 鍛えられたな。' : 'あじの ある 一品に なったな！'} さあ、じぶんだけの 名前（銘）を つけて やんな！」</p>` +
+    `<p class="hint say">鍛冶屋の 親方「${hits >= 5 ? 'おっ…… こいつは たいした 輝きだ！ おれの 目に くるいは ねえ、一生もんの 名作だぜ！' : hits >= 3 ? 'おう、いい 出来じゃねえか！ しっかり 鍛えられたな。' : 'へへ、あじの ある 一品に なったな！'} さあ、立派な 銘（なまえ）を つけて やんな！」</p>` +
     `<p class="hint">${f.n}の 名前を 決めよう（あとから 変える ことも できるよ）：</p>` +
     `<div class="row"><input id="forgeNm" maxlength="16" value="${esc(f.def)}" style="width:100%;padding:12px;font-size:18px;border-radius:10px;border:2px solid #c9a24a;background:#fffaf0;color:#221"></div>` +
     `<div class="row"><button onclick="forgeSaveName()">✨ この 名前に 決める</button></div>`); }
@@ -824,7 +887,7 @@ const isWindAfter = () => !!(S && S.day > 1 && weatherOf(S.day - 1) === 'wind' &
 function samuraiVisitSheet() { const list = (S.forged || []).filter(x => x.k === 'katana' || x.k === 'yari'); if (!list.length) return;
   const best = list.slice().sort((a, b) => (b.worth || 60) - (a.worth || 60))[0], f = FORGE_SPEC[best.k], offer = Math.round((best.worth || 60) * 1.4);
   S.samuraiDay = S.day; save(); logEvent('samurai_visit', { name: best.name, offer });
-  sheet(`<h2>⚔ 侍の お客さん（名刀の 噂）</h2><p class="hint say">侍「拙者、町の 噂を 聞いて 参った！ そなたが 鍛冶屋で 打った ${f.n}『<b>${esc(best.name)}</b>』（${esc(best.grade)}）、ぜひ <b>${offer}文</b>で 譲っては くれまいか！」</p>` +
+  sheet(`<h2>⚔ 侍の お客さん（名刀の 噂）</h2><p class="hint say">侍「ご免。町の うわさを 聞いて 参った。そなたが 打った ${f.n}『<b>${esc(best.name)}</b>』（${esc(best.grade)}）、見事な 出来と 聞く。ぜひ <b>${offer}文</b>で 譲っては くれまいか——たのむ」</p>` +
     `<div class="row"><button onclick="samuraiSell(${best.id}, ${offer})">💰 ${offer}文で 譲る（評判も 上がる！）</button><button onclick="closeSheet(); news('⚔ 大事な 作品だから 手ばなさなかった。', '')">⚔ 大事だから 手ばなさない</button></div>`); }
 function samuraiSell(id, offer) { const i = (S.forged || []).findIndex(x => x.id === id); if (i < 0) return closeSheet();
   const x = S.forged.splice(i, 1)[0]; if (S.displayForge === id) S.displayForge = null;
@@ -832,11 +895,11 @@ function samuraiSell(id, offer) { const i = (S.forged || []).findIndex(x => x.id
   logEvent('samurai_sell', { name: x.name, offer, mon: S.mon }); save(); uchiRedraw(); refresh(); closeSheet();
   news(`⚔ 侍に「${x.name}」を 譲った！ +${offer}文`, 'good'); }
 function dezomeSheet() { S.dezomeDay = S.day; save(); logEvent('dezome_invite', { day: S.day });
-  sheet(`<h2>🎪 火消しの 頭からの 招待（出初式）</h2><p class="hint say">火消しの 頭「おう、${esc(S.name)}！ おめえの 粋な 腕っぷし、町じゅうの 評判だぜ！ 晴れ舞台の『出初式（梯子乗り）』で 一発 かまして くれよ！ おひねり 2倍だぜ！」</p>` +
+  sheet(`<h2>🎪 火消しの 頭からの 招待（出初式）</h2><p class="hint say">火消しの 頭「おう、${esc(S.name)}！ おめえの 粋な 腕っぷし、江戸じゅうの うわさだぜ。晴れ舞台の 出初式（でぞめしき）、梯子の てっぺんで 町の 衆を あっと 言わせて やんな！ おひねりも 二倍だぜ！」</p>` +
     `<div class="row"><button onclick="karuwazaStart(true)">🎪 晴れ舞台で 梯子乗りを する！（おひねり 2倍）</button><button onclick="closeSheet()">あとで いいや</button></div>`); }
 function dannaVisitSheet() { const m = miseOf(); if (!m) return; S.dannaDay = S.day; S.mon += 25; S.hyo = (S.hyo || 0) + 1;
   npcTell('mise', `${S.name}の ${m.n}に 大店の 旦那が 来て ほめた`); logEvent('danna_visit', { mise: m.k, mon: S.mon }); save(); refresh();
-  sheet(`<h2>🏮 大店の 旦那が 来店！</h2><p class="hint say">大店の 旦那「ほう、ここが 噂の ${m.e} ${m.n} か！ 評判どおりの いい 店だねえ。ご祝儀だ、とっときな！」</p><p class="hint">💰 ご祝儀 25文 もらった！ お店の 評判が さらに 広がった。</p>${okBtn2}`); }
+  sheet(`<h2>🏮 大店の 旦那が 来店！</h2><p class="hint say">大店の 旦那「ほほう、ここが うわさの ${m.e} ${m.n} でございますか…… いや、のれんの 構えから して 気が きいて いるねえ。ほんの 気持ちだよ、ご祝儀だ、とっときなさい」</p><p class="hint">💰 ご祝儀 25文 もらった！ お店の 評判が さらに 広がった。</p>${okBtn2}`); }
 function repEventsMaybe() {
   if (!S) return;
   const swords = (S.forged || []).filter(x => x.k === 'katana' || x.k === 'yari');
@@ -969,10 +1032,10 @@ const MAIRI_N = 10;
 function jinjaSheet() {
   const due = tomiDue(), wait = (S.tomi || []).filter(t => !t.seen && S.day < t.d), done = S.mairiDay === S.day;
   logEvent('jinja', { day: S.day, due: due.length, wait: wait.length, done });
-  const b = [`<button ${done ? 'disabled' : ''} onclick="mairi()">🙏 お参り する${done ? '（きょうは もう した）' : ''}</button>`];
+  const b = [`<button ${done ? 'disabled' : ''} onclick="mairi()">🙏 お参り する${done ? '（きょうは もう した）' : ''}</button>`, `<button onclick="kuSheet('jinja','haiku')">🖌 句を 詠んで 奉納する（俳句・川柳）</button>`];
   if (due.length) b.unshift(`<button onclick="tomiSee()">🎫 富くじの 当たりを 見る（${due.length}枚）</button>`);
   if (window.sakeHave && window.sakeHave()) b.push(`<button onclick="sakeSheet('jinja')">🍶 お酒を お供え する</button>`);
-  sheet(`<h2>⛩ 杉森神社</h2><p class="hint say">お祭り広場の 神社。いつでも お参り できる。${wait.length ? `<br>🎫 富くじ ${wait.length}枚の 当たりは ${dateTxt(wait[0].d)}（四月一日）に ここで 決まる。` : '<br>富くじの 当たりは、毎年 四月一日に ここで 決まる。'}</p><div class="row">${b.join('')}</div>${okBtn2}`);
+  sheet(`<h2>⛩ 杉森神社</h2><p class="hint say">お祭り広場の 神社。いつでも お参り できる。境内には 奉納句額も 掛かって いる。${wait.length ? `<br>🎫 富くじ ${wait.length}枚の 当たりは ${dateTxt(wait[0].d)}（四月一日）に ここで 決まる。` : '<br>富くじの 当たりは、毎年 四月一日に ここで 決まる。'}</p><div class="row">${b.join('')}</div>${okBtn2}`);
 }
 function mairi() {
   if (S.mairiDay === S.day) return; S.mairiDay = S.day; S.mairi = (S.mairi || 0) + 1;
@@ -1387,7 +1450,7 @@ function uchiAuto(idx) { const it = items()[idx];
   it.i = it.j = null; return false; }
 const uchiRedraw = () => { if (window.uchiDraw) window.uchiDraw(); };
 function uchiRow() { const t3d = document.body.classList.contains('t3d'), isEdo = window.getEdoLook && window.getEdoLook() === 'edo';
-  return '<div class="row two">' + (t3d ? `<button onclick="$('sheet').classList.remove('on'); uchiEnter()">🚪 家の 中に 入る</button><button onclick="$('sheet').classList.remove('on'); uchiEnter(); news('🪑 物の 前で「動かす」を 押すと 置きかえられる', 'k')">🪑 家具を 置く</button>` : '') + `<button onclick="hanashiSheet()">📜 噺帳</button><button onclick="letterSheet()">✉ 手紙を 書く</button>` + (S.hashigo ? `<button onclick="karuwazaStart()">🎪 梯子乗り</button>` : '') + ((S.forged || []).length ? `<button onclick="forgedListSheet()">⚔ 刀・槍・鉄器（${S.forged.length}）</button>` : '') + `<button onclick="miseSheet()">🏪 半分を お店に${S.mise ? '（' + esc(miseOf().n) + '）' : ''}</button>` + (t3d ? `<button onclick="toggleEdoLook()">${isEdo ? '🖼 見た目：3D江戸絵' : '🏘 見た目：ふつうの3D'}</button>` : '') + '<button onclick="houseSheet()">🔨 建て替える</button>' + `<button onclick="homeSellSheet()">🏠 家を 売る</button></div>`; }
+  return '<div class="row two">' + (t3d ? `<button onclick="$('sheet').classList.remove('on'); uchiEnter()">🚪 家の 中に 入る</button><button onclick="$('sheet').classList.remove('on'); uchiEnter(); news('🪑 物の 前で「動かす」を 押すと 置きかえられる', 'k')">🪑 家具を 置く</button>` : '') + `<button onclick="hanashiSheet()">📜 噺帳</button><button onclick="kuChoSheet()">🖌 句帳（${(S.ku || []).length}）</button><button onclick="letterSheet()">✉ 手紙を 書く</button>` + (S.hashigo ? `<button onclick="karuwazaStart()">🎪 梯子乗り</button>` : '') + ((S.forged || []).length ? `<button onclick="forgedListSheet()">⚔ 刀・槍・鉄器（${S.forged.length}）</button>` : '') + `<button onclick="miseSheet()">🏪 半分を お店に${S.mise ? '（' + esc(miseOf().n) + '）' : ''}</button>` + (t3d ? `<button onclick="toggleEdoLook()">${isEdo ? '🖼 見た目：3D江戸絵' : '🏘 見た目：ふつうの3D'}</button>` : '') + '<button onclick="houseSheet()">🔨 建て替える</button>' + `<button onclick="homeSellSheet()">🏠 家を 売る</button></div>`; }
 // 🪑 家具屋（町の 東西の 通りの 店）
 function kaguSheet() { const n = items().length, cap = S.house ? CAP[S.house] : 0;
   sheet(`<h2>🪑 家具屋</h2><p class="hint">いま 💰 ${S.mon}文。${S.house ? `買った 物は 家に とどく（${S.house}に しまえるのは ${cap}こ。いま ${n}こ）` : '家具を 置くには、まず 家を 買おう'}</p><div class="row">` +
@@ -1511,7 +1574,23 @@ function miseNandemoSheet() { const m = miseOf(); if (!m || m.k !== 'nandemo') r
   sheet(`<h2>🛒 じぶんの 何でも屋（お客さん）</h2><p class="hint say">お客さん「ここは 何でも 売って るって 聞いたよ！ <b>${g.e} ${g.n}</b> は あるかい？」</p>` +
     `<p class="hint">じぶんの 何でも屋の たなから すぐ 売れるよ（${g.mon}文）。</p>` +
     `<div class="row"><button onclick="miseNandemoServe()">🛒 ${g.e} ${g.n}を 売る　<span class="cost">+${g.mon}文</span></button>` +
+    `<button onclick="nandemoUriSheet()">🗡 打った 刀や 持ち物を 店に 出して 売る</button>` +
     `<button onclick="nandemoNew(); miseNandemoSheet()">🔄 つぎの お客さんを よぶ</button></div>${okBtn2}`); }
+// 🗡 打った 刀・槍・南部鉄器や 家の 持ち物を じぶんの 何でも屋で 売る（監督 12/14 07:00「1A」＝12/13「何でも屋でくれる」の 答え）
+//   ⚠ こちらの 決め：刀などは 作った ときの 値うち（worth）で 売れる・家具は 買った 値段で 引きとる
+function nandemoUriSheet() { const m = miseOf(); if (!m || m.k !== 'nandemo') return closeSheet(); const fg = S.forged || [], L = items().map((it, n) => [it, n]).filter(([it, n]) => giveOk(it, n) && FK(it.k));
+  logEvent('nandemo_uri_ask', { forged: fg.length, kagu: L.length });
+  sheet(`<h2>🗡 何でも屋の たなに 出す</h2><p class="hint say">お客さん「おっ、この 店には めずらしい 物も 置いて あるのかい？」</p><p class="hint">売った 物は なくなるよ。いま 💰 ${S.mon}文</p><div class="row">` +
+    fg.map(x => { const f = FORGE_SPEC[x.k] || { e: '⚔', n: '品' }; return `<button onclick="nandemoUri('f',${x.id})">${f.e} 『${esc(x.name)}』（${f.n}・${esc(x.grade)}${S.displayForge === x.id ? '・飾って いる' : ''}）　<span class="cost">+${x.worth || 60}文</span></button>`; }).join('') +
+    L.map(([it, n]) => `<button onclick="nandemoUri('k',${n})">${FK(it.k).e} ${FK(it.k).n}（家の 持ち物）　<span class="cost">+${FK(it.k).mon}文</span></button>`).join('') +
+    (fg.length || L.length ? '' : '<button disabled>売れる 物が ない（鍛冶屋で 刀を 打ったり、家具屋で 買えるよ）</button>') +
+    `</div><div class="row two"><button onclick="miseNandemoSheet()">もどる</button></div>`); }
+function nandemoUri(kind, key) { let nm, mon;
+  if (kind === 'f') { const i = (S.forged || []).findIndex(x => x.id === key); if (i < 0) return nandemoUriSheet(); const x = S.forged.splice(i, 1)[0]; if (S.displayForge === x.id) S.displayForge = null; nm = `『${x.name}』`; mon = x.worth || 60; }
+  else { const it = items()[key]; if (!it || !giveOk(it, key)) return nandemoUriSheet(); items().splice(key, 1); nm = FK(it.k).n; mon = FK(it.k).mon; }
+  S.mon += mon; miseBump(S.homeId, 1); logEvent('nandemo_uri', { kind, nm, mon, left: S.mon }); save(); uchiRedraw(); refresh();
+  news(`🛒 何でも屋で ${nm}が 売れた！ +${mon}文`, 'good'); nandemoUriSheet(); }
+window.nandemoUriSheet = nandemoUriSheet; window.nandemoUri = nandemoUri;
 function miseNandemoServe() { const g = nandemoOrd; if (!g) return miseNandemoSheet();
   S.mon += g.mon; nandemoOrd = null; miseBump(S.homeId, 1); logEvent('mise_nandemo_serve', { item: g.n, mon: g.mon, left: S.mon }); save(); refresh();
   news(`🛒 何でも屋で ${g.e} ${g.n}が 売れた！ +${g.mon}文`, 'good');
@@ -1578,6 +1657,7 @@ const DEEDS = {   // 行動（ログの 名前）→ [評判, 粋, 徳, 何で �
   kashi_use: d => (d.to === 'give' ? [0.3, 0.5, 0.3, 'kimae'] : null), mairi: () => [0, 0, 0.5, ''], friend_drink: () => [0, 0.5, 0, ''],
   yuk_uke: () => [1, 1, 3, 'uke'], wed: () => [1, 0, 0, ''], jt_end: () => [0.2, 0, 0, 'hataraki'],
   karuwaza: d => (d.hits >= 3 ? [0.8, 1.2, 0, 'iki'] : [0.2, 0.4, 0, '']), forge: d => (d.hits >= 5 ? [0.8, 0.5, 0, 'hataraki'] : [0.2, 0, 0, '']), tempura_end: d => (d.earned >= 12 ? [0.6, 0.4, 0, 'hataraki'] : [0.2, 0, 0, '']),
+  ku_make: d => (d.nTech >= 2 || d.puzzleOk || d.rhymePct >= 80 ? [0.8, 1.2, 0.3, 'ku'] : [0.3, 0.5, 0.2, 'ku']), ku_post: () => [0.5, 0.4, 0.4, 'ku'],
   nabe_eat: d => (!d.fam ? null : d.q >= 2 ? [1 + (d.favHit ? 0.5 : 0), 0.3, 0, 'nabe'] : d.q === 1 ? [0.5 + (d.favHit ? 0.5 : 0), 0, 0, 'nabe'] : d.q < 0 ? [-0.5, 0, 0, 'mazui'] : null),
   // 👎 悪い 評判
   baku: () => [-0.3, 0, 0, 'baku'], baku_raid: () => [-3, 0, -0.5, 'baku'], quest_drop: () => [-1, -0.5, -0.5, 'nage'], rq_drop: () => [-1, -0.5, -0.5, 'nage'],
@@ -1589,10 +1669,11 @@ window.edoDeed = (type, data) => { if (!S || type === 'deed') return; const d0 =
   S.hyo = +((S.hyo || 0) + h).toFixed(2); S.iki = +((S.iki || 0) + i).toFixed(2); S.toku = +((S.toku || 0) + t).toFixed(2);
   if (tag) { S.fame = S.fame || {}; S.fame[tag] = (S.fame[tag] || 0) + 1; }
   gameLog.push({ t: Math.round(performance.now()), type: 'deed', data: { from: type, h, i, t, tag, hyo: S.hyo, iki: S.iki, toku: S.toku } }); };
-const REP_GOOD = { nabe: n => `${n}さんの 鍋は うまいって 評判だよ。いっぺん 食べて みたいねえ`, tasuke: n => `${n}さんは 困って いる 人を 助けて くれるって 聞いたよ`,
-  kimae: n => `${n}さんは 気前が いいって うわさだよ`, uke: () => '吉原で 人を 自由に して やったんだってね。なかなか できる ことじゃ ないよ', hataraki: n => `${n}さんは よく はたらくって うわさだね`, shojiki: n => `拾った 財布を 落とし主に とどけたんだってね。${n}さんは 正直だ`,
-  kimo: n => `夜の 回向院で ガイコツを 見つめかえしたんだって？ ${n}さんは 肝が すわってるねえ`, arashi: n => `墓あらしを 番屋に 知らせたのは ${n}さんだって？ たいしたもんだ` };
-const REP_BAD = { baku: () => '……あんた、ばくちばかり して いるって うわさだよ', nage: () => '頼まれた ことを 投げ出す 人だって 聞いたよ。ほんとかい？', mazui: n => `${n}さんの 鍋は…… いや、なんでも ないよ`, nekobaba: () => '……拾った 財布を ふところに 入れた 人が いるって うわさでね。あんたじゃ ないよね？' };
+const REP_GOOD = { nabe: n => `おまえさんの 鍋は ほっぺたが 落ちるって 評判だよ。いっぺん ありついて みたいねえ`, tasuke: n => `${n}さんは 困って いる 人を ほっとけない 気風の いい 人だって 聞いたよ`,
+  kimae: n => `${n}さんは 気前が いいって 町じゅうの うわさだよ`, uke: () => '吉原で 人を 自由に して やったんだってね…… なかなか できる ことじゃ ねえよ', hataraki: n => `${n}さんは 朝っぱらから よく 働くって 評判だねえ`, shojiki: n => `拾った 財布を 落とし主に 届けたんだって？ ${n}さんは 筋の 通った 正直者だ`,
+  kimo: n => `夜の 回向院で ガイコツを 見つめかえしたんだって？ ${n}さんは 肝が すわってるねえ`, arashi: n => `墓あらしを 番屋に 知らせたのは ${n}さんだって？ たいした もんだぜ`,
+  ku: n => `${n}さんの 詠んだ 一句、なかなかの 粋だって 長屋の 衆が ほめて たよ` };
+const REP_BAD = { baku: () => '……ちょいと、あんた ばくち場ばかり 通って いるって うわさだよ', nage: () => '頼まれた ことを 途中で 投げ出す 人だって 聞いたよ…… ほんとかい？', mazui: n => `${n}さんの 鍋かい？ ……いや、まあ、その、おなかは ふくれるって 聞いたよ。ははっ……`, nekobaba: () => 'ちょいと 聞いたかい？ 拾った 財布が そのまま 消えちまったって 話でね…… いや、あんたじゃ なけりゃ いいんだがねえ' };
 function repLine(o) { if (!S) return null; const h = S.hyo || 0, iki = S.iki || 0, toku = S.toku || 0, F = S.fame || {}, nm = S.name, top = T => Object.keys(T).filter(k => F[k]).sort((a, b) => F[b] - F[a])[0], L = [];
   if (h >= 3) { const k = top(REP_GOOD); if (k) L.push((h >= 10 ? `おっ、うわさの ${nm}さんかい！ ` : '') + REP_GOOD[k](nm)); }
   if (h <= -8) return 'あんたとは あまり 話したく ないね';
@@ -1605,8 +1686,8 @@ function repLine(o) { if (!S) return null; const h = S.hyo || 0, iki = S.iki || 
 // 🏘 路地の 人と 話す（監督 12/12 20:24「長屋の人とに話しかけられなかった」）：井戸・お稲荷さん・棒手振り（物売り）・長屋に 住む 人
 //   棒手振りからは 鍋の 具材が 買える（魚売り＝魚・野菜売り＝ねぎと 大根・豆腐売り＝豆腐。値段は 鍋屋と 同じ）。うわさ（評判・粋・徳）も 話す
 //   ⚠ こちらの 決め：ことば。友だちや 頼みごとは まだ（町を 歩く 人と ちがって 家が 決まって いない ため）
-const ROJI_SAY = { stand: ['きょうも 井戸の 水は つめたいねえ', '洗いものが たまって たいへんだよ', '井戸ばたは うわさ話の 場所さ'], bow: ['お稲荷さんに お願いを して いたのさ', '毎朝 お参り するのが きまりでね'],
-  live: ['この 長屋は せまいけど、みんな 仲が いいよ', '大家さんは こわいけど いい 人さ', 'となりの 赤んぼうが よく 泣くんだ'], sell: ['まいど！ いい 品が あるよ。買って いくかい？'] };
+const ROJI_SAY = { stand: ['おや、きょうも 井戸の 水は ぴりっと つめたいねえ', 'まったく もう、洗いものが 山の ようで てえへんだよ', 'ちょいと 聞いたかい？ 井戸ばたは 江戸いちばんの 早耳（はやみみ）どころ さ'], bow: ['毎朝 お稲荷さんに 手を あわせるのが 江戸っ子の きまりでね', 'お稲荷さんに 商売はんじょうを お願い して いたのさ'],
+  live: ['この 長屋は 九尺二間で せまいけど、壁ひとえ みんな 仲が いいのさ', '大家さんは 口うるさいけど、いざって ときにゃ 頼りに なる 人さ', 'おや、となりの 赤んぼうが また 景気よく 泣いて いるよ'], sell: ['へい、まいど！ とれたての いい 品が あるぜ。買って いくかい？'] };
 let rjO = null;
 const rojiGu = o => (o.kind !== 'sell' ? [] : /魚/.test(o.txt) ? ['sakana'] : /野菜/.test(o.txt) ? ['negi', 'daikon'] : /豆腐/.test(o.txt) ? ['tofu'] : []);
 function rojiTalk(o) { if (o) { rjO = o; logEvent('roji_talk', { id: o.id, kind: o.kind }); } o = rjO; if (!o || !S) return closeSheet();
@@ -1762,11 +1843,11 @@ function fishPull() { const F = FI; if (!F) return; FI = null; const t = perform
 const TERA_AGE = [6, 13], IROHA = 'いろはにほへとちりぬるをわかよたれそつねならむうゐのおくやまけふこえてあさきゆめみしゑひもせす';
 let TN = null;
 function terakoSheet() { const a = S.age;
-  if (a == null || a > TERA_AGE[1]) { logEvent('terako_no', { age: a }); return sheet(`<h2>✍ 手習所</h2><p class="hint say">お師匠さん「ここは 子どもたちの 手習いの 所だよ。${a != null ? `${a}さいなら、もう 一人前だね` : ''}」</p><p class="hint">手習所に 通うのは だいたい 6、7さいから 12、3さいの 子ども</p>${okBtn2}`); }
-  if (a < TERA_AGE[0]) { logEvent('terako_no', { age: a }); return sheet(`<h2>✍ 手習所</h2><p class="hint say">お師匠さん「おや、まだ 小さいね。6さいに なったら おいで」</p>${okBtn2}`); }
+  if (a == null || a > TERA_AGE[1]) { logEvent('terako_no', { age: a }); return sheet(`<h2>✍ 手習所</h2><p class="hint say">お師匠さん「ほう、ここは 子どもたちの 手習いの 所だよ。${a != null ? `${a}さいなら、もう 立派な 一人前だね。` : ''}もっとも、俳句や 川柳の 句会なら だれでも 大歓迎さ」</p><p class="hint">手習所に 通うのは だいたい 6、7さいから 12、3さいの 子ども</p><div class="row"><button onclick="kuSheet('terako','haiku')">🖌 句会に 参加する（俳句・川柳・地口・パズル）</button></div>${okBtn2}`); }
+  if (a < TERA_AGE[0]) { logEvent('terako_no', { age: a }); return sheet(`<h2>✍ 手習所</h2><p class="hint say">お師匠さん「おやまあ、まだ 小さいねえ。6さいに なったら 天神机に すわりに おいで」</p><div class="row"><button onclick="kuSheet('terako','haiku')">🖌 ことば遊び（俳句・川柳・地口ラップ）</button></div>${okBtn2}`); }
   const done = S.teraDay === S.day, ch = IROHA[(S.tenarai || 0) % IROHA.length];
-  sheet(`<h2>✍ 手習所</h2><p class="hint say">お師匠さん「${done ? 'きょうの 手習いは おしまい。また あした おいで' : `よく 来たね。天神机に すわって。きょうの 手本は「${ch}」だよ`}」</p><div class="row">` +
-    `<button ${done ? 'disabled' : ''} onclick="tenaraiGo()">🖌 字の 手習い（手本を なぞる）</button><button ${done ? 'disabled' : ''} onclick="sorobanGo()">🧮 そろばん（たし算）</button></div>${okBtn2}`); }
+  sheet(`<h2>✍ 手習所</h2><p class="hint say">お師匠さん「${done ? 'きょうの 手習いは これまで。また あした 元気に おいで——もっとも、句づくりなら いつでも 付き合うよ' : `よく 来たね。天神机に すわって ごらん。きょうの 手本は「${ch}」だよ`}」</p><div class="row">` +
+    `<button ${done ? 'disabled' : ''} onclick="tenaraiGo()">🖌 字の 手習い（手本を なぞる）</button><button ${done ? 'disabled' : ''} onclick="sorobanGo()">🧮 そろばん（たし算）</button><button onclick="kuSheet('terako','haiku')">🌸 句を 詠む（俳句・川柳・地口ラップ・パズル）</button></div>${okBtn2}`); }
 function tenaraiGo() { const ch = IROHA[(S.tenarai || 0) % IROHA.length]; logEvent('tenarai_start', { ch, n: S.tenarai || 0, age: S.age });
   sheet(`<h2>🖌 手本：「${ch}」</h2><p class="hint">うすい 字を ゆびで なぞろう。はみ出しても だいじょうぶ</p><canvas id="tnCv" width="300" height="300" style="width:300px;height:300px;max-width:90vw;touch-action:none;background:#f3ecd8;border:2px solid #5a3a1e;border-radius:6px;display:block;margin:0 auto"></canvas>` +
     `<p class="hint" id="tnMsg" style="text-align:center">&nbsp;</p><div class="row two"><button onclick="tenaraiEnd(1)">✋ できた</button><button onclick="tenaraiEnd(0)">やめる</button></div>`);
@@ -1805,21 +1886,21 @@ function sorobanAns(v) { if (!SOR) return closeSheet(); const ok = v === SOR.ans
 //   寄席は ふつうの 町家の 2階（下は 住まい）・出る 人の 名と 日を 書いた 行灯・天保ごろから 高座（間口 9尺〜2間）・客は 畳に すわる・扇子と 手ぬぐい（見台は 上方なので 置かない）
 // ⚠ こちらの 決め：湯銭は 監督の 13文（史実の 湯銭は 天保 8文〜幕末 24文で ちがうが 監督の 決めを 使う）・寄席の 木戸銭 10文・湯屋で 聞く うわさ・1日 1回
 const YU_MON = 13, YOSE_MON = 10;
-const YU_TALK = ['品川の 道の つきあたりの 海で 釣りが できるんだとさ。たまに 財布が 釣れるって うわさだよ', '5月28日の 夜は 両国の 川開き。花火が 見られるよ', '鍋は 具の 組み合わせで 味が かわるんだ。友だちの 好物を 入れると よろこばれるよ',
-  'ハゼは 夏から 秋に よく 釣れる。日本橋の 船宿の 近くの 川さ', '杉森神社の 富くじ、当たれば 千両だってさ', '手習所の お師匠さんは やさしいけど、字は 毎日 書かないと うまく ならないってさ', 'ばくち場に 入りびたる 人は、町で 悪い うわさに なるよ'];
+const YU_TALK = ['ちょいと 聞いたかい？ 品川の 道の つきあたりの 海で 釣りが できるんだとさ。たまに 財布まで 釣れるって うわさだよ', '5月28日の 夜は 両国の 川開きさ。大川に どんと 花火が 揚がるぜ', '鍋ってえのは 具の 組み合わせで 味が 化けるんだ。友だちの 好物を 入れて やんな、そりゃあ 喜ぶぜ',
+  'ハゼは 夏から 秋が 旬さ。日本橋の 船宿の そばの 川で よく 釣れるよ', '杉森神社の 富くじ、当たれば 千両だってさ…… 夢が あるねえ', '手習所の お師匠さんは やさしいが、字も 俳句も 毎日 ふれねえと 腕は 上がらねえってさ', 'ばくち場に 入りびたる ヤツは、町じゅうで 悪い うわさに なっちまうよ', '夜の 辻に 立つ 地口行灯（じぐちあんどん）、見たかい？ 元の 言葉の 母音を そろえて 化かすのが 江戸の 粋さ'];
 function yuyaSheet() { const fem = S.sex === '女', done = S.yuDay === S.day;
-  sheet(`<h2>♨ 風呂屋（湯屋）・${fem ? '女湯' : '男湯'}</h2><p class="hint say">番台の おばさん「${done ? 'きょうは もう 入ったね。また あした おいで' : `いらっしゃい。湯銭は ${YU_MON}文だよ。石榴口は ひくいから、かがんで くぐってね`}」</p><div class="row">` +
+  sheet(`<h2>♨ 風呂屋（湯屋）・${fem ? '女湯' : '男湯'}</h2><p class="hint say">番台の おばさん「${done ? 'おや、きょうは もう ひとっ風呂 あびたね。また あした おいでよ' : `いらっしゃい！ 湯銭は ${YU_MON}文だよ。石榴口は ひくいから、頭を ぶつけねえよう かがんで くぐりなよ`}」</p><div class="row">` +
     `<button ${done || S.mon < YU_MON ? 'disabled' : ''} onclick="yuyaGo()">♨ 湯に つかる　<span class="cost">${YU_MON}文</span></button>` +
     (fem ? '' : `<button ${S.yuDay === S.day && !S.yu2 ? '' : 'disabled'} onclick="yuya2()">🍵 二階で 休む（うわさ話を 聞く）</button>`) + `</div>${okBtn2}`); }
 function yuyaGo() { if (S.yuDay === S.day || S.mon < YU_MON) return; S.mon -= YU_MON; S.yuDay = S.day; S.yu2 = 0; logEvent('yuya', { mon: YU_MON, left: S.mon, sex: S.sex }); save(); refresh();
-  const L = ['「ふう、いい 湯だ」と となりの 人。', '「あつい！」と 子どもが さけんで いる。', '湯けむりで 前が よく 見えない。'];
+  const L = ['「ふう、これだよ これ、いい 湯だねえ」と となりの 職人。', '「あちちっ！」と 子どもが はしゃいで いる。', 'もくもくの 湯けむりで 前が よく 見えない。'];
   news(`♨ 湯屋で さっぱり した（${YU_MON}文）。`, 'good');
   sheet(`<h2>♨ いい 湯だ</h2><p class="hint say">石榴口を かがんで くぐると、湯けむりの 中に 湯船。${L[S.day % L.length]}<br>体が ぽかぽか して、さっぱり した。</p>${S.sex === '女' ? '' : `<div class="row"><button onclick="yuya2()">🍵 二階で 休む（うわさ話を 聞く）</button></div>`}${okBtn2}`); }
 function yuya2() { if (S.yuDay !== S.day || S.yu2) return closeSheet(); S.yu2 = 1; const rl = repLine({ id: 90000 + S.day, sex: '男' }), t = rl && S.day % 2 ? rl : YU_TALK[(S.day * 7) % YU_TALK.length];
   logEvent('yuya2', { rep: !!(rl && S.day % 2) }); save();
-  sheet(`<h2>🍵 湯屋の 二階</h2><p class="hint">湯あがりの 男たちが、お茶を 飲んだり 碁を 打ったり して いる。</p><p class="hint say">「${esc(t)}」</p>${okBtn2}`); }
+  sheet(`<h2>🍵 湯屋の 二階</h2><p class="hint">湯あがりの 男たちが、お茶を 飲んだり 碁を 打ったり 句を 詠んだり して いる。</p><p class="hint say">「${esc(t)}」</p><div class="row"><button onclick="kuSheet('yuya','haiku')">🖌 湯あがりの 一句を 詠む</button></div>${okBtn2}`); }
 function yoseSheet() { const done = S.yoseDay === S.day;
-  sheet(`<h2>🎙 寄席</h2><p class="hint say">下足番「${done ? 'きょうの 高座は おしまい。また 来ておくんなさい' : `いらっしゃい、いらっしゃい！ 木戸銭 ${YOSE_MON}文。二階へ どうぞ`}」</p><div class="row"><button ${done || S.mon < YOSE_MON ? 'disabled' : ''} onclick="yoseGo()">🪭 噺を 一席 聞く　<span class="cost">${YOSE_MON}文</span></button></div>${okBtn2}`); }
+  sheet(`<h2>🎙 寄席</h2><p class="hint say">下足番「${done ? 'へい、きょうの 高座は もう はねやした。また あした おいでなさいまし——ことば遊びなら まだ 付き合えますぜ' : `へい、いらっしゃい、いらっしゃい！ 木戸銭 ${YOSE_MON}文、二階へ どうぞ！`}」</p><div class="row"><button ${done || S.mon < YOSE_MON ? 'disabled' : ''} onclick="yoseGo()">🪭 噺を 一席 聞く　<span class="cost">${YOSE_MON}文</span></button><button onclick="kuSheet('yose','jiguchi')">🎤 ことば遊び（地口ラップ・俳句・折句パズル）</button></div>${okBtn2}`); }
 function yoseGo() { if (S.yoseDay === S.day || S.mon < YOSE_MON) return;
   const L = RQ.filter(q => q.steps && q.steps.some(st => st.k === 'say')), q = L[(S.day * 13 + (S.yoseN || 0) * 7) % L.length]; if (!q) return closeSheet();
   S.mon -= YOSE_MON; S.yoseDay = S.day; S.yoseN = (S.yoseN || 0) + 1; logEvent('yose', { id: q.id, mon: YOSE_MON, left: S.mon }); save(); refresh();
@@ -1896,17 +1977,631 @@ function jiiSheet() {
   let t;
   // ⚠ こちらの 決め：母屋を 五文で 買うと 仕事に 入る 一文が なくなって 進めなくなる → じいさんが 一回だけ 一文 かしてくれる
   if (S.house && !myJobs().length && S.mon < JOB_FEE && !S.lent) { S.lent = true; S.mon += JOB_FEE; logEvent('jii_lend', {}); save();
-    t = '「仕事に 入る 一文も ないのかい。ほら、一文 あげよう。回覧板を 見てごらん」'; }
-  else if (!S.house) t = '「江戸では まず 家だよ。長屋なら 三文で 買える。家を 買うと 回覧板が 来るんだ」';
-  else if (!myJobs().length) t = '「回覧板を 見たかい。仕事に 入るには 一文 いる。入れば 道具が もらえるよ」';
-  else if (S.hungry >= 3) t = `「顔色が わるいね。${STARVE_DAYS}日 食べないと たおれて 最初からだ。屋台なら 十三文だよ」`;
-  else if (S.day >= 2 && (S.chiri || 0) < 2) t = '「町の 南の はしの 大きな 店で、旦那が 誕生日の 祝いを しているよ。顔を 出して ごらん」';   // 🎭 ちりとてちんへの 道しるべ（はじめの 向きの うしろに あるので）
-  else if (S.mon < FOODS[0].mon) t = '「ウナギ屋は 夜に 行くんだ。うなぎに タレを かけるだけ。むらなく ぬれば 一ぱい 一文に なる」';
-  else if (!(S.tomi || []).length && !S.mairi && !S.kami && !(S.wishes || []).length) t = '「家で ふとんに 入って いると、夜 八時ごろ 富くじ売りが 来るよ。お祭り広場の 杉森神社には、いつでも お参り できる。十回 お参りすると、ねがいが かなう そうだ」';   // ⛩ 12/2
-  else t = '「町の 人に 話しかけて ごらん。その 人の 仕事が 回覧板に のるよ」';
+    t = '「やれやれ、仕事に 入る 一文も ないのかい。ほら、一文 貸して やろう——いや、あげよう。回覧板を 見て ごらん」'; }
+  else if (!S.house) t = '「ほう、江戸へ 来た ばかりかい。まずは 屋根の 下だよ。長屋なら 三文で 借りられる——いえね、この 町じゃ 買えるんだ。家が ありゃあ、回覧板も とどくよ」';
+  else if (!myJobs().length) t = '「どれ、回覧板を 見たかい？ 仕事に 入るにゃ 一文 いる。入りゃあ 商売道具を 渡して くれるよ」';
+  else if (S.hungry >= 3) t = `「おやまあ、ずいぶん 顔色が わるいね。${STARVE_DAYS}日も 食べずに いると、ばったり いっちまうよ。屋台なら 十三文だ、はやく お腹に 入れて おいで」`;
+  else if (S.day >= 2 && (S.chiri || 0) < 2) t = '「ちょいと お聞き。町の 南の はしの 大きな 店で、旦那が 誕生日の 祝いを して いるよ。顔を 出して ごらん」';   // 🎭 ちりとてちんへの 道しるべ（はじめの 向きの うしろに あるので）
+  else if (S.mon < FOODS[0].mon) t = '「ウナギ屋は 夜に 行く もんだよ。うなぎに タレを かけるだけ。むらなく ぬりゃあ、一ぱい 一文に なるさ」';
+  else if (!(S.tomi || []).length && !S.mairi && !S.kami && !(S.wishes || []).length) t = '「ほほう、夜 八時ごろ 家の ふとんに 入って いるとね、富くじ売りが 戸を たたくよ。お祭り広場の 杉森神社は いつでも お参り できる——十回 お参りすりゃあ、ねがいが かなうって 話さ」';   // ⛩ 12/2
+  else t = '「町の 衆に どんどん 話しかけて ごらん。その 人の 仕事が 回覧板に のるよ。気が 向いたら、一句 詠んで 聞かせて おくれ」';
   logEvent('jii', { t: t.slice(1, 12) });
-  sheet(`<h2>👴 物知りな じいさん</h2><p class="hint say">${t}</p><div class="row two"><button onclick="closeSheet()">ありがとう</button></div>`);
+  sheet(`<h2>👴 物知りな じいさん</h2><p class="hint say">${t}</p><div class="row"><button onclick="kuSheet('jii')">🖌 句を 詠んで みせる（俳句・川柳・地口ラップ）</button></div><div class="row two"><button onclick="closeSheet()">ありがとう</button></div>`);
 }
+
+// ============ 🖌 俳句・川柳・地口ラップ・折句/沓冠/回文パズル（パパ 12/14：本気の季語・枕詞・掛詞・押韻・パズル、点数なし）============
+// 調べた（~/.claude/research/edo-wordplay-sense.md）：季語30語はNPO法人きごさい「きごさい歳時記」で検証済。
+//   江戸の押韻文化（地口行灯の母音ライム・頭韻言い立て・折句・沓冠・宝船回文歌）＋枕詞ズラし・掛詞・縁語・うがち/見立て/軽み/半可通を純JS 9大技エンジンで検出。
+//   画面に点数・ランクは出さない（技名つきのNPCの江戸前感想＋隠し粋/評判/徳＋3D杉森神社の奉納句額＆夜の地口行灯に実体化）
+const KU_KIGO = [
+  // 春(6)
+  { w: '霞', y: 'かすみ', m: 3, s: '春', note: '春の野山に ぼんやり かかる もや。夜のは 朧（おぼろ）' },
+  { w: '朧月', y: 'おぼろづき', m: 5, s: '春', note: '春の 夜の、かすんで やわらかく 見える 月' },
+  { w: '花吹雪', y: 'はなふぶき', m: 5, s: '春', note: '桜の 花びらが 雪の ように 舞い散る さま' },
+  { w: '椿', y: 'つばき', m: 3, s: '春', note: '春に 花ごと ぽとりと 落ちる 赤い 花' },
+  { w: '凧', y: 'たこ', m: 2, s: '春', note: '江戸では「いかのぼり」とも。春の 風に 揚げる' },
+  { w: '燕', y: 'つばめ', m: 3, s: '春', note: '春に 南から 渡って 軒下に 巣を 作る 鳥' },
+  // 夏(7)
+  { w: '初鰹', y: 'はつがつお', m: 5, s: '夏', note: '初夏の 江戸っ子の 命。「女房を 質に 置いても」と 評判' },
+  { w: '青葉', y: 'あおば', m: 3, s: '夏', note: '初夏の 木々の 濃い 緑の 葉' },
+  { w: '風鈴', y: 'ふうりん', m: 4, s: '夏', note: '軒先で 涼しい 音を 鳴らす。江戸の 売り声の 定番' },
+  { w: '夕立', y: 'ゆうだち', m: 4, s: '夏', note: '夏の 夕方に ざっと 降って すぐ 晴れる にわか雨' },
+  { w: '打ち水', y: 'うちみず', m: 4, s: '夏', note: '夏の 夕暮れ、路地に 水を まいて 涼を とる' },
+  { w: '行水', y: 'ぎょうずい', m: 4, s: '夏', note: 'たらいに 湯水を 張って 汗を 流す 夏の 暮らし' },
+  { w: '蚊遣り火', y: 'かやりび', m: 4, s: '夏', note: '蚊を 追い払う ために 杉の 葉などを 燻す 煙' },
+  // 秋(6)
+  { w: '霧', y: 'きり', m: 2, s: '秋', note: '秋の 朝夕、川や 山を 白く つつむ。春は 霞、秋は 霧' },
+  { w: '稲妻', y: 'いなずま', m: 4, s: '秋', note: '稲が 実る 秋の 空に 走る 光。「稲の 夫」と 書く' },
+  { w: '七夕', y: 'たなばた', m: 4, s: '秋', note: '旧暦 七月七日の 星祭り。江戸の 笹竹に 短冊を 吊るす' },
+  { w: '花火', y: 'はなび', m: 3, s: '秋', alt: '夏', note: '歳時記の 伝統は 秋（両国の 川開きは 旧暦5月28日の 夏）' },
+  { w: '虫の声', y: 'むしのこえ', m: 5, s: '秋', note: '鈴虫や 松虫が 秋の 夜の 草むらで 鳴く 声' },
+  { w: '新蕎麦', y: 'しんそば', m: 4, s: '秋', note: 'その 秋に とれたての 蕎麦粉で 打つ 香り高い 蕎麦' },
+  // 冬(7)
+  { w: '時雨', y: 'しぐれ', m: 3, s: '冬', note: '初冬の ころ、降ったり やんだり する 冷たい 通り雨' },
+  { w: '木枯らし', y: 'こがらし', m: 4, s: '冬', note: '木の 葉を 吹き落とす、冬の 冷たい 北風' },
+  { w: '焼き芋', y: 'やきいも', m: 4, s: '冬', note: '冬の 江戸の おやつ。「栗（九里）より（四里）うまい 十三里」' },
+  { w: '河豚', y: 'ふぐ', m: 2, s: '冬', note: '冬の ごちそう。「河豚は 食いたし 命は 惜しし」' },
+  { w: '師走', y: 'しわす', m: 3, s: '冬', note: '十二月の こと。お師匠さんも 走りまわる ほど いそがしい' },
+  { w: '煤払い', y: 'すすはらい', m: 5, s: '冬', note: '十二月十三日、正月に むけて 家じゅうの すすを 払う 大掃除' },
+  { w: '除夜の鐘', y: 'じょやのかね', m: 5, s: '冬', note: '大晦日の 夜に 百八つ 鳴りひびく 寺の 鐘' },
+  // 新年(4)
+  { w: '初夢', y: 'はつゆめ', m: 4, s: '新年', note: '新年の 最初に 見る 夢。枕の 下に 宝船の 絵を 敷く' },
+  { w: '宝船', y: 'たからぶね', m: 5, s: '新年', note: '七福神を 乗せた 船。回文歌を 添えて 初夢を 願う' },
+  { w: '羽子板', y: 'はごいた', m: 4, s: '新年', note: '正月の 羽根突き。江戸では 歌舞伎役者の 押絵羽子板が 人気' },
+  { w: '屠蘇', y: 'とそ', m: 2, s: '新年', note: '元日に 一年の 無事を 願って 祝う 薬草の お酒' },
+];
+const KU_MAKURA = [
+  { w: 'ちはやぶる', trad: /神|かみ|宇治|うじ|龍田|たつた/, note: '本来は「神」に 掛かる 枕詞。江戸落語では「千早に 振られた」と ズラす！' },
+  { w: 'あしひきの', trad: /山|やま|峰|みね|尾|お/, note: '本来は「山」に 掛かる 枕詞。江戸の 狂歌では 町ネタへ 崩して 遊ぶ' },
+  { w: 'ひさかたの', trad: /光|ひかり|月|つき|空|そら|雨|あめ|雲|くも/, note: '本来は「光・月・空・雨」に 掛かる。屋台の 行灯に 掛けると 江戸流！' },
+  { w: 'たまぼこの', trad: /道|みち|里|さと|旅|たび/, note: '本来は「道」に 掛かる 枕詞。日本橋の 大通りに 掛けても 粋' },
+  { w: 'からころも', trad: /着|き|袖|そで|裾|すそ|立|たつ|裁|ひも/, note: '本来は「着る・袖・裁つ」に 掛かる。伊勢物語の 折句で 有名' },
+  { w: 'ぬばたまの', trad: /夜|よる|闇|やみ|黒|くろ|夢|ゆめ|髪|かみ/, note: '本来は「夜・闇・黒・夢」に 掛かる。夜の 江戸の 闇に ぴったり' },
+  { w: 'あかねさす', trad: /日|ひ|昼|ひる|紫|むらさき|朝|あさ/, note: '本来は「日・昼・紫」に 掛かる。朝焼けの 富士山にも 合う' },
+  { w: 'しろたへの', trad: /袖|そで|衣|ころも|雪|ゆき|雲|くも|富士|ふじ/, note: '本来は「袖・雪・雲」に 掛かる。豆腐や うどんへ ズラしても 面白い' },
+  { w: 'くさまくら', trad: /旅|たび|宿|やど|露|つゆ|結|むす/, note: '本来は「旅・宿」に 掛かる 枕詞。東海道や 品川宿の 旅情に' },
+  { w: 'たらちねの', trad: /母|はは|親|おや/, note: '本来は「母・親」に 掛かる 枕詞' },
+];
+const KU_KAKE = [
+  { w: 'まつ', d: '松×待つ', re: /松|まつ/ },
+  { w: 'ふる', d: '降る×振る×古る', re: /降る|振る|ふる/ },
+  { w: 'たつ', d: '立つ×裁つ×発つ', re: /立つ|裁つ|たつ/ },
+  { w: 'はる', d: '春×張る×晴る', re: /春|張る|晴る|はる/ },
+  { w: 'あき', d: '秋×飽き', re: /秋|飽き|あき/ },
+  { w: 'よる', d: '夜×寄る×縒る', re: /夜|寄る|よる/ },
+  { w: 'なく', d: '鳴く×泣く', re: /鳴く|泣く|なく/ },
+  { w: 'かける', d: '掛ける×駆ける', re: /掛ける|駆ける|かける/ },
+  { w: 'きく', d: '菊×聞く', re: /菊|聞く|きく/ },
+  { w: '十三里', d: '栗(九里)より(四里)うまい×川越十三里', re: /十三里|じゅうさんり/ },
+  { w: '八里半', d: '栗(九里)に 少し 届かぬ 焼き芋', re: /八里半|はちりはん/ },
+  { w: '入谷', d: '恐れ入谷の 鬼子母神', re: /入谷|いりや/ },
+  { w: '築地', d: 'うそを 築地', re: /築地|つきじ/ },
+  { w: '桑名', d: 'その手は 桑名', re: /桑名|くわな/ },
+  { w: 'かけとり', d: '借金取り×鶏', re: /かけとり|掛取|掛け取り/ },
+  { w: 'ふたみ', d: '蓋と身×二見', re: /ふたみ|二見/ },
+];
+const KU_ENGO = [
+  { name: '衣（ころも）', words: ['ころも', 'そで', 'つま', 'たつ', 'きる', 'おる', 'ほころぶ', 'うら', 'いと', 'ぬう', 'すそ'] },
+  { name: '海・川', words: ['うみ', 'かわ', 'なみ', 'ふね', 'こぐ', 'わたる', 'うかぶ', 'しお', 'みなと', 'うき', 'はま'] },
+  { name: '糸', words: ['いと', 'よる', 'むすぶ', 'とく', 'ひく', 'きる', 'たぐる', 'つなぐ', 'くり'] },
+  { name: '火・夜', words: ['ひ', 'ほのお', 'あかり', 'ともす', 'きえる', 'もえる', 'やみ', 'よる', 'あんどん', 'ちょうちん', 'けむり'] },
+  { name: '雨・露', words: ['あめ', 'つゆ', 'しぐれ', 'ふる', 'ぬれる', 'かさ', 'くも', 'しずく', 'かわく', 'はれる'] },
+  { name: '商い・金', words: ['こばん', 'ぜに', 'あきない', 'うり', 'かい', 'かけ', 'かね', 'もん', 'りょう', 'みせ', 'しち'] },
+];
+const KU_JIGUCHI = [
+  { id: 'neko', orig: 'ねこに こばん', kanji: '猫に小判', ex: 'げこに ごはん', hint: 'お酒の 飲めない 下戸（げこ）には 小判より ご飯！' },
+  { id: 'suzu', orig: 'したきり すずめ', kanji: '舌切り雀', ex: 'きたきり むすめ', hint: '同じ 着物を 着っぱなしの 娘さん！' },
+  { id: 'koi',  orig: 'こいの たきのぼり', kanji: '鯉の滝登り', ex: 'こいぬの たけのぼり', hint: 'りっぱな 鯉が、子犬の 竹登りに ズラされた！' },
+  { id: 'hachi',orig: 'なきっつらに はち', kanji: '泣きっ面に蜂', ex: 'やきっつらに もち', hint: '泣きっ面を 別の 言葉に すり替えて みよう' },
+  { id: 'uri',  orig: 'うり ふたつ', kanji: '瓜二つ', ex: 'むり ひとつ', hint: '母音 u-i-u-a-u に 合わせて 5文字で ズラそう！' },
+  { id: 'inu',  orig: 'いぬも あるけば', kanji: '犬も歩けば', ex: 'いもを たべれば', hint: '母音 i-u-o-a-u-e-a に 乗せて 江戸ラップ！' },
+];
+const KU_ORIKU = [
+  { id: 'o_edo', kind: 'oriku',  head: ['え', 'ど', 'こ'], tail: null, title: '折句「え・ど・こ」', ex: ['えどばしに', 'どんとひびくよ', 'こいのうた'], hint: '上の句「え」、中の句「ど」、下の句「こ」で 始めよう！' },
+  { id: 'o_hana',kind: 'oriku',  head: ['は', 'な', 'び'], tail: null, title: '折句「は・な・び」', ex: ['はるかぜに', 'なびくのれんや', 'びいどろや'], hint: '頭の 字を たてに 読むと「は・な・び」（濁点も OK）！' },
+  { id: 'o_soba',kind: 'oriku',  head: ['お', 'そ', 'ば'], tail: null, title: '折句「お・そ・ば」', ex: ['おぼろづき', 'そよぐやたいの', 'ばんだいよ'], hint: '頭の 字を たてに 読むと「お・そ・ば」（は・ば・ぱ OK）！' },
+  { id: 'o_una', kind: 'oriku',  head: ['う', 'な', 'ぎ'], tail: null, title: '折句「う・な・ぎ」', ex: ['うちみずや', 'ながやのろじに', 'ぎんのかぜ'], hint: '頭の 字を たてに 読むと「う・な・ぎ」（き・ぎ OK）！' },
+  { id: 'k_edo', kind: 'kutsu',  head: ['え', 'ど', 'の'], tail: ['ま', 'ち', 'さ'], title: '沓冠「えどの／まちさ」', ex: ['えどはなま', 'どんとたいこち', 'のきのはなさ'], hint: '超本格！ 頭を「え・ど・の」、尻を「ま・ち・さ」で 揃えよう！' },
+  { id: 'k_kaze',kind: 'kutsu',  head: ['か', 'ぜ', 'の'], tail: ['お', 'と', 'よ'], title: '沓冠「かぜの／おとよ」', ex: ['かすみたつお', 'ぜにをかぞえと', 'のれんかぜよ'], hint: '頭「か・ぜ・の」、尻「お・と・よ」の 二重パズル！' },
+];
+const KU_KANJI_MAP = [
+  ['除夜の鐘','じょやのかね'],['蚊遣り火','かやりび'],['おぼろ月','おぼろづき'],['朧月','おぼろづき'],['花吹雪','はなふぶき'],
+  ['初鰹','はつがつお'],['打ち水','うちみず'],['虫の声','むしのこえ'],['新蕎麦','しんそば'],['木枯らし','こがらし'],
+  ['焼き芋','やきいも'],['煤払い','すすはらい'],['宝船','たからぶね'],['羽子板','はごいた'],['十三里','じゅうさんり'],
+  ['八里半','はちりはん'],['日本橋','にほんばし'],['隅田川','すみだがわ'],['富士山','ふじさん'],['杉森神社','すぎもりじんじゃ'],
+  ['風鈴','ふうりん'],['夕立','ゆうだち'],['行水','ぎょうずい'],['稲妻','いなずま'],['七夕','たなばた'],['花火','はなび'],
+  ['時雨','しぐれ'],['河豚','ふぐ'],['師走','しわす'],['初夢','はつゆめ'],['屠蘇','とそ'],['霞','かすみ'],['椿','つばき'],
+  ['凧','たこ'],['燕','つばめ'],['青葉','あおば'],['霧','きり'],['吉原','よしわら'],['品川','しながわ'],['両国','りょうごく'],
+  ['浅草','あさくさ'],['江戸','えど'],['長屋','ながや'],['屋台','やたい'],['提灯','ちょうちん'],['行灯','あんどん'],
+  ['小判','こばん'],['鰻','うなぎ'],['蕎麦','そば'],['天ぷら','てんぷら'],['寿司','すし'],['豆腐','とうふ'],['大根','だいこん'],
+  ['歌舞伎','かぶき'],['落語','らくご'],['相撲','すもう'],['寄席','よせ'],['湯屋','ゆや'],['鍛冶屋','かじや'],['大工','だいく'],
+  ['火消し','ひけし'],['侍','さむらい'],['旦那','だんな'],['大家','おおや'],['隠居','いんきょ'],['娘','むすめ'],['下戸','げこ'],
+  ['ご飯','ごはん'],['猫','ねこ'],['犬','いぬ'],['子犬','こいぬ'],['雀','すずめ'],['鯉','こい'],['滝登り','たきのぼり'],
+  ['竹登り','たけのぼり'],['入谷','いりや'],['築地','つきじ'],['桑名','くわな'],['二見','ふたみ'],['掛取','かけとり'],
+  ['掛け取り','かけとり'],['桜','さくら'],['柳','やなぎ'],['松','まつ'],['竹','たけ'],['梅','うめ'],['菊','きく'],
+  ['月','つき'],['雪','ゆき'],['雨','あめ'],['風','かぜ'],['雲','くも'],['空','そら'],['星','ほし'],['光','ひかり'],
+  ['山','やま'],['川','かわ'],['海','うみ'],['波','なみ'],['舟','ふね'],['船','ふね'],['橋','はし'],['道','みち'],
+  ['旅','たび'],['宿','やど'],['夜','よる'],['闇','やみ'],['朝','あさ'],['昼','ひる'],['夢','ゆめ'],['神','かみ'],
+  ['春','はる'],['夏','なつ'],['秋','あき'],['冬','ふゆ'],['花','はな'],['水','みず'],['火','ひ'],['酒','さけ'],
+  ['茶','ちゃ'],['鍋','なべ'],['刀','かたな'],['袖','そで'],['衣','ころも'],['傘','かさ'],['糸','いと'],['金','かね'],
+  ['銭','ぜに'],['文','もん'],['両','りょう'],['店','みせ'],['家','いえ'],['人','ひと'],['声','こえ'],['音','おと'],
+  ['心','こころ'],['母','はは'],['親','おや'],['子','こ'],['鳥','とり'],['魚','さかな'],['虫','むし'],['露','つゆ'],
+  ['降る','ふる'],['振る','ふる'],['立つ','たつ'],['裁つ','たつ'],['鳴く','なく'],['泣く','なく'],['聞く','きく'],
+  ['待つ','まつ'],['寄る','よる'],['来る','くる'],['歩く','あるく'],['食べる','たべる'],['飲む','のむ'],['見る','みる'],
+  ['笑う','わらう'],['眠る','ねむる'],['光る','ひかる'],['吹く','ふく'],['散る','ちる'],['咲く','さく'],['白','しろ'],
+  ['黒','くろ'],['赤','あか'],['青','あお'],['一','いち'],['二','に'],['三','さん'],['四','し'],['五','ご'],['千','せん'],
+];
+function kuToKana(str) {
+  let s = String(str || '').replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+  s = s.replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+  for (const [k, y] of KU_KANJI_MAP) if (s.includes(k)) s = s.split(k).join(y);
+  return s.replace(/[\s　・、。,.!！?？「」『』（）()\-—]/g, '');
+}
+const KU_SMALL = new Set([...'ゃゅょぁぃぅぇぉゎ']);
+function kuMoras(str) {
+  const k = kuToKana(str), out = [];
+  for (const ch of k) {
+    if (KU_SMALL.has(ch) && out.length) out[out.length - 1] += ch;
+    else out.push(ch);
+  }
+  return out;
+}
+function kuVowelOf(mora, prevV) {
+  if (!mora) return '';
+  if (mora === 'ん') return 'N';
+  if (mora === 'っ') return 'Q';
+  if (mora === 'ー') return prevV || 'a';
+  const last = mora[mora.length - 1];
+  if ('あかさたなはまやらわがざだばぱぁゃゎ'.includes(last)) return 'a';
+  if ('いきしちにひみりぎじぢびぴぃゐ'.includes(last)) return 'i';
+  if ('うくすつぬふむゆるぐずづぶぷぅゅ'.includes(last)) return 'u';
+  if ('えけせてねへめれげぜでべぺぇゑ'.includes(last)) return 'e';
+  if ('おこそとのほもよろをごぞどぼぽぉょ'.includes(last)) return 'o';
+  return '';
+}
+function kuVowels(str) {
+  const ms = kuMoras(str), vs = []; let pv = '';
+  for (const m of ms) { const v = kuVowelOf(m, pv); if (v) { vs.push(v); pv = v; } }
+  return vs;
+}
+const KU_DAKU = { が:'か',ぎ:'き',ぐ:'く',げ:'け',ご:'こ',ざ:'さ',じ:'し',ず:'す',ぜ:'せ',ぞ:'そ',だ:'た',ぢ:'ち',づ:'つ',で:'て',ど:'と',ば:'は',び:'ひ',ぶ:'ふ',べ:'へ',ぼ:'ほ',ぱ:'は',ぴ:'ひ',ぷ:'ふ',ぺ:'へ',ぽ:'ほ',ゃ:'や',ゅ:'ゆ',ょ:'よ',っ:'つ',ぁ:'あ',ぃ:'い',ぅ:'う',ぇ:'え',ぉ:'お',ゎ:'わ',ゐ:'い',ゑ:'え' };
+const kuBaseChar = ch => KU_DAKU[ch] || ch;
+function kuSeasonNow() {
+  const c = calOf(S ? S.day : 1);
+  if (c.m === 1 && c.d <= 7) return { s: '新年', m: c.m, d: c.d };
+  return { s: c.m <= 3 ? '春' : c.m <= 6 ? '夏' : c.m <= 9 ? '秋' : '冬', m: c.m, d: c.d };
+}
+// 9大技自動検出エンジン（点数ゼロ・技名と根拠を返す）
+function kuAnalyze(lines, mode, opts = {}) {
+  const raw = lines.map(x => String(x || '').trim());
+  const full = raw.join(' ');
+  const kanaLines = raw.map(kuToKana);
+  const fullKana = kanaLines.join('');
+  const moras = raw.map(x => kuMoras(x).length);
+  const totalMora = moras.reduce((a, b) => a + b, 0);
+  const nowS = kuSeasonNow();
+  const techs = [], notes = [];
+
+  // 1. 音数律（俳句・川柳・折句）
+  let meter = '';
+  if (mode === 'haiku' || mode === 'oriku') {
+    if (moras[0] === 5 && moras[1] === 7 && moras[2] === 5) meter = '端正な五七五';
+    else if (moras[0] >= 4 && moras[0] <= 7 && moras[1] >= 6 && moras[1] <= 9 && moras[2] >= 4 && moras[2] <= 7) meter = `破調（${moras.join('-')}・字余り/字足らずの味）`;
+    else if (totalMora > 0) meter = `自由律（${moras.join('-')}）`;
+  }
+
+  // 2. 季語＆暦マッチ
+  let hitKigo = null, seasonMatch = false;
+  for (const k of KU_KIGO) {
+    if (full.includes(k.w) || fullKana.includes(k.y)) { hitKigo = k; break; }
+  }
+  if (hitKigo) {
+    seasonMatch = hitKigo.s === nowS.s || hitKigo.alt === nowS.s || (nowS.s === '新年' && hitKigo.s === '冬');
+    if (seasonMatch) {
+      techs.push({ k: 'kigo', label: `🌸 当季の季語「${hitKigo.w}」`, detail: `いまの 暦（${nowS.m}月${nowS.d}日・${nowS.s}）に ぴったりだ！` });
+    } else {
+      techs.push({ k: 'kigo_off', label: `📅 季語「${hitKigo.w}（${hitKigo.s}）」`, detail: `いまは ${nowS.s} だが、${hitKigo.s}の 景色を 先取り・思い出して 詠んだな（${hitKigo.note}）` });
+    }
+  } else if (mode === 'haiku' && totalMora >= 5) {
+    techs.push({ k: 'senryu', label: '🏮 無季・川柳', detail: '季語を 入れずに 人情や 暮らしを さらりと 詠む 江戸川柳の 風格だ！' });
+  }
+
+  // 3. 枕詞（正統 vs 狂歌ズラし）
+  const hitMakura = KU_MAKURA.find(m => fullKana.includes(m.w));
+  if (hitMakura) {
+    const rest = full.replace(hitMakura.w, '') + ' ' + fullKana.replace(hitMakura.w, '');
+    if (hitMakura.trad.test(rest)) {
+      techs.push({ k: 'makura_trad', label: `🎋 枕詞（正統）「${hitMakura.w}」`, detail: '古典の 決まりどおりに 掛けた 格調高い 一句だ！' });
+    } else {
+      techs.push({ k: 'makura_zura', label: `🎭 枕詞ズラし（狂歌流）「${hitMakura.w}」`, detail: '雅な 枕詞を 江戸の 日常へ ずらしたな！ 狂歌・やつしの センスだ！' });
+    }
+  }
+
+  // 4. 掛詞（同音二義・数詞しゃれ・地名しゃれ）
+  const hitKake = KU_KAKE.filter(k => k.re.test(full) || k.re.test(fullKana));
+  if (hitKake.length) {
+    const k0 = hitKake[0];
+    techs.push({ k: 'kake', label: `🔀 掛詞「${k0.w}（${k0.d}）」`, detail: '一つの 音に 二つの 意味を かさねる 江戸の しゃれだ！' });
+  }
+
+  // 5. 縁語（同一クラスタ2語以上）
+  for (const eg of KU_ENGO) {
+    const hits = eg.words.filter(w => fullKana.includes(w));
+    if (hits.length >= 2) {
+      techs.push({ k: 'engo', label: `🧵 縁語「${eg.name}」（${hits.slice(0, 3).join('・')}）`, detail: 'つながりの ある 言葉どうしが 句の 中で ひびき合って いる！' });
+      break;
+    }
+  }
+
+  // 6. 頭韻・言い立て
+  const heads = kanaLines.filter(Boolean).map(l => kuBaseChar(l[0]));
+  if (heads.length >= 3 && heads[0] === heads[1] && heads[1] === heads[2]) {
+    techs.push({ k: 'touin', label: `🥁 頭韻（${heads[0]}の三拍子）`, detail: '三つの 句の 頭を そろえた 言い立て調！ 歌舞伎の 外郎売みたいだ！' });
+  } else if (fullKana.length >= 6) {
+    const ms = kuMoras(fullKana);
+    for (let i = 0; i < ms.length - 2; i++) {
+      if (kuBaseChar(ms[i][0]) === kuBaseChar(ms[i + 1][0]) && kuBaseChar(ms[i + 1][0]) === kuBaseChar(ms[i + 2][0])) {
+        techs.push({ k: 'touin', label: `🥁 言い立て連打（${ms[i][0]}）`, detail: '同じ 音を 三拍 たたみかけて リズムを 作ったな！' });
+        break;
+      }
+    }
+  }
+
+  // 7. 母音ライミング・地口ラップ
+  let rhymePct = 0, rhymeHits = [], origV = [], myV = kuVowels(full);
+  if (mode === 'jiguchi' && opts.orig) {
+    origV = kuVowels(opts.orig);
+    const maxL = Math.max(origV.length, myV.length, 1);
+    let mCnt = 0;
+    for (let i = 0; i < origV.length; i++) {
+      const ok = myV[i] && myV[i] === origV[i];
+      rhymeHits.push(!!ok);
+      if (ok) mCnt++;
+    }
+    const diffWords = kuToKana(opts.orig) !== fullKana;
+    rhymePct = Math.round((mCnt / maxL) * 100);
+    if (!diffWords && fullKana.length > 0) {
+      notes.push('元句そのまま だよ！ 音を そろえた まま 別の 言葉に すり替えて みよう');
+    } else if (rhymePct === 100 && origV.length >= 4) {
+      techs.push({ k: 'jiguchi_perf', label: '🎤 完全母音ライム（地口の達人）', detail: `全${origV.length}拍の 母音が ぴたり 一致！ 祭りの 夜の 地口行灯の 主役だぜ！` });
+    } else if (rhymePct >= 75 && mCnt >= 4) {
+      techs.push({ k: 'jiguchi_good', label: `🎤 地口ライム（母音 ${mCnt}/${origV.length}一致）`, detail: '元句の ビートを のこした まま、みごとに 言葉を すり替えたな！' });
+    } else if (mCnt >= 3) {
+      techs.push({ k: 'jiguchi_try', label: `🎤 江戸ラップ調（母音 ${mCnt}/${origV.length}一致）`, detail: 'いい グルーヴが 出てきた！ もう 少し 母音を そろえると もっと 化けるぜ！' });
+    }
+  } else {
+    // 俳句・川柳でも句末や3音以上の母音踏みがあれば検出
+    const lvs = raw.map(kuVowels);
+    const ends2 = lvs.map(v => v.slice(-2).join('')).filter(x => x.length === 2);
+    if (ends2.length >= 2 && (ends2[0] === ends2[1] || ends2[1] === ends2[2] || ends2[0] === ends2[2])) {
+      techs.push({ k: 'rhyme', label: '🎤 母音ライム（韻踏み）', detail: '句の 終わりの 母音を そろえて、ラップみたいに 気持ちよく 響かせたな！' });
+    }
+  }
+
+  // 8. 折句・沓冠・回文
+  let puzzleOk = false;
+  if (mode === 'oriku' && opts.oriku) {
+    const o = opts.oriku;
+    const hOk = o.head.every((ch, i) => kanaLines[i] && kuBaseChar(kanaLines[i][0]) === kuBaseChar(ch));
+    const tOk = !o.tail || o.tail.every((ch, i) => kanaLines[i] && kuBaseChar(kanaLines[i][kanaLines[i].length - 1]) === kuBaseChar(ch));
+    if (hOk && tOk) {
+      puzzleOk = true;
+      techs.push({ k: o.tail ? 'kutsu' : 'oriku', label: o.tail ? `🧩 沓冠 達成！（${o.head.join('')}／${o.tail.join('')}）` : `🧩 折句 達成！（${o.head.join('')}）`, detail: o.tail ? '頭と 尻の 六文字を ぜんぶ 織りこむとは、江戸の 雑俳名人 顔負けだ！' : '三つの 句の 頭に お題を きれいに 織りこんだな！' });
+    }
+  }
+  const cleanKana = [...fullKana].filter(c => /[\u3041-\u3096]/.test(c)).map(kuBaseChar);
+  const isPal = cleanKana.length >= 5 && cleanKana.join('') === cleanKana.slice().reverse().join('');
+  if (isPal) {
+    puzzleOk = puzzleOk || mode === 'kaibun';
+    techs.push({ k: 'kaibun', label: `🪞 回文 成立！（${cleanKana.length}文字）`, detail: '前から 読んでも 後ろから 読んでも 同じ 音！ 初夢の 宝船と 同じ 伝統の 技だ！' });
+  }
+
+  // 9. 江戸センス総合（うがち・見立て・軽み・半可通ツッコミ）
+  if (/小判|役人|大家|長屋|借金|質|財布|けち|ばくち|雨宿り|こばん|やくにん|おおや|ながや|さいふ/.test(full)) {
+    techs.push({ k: 'ugachi', label: '👀 江戸のうがち', detail: '人の 心の おかしみや 江戸の 暮らしの 本音を 鋭く ついたな！' });
+  }
+  if (/みたい|よう|に見え|ごとし|川の字|吹雪/.test(full)) {
+    techs.push({ k: 'mitate', label: '🎨 見立て', detail: '別の ものに なぞらえて 景色を パッと 浮かばせる 江戸の しゃれだ！' });
+  }
+  const trickCount = techs.filter(t => !['kigo', 'kigo_off', 'senryu'].includes(t.k)).length;
+  if (trickCount >= 4) {
+    techs.push({ k: 'hankatsu', label: '😅 技てんこ盛り（愛嬌ある半可通）', detail: 'おっと 旦那、技を ぜんぶ 乗せすぎだ！ ちょいと 半可通くさいが、その 腕前は たいした もんだぜ！' });
+  } else if (trickCount === 0 && mode === 'haiku' && moras[0] === 5 && moras[1] === 7 && moras[2] === 5 && seasonMatch) {
+    techs.push({ k: 'karumi', label: '🍃 軽み（引き算の粋）', detail: '余計な 細工を 入れず、当季の 景色を さらりと 五七五に 収めた。芭蕉が 晩年に 行きついた「軽み」の 境地だよ！' });
+  }
+
+  return { raw, full, fullKana, moras, totalMora, meter, hitKigo, seasonMatch, techs, notes, rhymePct, rhymeHits, origV, myV, puzzleOk, isPal };
+}
+
+let KU_UI = { where: 'terako', mode: 'haiku', chipTab: 'kigo', focusIdx: 0, lines: ['', '', ''], jIdx: 0, oIdx: 0, lastNote: '', giftMob: null };
+const KU_NAME_KANA = {
+  八五郎:'はちご', 熊五郎:'くまご', 吉兵衛:'きちべ', 与太郎:'よたろ', 甚兵衛:'じんべ', 清八:'せいは', 喜六:'きろく', 源太:'げんた', 金太:'きんた', 留吉:'とめき', 辰五郎:'たつご', 半次:'はんじ',
+  半七:'はんし', 佐吉:'さきち', 平助:'へいす', 伊之助:'いのす', 長吉:'ちょう', 新助:'しんす', 太助:'たすけ', 権兵衛:'ごんべ', 茂兵衛:'もへえ', 庄助:'しょう', 弥太郎:'やたろ', 亀吉:'かめき', 松五郎:'まつご', 寅吉:'とらき',
+  おみつ:'おみつ', おきく:'おきく', おはな:'おはな', おとし:'おとし', おせん:'おせん', おまつ:'おまつ', おかね:'おかね', おふく:'おふく', おさよ:'おさよ', おたけ:'おたけ',
+  おけい:'おけい', おしず:'おしず', おなつ:'おなつ', おゆき:'おゆき', おりん:'おりん', おちよ:'おちよ', おたね:'おたね', おもと:'おもと', おくに:'おくに', おいと:'おいと',
+};
+function kuNameHead(name) {
+  const k = KU_NAME_KANA[name] || kuToKana(name);
+  const cs = [...k].filter(c => /[\u3041-\u3096]/.test(c));
+  while (cs.length < 3) cs.push('え');
+  return cs.slice(0, 3);
+}
+function kuOrikuCur() {
+  if (KU_UI.giftMob) {
+    const o = KU_UI.giftMob, hd = kuNameHead(o.name);
+    return {
+      id: 'gift_' + o.id, kind: 'oriku', head: hd, tail: null,
+      title: `🎁 ${o.name}の名前折句「${hd.join('・')}」`,
+      ex: [`${hd[0]}どのかぜ`, `${hd[1]}ぎりめしより`, `${hd[2]}ころいき`],
+      hint: `${o.home}の ${o.name}の 名前「${hd.join('・')}」を 頭に 織りこんで 贈ろう！`
+    };
+  }
+  return KU_ORIKU[KU_UI.oIdx];
+}
+function kuSheetForMob(o) {
+  if (!o) return;
+  KU_UI.giftMob = { id: o.id, name: o.name, role: o.role, sex: o.sex, home: o.home };
+  KU_UI.where = 'home'; KU_UI.mode = 'oriku'; KU_UI.lines = ['', '', '']; KU_UI.focusIdx = 0; KU_UI.lastNote = '';
+  kuRender();
+}
+const KU_WHO = {
+  terako: { name: 'お師匠さん', title: '✍ 手習所の 句会', greet: 'よく 来たね。きょうは 自分の 言葉で 一句 詠んで ごらん。手加減なしの 本気の 季語も そろえて あるよ' },
+  jinja:  { name: '神主', title: '⛩ 杉森神社の 奉納句', greet: 'よう お参り なさった。いい 句が できたら、境内の 奉納句額に 掛けて おきますよ' },
+  yuya:   { name: '湯屋の 常連', title: '♨ 湯屋二階の 句くらべ', greet: 'おっ、いい 湯だったねえ！ お茶を 飲みながら、粋な 一句 どうだい？' },
+  yose:   { name: '俳諧師', title: '🎙 寄席の ことば遊び', greet: 'へい いらっしゃい！ 俳句に 川柳、江戸ラップの 地口まで、あんたの 腕を 見せて おくれよ' },
+  jii:    { name: '物知りな じいさん', title: '👴 じいさんの ことば道場', greet: 'ほう、句を 詠む 気に なったかい。江戸の 粋ってえのは、言葉の 遊びに 宿る もんだよ' },
+  home:   { name: '大家さん', title: '📜 じぶんの 句づくり', greet: 'どれどれ、店子（たなこ）の 腕前を 拝見 しようかね。いい 句は 神社や 夜の 行灯に 出せるよ' },
+};
+
+function kuSheet(where = KU_UI.where, mode = KU_UI.mode) {
+  KU_UI.giftMob = null;
+  KU_UI.where = KU_WHO[where] ? where : 'terako';
+  if (mode !== KU_UI.mode) { KU_UI.mode = mode; KU_UI.lines = ['', '', '']; KU_UI.focusIdx = 0; KU_UI.lastNote = ''; }
+  kuRender();
+}
+function kuSetMode(m) { KU_UI.mode = m; if (m !== 'oriku') KU_UI.giftMob = null; KU_UI.lines = ['', '', '']; KU_UI.focusIdx = 0; KU_UI.lastNote = ''; kuRender(); }
+function kuSetChipTab(t) { KU_UI.chipTab = t; kuRender(); }
+function kuPickJ(i) { KU_UI.jIdx = i % KU_JIGUCHI.length; KU_UI.lines = ['', '', '']; kuRender(); }
+function kuPickO(i) { KU_UI.giftMob = null; KU_UI.oIdx = i % KU_ORIKU.length; KU_UI.lines = ['', '', '']; kuRender(); }
+function kuFillSample() {
+  const m = KU_UI.mode, nowS = kuSeasonNow();
+  if (m === 'haiku') {
+    const k = KU_KIGO.find(x => x.s === nowS.s) || KU_KIGO[0];
+    const samples = {
+      '春': ['ひさかたの', 'はなふぶき 舞う', '日本橋'],
+      '夏': ['ちはやぶる', 'はつがつお 買う', '日本橋'],
+      '秋': ['ぬばたまの', '夜空に ひらく', '大花火'],
+      '冬': ['あしひきの', 'こがらし 吹きて', '焼き芋や'],
+      '新年': ['あかねさす', 'はつゆめ 乗せる', '宝船'],
+    };
+    KU_UI.lines = (samples[k.s] || samples['春']).slice();
+    KU_UI.lastNote = `お手本を 入れたよ（${k.s}の 季語＋枕詞）。ここを 自分の 言葉に 書きかえて 遊ぼう！`;
+  } else if (m === 'jiguchi') {
+    const j = KU_JIGUCHI[KU_UI.jIdx];
+    KU_UI.lines = [j.ex, '', ''];
+    KU_UI.lastNote = `お手本「${j.ex}」を 入れたよ！ 母音が ぴたり 揃うのを 見て ごらん`;
+  } else if (m === 'oriku') {
+    const o = kuOrikuCur();
+    KU_UI.lines = o.ex.slice();
+    KU_UI.lastNote = `お手本を 入れたよ！ 頭文字（と 尻文字）が 揃って いるのを 確かめよう`;
+  } else {
+    KU_UI.lines = ['たけやぶ やけた', '', ''];
+    KU_UI.lastNote = 'お手本「たけやぶ やけた」を 入れたよ！ 宝船の 歌みたいに 長い 回文にも 挑戦しよう';
+  }
+  kuRender();
+}
+function kuInsertChip(word, note) {
+  const idx = KU_UI.mode === 'jiguchi' || KU_UI.mode === 'kaibun' ? 0 : Math.min(2, Math.max(0, KU_UI.focusIdx));
+  const cur = KU_UI.lines[idx] || '';
+  KU_UI.lines[idx] = cur ? cur + (cur.endsWith(' ') ? '' : ' ') + word : word;
+  KU_UI.lastNote = note || '';
+  kuRender();
+  setTimeout(() => { const el = $('kuIn' + idx); if (el) el.focus(); }, 20);
+}
+function kuOnInput(idx, val) {
+  KU_UI.lines[idx] = val; KU_UI.focusIdx = idx;
+  kuSyncLive();
+}
+function kuTanzakuHTML(lines, sig, kigoObj, seal = '詠') {
+  const body = lines.filter(Boolean).map(l => `<div>${esc(l)}</div>`).join('') || '<div style="opacity:.4">ここに<br>ことばが<br>うつるよ</div>';
+  return `<div class="ku-tanzaku">${kigoObj ? `<span class="ku-ki">${kigoObj.s}・${esc(kigoObj.w)}</span>` : ''}<div class="ku-v">${body}<div class="ku-sig">${esc(sig || (S && S.name) || '江戸っ子')}</div></div><span class="ku-seal">${seal}</span></div>`;
+}
+function kuSyncLive() {
+  const m = KU_UI.mode, j = KU_JIGUCHI[KU_UI.jIdx], o = kuOrikuCur();
+  const res = kuAnalyze(KU_UI.lines, m, { orig: j.orig, oriku: o });
+  const pv = $('kuPreview');
+  if (pv) pv.innerHTML = kuTanzakuHTML(m === 'jiguchi' || m === 'kaibun' ? [KU_UI.lines[0]] : KU_UI.lines, S && S.name, res.hitKigo);
+  if (m === 'haiku' || m === 'oriku') {
+    const tgt = [5, 7, 5];
+    [0, 1, 2].forEach(i => {
+      const el = $('kuM' + i); if (!el) return;
+      const n = res.moras[i];
+      el.textContent = n + '拍';
+      el.className = 'ku-mora' + (n === tgt[i] ? ' fit' : n > 0 ? ' hacho' : '');
+    });
+  }
+  const lv = $('kuLive');
+  if (lv) {
+    let h = '';
+    if (m === 'jiguchi') {
+      const ov = res.origV, mv = res.myV;
+      h += `<div class="ku-rhyme-box"><div>元句「<b>${esc(j.orig)}</b>（${esc(j.kanji)}）」の 母音ビート：</div><div>` +
+        ov.map((v, i) => `<span class="ku-vw ${res.rhymeHits[i] ? 'hit' : ''}">${v}</span>`).join('') +
+        `</div><div style="margin-top:4px">あんたの 母音：${mv.length ? mv.map((v, i) => `<span class="ku-vw ${ov[i] === v ? 'hit' : ''}">${v}</span>`).join('') : '<span style="opacity:.6">（ひらがなで 打つと 光るよ）</span>'}</div></div>`;
+    } else if (m === 'oriku') {
+      const kl = KU_UI.lines.map(kuToKana);
+      h += `<div class="ku-rhyme-box"><b>${esc(o.title)}</b>：` + o.head.map((c, i) => {
+        const hOk = kl[i] && kuBaseChar(kl[i][0]) === kuBaseChar(c);
+        const tC = o.tail ? o.tail[i] : '';
+        const tOk = !tC || (kl[i] && kuBaseChar(kl[i][kl[i].length - 1]) === kuBaseChar(tC));
+        return `<span class="ku-vw ${hOk && tOk ? 'hit' : ''}">${i + 1}句 頭:${c}${tC ? '／尻:' + tC : ''} ${hOk && tOk ? '✓' : '…'}</span>`;
+      }).join(' ') + `</div>`;
+    } else if (m === 'kaibun') {
+      const ck = [...res.fullKana].filter(c => /[\u3041-\u3096]/.test(c)).map(kuBaseChar);
+      const rev = ck.slice().reverse();
+      h += `<div class="ku-rhyme-box"><div>前から：${ck.map((c, i) => `<span class="ku-vw ${c === rev[i] ? 'hit' : ''}">${c}</span>`).join('') || '（5文字以上で 回文に なるよ）'}</div>` +
+        `<div style="margin-top:3px">後ろから：${rev.map((c, i) => `<span class="ku-vw ${c === ck[i] ? 'hit' : ''}">${c}</span>`).join('') || '…'}</div></div>`;
+    }
+    if (res.techs.length) {
+      h += `<div class="ku-badges">${res.techs.map(t => `<span class="ku-badge">${esc(t.label)}</span>`).join('')}</div>`;
+    }
+    lv.innerHTML = h;
+  }
+}
+function kuRender() {
+  const gm = KU_UI.giftMob;
+  const who = gm ? { name: gm.name, title: `🎁 ${gm.name}へ 贈る お名前折句`, greet: `おや、${S.name}！ あたし（おれ）の 名前「${kuNameHead(gm.name).join('・')}」で 一句 詠んで くれるのかい？` } : (KU_WHO[KU_UI.where] || KU_WHO.terako);
+  const m = KU_UI.mode, nowS = kuSeasonNow();
+  const j = KU_JIGUCHI[KU_UI.jIdx], o = kuOrikuCur();
+  const tabs = `<div class="ku-tabs">` + [
+    ['haiku', '🌸 俳句・川柳'], ['jiguchi', '🎤 地口ラップ'], ['oriku', '🧩 折句・沓冠'], ['kaibun', '🪞 回文']
+  ].map(([k, lb]) => `<button class="${m === k ? 'on' : ''}" onclick="kuSetMode('${k}')">${lb}</button>`).join('') + `</div>`;
+
+  let form = '';
+  if (m === 'haiku' || m === 'oriku') {
+    const phs = m === 'oriku'
+      ? o.head.map((c, i) => `「${c}」で 始める${o.tail ? `（尻は「${o.tail[i]}」）` : ''}`)
+      : ['上の句（五音めやす）', '中の句（七音めやす）', '下の句（五音めやす）'];
+    form = (m === 'oriku' ? `<div class="row two" style="margin:3px 0"><button onclick="kuPickO(${KU_UI.oIdx + 1})">🔀 お題を かえる（${esc(o.title)}）</button><button onclick="kuFillSample()">🎲 お手本を 見る</button></div>` : '') +
+      [0, 1, 2].map(i => `<div class="ku-in-row"><span class="ku-lbl">${['上', '中', '下'][i]}</span><input id="kuIn${i}" maxlength="20" value="${esc(KU_UI.lines[i] || '')}" placeholder="${esc(phs[i])}" onfocus="KU_UI.focusIdx=${i}" oninput="kuOnInput(${i}, this.value)"><span id="kuM${i}" class="ku-mora">0拍</span></div>`).join('');
+  } else if (m === 'jiguchi') {
+    form = `<p class="hint" style="margin:3px 0"><b>お題：</b>「${esc(j.orig)}」（${esc(j.kanji)}）— ${esc(j.hint)}</p>` +
+      `<div class="row two" style="margin:3px 0"><button onclick="kuPickJ(${KU_UI.jIdx + 1})">🔀 次のお題へ</button><button onclick="kuFillSample()">🎲 お手本（${esc(j.ex)}）</button></div>` +
+      `<div class="ku-in-row"><span class="ku-lbl">地口</span><input id="kuIn0" maxlength="24" value="${esc(KU_UI.lines[0] || '')}" placeholder="母音を そろえて すり替えよう" onfocus="KU_UI.focusIdx=0" oninput="kuOnInput(0, this.value)"><span class="ku-mora">韻</span></div>`;
+  } else {
+    form = `<p class="hint" style="margin:3px 0">江戸の 初夢の 宝船歌「<b>なかきよの とおのねふりの みなめさめ なみのりふねの おとのよきかな</b>」みたいに、前後から 同じ音で 読める 句を 作ろう！（濁点は 同じ音で OK）</p>` +
+      `<div class="row two" style="margin:3px 0"><button onclick="kuFillSample()">🎲 お手本を 入れる</button><button onclick="KU_UI.lines=['','',''];kuRender()">🧹 消す</button></div>` +
+      `<div class="ku-in-row"><span class="ku-lbl">回文</span><input id="kuIn0" maxlength="36" value="${esc(KU_UI.lines[0] || '')}" placeholder="れい：たけやぶ やけた" onfocus="KU_UI.focusIdx=0" oninput="kuOnInput(0, this.value)"><span class="ku-mora">鏡</span></div>`;
+  }
+
+  // 本気の語彙チップ棚（俳句・川柳・折句モードで表示）
+  let drawer = '';
+  if (m === 'haiku' || m === 'oriku') {
+    const ct = KU_UI.chipTab;
+    const sortedKigo = KU_KIGO.slice().sort((a, b) => ((b.s === nowS.s || b.alt === nowS.s) ? 1 : 0) - ((a.s === nowS.s || a.alt === nowS.s) ? 1 : 0));
+    const chips = ct === 'kigo'
+      ? sortedKigo.map(k => `<button class="ku-chip ${k.s === nowS.s || k.alt === nowS.s ? 'cur' : ''}" onclick="kuInsertChip('${k.w}','【${k.s}・${k.m}拍】${esc(k.w)}（${k.y}）：${esc(k.note)}')">${k.w}<small>(${k.s}${k.m})</small></button>`).join('')
+      : ct === 'makura'
+        ? KU_MAKURA.map(mk => `<button class="ku-chip" onclick="kuInsertChip('${mk.w}','【枕詞・5拍】${mk.w}：${esc(mk.note)}')">${mk.w}</button>`).join('')
+        : KU_KAKE.map(kk => `<button class="ku-chip" onclick="kuInsertChip('${kk.w}','【掛詞・江戸語】${kk.w}＝${esc(kk.d)}')">${kk.w}<small>(${kk.d.split('×')[0]})</small></button>`).join('');
+    drawer = `<div class="ku-chips-tabs">` +
+      `<button class="${ct === 'kigo' ? 'on' : ''}" onclick="kuSetChipTab('kigo')">🌸 本気季語30（いま${nowS.s}）</button>` +
+      `<button class="${ct === 'makura' ? 'on' : ''}" onclick="kuSetChipTab('makura')">🎋 枕詞10</button>` +
+      `<button class="${ct === 'kake' ? 'on' : ''}" onclick="kuSetChipTab('kake')">🔀 掛詞・江戸語</button>` +
+      `</div><div class="ku-chips">${chips}</div>` +
+      (KU_UI.lastNote ? `<div class="ku-note">${KU_UI.lastNote}</div>` : `<div class="ku-note">タップで 入力欄へ 入るよ。いまの 暦は <b>${nowS.m}月${nowS.d}日（${nowS.s}）</b>。</div>`);
+  }
+
+  const sampleBtn = m === 'haiku' ? `<button onclick="kuFillSample()">🎲 お手本</button>` : '';
+  sheet(`<h2>${who.title}</h2><p class="hint say">${who.name}「${who.greet}」</p>${tabs}` +
+    `<div class="ku-stage"><div>${form}</div><div id="kuPreview"></div></div><div id="kuLive"></div>${drawer}` +
+    `<div class="row"><button class="uk-play-hot" onclick="kuSubmit()">🖌 この 一句を 詠み上げる！</button></div>` +
+    `<div class="row two">${sampleBtn}<button onclick="kuChoSheet()">📜 句帳を 見る（${(S.ku || []).length}句）</button><button onclick="closeSheet()">とじる</button></div>`);
+  kuSyncLive();
+}
+
+function kuNpcPraise(where, mode, res, opts) {
+  const w = KU_WHO[where] || KU_WHO.terako;
+  const T = res.techs;
+  const has = k => T.some(t => t.k === k);
+  const picks = [];
+  if (has('hankatsu')) picks.push('おっと 旦那、技を ぜんぶ 乗せすぎじゃねえか！ ちょいと 半可通くさいが、それだけ 仕込める 腕は たいした もんだぜ！');
+  if (has('jiguchi_perf')) picks.push(`お見事！ 「${opts.orig}」の 母音ビートを 一拍も ずらさず すり替えたな！ 祭りの 夜の 地口行灯に 吊るしたら 江戸じゅうが 湧くぜ！`);
+  else if (has('jiguchi_good')) picks.push(`ほほう、いい 地口ライムだ！ 「${opts.orig}」の 響きが ちゃんと 残って いて、思わず 吹き出しちまったよ！`);
+  if (has('kutsu')) picks.push('なんと、頭と 尻の 六文字を ぜんぶ 揃える「沓冠」とは！ 江戸の 雑俳の 達人も うなる 仕事だねえ！');
+  else if (has('oriku')) picks.push('ほう、三つの 句の 頭に お題を 織りこんだ「折句」だね。きれいに 決まったよ！');
+  if (has('kaibun')) picks.push('おやまあ、前から 読んでも 後ろから 読んでも 同じ「回文」じゃねえか！ 宝船の 歌に 負けない 出来だよ！');
+  if (has('makura_zura')) picks.push('雅な 枕詞を 江戸の 暮らしへ ズラして きたか！ 狂歌の「やつし」が わかって いるねえ！');
+  else if (has('makura_trad')) picks.push('古典の 枕詞を 格調高く 決めたねえ。手習いも ここまで 来れば 立派な もんだ！');
+  if (has('kake')) picks.push('おっ、一つの 音に 二つの 意味を かさねる「掛詞」が 効いて いるぜ！ 江戸っ子の しゃれだねえ！');
+  if (has('engo')) picks.push('言葉どうしが 見えない 糸で つながる「縁語」を 仕込んだか。こいつは 粋だよ！');
+  if (has('touin')) picks.push('同じ 音を リズムよく 畳みかける「頭韻・言い立て」だね。声に 出して 読みたく なるぜ！');
+  if (has('rhyme')) picks.push('句の 終わりの 母音が 揃って いて、耳に 心地いい 韻（いん）が 響くねえ！');
+  if (has('ugachi')) picks.push('ははっ、江戸の 暮らしの 本音を チクリと 突く「うがち」が 利いて いるよ！');
+  if (has('mitate')) picks.push('別の ものに なぞらえる「見立て」が 鮮やかだねえ。目の 前に 景色が 浮かぶよ！');
+  if (has('karumi')) picks.push('余計な 細工を 削ぎ落として、今の 季節を さらりと 詠んだ「軽み」だね。引き算こそ 江戸の 粋だよ！');
+  if (has('kigo') && !picks.length) picks.push(`いまの 暦に ぴったりの 季語「${res.hitKigo.w}」が 効いて いるねえ！ 江戸の 空気が そのまま 写って いるよ。`);
+  else if (has('kigo_off') && !picks.length) picks.push(`「${res.hitKigo.w}」は ${res.hitKigo.s}の 季語だね。いまとは 違う 季節を 思い浮かべて 詠むのも 乙な もんだよ。`);
+  else if (has('senryu') && !picks.length) picks.push('季語を 使わず 暮らしを 詠む「江戸川柳」だね！ 飾らぬ 言葉が いい 味を 出して いるよ。');
+  if (!picks.length) picks.push('ほう、まっすぐな いい 響きだねえ！ 自分の 言葉で 詠み上げたのが いちばんの 宝だよ。');
+  return `${w.name}「${picks.slice(0, 2).join(' ')}」`;
+}
+
+function kuSubmit() {
+  const m = KU_UI.mode, j = KU_JIGUCHI[KU_UI.jIdx], o = kuOrikuCur(), gm = KU_UI.giftMob;
+  const raw = m === 'jiguchi' || m === 'kaibun' ? [KU_UI.lines[0].trim()] : KU_UI.lines.map(x => x.trim());
+  const text = raw.filter(Boolean).join('　');
+  if (!text) return news('🖌 まずは 言葉を 入れて みよう！', 'k');
+  const res = kuAnalyze(raw, m, { orig: j.orig, oriku: o });
+  if (m === 'jiguchi' && kuToKana(j.orig) === res.fullKana) {
+    return news('🎤 元句そのまま だよ！ 音を そろえて 別の 言葉に 変えて みよう', 'k');
+  }
+  const item = {
+    id: Date.now() + Math.floor(Math.random() * 999),
+    mode: m, lines: raw, text,
+    techs: res.techs.map(t => t.label),
+    kigo: res.hitKigo ? { w: res.hitKigo.w, s: res.hitKigo.s } : null,
+    orig: m === 'jiguchi' ? `${j.orig}（${j.kanji}）` : m === 'oriku' ? o.title : '',
+    day: S.day, where: KU_UI.where, giftTo: gm ? gm.name : '',
+  };
+  S.ku = S.ku || [];
+  S.ku.unshift(item);
+  if (S.ku.length > 40) S.ku.length = 40;
+  // 最初の1句は自動で神社奉納 or 夜行灯の候補にも
+  if (!S.kuShrine && (m === 'haiku' || m === 'oriku')) S.kuShrine = item;
+  if (!S.kuAndon && (m === 'jiguchi' || m === 'kaibun' || res.techs.some(t => t.k === 'senryu'))) S.kuAndon = item;
+  let praise = kuNpcPraise(KU_UI.where, m, res, { orig: j.orig });
+  if (gm) {
+    S.fr = S.fr || {}; S.fr[gm.id] = (S.fr[gm.id] || 0) + (res.puzzleOk ? 2 : 1);
+    const rg = roleGroup(gm), hd = kuNameHead(gm.name).join('・');
+    const giftSay = res.puzzleOk ? ({
+      shokunin: `おいおい、おれの 名前「${hd}」を 織りこんで くれたのかい！ ……てれくせえが、こいつは 江戸じゅうに 自慢しちまうぜ！`,
+      nyobo: `あらまあ！ あたしの 名前「${hd}」が ちゃんと 入って るじゃないの！ ……うれしいねえ、大事に とって おくよ！`,
+      shoka: `おや これは…… わたくしの 名「${hd}」で お見事な 一句！ 店の 宝に いたしますよ`,
+      inkyo: `ほほう、わしの 名前「${hd}」を 折句に 仕立てたかい。……いやあ、長生きは する もんだねえ`,
+      tosei: `へい、お見事！ おいらの 名前「${hd}」が 粋に 化けたぜ！ 仲間にも 見せびらかすよ！`,
+      buke: `むう…… わたくしの 名「${hd}」を 詠みこむとは。かたじけない、見事な 腕前だ`,
+      kodomo: `わあ、おいらの 名前「${hd}」が 入ってる！ すごいねえ、みんなに 見せて くるよ！`,
+    }[rg] || `おれの 名前「${hd}」で 一句 詠んで くれたのかい！ たいした もんだぜ！`)
+      : `おう、あたし（おれ）の ために 一句 詠んで くれたのかい！ そりゃあ うれしいねえ！`;
+    praise = `${gm.name}「${giftSay}」`;
+    npcTell('ku_gift', `${S.name}が ${gm.home}の ${gm.name}の 名前で 粋な 句を 詠んで 贈った`);
+    KU_UI.giftMob = null;
+  } else {
+    npcTell('ku', `${S.name}が「${text.slice(0, 22)}」と 粋な 一句を 詠んだ`);
+  }
+  logEvent('ku_make', { mode: m, nTech: res.techs.length, kigo: res.hitKigo ? res.hitKigo.w : '', seasonOk: res.seasonMatch, puzzleOk: res.puzzleOk, rhymePct: res.rhymePct, giftTo: gm ? gm.name : '' });
+  save(); if (window.edoUpdateKu3D) window.edoUpdateKu3D(); refresh();
+  news(gm ? `🎁 ${gm.name}に お名前折句「${text}」を 贈った！` : `🖌 「${text}」を 句帳に 収めた！`, 'good');
+  sheet(`<h2>🖌 一句、成る！</h2>` +
+    `<div class="ku-stage"><div><p class="hint say">${esc(praise)}</p>` +
+    (res.meter ? `<p class="hint">調べ：<b>${esc(res.meter)}</b></p>` : '') +
+    `<div class="ku-badges">${res.techs.length ? res.techs.map(t => `<span class="ku-badge">${esc(t.label)}</span>`).join('') : '<span class="ku-badge">🖌 素直な一句</span>'}</div>` +
+    (res.techs.length ? `<div class="ku-note">${res.techs.slice(0, 2).map(t => `・${esc(t.detail)}`).join('<br>')}</div>` : '') +
+    `</div><div>${kuTanzakuHTML(raw, S.name, res.hitKigo, '粋')}</div></div>` +
+    `<div class="row two"><button onclick="kuPost3D(${item.id},'shrine')">⛩ 杉森神社に 奉納する</button><button onclick="kuPost3D(${item.id},'andon')">🏮 夜の 地口行灯に 出す</button></div>` +
+    `<div class="row two"><button onclick="KU_UI.lines=['','',''];kuRender()">🖌 もう 一句 詠む</button><button onclick="kuChoSheet()">📜 句帳を 見る</button></div>` + okBtn2);
+}
+
+function kuPost3D(id, kind) {
+  const it = (S.ku || []).find(x => x.id === id); if (!it) return kuChoSheet();
+  if (kind === 'shrine') {
+    S.kuShrine = it;
+    npcTell('ku', `${S.name}の 句が 杉森神社の 奉納句額に 掛かった`);
+    news(`⛩ 「${it.text}」を 杉森神社の 奉納句額に 掛けた！ 境内で 見て みよう`, 'good');
+  } else {
+    S.kuAndon = it;
+    npcTell('ku', `${S.name}の 句が 日本橋の 夜の 地口行灯に 灯った`);
+    news(`🏮 「${it.text}」を 夜の 地口行灯に かけた！ 日本橋の 夜道で 光るよ`, 'good');
+  }
+  logEvent('ku_post', { kind, text: it.text.slice(0, 24) });
+  save(); if (window.edoUpdateKu3D) window.edoUpdateKu3D();
+  kuChoSheet();
+}
+
+function kuChoSheet() {
+  const L = S.ku || [];
+  const cards = L.length ? `<div class="ku-cho-grid">` + L.map(it => {
+    const isSh = S.kuShrine && S.kuShrine.id === it.id, isAn = S.kuAndon && S.kuAndon.id === it.id;
+    return `<div class="ku-cho-item" onclick="kuDetail(${it.id})">${kuTanzakuHTML(it.lines, `${it.day}日目`, it.kigo, isSh ? '奉' : isAn ? '灯' : '詠')}</div>`;
+  }).join('') + `</div>` : '<p class="hint">まだ 一句も ないよ。手習所や 神社や ここから 詠んで みよう！</p>';
+  sheet(`<h2>📜 句帳（${L.length}句）</h2>` +
+    `<p class="hint">これまでに 詠んだ 俳句・川柳・地口ラップ・パズルの 記録だよ。短冊を 押すと <b>⛩ 杉森神社の 奉納句額</b>や <b>🏮 夜の 地口行灯</b>に 飾れる！</p>` +
+    cards + `<div class="row two"><button onclick="kuSheet('home')">🖌 新しく 詠む</button><button onclick="closeSheet()">とじる</button></div>`);
+}
+
+function kuDetail(id) {
+  const it = (S.ku || []).find(x => x.id === id); if (!it) return kuChoSheet();
+  const isSh = S.kuShrine && S.kuShrine.id === it.id, isAn = S.kuAndon && S.kuAndon.id === it.id;
+  sheet(`<h2>📜 句帳の一句（${it.day}日目）</h2>` +
+    `<div class="ku-stage"><div>${it.orig ? `<p class="hint">お題：<b>${esc(it.orig)}</b></p>` : ''}` +
+    `<div class="ku-badges">${(it.techs || []).map(lb => `<span class="ku-badge">${esc(lb)}</span>`).join('') || '<span class="ku-badge">🖌 自作の一句</span>'}</div>` +
+    `<p class="hint">${isSh ? '⛩ いま 杉森神社の 奉納句額に 掛かって いるよ！<br>' : ''}${isAn ? '🏮 いま 日本橋の 夜の 地口行灯に 灯って いるよ！' : ''}</p></div>` +
+    `<div>${kuTanzakuHTML(it.lines, S.name, it.kigo, isSh ? '奉' : isAn ? '灯' : '詠')}</div></div>` +
+    `<div class="row two"><button onclick="kuPost3D(${it.id},'shrine')">⛩ 神社に 奉納する</button><button onclick="kuPost3D(${it.id},'andon')">🏮 夜の 行灯に 出す</button></div>` +
+    `<div class="row two"><button onclick="kuChoSheet()">📜 句帳へ もどる</button><button onclick="closeSheet()">とじる</button></div>`);
+}
+window.kuSheet = kuSheet; window.kuChoSheet = kuChoSheet;
 
 // ============ ウナギ屋の 仕事（監督11/5「ウナギや屋は、うなぎにたれおかけるだけ」「垂れは、よるになったらいく」「仕事をミニゲームにしたらどう」） ============
 let W = null;
@@ -2601,10 +3296,37 @@ function takeTap(k) {
 // ⚠ こちらの 決め：話の たね 3つ・3回で 顔見知り・頼みごとは 1度に 1つ・友だちに なった 仕事の 人は その 仕事を 回覧板に のせて くれる（12/1 から は 話しかけた 瞬間に のる＝jobMeet。ここは 前に 開いて いない 時だけ）
 // ponytail: 頼みごとは 届けもの・探しもの の 2つだけ, 買いもの（つくる 順番の 5「お店」）・落語の 噺を 足す とき
 const KNOW_N = 3;
+const MOB_FAV = ['うなぎの 蒲焼き', '夜鳴きそば', '屋台の すし', 'ごま油の てんぷら'];
 const TOPICS = [
-  ['👋 あいさつ する', o => (S.fr[o.id] ? 'やあ、また 会ったね。' : '') + (o.sex === '女' ? `わたしは ${o.name}。よろしくね` : `おれは ${o.name}だ。よろしくな`)],
-  ['☀ 天気の 話を する', o => ['いい 天気だね。せんたく物が よく かわく', '風が 強いね。火の 元に 気を つけなきゃ', '雲が 出て きた。雨に なる 前に 帰ろう'][(o.id + (S.fr[o.id] || 0)) % 3]],
-  ['🔨 仕事の 話を 聞く', o => o.town ? (o.sex === '女' ? '家の ことで いそがしいの。水くみ、せんたく、買い物…' : '日やといで いろいろ やってるよ。きょうは 荷運びだ') : `${o.role}の 仕事は たいへんだけど、おもしろいよ`],
+  ['👋 あいさつ する', o => {
+    const rg = roleGroup(o), fav = MOB_FAV[o.id % 4], met = !!(S.fr && S.fr[o.id]);
+    if (met) return ({
+      shokunin: `おっ、${S.name}じゃねえか！ きょうも 達者かい？`,
+      nyobo: `おや、${S.name}さん！ また 会ったねえ、元気かい？`,
+      shoka: `おや ${S.name}さま、いつも ごひいきに ありがとう存じます`,
+      inkyo: `ほう、${S.name}かい。きょうも いい 顔を して いるねえ`,
+      tosei: `へい ${S.name}！ また 顔を 出して くれたかい！`,
+      buke: `うむ、${S.name}か。息災で なによりだ`,
+      kodomo: `やあ、${S.name}！ きょうも 遊ぶのかい？`,
+    })[rg];
+    return ({
+      shokunin: `おう、おれは ${o.home}の ${o.role}で ${o.name}だ。${fav}にゃ 目が ねえ、よろしくな！`,
+      nyobo: `あたしは ${o.home}に 住んでる ${o.name}って 言うのさ。また 声を かけて おくれよ`,
+      shoka: `へえ、${o.home}の ${o.role}で ${o.name}と 申します。どうぞ お見知りおきを`,
+      inkyo: `ほほう、わしは ${o.home}の ${o.name}だよ。${fav}が 好物でね、よろしくな`,
+      tosei: `へい、おいらは ${o.home}の ${o.name}って もんで！ 町で 見かけたら 声を かけなよ`,
+      buke: `わたくしは ${o.home}の ${o.name}と 申す。以後、見知りおけ`,
+      kodomo: `おいら ${o.home}の ${o.name}って 言うんだ！ よろしくな！`,
+    })[rg];
+  }],
+  ['☀ 天気の 話を する', o => {
+    const w = window.edoWeather ? window.edoWeather() : 'sun';
+    if (w === 'rain') return 'おやまあ、本降りだねえ…… 傘は 持って いるかい？';
+    if (w === 'wind') return 'きょうは すごい 大風だぜ。江戸は 火事が こわい、火の 元に 気をつけなよ！';
+    if (w === 'snow') return 'おお寒い、雪じゃねえか！ 今夜は あったかい 鍋でも つっつきたいねえ';
+    return ['おや、いい 陽気だねえ。せんたく物が ぱりっと かわくよ', '空が 澄んで いるねえ…… あしたも いい 日和かい？', 'ちょうど いい 風だねえ。川っぷちを 歩くと 気持ちいいよ'][(o.id + (S.fr[o.id] || 0)) % 3];
+  }],
+  ['🔨 仕事の 話を 聞く', o => o.town ? (o.sex === '女' ? `${o.home}の 家の 切りもりで 朝から てえへんなのさ。水くみ、洗いもの、買い物…… 息つく ひまも ないよ` : `日やといで 江戸じゅう 駆けずりまわってるぜ。きょうは ${o.home}の 荷運びさ`) : `${o.role}の 仕事は 骨が 折れるがね、腕一本で 食ってくのが 江戸っ子さ。あんたも やって みるかい？`],
 ];
 let talkO = null;
 const isFriend = id => (S.friends || []).some(f => f.id === id), isKnown = id => ((S.fr || {})[id] || 0) >= KNOW_N;
@@ -2617,6 +3339,7 @@ function mobSheet(o) {
   const fem = o.sex === '女', line = mine ? (q.kind === 'find' && q.step ? (fem ? `${q.item}、見つけて くれたの？ 家に 持って きて ちょうだい` : `${q.item}、見つけて くれたか。家に 持って きて くれ`) : (fem ? 'さっきの 頼みごと、よろしくね' : 'さっきの 頼みごと、よろしく たのむよ')) : o.line;
   const rl = mine ? null : repLine(o), useR = !!rl && ((S.hyo || 0) <= -8 || (o.id * 7 + S.day) % 10 < 5); if (useR) logEvent('rep_line', { id: o.id, hyo: S.hyo, iki: S.iki, toku: S.toku, line: rl });   // 🌸 うわさを 聞いた 人は 半分くらい それを 言う
   const btns = [`<button onclick="mobTalkMenu()">🗣 じぶんも 話す</button>`], opened = jobMeet(o, btns);
+  if (S.fr[o.id]) btns.push(`<button onclick="kuSheetForMob(talkO)">🖌 ${esc(o.name)}の 名前で 折句を 詠んで 贈る</button>`);
   if (isFriend(o.id)) btns.push(famBtns(o.id));   // 💍🎎 12/2
   if (S.saifuQ) btns.push(`<button onclick="saifuAsk()">👛 財布の 持ち主を 聞く</button>`); else if (q && q.kind === 'saifu') btns.push(`<button onclick="saifuKeep()">💰 財布は やっぱり もらって おく</button>`);
   if (mine) btns.push(`<button onclick="questDrop()">🙅 頼みごとを やめる</button>`);
@@ -2643,20 +3366,32 @@ function mobSay(i) {
 // ⚠ こちらの 決め：40文字まで。書いた 文も ログに 残す（ことばの 表を 育てる ため。ほかの プレイヤーには 送らない）
 // ⚠ 11/26：ログを 読む 鍵を 書く 鍵（CLOUD_KEY・このページに 見えている）と 分けた（GAS の READ_KEY）。分ける 前は だれでも 読めたので 1126b では 文を 残さなかった
 // ponytail: ことばの 表 11こ と あいづち だけ, ログで 答えられなかった 文が 多かったら 表を 足す
+// 🎭 江戸落語の 7役柄グループ判定（~/.claude/research/edo-rakugo-dialogue.md）
+function roleGroup(o) {
+  const r = (o && o.role) || '', a = npcAge(o || {});
+  if (a <= 13) return 'kodomo';
+  if (/奉行|与力|同心|侍|武士|門番/.test(r)) return 'buke';
+  if (/商人|番頭|呉服|両替|質屋|問屋|茶屋|菓子|本屋|薬屋/.test(r)) return 'shoka';
+  if (/駕籠|船頭|馬子|飛脚|蕎麦|寿司|天ぷら|屋台|魚屋/.test(r)) return 'tosei';
+  if (a >= 55) return 'inkyo';
+  if (o && o.sex === '女') return 'nyobo';
+  return 'shokunin';
+}
 const FREE = [
-  ['name', /名前|なまえ|だれ|誰/, o => (o.sex === '女' ? `わたしは ${o.name}よ` : `おれは ${o.name}だ`)],
-  ['job', /仕事|しごと|なにして|何して/, o => (o.town ? (o.sex === '女' ? '家の ことで いそがしいの' : '日やといで いろいろ やってるよ') : `${o.role}を やってるよ`)],
-  ['food', /すき|好き|食べ|たべ|ごはん|ご飯|おなか|お腹|はら/, o => ['うなぎが 大好きだね', 'そばを すするのが 一番', '屋台で すしを つまむのが 好き', 'てんぷらが 好きだね'][o.id % 4]],
-  ['hello', /こんにちは|こんにちわ|おはよう|こんばんは|やあ|よろしく/, () => 'こんにちは。いい 日だね'],
-  ['bye', /さよなら|さようなら|またね|じゃあね|ばいばい|バイバイ/, () => 'またね。気を つけて'],
-  ['thanks', /ありがと/, () => 'どう いたしまして'],
-  ['weather', /天気|てんき|雨|あめ|晴|はれ|暑|寒|あつい|さむい/, () => '空を 見ると、あしたも 晴れそうだね'],
-  ['home', /家|いえ|すんで|住んで/, o => `${o.home}の あたりに 住んで いるよ`],
-  ['age', /何歳|なんさい|いくつ|年は/, o => `${npcAge(o)}さいだよ`],
-  ['edo', /江戸|えど/, () => '江戸は 人が 多くて にぎやかだろう'],
-  ['friend', /友だち|友達|ともだち/, o => (isFriend(o.id) ? 'あんたとは もう 友だちだよ' : 'もっと 話せば 仲よく なれるよ')],
+  ['name', /名前|なまえ|だれ|誰/, o => ({ kodomo: `おいら ${o.name}って 言うんだ`, buke: `わたくしは ${o.name}と 申す`, shoka: `へえ、わたくし ${o.name}と 申します`, tosei: `へい、おいらは ${o.name}って もんで`, inkyo: `ほほう、わしは ${o.name}だよ`, nyobo: `あたしは ${o.name}って 言うのさ`, shokunin: `おう、おれは ${o.name}だ` })[roleGroup(o)]],
+  ['job', /仕事|しごと|なにして|何して/, o => (o.town ? (o.sex === '女' ? '家の 切りもりで 朝から てえへんなのさ' : '日やといで あっちこっち 駆けずりまわってるぜ') : `${o.role}を やってるよ。江戸の 暮らしは 腕一本さ`)],
+  ['food', /すき|好き|食べ|たべ|ごはん|ご飯|おなか|お腹|はら/, o => ['うなぎの 蒲焼きにゃ 目が ねえんだ', '夜鳴きそばを ずずっと すするのが 一番さ', '屋台の すしを ちょいと つまむのが 粋だねえ', 'ごま油で 揚げたての てんぷらが たまらねえ'][o.id % 4]],
+  ['hello', /こんにちは|こんにちわ|おはよう|こんばんは|やあ|よろしく/, o => ({ kodomo: 'やあ、いい 天気だねえ！ どっか 行くの？', buke: 'うむ、よい 日和だな', shoka: 'おや これは、いつも ごひいきに ありがとう存じます', tosei: 'へい、お出かけ かい！ きょうも いい 陽気だぜ', inkyo: 'ほう、いい 陽気だねえ。きょうも 達者かい？', nyobo: 'おや、いい 陽気だねえ。きょうも 元気かい？', shokunin: 'おう、いい 天気じゃねえか！ 精が 出るな' })[roleGroup(o)]],
+  ['bye', /さよなら|さようなら|またね|じゃあね|ばいばい|バイバイ/, o => ({ kodomo: 'じゃあ、また 遊ぼうな！', buke: 'では、息災でな', shoka: 'では、お気をつけて お帰りなさいまし', tosei: 'あいよ、また 声を かけて おくれよ！', inkyo: 'ほら、足もとに 気をつけて おいでよ', nyobo: 'じゃあ、またね。道中、気をつけて おいでよ', shokunin: 'おう、じゃあ またな！ 達者でな' })[roleGroup(o)]],
+  ['thanks', /ありがと/, o => ({ kodomo: 'へへ、いいって ことよ！', buke: 'なに、礼には 及ばぬ', shoka: 'とんでも ございやせん、こちらこそ', tosei: 'なあに、おたがいさま さ！', inkyo: 'ほほう、律儀な もんだね。いいんだよ', nyobo: 'なあに、おたがいさま さ。気にする なよ', shokunin: 'いいって ことよ！ 江戸っ子は 困った ときの おたがいさま だぜ' })[roleGroup(o)]],
+  ['weather', /天気|てんき|雨|あめ|晴|はれ|暑|寒|あつい|さむい/, () => '空の ぐあいを 見るとねえ、あしたも いい 日和に なりそうだよ'],
+  ['home', /家|いえ|すんで|住んで/, o => `${o.home}の あたりに 住んで いるのさ。近所へ 来たら 顔を出しておくれ`],
+  ['age', /何歳|なんさい|いくつ|年は/, o => `もう ${npcAge(o)}さいに なっちまったよ`],
+  ['edo', /江戸|えど/, () => '江戸は 百万の 人が 行き交う お江戸八百八町、にぎやかで 粋な もんだろう'],
+  ['friend', /友だち|友達|ともだち/, o => (isFriend(o.id) ? 'おや、あんたとは もう 気心の 知れた 友だちじゃねえか' : 'もっと 顔を 合わせて 話せば、すぐ 仲よく なれるさ')],
+  ['ku', /俳句|川柳|地口|ラップ|回文|折句|季語/, () => 'おっ、ことば遊びが 好きかい？ 手習所や 寄席、杉森神社で 一句 詠めるぜ！'],
 ];
-const freeAns = (o, w) => { const f = FREE.find(q => q[1].test(w)); return f ? [f[0], f[2](o)] : ['', ['へえ、そうなんだ', 'なるほどねえ', 'ふうん。おもしろい ことを 言うね'][(o.id + w.length) % 3]]; };
+const freeAns = (o, w) => { const f = FREE.find(q => q[1].test(w)); return f ? [f[0], f[2](o)] : ['', ['へええ、そうかい！', 'なるほどねえ、そりゃあ 面白い', 'ほほう、なかなか 味な ことを 言うじゃねえか'][(o.id + w.length) % 3]]; };
 function mobFreeMenu() { const o = talkO; if (!o) return closeSheet();
   sheet(`<h2>✏ ${esc(mobTitle(o))}に 話す</h2><p class="hint">話したい ことを 書いてね</p><input type="text" id="freeW" maxlength="40" placeholder="れい：すきな 食べものは？" onkeydown="if (event.key === 'Enter' && !event.isComposing) mobFree()"><div class="row"><button onclick="mobFree()">💬 話す</button></div>${okBtn}`);
   setTimeout(() => { const e = $('freeW'); if (e) e.focus(); }, 50); }
@@ -2665,11 +3400,11 @@ function mobFree() { const o = talkO, e = $('freeW'), w = ((e && e.value) || '')
 // 💬 監督 11/25「…相手からも話しかけられる」「話しかけられたら内容を読むと返事」：3D の がわで 近くの 人が 声を かける → ボタンで 読む → 返事を えらぶ
 // ⚠ こちらの 決め：返事も 1回 話した ことに 数える。顔見知りなら 名前で よぶ
 const CALLS = [
-  { say: 'いい 天気だね。どこへ 行くの？', re: [['🚶 ちょっと 散歩', 'そうなんだ。気を つけて 行ってね'], ['🏠 家に 帰る ところ', 'そうか。また 会おう']] },
-  { say: 'ちょいと、道を 聞いても いい？ 日本橋は どっち？', re: [['👉 あっちだよ', 'ありがとう、助かったよ'], ['🤔 わからない', 'そうか。ほかの 人に 聞いて みるよ']] },
-  { say: '見ない 顔だね。江戸は はじめて？', re: [['🙂 そうなんだ', '江戸は いい 所だよ。よろしくね'], ['💪 もう なれたよ', 'へえ、たいした もんだ']] },
-  { say: 'はらが へったなあ。この へんで うまい 店、知らない？', re: [['🍢 屋台が あるよ', 'いい ことを 聞いた。行って みるよ'], ['🍱 ウナギ屋が いいよ', 'うなぎか、ぜいたくだなあ']] },
-  { say: '今日は 人が 多いね。何か あるのかな', re: [['🎉 お祭りかも', 'それは 楽しみだね'], ['🤷 わからない', 'まあ、江戸は いつも にぎやかだからね']] },
+  { say: 'おや、いい 陽気だねえ。どちらへ お出かけ だい？', re: [['🚶 ちょいと 散歩さ', 'へええ、そりゃあ いい。気を つけて 行って おいでよ'], ['🏠 家へ 帰る ところ', 'そうかい。じゃあ、また 町で 会おうな']] },
+  { say: 'ちょいと おまえさん、道を 聞いても いいかい？ 日本橋は どっちだい？', re: [['👉 あっちだよ', 'いやどうも、助かったよ！'], ['🤔 さあ、わからないな', 'そうかい。じゃあ 向こうの 人に 聞いて みるよ']] },
+  { say: 'おや、見ない 顔だねえ。江戸は はじめて かい？', re: [['🙂 そうなんだ', '江戸は 住めば 都の いい 所だよ。よろしくな'], ['💪 もう すっかり なれたよ', 'へええ、たいした もんだぜ']] },
+  { say: 'ぐうっと はらが へっちまったなあ。この へんで うまい 店、知らないかい？', re: [['🍢 屋台が あるよ', 'そりゃあ いい ことを 聞いた。さっそく 行って みるぜ'], ['🍱 ウナギ屋が いいよ', 'ほう、うなぎかい！ ぜいたくだねえ']] },
+  { say: 'きょうは ずいぶん 人が 多いねえ。お祭りでも あるのかい？', re: [['🎉 お祭りかも ね', 'ほほう、そりゃあ 楽しみだ'], ['🤷 さあ、わからないな', 'まあ、お江戸は いつでも にぎやかだからねえ']] },
 ];
 let callK = 0;
 function mobCallSheet(o, k) { talkO = o; S.fr = S.fr || {}; S.friends = S.friends || []; S.jobsOpen = S.jobsOpen || {}; callK = k % CALLS.length;
@@ -2742,19 +3477,19 @@ RQ.push({ id: 'tokisoba', t: '時そば', src: '時そば', who: 'yota', e: '�
   sub: 'そば屋で 一文 ごまかす まねを した 男の 話',
   steps: [
     { k: 'say', t: '🍜 与太郎の 話', pages: [
-      '与太郎「ゆうべ すごい 男を 見たんだ。屋台の そば屋で、はしも うつわも つゆも、ぜんぶ ほめながら 食べてさ」',
+      '与太郎「ねえねえ、ゆうべ えらい 兄さんを 見たんだ。屋台の そば屋で、はしも うつわも つゆも、べたぼめ しながら ずずっと 食べてさあ」',
       '「お代は 十六文。男は 一文ずつ 数えて わたしたんだ。ひとつ、ふたつ … やっつ、<b>いま なんどきだい？</b>」<br>そば屋「へい、<b>ここのつ</b>で」<br>「とお、じゅういち … 」',
-      '「ね、一文 とばして 行っちゃった！ おいらも まねして くる。いっしょに 見に 来て」' ] },
+      '「ね、一文 とばして 行っちまった！ おいらも まねして くる。いっしょに 見に 来て おくれよ」' ] },
     { k: 'go', to: 'spot:yatai', act: '🍜 与太郎を 見まもる', next: '屋台へ。与太郎の そばを 見まもる', pages: [
       '与太郎は 屋台の そば屋を 呼びとめた。でも、はしは 使いまわし、うつわは かけて いて、そばは のびのび。ほめる 所が ない……',
       '与太郎「ええと、お代 だね。ひとつ、ふたつ … やっつ、<b>いま なんどきだい？</b>」<br>そば屋「へい、<b>よっつ</b>で」',
       '与太郎「いつつ、むっつ、ななつ … 」<br>与太郎は、かえって 多く はらって しまった！' ] },
-    { k: 'pick', t: '🍜 与太郎、なんで？', q: '与太郎「あれえ？ おいら、なんで 多く はらったんだろう」', opts: [
+    { k: 'pick', t: '🍜 与太郎、なんで？', q: '与太郎「あれえ……？ おいら、まねした だけなのに、なんで よけいに はらっちまったんだろう」', opts: [
       ['⏰ 聞いた 時こくが ちがった', 'そう！ ゆうべの 男は 夜中の「ここのつ」（夜 0時ごろ）に 聞いたから、一つ とばせた。与太郎は まだ 早い「よっつ」（夜 10時ごろ）に 聞いたから、数が もどって しまったんだ', true],
       ['💸 そばの ねだんが 高かった', 'そばは どこも 十六文。ねだんの せいでは ないよ。数えかたを 思い出して みよう', false],
       ['🍜 そばが まずかった から', 'まずかったのは ほんと だけど、お金が へったのは べつの わけ。「いま なんどきだい」の 答えを 思い出そう', false] ] },
   ],
-  end: '与太郎「ずるは うまく いかない もんだね。こんどから ちゃんと はらうよ」' });
+  end: '与太郎「へへ、ずるってえのは 頭を つかうんだねえ。おいらにゃ 無理だ、こんどから ちゃんと はらうよ」' });
 
 // 🏮 紺屋高尾（12/3 パパ「中で 何を するか＝B（噺を 1本）」。筋：~/.claude/research/edo-yukaku.md「噺」＝千字寄席・ウィキペディア・文化デジタルライブラリー）
 //   使った 所：神田の 紺屋職人 久蔵／三年で 九両、親方が 一両 足して 十両／流山の お大尽の ふり／正直に 話す／年季が 明けたら 女房に／親方の 店を つぐ・手ぬぐいの 早染め
@@ -7419,7 +8154,41 @@ if (G) { const P0 = PLAZA, g = new THREE.Group(), add = (m, x, y, z) => { m.posi
   for (const [x, z] of [[306.5, -53.5], [326, -53.5], [306.5, -34.5], [326, -34.5], [318, -53.5], [318, -34.5]]) { add(box(0.5, 2.2, 0.5, 0x5a3a1e), x, 1.1, z); add(new THREE.Mesh(new THREE.ConeGeometry(2.0, 4.4, 7), mat(0x3f6b32)), x, 4.2, z); boxes.push({ x, z, w: 0.8, d: 0.8 }); }
   scene.add(g);
   { const l = label('⛩ 杉森神社', 6); l.position.set(SX, 7.0, SZ); scene.add(l); }
-  { const l = label('🎪 お祭り広場', 6); l.position.set(TX - 0.6, 6.3, TZ); scene.add(l); } }
+  { const l = label('🎪 お祭り広場', 6); l.position.set(TX - 0.6, 6.3, TZ); scene.add(l); }
+  // 🖌 杉森神社の 奉納句額（参道の すぐ 脇・鳥居から 社殿へ 歩いて すぐ 見える 特等席。boxes なし）
+  { const kg = new THREE.Group(); kg.position.set(SX - 3.0, 0, SZ - 2.8); kg.rotation.y = -Math.PI / 2;
+    for (const px of [-1.05, 1.05]) { const po = box(0.12, 2.5, 0.12, 0x4a2e16); po.position.set(px, 1.25, 0); kg.add(po); }
+    const rf2 = box(2.5, 0.14, 0.55, 0x3a322c); rf2.position.set(0, 2.52, 0); kg.add(rf2);
+    const fr = box(2.15, 1.45, 0.1, 0x5a3a1e); fr.position.set(0, 1.72, 0); kg.add(fr);
+    const kCv = document.createElement('canvas'); kCv.width = 320; kCv.height = 224;
+    const kTex = new THREE.CanvasTexture(kCv); kTex.colorSpace = THREE.SRGBColorSpace;
+    const kPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.98, 1.28), new THREE.MeshBasicMaterial({ map: kTex }));
+    kPlane.position.set(0, 1.72, 0.06); kg.add(kPlane);
+    const kPlaneB = new THREE.Mesh(new THREE.PlaneGeometry(1.98, 1.28), new THREE.MeshBasicMaterial({ map: kTex }));
+    kPlaneB.position.set(0, 1.72, -0.06); kPlaneB.rotation.y = Math.PI; kg.add(kPlaneB);
+    scene.add(kg);
+    window.__kuShrineDraw = () => {
+      const c = kCv.getContext('2d'), s0 = window.edoS && window.edoS(), it = s0 && s0.kuShrine;
+      c.fillStyle = '#f2e5c6'; c.fillRect(0, 0, 320, 224);
+      c.strokeStyle = '#8a6224'; c.lineWidth = 6; c.strokeRect(6, 6, 308, 212);
+      c.fillStyle = '#b63622'; c.fillRect(268, 16, 32, 86);
+      c.fillStyle = '#fff8ea'; c.font = 'bold 16px "Hiragino Mincho ProN","Yu Mincho",serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      ['奉','納','句','額'].forEach((ch, i) => c.fillText(ch, 284, 30 + i * 19));
+      const lines = (it && it.lines && it.lines.filter(Boolean).length) ? it.lines.filter(Boolean) : ['ふるいけや', 'かわずとびこむ', 'みずのおと'];
+      const author = (it && s0 && s0.name) ? s0.name : '松尾芭蕉';
+      c.fillStyle = '#1d1915'; c.font = 'bold 21px "Hiragino Mincho ProN","Yu Mincho",serif';
+      lines.slice(0, 3).forEach((ln, li) => {
+        const x = 224 - li * 54, chs = [...ln].slice(0, 9);
+        chs.forEach((ch, ci) => c.fillText(ch, x, 32 + ci * 20));
+      });
+      c.fillStyle = '#5a3a1e'; c.font = 'bold 15px "Hiragino Mincho ProN","Yu Mincho",serif';
+      [...author].slice(0, 7).forEach((ch, ci) => c.fillText(ch, 48, 72 + ci * 18));
+      c.strokeStyle = '#b63622'; c.lineWidth = 2; c.strokeRect(36, 184, 24, 24);
+      c.fillStyle = '#b63622'; c.font = 'bold 15px serif'; c.fillText('奉', 48, 196);
+      kTex.needsUpdate = true;
+    };
+    window.__kuShrineDraw();
+  } }
 for (const [x, z] of (G ? [] : [[-20, 24], [18, 16], [-22, -32], [20, -34], [24, -4], [-24, 2]])) {           // 木（地図が 読めない ときだけ）
   const t = box(0.6, 2.4, 0.6, 0x5a3a1e); t.position.set(x, 1.2, z); scene.add(t);
   const c = new THREE.Mesh(new THREE.ConeGeometry(2.2, 4.5, 7), mat(0x3f6b32)); c.position.set(x, 4.4, z); scene.add(c); boxes.push({ x, z, w: 1, d: 1 });
@@ -7553,9 +8322,10 @@ if (G && (MOB_N || ROAD_N)) {
   const bubbleOn = (m, ms) => { if (!m.bub) { m.bub = new THREE.Sprite(bubbleMat); m.bub.scale.set(0.9, 0.9, 1); m.bub.position.y = 2.5; m.mesh.add(m.bub); } m.bub.visible = true; m.bubT = performance.now() + ms; };
   const gossip = (a, b, now) => {
     const give = (from, to) => { const q = (from.mem || []).filter(x => !(to.mem || []).some(y => memKey(y) === memKey(x))).sort((x, y) => y.s - x.s)[0]; if (!q) return null;
-      memAdd(to, { k: q.k, about: q.about, good: q.good, txt: q.txt, s: q.s * 0.7, src: from.name, hops: (q.hops || 0) + 1 }); return q.k; };
+      memAdd(to, { k: q.k, about: q.about, good: q.good, txt: q.txt, s: q.s * 0.7, src: `${from.home.name}の ${from.name}`, hops: (q.hops || 0) + 1 }); return q.k; };
     const ka = give(a, b), kb = give(b, a);
     for (const [m, o] of [[a, b], [b, a]]) { m.talkT = now + GOSSIP_T; m.faceTo = o; m.chatCD = now + GOSSIP_CD; bubbleOn(m, GOSSIP_T); }
+    if (window.__ambPair) window.__ambPair(a, b, now);
     if (gossipLogN < 80) { gossipLogN++; logEvent('mob_gossip', { a: a.id, b: b.id, ka, kb, d: +Math.hypot(P.x - a.x, P.z - a.z).toFixed(0) }); } };
   // ⚠ こちらの 決め：見える 所（35m 以内）で、立ち話は 同時に 3組まで・新しく 始まるのは 0.5秒に 1組まで（通りが つまらないように・重くならないように）。通りを 流れる 人（lane）は 立ち止まらない
   let gossipLive = [];
@@ -7570,7 +8340,7 @@ if (G && (MOB_N || ROAD_N)) {
   // 話しかけられた とき：覚えて いる ことを 話す（プレイヤーの こと＞ごはんの うわさ）
   window.__mobMemLine = id => { const m = mobs.find(o => o.id === id); if (!m || !m.mem || !m.mem.length) return null;
     const q = [...m.mem].filter(x => x.s > 0.25).sort((a, b) => (b.k === 'player') - (a.k === 'player') || b.s - a.s)[0]; if (!q || mrand() < 0.35) return null; memRecall(m, q);
-    return q.src ? `${q.src}から 聞いたよ。${q.txt}んだってね` : q.k === 'player' ? `${q.txt}のを 見たよ` : `${q.txt}よ`; };
+    return q.src ? `ちょいと 聞いたかい？ さっき ${q.src}さんから 聞いたんだがね、${q.txt}んだってさ！` : q.k === 'player' ? `おっ、さっき ${q.txt}のを 見たぜ！ たいした もんだね` : `${q.txt}って 話だよ`; };
   // セーブ：プレイヤーの ことを 覚えて いる 人の 記憶だけ（40人・1人 3つまで）。開き直すと 少し わすれて もどる
   window.__mobMemSave = () => { const out = {}; let n = 0; for (const m of mobs) { if (n >= 40 || !m.mem) continue; const L = m.mem.filter(q => q.k === 'player' && q.s > 0.25).slice(0, 3); if (!L.length) continue; out[m.id] = L.map(q => [q.txt, +q.s.toFixed(2), q.src || '', q.about]); n++; } return out; };
   if (DEV) window.__mobMem = { memAdd, memEat, memFade, gossip, gossipTick, EATS };
@@ -7851,10 +8621,25 @@ window.saifuTarget = id => { const cand = doors.filter(d => { const dd = Math.hy
       }
     }
     mobPush(act);
-    for (const m of mobs) { if (night) continue;
-      const ex = m.x - P.x, ez = m.z - P.z, vis = !m.inside && ex * ex + ez * ez < MOB.see * MOB.see; m.mesh.visible = vis;
+    const sv0 = window.edoS && window.edoS(), fr0 = (sv0 && sv0.fr) || null, frSet = (sv0 && sv0.friends) || null;
+    for (const m of mobs) { if (night) { if (m.nameLbl) m.nameLbl.visible = false; continue; }
+      const ex = m.x - P.x, ez = m.z - P.z, d2 = ex * ex + ez * ez, vis = !m.inside && d2 < MOB.see * MOB.see; m.mesh.visible = vis;
       if (vis) { mobVis++; if (BLOB) BLOB.put(m.x, m.z); m.mesh.position.set(m.x, m.moving && (m.slow ?? 1) > 0 ? Math.abs(Math.sin(m.ph)) * 0.07 : 0, m.z); }
       if (m.bub && m.bub.visible && now > (m.bubT || 0)) { m.bub.visible = false; m.faceTo = null; }
+      // 🏷 名前を 名乗って くれた 人だけ、すれちがいざま（16m以内）に 頭上へ そっと 名札を 浮かべる（吹き出し中は 重なり防止で 一時非表示）
+      const metN = fr0 ? (fr0[m.id] || 0) : 0;
+      const hasAmb = window.__ambHas && window.__ambHas(m);
+      if (vis && metN >= 1 && d2 < 256 && !hasAmb) {
+        const isF = frSet && frSet.some(q => q.id === m.id), key = (isF ? 'F:' : metN >= 3 ? 'K:' : 'M:') + m.name;
+        if (!m.nameLbl || m.nameLblKey !== key) {
+          if (m.nameLbl) { m.mesh.remove(m.nameLbl); if (m.nameLbl.material.map) m.nameLbl.material.map.dispose(); m.nameLbl.material.dispose(); }
+          const lb = label((isF ? '🤝 ' : metN >= 3 ? '👋 ' : '') + m.name, 4.2);
+          lb.scale.multiplyScalar(0.56);
+          m.mesh.add(lb); m.nameLbl = lb; m.nameLblKey = key;
+        }
+        m.nameLbl.visible = true;
+        m.nameLbl.position.y = (m.bub && m.bub.visible) ? 3.18 : 2.68;
+      } else if (m.nameLbl) m.nameLbl.visible = false;
     }
     rjTick(dt, now, night); kjTick(dt, now, night);
     if (BLOB) BLOB.done();
@@ -7875,16 +8660,57 @@ const questAt = () => { const t = window.edoTarget(); return t ? { x: t.x, z: t.
 const QUEST_SPOT = { k: 'quest', txt: () => (window.edoTarget() || {}).act || '', go: () => { const t = window.edoTarget(); if (t) t.go(); } };
 const questNear = () => { const t = questAt(); return t && Math.hypot(P.x - t.x, P.z - t.z) < 3.5 ? QUEST_SPOT : null; };
 const mobWho = m => { const s = window.edoS(), f = s && s.friends && s.friends.some(q => q.id === m.id); return (s && s.fr && s.fr[m.id] ? `${m.name}（${m.role}・${m.sex || '男'}）` : `${m.role}（${m.sex || '男'}）`) + (f ? ' 🤝' : ''); };
-const TOWN_SAY = [g => `${g.name}の ほうへ 用事に 行く ところ`, g => `${g.name}まで 買い物に 行く ところ`, g => `${g.name}に 知り合いが いてね。顔を 見に 行く ところ`];
+const TOWN_SAY = [g => `${g.name}の ほうへ 用事さ。ちょいと 急いで いるんだよ`, g => `${g.name}まで 買い物に 行く ところさ`, g => `${g.name}に 知り合いが いてね…… 顔を 見に 行く ところだよ`];
 const mobInfo = (m, line) => ({ id: m.id, name: m.name, role: m.role, sex: m.sex || '男', town: !!m.town, home: m.home.name, line });
+// 🌿 天気×時間帯×予定×顔見知り×奉納句額/夜行灯×知り合い連鎖で変わる「生きたひとこと」（実測 6〜17字フレーズ＋問いかけ）
+function mobLiveLine(m) {
+  const s = window.edoS && window.edoS(), g = m.goal || {};
+  const met = !!(s && s.fr && s.fr[m.id]);
+  const callMe = met && s.name ? (m.sex === '女' ? `おや、${s.name}さん！ ` : `おっ、${s.name}！ `) : '';
+  const wx = window.edoWeather ? window.edoWeather() : 'sun';
+  const ck = window.edoClock ? window.edoClock() : { ph: '昼' };
+  const ph = ck.ph || '昼';
+  const seed = (m.id * 13 + ((s && s.day) || 1) * 7 + (ph === '朝' ? 1 : ph === '夕方' ? 2 : 0)) % 10;
+  // 1) 立ち話中なら相手の名前に触れる
+  if (m.faceTo && m.talkT > performance.now() && m.faceTo.name) {
+    return `${callMe}いま ${m.faceTo.home.name}の ${m.faceTo.name}さんと 立ち話の とちゅうさ。あんたも 混ざるかい？`;
+  }
+  // 2) プレイヤーの 奉納句額・夜行灯への 気づき
+  if (s && s.kuShrine && seed === 0) {
+    return `${callMe}杉森神社の 奉納句額、見たぜ！ 「${s.kuShrine.text.slice(0, 14)}」…… ありゃあ 粋だねえ！`;
+  }
+  if (s && s.kuAndon && seed === 1) {
+    return `${callMe}日本橋の 夜の 地口行灯、見たかい？ あんたの 句で みんな 笑ってたぜ！`;
+  }
+  // 3) ほかの 知り合い（名乗った 人）との つながり
+  if (s && s.fr && seed === 2) {
+    const others = Object.keys(s.fr).map(Number).filter(id => id !== m.id && s.fr[id] >= 1);
+    if (others.length) {
+      const om = mobs.find(q => q.id === others[m.id % others.length]);
+      if (om) return `${callMe}おや、あんた ${om.home.name}の ${om.name}さんと 知り合い かい？ あの人、いい 気風してるよねえ`;
+    }
+  }
+  // 4) 天気リアクション（雨・大風・雪）
+  if (wx === 'rain' && seed < 5) return `${callMe}おやまあ、本降りだねえ…… 軒下で ちょいと 雨宿り してくかい？`;
+  if (wx === 'wind' && seed < 5) return `${callMe}すごい 大風じゃねえか！ 江戸は 火事が こわい、火の 元に 気をつけなよ`;
+  if (wx === 'snow' && seed < 5) return `${callMe}おお寒い、雪だねえ…… 今夜は あったかい 鍋でも つっつきたいもんだ`;
+  // 5) 予定×時間帯の「1日の暮らし」
+  if (m.role === '泥棒' && g.kind === 'work') return '……な、なにも してねえよ。あっちへ 行きな';
+  if (m.t > 0) return callMe + (m.town ? `${g.name || m.work.name}で 用事を すませて いる ところさ` : `いま ${m.work.name}で ${m.role}の 仕事の さいちゅう だよ`);
+  if (g.kind === 'eat') return `${callMe}ぐうっと 腹が へっちまった…… ${g.name}で 何か たぐろうかね`;
+  if (g.kind === 'work') {
+    if (ph === '朝') return `${callMe}さあ、朝っぱらから 一仕事だ！ ${m.work.name}へ ${m.role}の 仕事に 行く ところさ`;
+    return `${callMe}${m.role}の 仕事でね、これから ${m.work.name}へ 行く ところだよ`;
+  }
+  if (g.kind === 'home') {
+    if (ph === '夕方' || ph === '夜') return `${callMe}ひと仕事 おえたぜ！ そろそろ 日本橋の 屋台に 明かりが つく ころだねえ。${m.home.name}へ 帰るよ`;
+    return `${callMe}きょうの ${m.town ? '用事' : '仕事'}は おしまいさ。${m.home.name}の 家へ 帰る ところだよ`;
+  }
+  return callMe + TOWN_SAY[(m.say || 0) % TOWN_SAY.length](g);
+}
 const MOB_SPOT = { k: 'mob', txt: () => (talkM && talkM === callM ? `💬 ${mobWho(talkM)}に 返事を する` : `💬 ${talkM ? mobWho(talkM) : ''}と 話す`), go: () => { const m = talkM; if (!m) return; m.talkT = performance.now() + 5000;
   if (m === callM) { callM = null; m.calling = 0; logEvent('mob_talk', { role: m.role, sex: m.sex, id: m.id, kind: 'call' }); return window.mobCallSheet(mobInfo(m, ''), m.callK); }
-  const g = m.goal || {}, line = m.t > 0 ? (m.town ? `${g.name || m.work.name}で 用事を すませて いる ところ` : `いまは ${m.role}の 仕事の とちゅうだ。ここは ${m.work.name}の あたりだよ`)
-    : m.role === '泥棒' && g.kind === 'work' ? '……な、なにも してないよ'
-    : g.kind === 'work' ? `${m.role}の 仕事で、${m.work.name}へ 行くところだ`
-    : g.kind === 'walk' ? TOWN_SAY[(m.say || 0) % TOWN_SAY.length](g)
-    : g.kind === 'eat' ? `おなかが すいた。${g.name}で 何か 食べよう`
-    : `今日の ${m.town ? '用事' : '仕事'}は おしまい。${m.home.name}の 家へ 帰るところだ`;
+  const g = m.goal || {}, line = mobLiveLine(m);
   const ml = window.__mobMemLine ? window.__mobMemLine(m.id) : null;   // 🧠 覚えて いる ことを 話す
   logEvent('mob_talk', { role: m.role, sex: m.sex, id: m.id, kind: g.kind || '', stay: m.t > 0, mem: !!ml }); window.mobSheet({ id: m.id, name: m.name, role: m.role, sex: m.sex || '男', town: !!m.town, home: m.home.name, line: ml || line }); } };
 
@@ -8153,7 +8979,12 @@ const kagoSegs = (from, to) => {
       if (pb.R.join) out.push({ path: pb.R, d0: 0, d1: pb.d }); }
     else out = rev(la).concat(lb); }
   out = out.filter(s => Math.abs(s.d1 - s.d0) > 1); return out.length ? out : null; };
+// 🏠 乗り物で じぶんの 家まで（監督 12/14 07:53「乗り物に自分の家までを追加して」）：日本橋まで 運んで、そのまま 家の 前で 降ろす。町の 中なら すぐ 家の 前へ
+function homeDoor() { const s = S(), id = (s && s.homeId) || 'h0', u = URIYA.find(q => q.id === id); return u ? { x: u.x, z: u.z, yaw: 0 } : { x: -2.5, z: 10, yaw: Math.PI / 2 }; }   // h0＝はじめの 家（-8.5,10）の 東の 通りがわ
+function warpHome() { const h = homeDoor(); P.set(h.x, 0, h.z); yaw = h.yaw; camera.position.set(P.x + Math.sin(yaw) * 6.5, 5, P.z + Math.cos(yaw) * 6.5); kSave(true); }
 window.edoRide = (kind, from, to) => {
+  if (to === 'home') { if (from === 'nb') { if (inRoom) uchiExit('ride'); warpHome(); setTimeout(() => window.edoRideDone && window.edoRideDone(kind, 'home'), 0); return true; }
+    const ok = window.edoRide(kind, from, 'nb'); if (!ok) return false; const d0 = RIDE.done; RIDE.done = how => { if (how === 'off') return d0 && d0(how); warpHome(); window.edoRideDone && window.edoRideDone(kind, 'home'); }; return true; }
   if (kind === 'kago' || kind === 'uma') { const segs = kagoSegs(from, to); if (!segs) return false;
     rideStart({ kind, segs, v: SPEED * RIDE_K[kind], done: how => window.edoRideDone && window.edoRideDone(kind, how === 'off' ? 'off' : to) }); return true; }
   const F = kind === 'fune' && (from === 'shi' || to === 'shi' ? FUNE2 : FUNE);
@@ -8750,6 +9581,43 @@ const NY = URLQ.get('ny') === '0' ? null : (() => {
     const pool = new THREE.Mesh(gPool, pMat); pool.rotation.x = -Math.PI / 2; pool.position.set(-0.5, 0.05, 0.3); g.add(pool);
     g.visible = false; scene.add(g); return { g, aMat: an.material, hMat, pMat, lx: 3.95, lz: 2.9 };
   })();
+  // 🏮 夜の辻の 地口行灯（日本橋大通り 路肩 x=-3.35, z=8.2。プレイヤーの 地口ラップ・川柳が 夜に 灯る。boxes なし）
+  const jiguLamp = (() => {
+    const g = new THREE.Group(); g.position.set(-3.35, 0, 8.2); g.rotation.y = Math.PI / 2;
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.25, 0.16), mPole); post.position.y = 0.62; g.add(post);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.11, 0.92), mWood); roof.position.set(0, 2.28, 0); g.add(roof);
+    const jCv = document.createElement('canvas'); jCv.width = 256; jCv.height = 320;
+    const jTex = new THREE.CanvasTexture(jCv); jTex.colorSpace = THREE.SRGBColorSpace;
+    const jMat = new THREE.MeshBasicMaterial({ map: jTex, color: 0xffefc0, transparent: true, opacity: 1 });
+    const boxM = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.96, 0.66), [jMat, jMat, mPole, mPole, jMat, jMat]);
+    boxM.position.set(0, 1.72, 0); g.add(boxM);
+    const hMat = new THREE.SpriteMaterial({ map: haloTex, color: 0xffcf78, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false });
+    const halo = new THREE.Sprite(hMat); halo.position.set(0, 1.82, 0.25); halo.scale.set(3.2, 3.2, 1); g.add(halo);
+    const pMat = new THREE.MeshBasicMaterial({ map: poolTex, color: 0xffa642, transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    const pool = new THREE.Mesh(gPool, pMat); pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.05, 0.9); g.add(pool);
+    g.visible = false; scene.add(g);
+    window.__kuAndonDraw = () => {
+      const c = jCv.getContext('2d'), s0 = window.edoS && window.edoS(), it = s0 && s0.kuAndon;
+      c.fillStyle = '#fff2cc'; c.fillRect(0, 0, 256, 320);
+      c.strokeStyle = '#3a2210'; c.lineWidth = 8; c.strokeRect(6, 6, 244, 308);
+      c.fillStyle = '#b63622'; c.fillRect(204, 18, 30, 88);
+      c.fillStyle = '#fff8ea'; c.font = 'bold 16px "Hiragino Mincho ProN","Yu Mincho",serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      ['地','口','行','灯'].forEach((ch, i) => c.fillText(ch, 219, 32 + i * 20));
+      const lines = (it && it.lines && it.lines.filter(Boolean).length) ? it.lines.filter(Boolean) : ['げこに ごはん', '（ねこに こばん）'];
+      const author = (it && s0 && s0.name) ? s0.name : '日本橋';
+      c.fillStyle = '#1a120a'; c.font = 'bold 26px "Hiragino Mincho ProN","Yu Mincho",serif';
+      lines.slice(0, 3).forEach((ln, li) => {
+        const x = 158 - li * 48, chs = [...ln].slice(0, 10);
+        chs.forEach((ch, ci) => c.fillText(ch, x, 36 + ci * 27));
+      });
+      c.fillStyle = '#6e4620'; c.font = 'bold 15px "Hiragino Mincho ProN","Yu Mincho",serif';
+      [...author].slice(0, 6).forEach((ch, ci) => c.fillText(ch, 34, 130 + ci * 20));
+      jTex.needsUpdate = true;
+    };
+    window.__kuAndonDraw();
+    return { g, jMat, hMat, pMat, lx: -3.35, lz: 8.2 };
+  })();
+  window.edoUpdateKu3D = () => { if (window.__kuShrineDraw) window.__kuShrineDraw(); if (window.__kuAndonDraw) window.__kuAndonDraw(); };
   // 自分の 手元の 提灯にも やわらかい ハローを 足す（本当の 闇で 映える）
   { const lh = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: 0xffd078, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false }));
     lh.position.set(0, -0.3, 0); lh.scale.set(1.8, 1.8, 1); lantern.add(lh); lantern.userData.halo = lh; }
@@ -8762,7 +9630,7 @@ const NY = URLQ.get('ny') === '0' ? null : (() => {
   return {
     tick(now, h) {
       const N = window.edoNight && window.edoNight();
-      if (inRoom) { gAll.visible = mainLamp.g.visible = false; for (const L of lights) L.intensity = 0; scene.fog.density = FD0; return; }
+      if (inRoom) { gAll.visible = mainLamp.g.visible = jiguLamp.g.visible = false; for (const L of lights) L.intensity = 0; scene.fog.density = FD0; return; }
       const show = (h >= 17.85 && h < 23.6) || !!N;
       gAll.visible = show;
       const t = now / 1000;
@@ -8798,10 +9666,15 @@ const NY = URLQ.get('ny') === '0' ? null : (() => {
       const mainLit = show && h >= 18.0 && h < 23.05 ? Math.min(1, (h - 18.0) / 0.14) * (h > 22.8 ? Math.max(0, (23.05 - h) / 0.25) : 1) : 0;
       mainLamp.g.visible = mainLit > 0.02;
       if (mainLamp.g.visible) { const fl = 0.92 + 0.08 * Math.sin(t * 5.1); mainLamp.aMat.opacity = mainLit; mainLamp.hMat.opacity = 0.8 * mainLit * fl; mainLamp.pMat.opacity = 0.58 * mainLit * fl; }
+      // 夜の辻の 地口行灯（17:55〜23:20、屋台と 合わせて 灯る）
+      const jLit = show && (N || (h >= 17.9 && h < 23.35)) ? (N ? 1 : Math.min(1, (h - 17.9) / 0.14) * (h > 23.0 ? Math.max(0, (23.35 - h) / 0.35) : 1)) : 0;
+      jiguLamp.g.visible = jLit > 0.02;
+      if (jiguLamp.g.visible) { const fl = 0.93 + 0.07 * Math.sin(t * 4.3 + 1.1); jiguLamp.jMat.opacity = jLit; jiguLamp.hMat.opacity = 0.82 * jLit * fl; jiguLamp.pMat.opacity = 0.58 * jLit * fl; }
       // 近傍 4基の 動的 PointLight を プレイヤー周辺の いちばん 近い 灯った 屋台へ 割り当て
       const near = [];
       if (show) {
         if (mainLit > 0.05) { const d2 = (mainLamp.lx - P.x) ** 2 + (mainLamp.lz - P.z) ** 2; if (d2 < 1024) near.push({ x: mainLamp.lx, z: mainLamp.lz, lit: mainLit, d2 }); }
+        if (jLit > 0.05) { const d2 = (jiguLamp.lx - P.x) ** 2 + (jiguLamp.lz - P.z) ** 2; if (d2 < 1024) near.push({ x: jiguLamp.lx, z: jiguLamp.lz, lit: jLit, d2 }); }
         if (N) { const ux = udonG.position.x, uz = udonG.position.z - 1.2, d2 = (ux - P.x) ** 2 + (uz - P.z) ** 2; if (d2 < 1024) near.push({ x: ux, z: uz, lit: 1, d2 });
           near.push({ x: P.x - Math.sin(yaw) * 1.2, z: P.z - Math.cos(yaw) * 1.2, lit: 0.95, d2: 0 }); }
         for (const w of stalls) { if (w.lit <= 0.05) continue; const d2 = (w.lx - P.x) ** 2 + (w.lz - P.z) ** 2; if (d2 < 1024) near.push({ x: w.lx, z: w.lz, lit: w.lit, d2 }); }
@@ -8969,7 +9842,142 @@ LOOK.sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMateri
       c *= 1.0 - (0.35 + 0.15 * k) * pow(length((vU - 0.5) * vec2(1.0, 1.1)) * 1.25, 2.2);
     }
     gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0); }` })));
-function drawScene() { if (!LOOK.m) return renderer.render(scene, camera);
+// 💬 歩いてると町人たちの話が漏れ聞こえるシステム（約75%は生々しい江戸の日常、最大22%＋35秒CDで評判・噂・句を自然に混ぜる）
+const AMB = (() => {
+  const host = document.createElement('div'); host.id = 'ovBub'; document.body.appendChild(host);
+  const PAIRS = [
+    ['米の 値が また ちょいと 上がったらしいぜ', 'まったく もう、おまんま 食うのも 楽じゃ ねえよ'],
+    ['大家さん、店賃を あと 三日だけ 待って くれねえかなあ', 'へへ、おめえ 先月も 同じ こと 言って なかったかい？'],
+    ['きのうの 晩の そば、つゆが ずいぶん しょっぱくてさ', 'ありゃあ 酔っぱらい 向きの 味だぜ'],
+    ['うちの せがれ、手習所から 墨だらけで 帰って きやがって', '元気が いちばんさ、うちなんざ 障子に 穴 ばかりだよ'],
+    ['魚屋の カツオ、今朝のは ぴかぴか だったぜ', 'そりゃあ いい、今夜は ちょいと はずむかねえ'],
+    ['ゆうべ 遠くで 半鐘（はんしょう） 鳴らなかったかい？', 'ああ、ボヤで すんだらしいよ。火の 元にゃ 気をつけねえと'],
+    ['きょうの 湯屋、ずいぶん 湯が あつかったな', '江戸っ子は 熱い 湯じゃ ねえと 入った 気が しねえのさ'],
+    ['ちょいと、向こうの 呉服屋の 手代さん、いい 男だねえ', 'おやまあ、あんた すぐ そういう こと 言うんだから'],
+    ['足袋の 底に 穴が あいちまってさ、冷えるんだよ', 'はは、それじゃ 湯屋 行く 前に 風邪 ひくぜ'],
+    ['今夜の 寄席、いい 噺家が 出るらしいよ', 'おっ、そいつは 聞き逃せねえな'],
+    ['となりの 長屋の 夫婦、また 朝から やりあってたよ', '犬も 食わねえ ってえ やつさ、ほっときな'],
+    ['お天道さま、きょうは ずいぶん 気前が いいや', 'せんたく物が ぱりっと かわいて 助かるねえ'],
+    ['日本橋の 魚河岸、今朝も 威勢が よかったぜ', 'あそこは 江戸いちばんの 景気だもんなあ'],
+    ['富くじ、今年こそ 当たらねえ かなあ……', '夢を 見る うちが 花さ、二十文の 楽しみだよ'],
+    ['焼き芋屋、そろそろ 声が 聞こえそうだな', '栗より うまい 十三里、って ね'],
+    ['おまえさん、きょうは やけに 足取りが 軽いね', 'へへ、ちょいと いい 仕事が 舞いこんだのさ'],
+  ];
+  const SOLO = {
+    rain: ['うわ、足もと びしょびしょ だ……', '軒下、ちょいと 借りようかね', '本降りに なっちまったな……'],
+    wind: ['わっ、砂ぼこりが 目に 入った！', '屋根の 瓦が 鳴ってるぜ、火の 元 用心だ', 'ふう、向かい風が つええな'],
+    snow: ['おお寒い、息が 白いや……', '今夜は あったかい 鍋に 限るねえ'],
+    eve:  ['西日が きついねえ…… そろそろ 夕飯の 支度だ', 'もうすぐ 日本橋の 屋台に 明かりが つく ころだな'],
+    morn: ['今朝の 井戸水、きゅっと 冷たくて 目が さめたよ', 'さあ、きょうも ひと稼ぎ するか'],
+    day:  ['ぐうっと 腹が へった…… そばでも たぐるか', 'あっちの 通り、きょうは にぎやかだなあ', 'やれやれ、もう ひと歩き だ', 'おっと、財布の ひも ゆるめねえように しなきゃ'],
+  };
+  let items = [], queued = [], lastRumorAt = -99999, lastRumorKey = '', nextSoloAt = performance.now() + 5500, pIdx = 0;
+  const v3 = new THREE.Vector3();
+  const rumorPair = (a, b, now) => {
+    const s = window.edoS && window.edoS(); if (!s || !s.name) return null;
+    if (now - lastRumorAt < 35000 || Math.random() > 0.22) return null;
+    const cands = [], nm = s.name;
+    const h = s.hyo || 0, F = s.fame || {};
+    if (h <= -3 && F.baku) cands.push(['baku', [`こないだ ${nm}さん、賭場の ほうへ 歩いてたってな……`, 'しっ、声が 大きいよ。聞こえるって']]);
+    if (h <= -3 && F.mazui) cands.push(['mazui', [`${nm}さんの 鍋、食ったかい？`, '……まあ、その、おなかは ふくれるよ']]);
+    if (h >= 3 && F.nabe) cands.push(['nabe', [`こないだ ${nm}さんの 鍋、食ったかい？`, 'ああ、ありゃあ ほんとに うまかったぜ']]);
+    if (h >= 3 && F.shojiki) cands.push(['shojiki', [`拾った 財布を 届けた ${nm}さん、正直だよねえ`, '江戸にも まだ 粋な 人が いるもんだ']]);
+    if (s.kuShrine) cands.push(['shrine', ['杉森神社の 句額、新しいのが 掛かってたな', `へえ、${nm}さんの 句かい？ なかなか 粋じゃねえか`]]);
+    if (s.kuAndon) cands.push(['andon', ['日本橋の 夜の 地口行灯、見たかい？', '見た見た、思わず 吹き出しちまったよ']]);
+    const mem = ((a && a.mem) || []).concat((b && b.mem) || []).find(q => q.k === 'player' && q.s > 0.35);
+    if (mem) cands.push(['mem_' + mem.about, [`さっき 聞いたんだが、${mem.txt}んだってな`, 'へええ、そりゃあ たいした もんだねえ']]);
+    const filt = cands.filter(c => c[0] !== lastRumorKey);
+    if (!filt.length) return null;
+    const pick = filt[Math.floor(Math.random() * filt.length)];
+    lastRumorAt = now; lastRumorKey = pick[0];
+    return pick[1];
+  };
+  const spawn = (m, text, rumor, now) => {
+    if (!m || !text || items.length >= 2 || items.some(it => it.m === m)) return;
+    const s = window.edoS && window.edoS(), known = !!(s && s.fr && s.fr[m.id]);
+    const el = document.createElement('div');
+    el.className = 'ov-b' + (rumor ? ' rumor' : '');
+    el.innerHTML = (known ? `<span class="ov-who">${m.name}</span>` : '') + text.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    host.appendChild(el);
+    const hold = Math.min(4600, Math.max(3200, 2100 + text.length * 75));
+    const it = { m, el, t0: now, tEnd: now + hold, fading: false, x: 0, y: 0 };
+    items.push(it);
+    void el.offsetWidth; el.classList.add('in');   // ⚠ 次の コマを 待たずに（重い 端末で 2人目が 出ない ことが あった）
+  };
+  const pair = (a, b, now, forceText, forceRumor) => {
+    if (!a || !b || inRoom || (window.edoNight && window.edoNight())) return;
+    if (Math.hypot(a.x - P.x, a.z - P.z) > 18) return;
+    if (items.length + queued.length >= 2) return;
+    const rp = forceText ? null : rumorPair(a, b, now);
+    const lines = forceText || rp || PAIRS[(pIdx++ + a.id) % PAIRS.length];
+    const isR = forceRumor != null ? !!forceRumor : !!rp;
+    spawn(a, lines[0], isR, now);
+    queued.push({ at: now + 1450, m: b, text: lines[1], rumor: isR });
+  };
+  const pickSolo = (now) => {
+    const wx = window.edoWeather ? window.edoWeather() : 'sun', ck = window.edoClock ? window.edoClock() : { ph: '昼' };
+    const pool = wx === 'rain' ? SOLO.rain : wx === 'wind' ? SOLO.wind : wx === 'snow' ? SOLO.snow : ck.ph === '夕方' ? SOLO.eve : ck.ph === '朝' ? SOLO.morn : SOLO.day;
+    return pool[Math.floor((now / 977) + Math.random() * pool.length) % pool.length];
+  };
+  const hideAll = () => {
+    for (const it of items) it.el.remove();
+    items = []; queued = [];
+  };
+  window.__ambPair = pair;
+  window.__ambHas = m => items.some(it => it.m === m && !it.fading);
+  if (DEV) window.__ambDebug = { pair, spawn, count: () => items.length, host, mobs: () => mobs };
+  return {
+    tick(now) {
+      const sheetOn = $('sheet') && $('sheet').classList.contains('on');
+      const blocked = inRoom || mapOn || sheetOn || !$('town').classList.contains('on') || (window.edoNight && window.edoNight());
+      if (blocked) { if (items.length || queued.length) hideAll(); return; }
+      // 予約された2人目の返し（1.45秒の落語の間）
+      if (queued.length) {
+        const rest = [];
+        for (const q of queued) {
+          if (now >= q.at) { if (q.m && q.m.mesh.visible && Math.hypot(q.m.x - P.x, q.m.z - P.z) < 20) spawn(q.m, q.text, q.rumor, now); }
+          else rest.push(q);
+        }
+        queued = rest;
+      }
+      // 歩いているときの控えめな漏れ聞こえ（6.5〜10.5秒に1回、2人近ければ掛け合い、1人ならひとり言）
+      if (now >= nextSoloAt && items.length === 0 && queued.length === 0 && typeof mobs !== 'undefined') {
+        nextSoloAt = now + 6500 + Math.random() * 4000;
+        const near = mobs.filter(m => m.mesh.visible && !m.inside && Math.hypot(m.x - P.x, m.z - P.z) > 4.2 && Math.hypot(m.x - P.x, m.z - P.z) < 15.5);
+        if (near.length) {
+          const a = near[Math.floor(Math.random() * near.length)];
+          const b = near.find(o => o !== a && Math.hypot(o.x - a.x, o.z - a.z) < 3.4);
+          if (b) pair(a, b, now);
+          else spawn(a, pickSolo(now), false, now);
+        }
+      }
+      // 3D→2D投影・距離減衰・重なり回避・繊細なフェードアウト
+      const W2 = innerWidth, H2 = innerHeight, placed = [];
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i], m = it.m;
+        const d = Math.hypot(m.x - P.x, m.z - P.z);
+        v3.set(m.x, 2.55, m.z).project(camera);
+        const off = !m.mesh.visible || v3.z > 1 || d > 21 || v3.x < -1.05 || v3.x > 1.05 || v3.y < -0.95 || v3.y > 1.05;
+        if (!it.fading && (now >= it.tEnd || off)) {
+          it.fading = true; it.tDead = now + 540;
+          it.el.classList.remove('in'); it.el.classList.add('out');
+        }
+        if (it.fading && now >= it.tDead) { it.el.remove(); items.splice(i, 1); continue; }
+        let sx = (v3.x * 0.5 + 0.5) * W2, sy = (-v3.y * 0.5 + 0.5) * H2;
+        sx = Math.max(115, Math.min(W2 - 115, sx));
+        sy = Math.max(82, Math.min(H2 - 110, sy));
+        for (const p0 of placed) if (Math.abs(sx - p0.x) < 190 && Math.abs(sy - p0.y) < 58) sy = Math.max(76, p0.y - 62);
+        placed.push({ x: sx, y: sy });
+        const distK = Math.max(0, Math.min(1, 1 - (d - 6) / 14));
+        const sc = (0.86 + 0.14 * distK).toFixed(3);
+        const da = (0.56 + 0.38 * distK).toFixed(2);
+        it.el.style.setProperty('--da', da);
+        it.el.style.transform = `translate3d(${Math.round(sx)}px, ${Math.round(sy)}px, 0) translate(-50%, -100%) scale(${sc})`;
+      }
+    }
+  };
+})();
+function drawScene() { if (AMB) AMB.tick(performance.now()); if (!LOOK.m) return renderer.render(scene, camera);
   renderer.getDrawingBufferSize(LOOK.v);
   if (!LOOK.rt || LOOK.rt.width !== LOOK.v.x || LOOK.rt.height !== LOOK.v.y) { if (LOOK.rt) LOOK.rt.dispose(); LOOK.rt = new THREE.WebGLRenderTarget(LOOK.v.x, LOOK.v.y, { samples: 4 }); LOOK.rt.texture.colorSpace = THREE.SRGBColorSpace; LOOK.u.tD.value = LOOK.rt.texture; LOOK.u.uRes.value.copy(LOOK.v); }
   renderer.setRenderTarget(LOOK.rt);
@@ -9078,7 +10086,7 @@ function spawn() {                                  // ⚠ 場所は セーブ�
   if (RIDE) rideEnd('spawn');
   roofReset();
   if (me) scene.remove(me);
-  me = person(S().sex === '女' ? 0xb5452a : 0x2e4a7a, 0x1a1a1a); scene.add(me); window.dressMe();
+  me = person(S().sex === '女' ? 0xb5452a : 0x2e4a7a, 0x1a1a1a); scene.add(me); window.dressMe(); if (window.edoUpdateKu3D) window.edoUpdateKu3D();
   P.set(0, 0, 22); yaw = 0; spawnT = performance.now(); firstDoor = false; cur = null; camera.position.set(0, 5, 28.5);
   { const L = S().loc, R = L && kRoad(L.w); if (R) { const k = kPoint(L.d, R); P.set(k.x, 0, k.z); yaw = k.yaw; camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(L.d, R) + 5, P.z + Math.cos(yaw) * 6.5); } }   // 🛤 街道の とちゅうから
   logEvent('spawn', { loc: S().loc ? S().loc.d : null, w: S().loc ? S().loc.w : null });
