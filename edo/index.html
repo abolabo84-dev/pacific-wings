@@ -304,7 +304,7 @@
   #mapLeg { font-size: 13px; line-height: 1.5; margin-bottom: 6px; }
   #mapLeg i { display: inline-block; width: 12px; height: 12px; border: 1px solid #555; vertical-align: -1px; margin: 0 3px 0 8px; }
   /* 🖌 俳句・川柳・地口ラップ・折句回文（縦書き短冊＋浮世絵工房） */
-  .ku-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 4px 0 8px; }
+  .ku-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 4px 0 8px; }
   #sheetBox .ku-tabs button { min-height: 40px; padding: 5px 3px; font-size: 13px; border-radius: 5px 5px 0 0; border-bottom: 2px solid var(--hudBd, #c9a24a); background: rgba(184,137,46,.12); color: var(--ukInk, #1d1915); margin: 0; }
   #sheetBox .ku-tabs button.on { background: var(--shu, #b63622); color: #fff8ea; border-color: var(--shu, #b63622); }
   .ku-stage { display: grid; grid-template-columns: minmax(0, 1fr) 118px; gap: 10px; align-items: start; margin: 6px 0; }
@@ -409,7 +409,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1214e';   // ⚠ 版の印
+const BUILD = 'edo-1214f';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -1844,10 +1844,10 @@ const TERA_AGE = [6, 13], IROHA = 'いろはにほへとちりぬるをわかよ
 let TN = null;
 function terakoSheet() { const a = S.age;
   if (a == null || a > TERA_AGE[1]) { logEvent('terako_no', { age: a }); return sheet(`<h2>✍ 手習所</h2><p class="hint say">お師匠さん「ほう、ここは 子どもたちの 手習いの 所だよ。${a != null ? `${a}さいなら、もう 立派な 一人前だね。` : ''}もっとも、俳句や 川柳の 句会なら だれでも 大歓迎さ」</p><p class="hint">手習所に 通うのは だいたい 6、7さいから 12、3さいの 子ども</p><div class="row"><button onclick="kuSheet('terako','haiku')">🖌 句会に 参加する（俳句・川柳・地口・パズル）</button></div>${okBtn2}`); }
-  if (a < TERA_AGE[0]) { logEvent('terako_no', { age: a }); return sheet(`<h2>✍ 手習所</h2><p class="hint say">お師匠さん「おやまあ、まだ 小さいねえ。6さいに なったら 天神机に すわりに おいで」</p><div class="row"><button onclick="kuSheet('terako','haiku')">🖌 ことば遊び（俳句・川柳・地口ラップ）</button></div>${okBtn2}`); }
+  if (a < TERA_AGE[0]) { logEvent('terako_no', { age: a }); return sheet(`<h2>✍ 手習所</h2><p class="hint say">お師匠さん「おやまあ、まだ 小さいねえ。6さいに なったら 天神机に すわりに おいで」</p><div class="row"><button onclick="kuSheet('terako','haiku')">🖌 ことば遊び（俳句・川柳・地口）</button></div>${okBtn2}`); }
   const done = S.teraDay === S.day, ch = IROHA[(S.tenarai || 0) % IROHA.length];
   sheet(`<h2>✍ 手習所</h2><p class="hint say">お師匠さん「${done ? 'きょうの 手習いは これまで。また あした 元気に おいで——もっとも、句づくりなら いつでも 付き合うよ' : `よく 来たね。天神机に すわって ごらん。きょうの 手本は「${ch}」だよ`}」</p><div class="row">` +
-    `<button ${done ? 'disabled' : ''} onclick="tenaraiGo()">🖌 字の 手習い（手本を なぞる）</button><button ${done ? 'disabled' : ''} onclick="sorobanGo()">🧮 そろばん（たし算）</button><button onclick="kuSheet('terako','haiku')">🌸 句を 詠む（俳句・川柳・地口ラップ・パズル）</button></div>${okBtn2}`); }
+    `<button ${done ? 'disabled' : ''} onclick="tenaraiGo()">🖌 字の 手習い（手本を なぞる）</button><button ${done ? 'disabled' : ''} onclick="sorobanGo()">🧮 そろばん（たし算）</button><button onclick="kuSheet('terako','haiku')">🌸 句を 詠む（俳句・川柳・地口・パズル）</button></div>${okBtn2}`); }
 function tenaraiGo() { const ch = IROHA[(S.tenarai || 0) % IROHA.length]; logEvent('tenarai_start', { ch, n: S.tenarai || 0, age: S.age });
   sheet(`<h2>🖌 手本：「${ch}」</h2><p class="hint">うすい 字を ゆびで なぞろう。はみ出しても だいじょうぶ</p><canvas id="tnCv" width="300" height="300" style="width:300px;height:300px;max-width:90vw;touch-action:none;background:#f3ecd8;border:2px solid #5a3a1e;border-radius:6px;display:block;margin:0 auto"></canvas>` +
     `<p class="hint" id="tnMsg" style="text-align:center">&nbsp;</p><div class="row two"><button onclick="tenaraiEnd(1)">✋ できた</button><button onclick="tenaraiEnd(0)">やめる</button></div>`);
@@ -1900,7 +1900,7 @@ function yuya2() { if (S.yuDay !== S.day || S.yu2) return closeSheet(); S.yu2 = 
   logEvent('yuya2', { rep: !!(rl && S.day % 2) }); save();
   sheet(`<h2>🍵 湯屋の 二階</h2><p class="hint">湯あがりの 男たちが、お茶を 飲んだり 碁を 打ったり 句を 詠んだり して いる。</p><p class="hint say">「${esc(t)}」</p><div class="row"><button onclick="kuSheet('yuya','haiku')">🖌 湯あがりの 一句を 詠む</button></div>${okBtn2}`); }
 function yoseSheet() { const done = S.yoseDay === S.day;
-  sheet(`<h2>🎙 寄席</h2><p class="hint say">下足番「${done ? 'へい、きょうの 高座は もう はねやした。また あした おいでなさいまし——ことば遊びなら まだ 付き合えますぜ' : `へい、いらっしゃい、いらっしゃい！ 木戸銭 ${YOSE_MON}文、二階へ どうぞ！`}」</p><div class="row"><button ${done || S.mon < YOSE_MON ? 'disabled' : ''} onclick="yoseGo()">🪭 噺を 一席 聞く　<span class="cost">${YOSE_MON}文</span></button><button onclick="kuSheet('yose','jiguchi')">🎤 ことば遊び（地口ラップ・俳句・折句パズル）</button></div>${okBtn2}`); }
+  sheet(`<h2>🎙 寄席</h2><p class="hint say">下足番「${done ? 'へい、きょうの 高座は もう はねやした。また あした おいでなさいまし——ことば遊びなら まだ 付き合えますぜ' : `へい、いらっしゃい、いらっしゃい！ 木戸銭 ${YOSE_MON}文、二階へ どうぞ！`}」</p><div class="row"><button ${done || S.mon < YOSE_MON ? 'disabled' : ''} onclick="yoseGo()">🪭 噺を 一席 聞く　<span class="cost">${YOSE_MON}文</span></button><button onclick="kuSheet('yose','jiguchi')">🎤 ことば遊び（地口・俳句・折句パズル）</button></div>${okBtn2}`); }
 function yoseGo() { if (S.yoseDay === S.day || S.mon < YOSE_MON) return;
   const L = RQ.filter(q => q.steps && q.steps.some(st => st.k === 'say')), q = L[(S.day * 13 + (S.yoseN || 0) * 7) % L.length]; if (!q) return closeSheet();
   S.mon -= YOSE_MON; S.yoseDay = S.day; S.yoseN = (S.yoseN || 0) + 1; logEvent('yose', { id: q.id, mon: YOSE_MON, left: S.mon }); save(); refresh();
@@ -1986,12 +1986,12 @@ function jiiSheet() {
   else if (!(S.tomi || []).length && !S.mairi && !S.kami && !(S.wishes || []).length) t = '「ほほう、夜 八時ごろ 家の ふとんに 入って いるとね、富くじ売りが 戸を たたくよ。お祭り広場の 杉森神社は いつでも お参り できる——十回 お参りすりゃあ、ねがいが かなうって 話さ」';   // ⛩ 12/2
   else t = '「町の 衆に どんどん 話しかけて ごらん。その 人の 仕事が 回覧板に のるよ。気が 向いたら、一句 詠んで 聞かせて おくれ」';
   logEvent('jii', { t: t.slice(1, 12) });
-  sheet(`<h2>👴 物知りな じいさん</h2><p class="hint say">${t}</p><div class="row"><button onclick="kuSheet('jii')">🖌 句を 詠んで みせる（俳句・川柳・地口ラップ）</button></div><div class="row two"><button onclick="closeSheet()">ありがとう</button></div>`);
+  sheet(`<h2>👴 物知りな じいさん</h2><p class="hint say">${t}</p><div class="row"><button onclick="kuSheet('jii')">🖌 句を 詠んで みせる（俳句・川柳・地口）</button></div><div class="row two"><button onclick="closeSheet()">ありがとう</button></div>`);
 }
 
 // ============ 🖌 俳句・川柳・地口ラップ・折句/沓冠/回文パズル（パパ 12/14：本気の季語・枕詞・掛詞・押韻・パズル、点数なし）============
 // 調べた（~/.claude/research/edo-wordplay-sense.md）：季語30語はNPO法人きごさい「きごさい歳時記」で検証済。
-//   江戸の押韻文化（地口行灯の母音ライム・頭韻言い立て・折句・沓冠・宝船回文歌）＋枕詞ズラし・掛詞・縁語・うがち/見立て/軽み/半可通を純JS 9大技エンジンで検出。
+//   江戸の押韻文化（地口行灯の音そろえ・頭韻言い立て・折句・沓冠・宝船回文歌）＋枕詞ズラし・掛詞・縁語・うがち/見立て/軽み/半可通を純JS 9大技エンジンで検出。
 //   画面に点数・ランクは出さない（技名つきのNPCの江戸前感想＋隠し粋/評判/徳＋3D杉森神社の奉納句額＆夜の地口行灯に実体化）
 const KU_KIGO = [
   // 春(6)
@@ -2074,7 +2074,7 @@ const KU_JIGUCHI = [
   { id: 'koi',  orig: 'こいの たきのぼり', kanji: '鯉の滝登り', ex: 'こいぬの たけのぼり', hint: 'りっぱな 鯉が、子犬の 竹登りに ズラされた！' },
   { id: 'hachi',orig: 'なきっつらに はち', kanji: '泣きっ面に蜂', ex: 'やきっつらに もち', hint: '泣きっ面を 別の 言葉に すり替えて みよう' },
   { id: 'uri',  orig: 'うり ふたつ', kanji: '瓜二つ', ex: 'むり ひとつ', hint: '母音 u-i-u-a-u に 合わせて 5文字で ズラそう！' },
-  { id: 'inu',  orig: 'いぬも あるけば', kanji: '犬も歩けば', ex: 'いもを たべれば', hint: '母音 i-u-o-a-u-e-a に 乗せて 江戸ラップ！' },
+  { id: 'inu',  orig: 'いぬも あるけば', kanji: '犬も歩けば', ex: 'いもを たべれば', hint: '母音 i-u-o-a-u-e-a に 乗せて 地口に しよう！' },
 ];
 const KU_ORIKU = [
   { id: 'o_edo', kind: 'oriku',  head: ['え', 'ど', 'こ'], tail: null, title: '折句「え・ど・こ」', ex: ['えどばしに', 'どんとひびくよ', 'こいのうた'], hint: '上の句「え」、中の句「ど」、下の句「こ」で 始めよう！' },
@@ -2221,7 +2221,7 @@ function kuAnalyze(lines, mode, opts = {}) {
     const ms = kuMoras(fullKana);
     for (let i = 0; i < ms.length - 2; i++) {
       if (kuBaseChar(ms[i][0]) === kuBaseChar(ms[i + 1][0]) && kuBaseChar(ms[i + 1][0]) === kuBaseChar(ms[i + 2][0])) {
-        techs.push({ k: 'touin', label: `🥁 言い立て連打（${ms[i][0]}）`, detail: '同じ 音を 三拍 たたみかけて リズムを 作ったな！' });
+        techs.push({ k: 'touin', label: `🥁 言い立て連打（${ms[i][0]}）`, detail: '同じ 音を 三つ たたみかけて、口に のる 調子を 作ったな！' });
         break;
       }
     }
@@ -2243,18 +2243,18 @@ function kuAnalyze(lines, mode, opts = {}) {
     if (!diffWords && fullKana.length > 0) {
       notes.push('元句そのまま だよ！ 音を そろえた まま 別の 言葉に すり替えて みよう');
     } else if (rhymePct === 100 && origV.length >= 4) {
-      techs.push({ k: 'jiguchi_perf', label: '🎤 完全母音ライム（地口の達人）', detail: `全${origV.length}拍の 母音が ぴたり 一致！ 祭りの 夜の 地口行灯の 主役だぜ！` });
+      techs.push({ k: 'jiguchi_perf', label: '🎤 音そろえ 満点（地口の達人）', detail: `全${origV.length}拍の 母音が ぴたり 一致！ 祭りの 夜の 地口行灯の 主役だぜ！` });
     } else if (rhymePct >= 75 && mCnt >= 4) {
-      techs.push({ k: 'jiguchi_good', label: `🎤 地口ライム（母音 ${mCnt}/${origV.length}一致）`, detail: '元句の ビートを のこした まま、みごとに 言葉を すり替えたな！' });
+      techs.push({ k: 'jiguchi_good', label: `🎤 地口（音が ${mCnt}/${origV.length} そろった）`, detail: '元の 句の 音の 調子を のこした まま、みごとに 言葉を すり替えたな！' });
     } else if (mCnt >= 3) {
-      techs.push({ k: 'jiguchi_try', label: `🎤 江戸ラップ調（母音 ${mCnt}/${origV.length}一致）`, detail: 'いい グルーヴが 出てきた！ もう 少し 母音を そろえると もっと 化けるぜ！' });
+      techs.push({ k: 'jiguchi_try', label: `🎤 地口ふう（母音 ${mCnt}/${origV.length}一致）`, detail: 'いい グルーヴが 出てきた！ もう 少し 母音を そろえると もっと 化けるぜ！' });
     }
   } else {
     // 俳句・川柳でも句末や3音以上の母音踏みがあれば検出
     const lvs = raw.map(kuVowels);
     const ends2 = lvs.map(v => v.slice(-2).join('')).filter(x => x.length === 2);
     if (ends2.length >= 2 && (ends2[0] === ends2[1] || ends2[1] === ends2[2] || ends2[0] === ends2[2])) {
-      techs.push({ k: 'rhyme', label: '🎤 母音ライム（韻踏み）', detail: '句の 終わりの 母音を そろえて、ラップみたいに 気持ちよく 響かせたな！' });
+      techs.push({ k: 'rhyme', label: '🎤 韻を ふむ（句の 終わりの 音そろえ）', detail: '句の 終わりの 母音を そろえて、唄うように 気持ちよく 響かせたな！' });
     }
   }
 
@@ -2328,7 +2328,7 @@ const KU_WHO = {
   terako: { name: 'お師匠さん', title: '✍ 手習所の 句会', greet: 'よく 来たね。きょうは 自分の 言葉で 一句 詠んで ごらん。手加減なしの 本気の 季語も そろえて あるよ' },
   jinja:  { name: '神主', title: '⛩ 杉森神社の 奉納句', greet: 'よう お参り なさった。いい 句が できたら、境内の 奉納句額に 掛けて おきますよ' },
   yuya:   { name: '湯屋の 常連', title: '♨ 湯屋二階の 句くらべ', greet: 'おっ、いい 湯だったねえ！ お茶を 飲みながら、粋な 一句 どうだい？' },
-  yose:   { name: '俳諧師', title: '🎙 寄席の ことば遊び', greet: 'へい いらっしゃい！ 俳句に 川柳、江戸ラップの 地口まで、あんたの 腕を 見せて おくれよ' },
+  yose:   { name: '俳諧師', title: '🎙 寄席の ことば遊び', greet: 'へい いらっしゃい！ 俳句に 川柳、地口まで、あんたの 腕を 見せて おくれよ' },
   jii:    { name: '物知りな じいさん', title: '👴 じいさんの ことば道場', greet: 'ほう、句を 詠む 気に なったかい。江戸の 粋ってえのは、言葉の 遊びに 宿る もんだよ' },
   home:   { name: '大家さん', title: '📜 じぶんの 句づくり', greet: 'どれどれ、店子（たなこ）の 腕前を 拝見 しようかね。いい 句は 神社や 夜の 行灯に 出せるよ' },
 };
@@ -2384,7 +2384,8 @@ function kuOnInput(idx, val) {
 }
 function kuTanzakuHTML(lines, sig, kigoObj, seal = '詠') {
   const body = lines.filter(Boolean).map(l => `<div>${esc(l)}</div>`).join('') || '<div style="opacity:.4">ここに<br>ことばが<br>うつるよ</div>';
-  return `<div class="ku-tanzaku">${kigoObj ? `<span class="ku-ki">${kigoObj.s}・${esc(kigoObj.w)}</span>` : ''}<div class="ku-v">${body}<div class="ku-sig">${esc(sig || (S && S.name) || '江戸っ子')}</div></div><span class="ku-seal">${seal}</span></div>`;
+  const mx = Math.max(0, ...lines.filter(Boolean).map(l => [...l].length)), fs = mx > 9 ? Math.max(12, Math.floor(160 / (mx * 1.1))) : 0;   // 長い 句（なぞかけ など）は 字を 小さく して 短冊に おさめる
+  return `<div class="ku-tanzaku">${kigoObj ? `<span class="ku-ki">${kigoObj.s}・${esc(kigoObj.w)}</span>` : ''}<div class="ku-v"${fs ? ` style="font-size:${fs}px;letter-spacing:0"` : ''}>${body}<div class="ku-sig">${esc(sig || (S && S.name) || '江戸っ子')}</div></div><span class="ku-seal">${seal}</span></div>`;
 }
 function kuSyncLive() {
   const m = KU_UI.mode, j = KU_JIGUCHI[KU_UI.jIdx], o = kuOrikuCur();
@@ -2405,7 +2406,7 @@ function kuSyncLive() {
     let h = '';
     if (m === 'jiguchi') {
       const ov = res.origV, mv = res.myV;
-      h += `<div class="ku-rhyme-box"><div>元句「<b>${esc(j.orig)}</b>（${esc(j.kanji)}）」の 母音ビート：</div><div>` +
+      h += `<div class="ku-rhyme-box"><div>元句「<b>${esc(j.orig)}</b>（${esc(j.kanji)}）」の 音の ならび：</div><div>` +
         ov.map((v, i) => `<span class="ku-vw ${res.rhymeHits[i] ? 'hit' : ''}">${v}</span>`).join('') +
         `</div><div style="margin-top:4px">あんたの 母音：${mv.length ? mv.map((v, i) => `<span class="ku-vw ${ov[i] === v ? 'hit' : ''}">${v}</span>`).join('') : '<span style="opacity:.6">（ひらがなで 打つと 光るよ）</span>'}</div></div>`;
     } else if (m === 'oriku') {
@@ -2429,12 +2430,13 @@ function kuSyncLive() {
   }
 }
 function kuRender() {
+  if (KU_UI.mode === 'nazo') return nzRender();
   const gm = KU_UI.giftMob;
   const who = gm ? { name: gm.name, title: `🎁 ${gm.name}へ 贈る お名前折句`, greet: `おや、${S.name}！ あたし（おれ）の 名前「${kuNameHead(gm.name).join('・')}」で 一句 詠んで くれるのかい？` } : (KU_WHO[KU_UI.where] || KU_WHO.terako);
   const m = KU_UI.mode, nowS = kuSeasonNow();
   const j = KU_JIGUCHI[KU_UI.jIdx], o = kuOrikuCur();
   const tabs = `<div class="ku-tabs">` + [
-    ['haiku', '🌸 俳句・川柳'], ['jiguchi', '🎤 地口ラップ'], ['oriku', '🧩 折句・沓冠'], ['kaibun', '🪞 回文']
+    ['haiku', '🌸 俳句・川柳'], ['jiguchi', '🎤 地口'], ['oriku', '🧩 折句・沓冠'], ['kaibun', '🪞 回文'], ['nazo', '❓ なぞかけ']
   ].map(([k, lb]) => `<button class="${m === k ? 'on' : ''}" onclick="kuSetMode('${k}')">${lb}</button>`).join('') + `</div>`;
 
   let form = '';
@@ -2486,8 +2488,8 @@ function kuNpcPraise(where, mode, res, opts) {
   const has = k => T.some(t => t.k === k);
   const picks = [];
   if (has('hankatsu')) picks.push('おっと 旦那、技を ぜんぶ 乗せすぎじゃねえか！ ちょいと 半可通くさいが、それだけ 仕込める 腕は たいした もんだぜ！');
-  if (has('jiguchi_perf')) picks.push(`お見事！ 「${opts.orig}」の 母音ビートを 一拍も ずらさず すり替えたな！ 祭りの 夜の 地口行灯に 吊るしたら 江戸じゅうが 湧くぜ！`);
-  else if (has('jiguchi_good')) picks.push(`ほほう、いい 地口ライムだ！ 「${opts.orig}」の 響きが ちゃんと 残って いて、思わず 吹き出しちまったよ！`);
+  if (has('jiguchi_perf')) picks.push(`お見事！ 「${opts.orig}」の 音の 調子を ひと文字も くずさず すり替えたな！ 祭りの 夜の 地口行灯に 吊るしたら 江戸じゅうが 湧くぜ！`);
+  else if (has('jiguchi_good')) picks.push(`ほほう、いい 地口だ！ 「${opts.orig}」の 響きが ちゃんと 残って いて、思わず 吹き出しちまったよ！`);
   if (has('kutsu')) picks.push('なんと、頭と 尻の 六文字を ぜんぶ 揃える「沓冠」とは！ 江戸の 雑俳の 達人も うなる 仕事だねえ！');
   else if (has('oriku')) picks.push('ほう、三つの 句の 頭に お題を 織りこんだ「折句」だね。きれいに 決まったよ！');
   if (has('kaibun')) picks.push('おやまあ、前から 読んでも 後ろから 読んでも 同じ「回文」じゃねえか！ 宝船の 歌に 負けない 出来だよ！');
@@ -2495,7 +2497,7 @@ function kuNpcPraise(where, mode, res, opts) {
   else if (has('makura_trad')) picks.push('古典の 枕詞を 格調高く 決めたねえ。手習いも ここまで 来れば 立派な もんだ！');
   if (has('kake')) picks.push('おっ、一つの 音に 二つの 意味を かさねる「掛詞」が 効いて いるぜ！ 江戸っ子の しゃれだねえ！');
   if (has('engo')) picks.push('言葉どうしが 見えない 糸で つながる「縁語」を 仕込んだか。こいつは 粋だよ！');
-  if (has('touin')) picks.push('同じ 音を リズムよく 畳みかける「頭韻・言い立て」だね。声に 出して 読みたく なるぜ！');
+  if (has('touin')) picks.push('同じ 音を 調子よく 畳みかける「頭韻・言い立て」だね。声に 出して 読みたく なるぜ！');
   if (has('rhyme')) picks.push('句の 終わりの 母音が 揃って いて、耳に 心地いい 韻（いん）が 響くねえ！');
   if (has('ugachi')) picks.push('ははっ、江戸の 暮らしの 本音を チクリと 突く「うがち」が 利いて いるよ！');
   if (has('mitate')) picks.push('別の ものに なぞらえる「見立て」が 鮮やかだねえ。目の 前に 景色が 浮かぶよ！');
@@ -2507,6 +2509,64 @@ function kuNpcPraise(where, mode, res, opts) {
   return `${w.name}「${picks.slice(0, 2).join(' ')}」`;
 }
 
+// ❓ なぞかけ（パパ 12/14「なぞかけ ゲームに取り入れたい」）：「Ｘとかけて Ｙととく。そのこころは Ｚ」。Ｚ＝一つの 音に 二つの 意味（掛詞）
+//   ⚠ お題は ぜんぶ こちらの 創作。歴史の 話は 調べた 結果（~/.claude/research/edo-nazokake.md）だけを NZ_MAME に 書く
+const NZ = [
+  { x: '両国橋', y: 'そば屋の 箸立て', k: 'はし', a: '橋', b: '箸', say: 'どちらも はしが なくちゃ はじまらない' },
+  { x: '天ぷら屋台', y: '正月の 凧', k: 'あげる', a: '揚げる', b: '上げる', say: 'どちらも あげて なんぼ' },
+  { x: '鍛冶屋の 親方', y: 'そば屋の 職人', k: 'うつ', a: '鉄を 打つ', b: 'そばを 打つ', say: 'どちらも うつのが 腕の 見せどころ' },
+  { x: '夏の 蚊', y: '雨の日の 和傘', k: 'さす', a: '刺す', b: '差す', say: 'どちらも 外で よく さす' },
+  { x: '出初式の 纏（まとい）', y: '夕立', k: 'ふる', a: '振る', b: '降る', say: 'どちらも いきおいよく ふる' },
+  { x: '寄席の 噺', y: '秋の 菊', k: 'きく', a: '聞く', b: '菊', say: 'どちらも きくのが 楽しみ' },
+  { x: '長屋の 店子', y: '雪どけの 川の 水', k: 'すむ', a: '住む', b: '澄む', say: 'どちらも すんで いる' },
+  { x: '飯屋の どんぶり', y: '雨の日の ぼろ長屋', k: 'もる', a: '盛る', b: '漏る', say: 'どちらも たっぷり もる' },
+  { x: '正月の 門松', y: '駕籠かきの 客まち', k: 'まつ', a: '松', b: '待つ', say: 'どちらも まつが 大事' },
+  { x: '三味線', y: '富くじ', k: 'ひく', a: '弾く', b: '引く', say: 'どちらも ひいて みなけりゃ わからない' },
+  { x: '夜の 鈴虫', y: '芝居の 泣かせ場', k: 'なく', a: '鳴く', b: '泣く', say: 'どちらも なくのが 見せ場' },
+  { x: '着物屋の 反物', y: '火の見櫓', k: 'たつ', a: '裁つ', b: '立つ', say: 'どちらも たって こそ 役に たつ' },
+];
+const NZ_MAME = [];   // 調べて 確かめた 豆知識だけ（未確認は 入れない）
+const NZ_UI = { sub: 'toku', i: 0, step: 0, pickK: null, opts: null, miss: 0 };
+const nzShuf = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(v => v[1]);
+function nzOpts(e, key) { const others = nzShuf(NZ.filter(q => q !== e && q[key] !== e[key])).slice(0, 3).map(q => q[key]); return nzShuf([e[key], ...others]); }
+function nzNew(sub = NZ_UI.sub) { NZ_UI.sub = sub; NZ_UI.i = Math.floor(Math.random() * NZ.length); NZ_UI.step = 0; NZ_UI.pickK = null; NZ_UI.miss = 0; NZ_UI.opts = nzOpts(NZ[NZ_UI.i], 'k'); nzRender(); }
+function nzRender() { if (!NZ_UI.opts) { NZ_UI.opts = nzOpts(NZ[NZ_UI.i], 'k'); }
+  const who = KU_WHO[KU_UI.where] || KU_WHO.terako, e = NZ[NZ_UI.i], toku = NZ_UI.sub === 'toku';
+  const tabs = `<div class="ku-tabs">` + [['haiku', '🌸 俳句・川柳'], ['jiguchi', '🎤 地口'], ['oriku', '🧩 折句・沓冠'], ['kaibun', '🪞 回文'], ['nazo', '❓ なぞかけ']].map(([k, lb]) => `<button class="${k === 'nazo' ? 'on' : ''}" onclick="kuSetMode('${k}')">${lb}</button>`).join('') + `</div>`;
+  const sw = `<div class="row two" style="margin:3px 0"><button class="${toku ? 'uk-play-hot' : ''}" onclick="nzNew('toku')">🔍 なぞを とく</button><button class="${toku ? '' : 'uk-play-hot'}" onclick="nzNew('tsukuru')">🖌 なぞを 作る</button></div>`;
+  let body;
+  if (toku) body = `<p class="hint say">${who.name}「<b>${esc(e.x)}</b> とかけて、<b>${esc(e.y)}</b> と とく。……さあ、そのこころは？」</p>` +
+    `<p class="hint">ふたつに 共通する <b>一つの 音（ことば）</b>を えらんでね。${NZ_UI.miss ? '（ヒント：' + esc(e.x) + 'が する こと・ある ものを 声に 出して みよう）' : ''}</p>` +
+    `<div class="row">${NZ_UI.opts.map(k => `<button onclick="nzAns('${k}')">「${k}」</button>`).join('')}</div>`;
+  else if (NZ_UI.step === 0) body = `<p class="hint say">${who.name}「お題は <b>${esc(e.x)}</b> だ。まずは こころ（二つの 意味が ある 音）を 決めな」</p>` +
+    `<p class="hint">「${esc(e.x)}とかけて ……と とく。そのこころは <b>？</b>」</p>` +
+    `<div class="row">${NZ_UI.opts.map(k => `<button onclick="nzAns('${k}')">「${k}」</button>`).join('')}</div>`;
+  else body = `<p class="hint say">${who.name}「こころは「<b>${e.k}</b>」（${esc(e.a)}）だね。じゃあ、もう 一つの 意味の「${e.k}」を 持つ ものは？ それで とく んだ」</p>` +
+    `<p class="hint">「${esc(e.x)}とかけて <b>？</b> と とく。そのこころは ${e.k}」</p>` +
+    `<div class="row">${NZ_UI.opts.map(y => `<button onclick="nzAnsY('${esc(y)}')">${esc(y)}</button>`).join('')}</div>`;
+  const mame = NZ_MAME.length ? `<div class="ku-note">📜 ${NZ_MAME[NZ_UI.i % NZ_MAME.length]}</div>` : '';
+  sheet(`<h2>${who.title}</h2>${tabs}${sw}${body}${mame}<div class="row two"><button onclick="nzNew()">🔀 ほかの お題</button><button onclick="kuChoSheet()">📜 句帳を 見る（${(S.ku || []).length}）</button><button onclick="closeSheet()">とじる</button></div>`); }
+function nzAns(k) { const e = NZ[NZ_UI.i];
+  if (k !== e.k) { NZ_UI.miss++; logEvent('nazo_miss', { sub: NZ_UI.sub, x: e.x, pick: k }); news(`❓「${k}」だと ${NZ_UI.sub === 'toku' ? '二つが' : e.x + 'と'} つながらない みたい。もう 一度！`, 'k'); return nzRender(); }
+  if (NZ_UI.sub === 'tsukuru') { NZ_UI.step = 1; NZ_UI.opts = nzOpts(e, 'y'); return nzRender(); }
+  nzDone(); }
+function nzAnsY(y) { const e = NZ[NZ_UI.i];
+  if (y !== esc(e.y)) { NZ_UI.miss++; const q = NZ.find(z => esc(z.y) === y); logEvent('nazo_miss', { sub: 'tsukuru', x: e.x, pickY: y }); news(`❓ ${y}は「${e.k}」より「${q ? q.k : '…'}」の ほうだね。もう 一度！`, 'k'); return nzRender(); }
+  nzDone(); }
+function nzDone() { const e = NZ[NZ_UI.i], who = KU_WHO[KU_UI.where] || KU_WHO.terako, lines = [`${e.x}と かけて`, `${e.y}と とく`, `こころは「${e.k}」`];
+  const mine = NZ_UI.sub === 'tsukuru', text = `${e.x}と かけて ${e.y}と とく。そのこころは ${e.say}`;
+  if (mine) { S.ku = S.ku || []; S.ku.unshift({ id: Date.now() + Math.floor(Math.random() * 999), mode: 'nazo', lines, text, techs: ['❓ なぞかけ'], kigo: null, orig: `こころ「${e.k}」＝${e.a}／${e.b}`, day: S.day, where: KU_UI.where, giftTo: '' }); if (S.ku.length > 40) S.ku.length = 40;
+    if (!S.kuAndon) S.kuAndon = S.ku[0]; npcTell('ku', `${S.name}が「${e.x}とかけて ${e.y}と とく」と うまい なぞかけを した`); }
+  logEvent('ku_make', { mode: 'nazo', sub: NZ_UI.sub, x: e.x, miss: NZ_UI.miss, nTech: 1, puzzleOk: mine && NZ_UI.miss === 0, rhymePct: 0, giftTo: '' });
+  logEvent('nazo_ok', { sub: NZ_UI.sub, x: e.x, k: e.k, miss: NZ_UI.miss });
+  save(); if (mine && window.edoUpdateKu3D) window.edoUpdateKu3D(); refresh();
+  const praise = NZ_UI.miss ? 'ようし、とけたね！ こころが わかると すっきり するだろう' : mine ? 'うまいっ！ 一つの 音で 二つを つないだ、見事な なぞかけだ！' : 'おみごと！ 一発で とくとは、たいした もんだ！';
+  news(mine ? `🖌 なぞかけを 句帳に 収めた！` : `❓ なぞが とけた！`, 'good');
+  sheet(`<h2>❓ ${mine ? 'なぞかけ、できた！' : 'とけた！'}</h2><p class="hint say">${who.name}「${praise}」</p>` +
+    `<div class="ku-note" style="font-size:16px;line-height:1.7">${esc(e.x)}と かけて<br>${esc(e.y)}と とく。<br>そのこころは —— <b>${esc(e.say)}</b></div>` +
+    `<p class="hint">「${e.k}」＝ ${esc(e.x)}の「${esc(e.a)}」と、${esc(e.y)}の「${esc(e.b)}」。一つの 音に 二つの 意味！</p>` +
+    `<div class="row two"><button class="uk-play-hot" onclick="nzNew()">❓ つぎの なぞ</button><button onclick="closeSheet()">とじる</button></div>`); }
+window.nzNew = nzNew; window.nzAns = nzAns; window.nzAnsY = nzAnsY;
 function kuSubmit() {
   const m = KU_UI.mode, j = KU_JIGUCHI[KU_UI.jIdx], o = kuOrikuCur(), gm = KU_UI.giftMob;
   const raw = m === 'jiguchi' || m === 'kaibun' ? [KU_UI.lines[0].trim()] : KU_UI.lines.map(x => x.trim());
@@ -2586,7 +2646,7 @@ function kuChoSheet() {
     return `<div class="ku-cho-item" onclick="kuDetail(${it.id})">${kuTanzakuHTML(it.lines, `${it.day}日目`, it.kigo, isSh ? '奉' : isAn ? '灯' : '詠')}</div>`;
   }).join('') + `</div>` : '<p class="hint">まだ 一句も ないよ。手習所や 神社や ここから 詠んで みよう！</p>';
   sheet(`<h2>📜 句帳（${L.length}句）</h2>` +
-    `<p class="hint">これまでに 詠んだ 俳句・川柳・地口ラップ・パズルの 記録だよ。短冊を 押すと <b>⛩ 杉森神社の 奉納句額</b>や <b>🏮 夜の 地口行灯</b>に 飾れる！</p>` +
+    `<p class="hint">これまでに 詠んだ 俳句・川柳・地口・パズルの 記録だよ。短冊を 押すと <b>⛩ 杉森神社の 奉納句額</b>や <b>🏮 夜の 地口行灯</b>に 飾れる！</p>` +
     cards + `<div class="row two"><button onclick="kuSheet('home')">🖌 新しく 詠む</button><button onclick="closeSheet()">とじる</button></div>`);
 }
 
