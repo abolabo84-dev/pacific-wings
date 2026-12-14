@@ -416,7 +416,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1215d';   // ⚠ 版の印
+const BUILD = 'edo-1215e';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -1340,30 +1340,36 @@ function letterReply() { const q = S.letter; if (!q || q.got || S.day <= q.day) 
   return `<h2>📮 ${esc(q.name)}から 返事</h2><p class="hint">きのう 出した「${esc(short)}」の 返事が とどいた。</p><p class="hint say">「${esc(S.name)}へ。手紙 ありがとう。${esc(ans)}。${esc(q.name)}より」</p>${okBtn2}`; }
 
 // ============ 🎵 町の 音楽（監督 12/2 19:10「あと音楽もいれて」）============
-// 音の ファイルは 使わず、その場で 作る（三味線の ような はじく 音＋小さな 太鼓）。昼は 民謡の 明るい 音階、夜は 都節の しずかな 音階
-// ⚠ こちらの 決め：曲・音の 大きさ・はじめは 鳴らす（右の 🎵 で 止める。止めたら 次も 止まった まま）。
-// ⚠ iPhone は さいしょに 画面を さわるまで 音が 出せない → 「はじめる」「つづきから」で 鳴らしはじめる。マナーモードで 鳴るかは 実機で 未確認
-const BGM = { ctx: null, on: localStorage.getItem('edoBgm') !== 'off', t: 0, step: 0, tm: 0, vol: null };
-const BGM_DAY = [62, 64, 67, 69, 71, 74, 76, 79], BGM_NIGHT = [62, 63, 67, 69, 70, 74, 75, 79];   // 民謡音階（陽）／都節（陰）。⚠ 音階の 名前は 記憶（未確認）
-const BGM_SONG = [0, 2, 3, 2, 4, 3, 2, -1, 3, 4, 5, 4, 3, 2, 1, -1, 2, 3, 2, 0, 1, 2, 3, -1, 4, 3, 2, 1, 0, -1, 0, -1];   // 32 はく（-1＝休み）
-function bgmNote(t, midi, len, gain) { const c = BGM.ctx, f = 440 * Math.pow(2, (midi - 69) / 12);
-  for (const [type, mul, g] of [['sawtooth', 1, gain], ['triangle', 2, gain * 0.35]]) { const o = c.createOscillator(), v = c.createGain(), lp = c.createBiquadFilter();
-    o.type = type; o.frequency.value = f * mul; lp.type = 'lowpass'; lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(700, t + 0.25);
-    v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g, t + 0.006); v.gain.exponentialRampToValueAtTime(0.0001, t + len);
-    o.connect(lp); lp.connect(v); v.connect(BGM.vol); o.start(t); o.stop(t + len + 0.05); } }
-function bgmTaiko(t, g) { const c = BGM.ctx, o = c.createOscillator(), v = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.25);
-  v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(g, t + 0.01); v.gain.exponentialRampToValueAtTime(0.0001, t + 0.4); o.connect(v); v.connect(BGM.vol); o.start(t); o.stop(t + 0.45); }
-function bgmTick() { if (!BGM.ctx || !BGM.on) return; const c = BGM.ctx, night = !!(window.edoNight && window.edoNight()), beat = night ? 0.62 : 0.36, sc = night ? BGM_NIGHT : BGM_DAY;
-  if (BGM.t < c.currentTime) BGM.t = c.currentTime + 0.05;
-  while (BGM.t < c.currentTime + 1.2) { const k = BGM.step % BGM_SONG.length, n = BGM_SONG[k];
-    if (n >= 0 && !(night && k % 2)) bgmNote(BGM.t, sc[n], night ? 1.4 : 0.7, night ? 0.05 : 0.07);
-    if (k % 8 === 0) bgmTaiko(BGM.t, night ? 0.08 : 0.16); else if (!night && k % 8 === 4) bgmTaiko(BGM.t, 0.08);
-    BGM.t += beat; BGM.step++; }
-  BGM.tm = setTimeout(bgmTick, 300); }
+// 12/15 パパ「その場で 作る 音楽は 電子音 まるだし。別な ものを 事前に ロードしといて 流れる ように」→ 録音した 曲（bgm/town1.m4a＝パパの「piano motif」）に かえた。
+//   ・ページを 開いた 瞬間から 裏で 落とす（約330KB）。「はじめる／つづきから」で 解いて、2秒 かけて 音を 上げる
+//   ・前後の 無音は 解いた あとに 測って ループから はずす（AAC・MP3 は 頭や 尻に 無音が 入る。Safari は その 情報を 無視する ことが ある：WebKit bug 228215）
+//   ・夜は 高い 音を 落として こもらせる（前の 合成音の 昼／夜の ちがいを 残す）
+//   ⚠ こちらの 決め：音の 大きさ BGM_GAIN（前の 合成音と 同じ くらいに 合わせた 目安）・夜の こもり 1600Hz
+// ⚠ iPhone は さいしょに 画面を さわるまで 音が 出せない → 「はじめる」「つづきから」で 鳴らしはじめる。調べた こと：~/.claude/research/web-bgm-loading.md
+const BGM_URL = 'bgm/town1.m4a', BGM_GAIN = 0.15;
+const BGM = { ctx: null, on: localStorage.getItem('edoBgm') !== 'off', tm: 0, vol: null, src: null, lp: null, g: null, buf: null, dec: null, ls: 0, le: 0, t0: performance.now() };
+BGM.ab = fetch(BGM_URL).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
+  .then(ab => { logEvent('bgm_load', { ms: Math.round(performance.now() - BGM.t0), kb: Math.round(ab.byteLength / 1024) }); return ab; })
+  .catch(e => { logEvent('bgm_err', { at: 'fetch', msg: String(e && e.message || e) }); return null; });
+function bgmDecode() { if (BGM.dec || !BGM.ctx) return;
+  BGM.dec = BGM.ab.then(ab => ab && new Promise((ok, ng) => BGM.ctx.decodeAudioData(ab, ok, ng))).then(b => { if (!b) return;
+    const d = b.getChannelData(0), sr = b.sampleRate, th = 0.003; let i0 = 0, i1 = d.length - 1;
+    while (i0 < i1 && Math.abs(d[i0]) < th) i0++; while (i1 > i0 && Math.abs(d[i1]) < th) i1--;
+    BGM.buf = b; BGM.ls = Math.max(0, i0 / sr - 0.005); BGM.le = Math.min(b.duration, i1 / sr + 0.02);
+    logEvent('bgm_ready', { ms: Math.round(performance.now() - BGM.t0), sr, ls: +BGM.ls.toFixed(3), le: +BGM.le.toFixed(3), dur: +b.duration.toFixed(3) }); bgmPlay();
+  }).catch(e => logEvent('bgm_err', { at: 'decode', msg: String(e && e.message || e) })); }
+function bgmPlay() { if (!BGM.on || !BGM.buf || BGM.src || !BGM.ctx) return; const c = BGM.ctx, s = c.createBufferSource();
+  s.buffer = BGM.buf; s.loop = true; s.loopStart = BGM.ls; s.loopEnd = BGM.le;
+  if (!BGM.lp) { BGM.lp = c.createBiquadFilter(); BGM.lp.type = 'lowpass'; BGM.lp.frequency.value = 20000; BGM.g = c.createGain(); BGM.lp.connect(BGM.g); BGM.g.connect(BGM.vol); }
+  BGM.g.gain.cancelScheduledValues(c.currentTime); BGM.g.gain.setValueAtTime(0.0001, c.currentTime); BGM.g.gain.exponentialRampToValueAtTime(BGM_GAIN, c.currentTime + 2);
+  s.connect(BGM.lp); s.start(0, BGM.ls); BGM.src = s; logEvent('bgm_play', { st: c.state }); }
+function bgmTick() { if (!BGM.ctx || !BGM.on) return; bgmPlay();
+  if (BGM.lp) BGM.lp.frequency.setTargetAtTime(window.edoNight && window.edoNight() ? 1600 : 20000, BGM.ctx.currentTime, 1.5);   // 🌙 夜は こもらせる
+  BGM.tm = setTimeout(bgmTick, 1000); }
 function bgmStart() { if (!BGM.on) return; try {
     if (!BGM.ctx) { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
       BGM.ctx = new (window.AudioContext || window.webkitAudioContext)(); BGM.vol = BGM.ctx.createGain(); BGM.vol.gain.value = 0.5; BGM.vol.connect(BGM.ctx.destination); }
-    if (BGM.ctx.state !== 'running') { const pr = BGM.ctx.resume(); if (pr && pr.catch) pr.catch(e => logEvent('bgm_err', { msg: String(e && e.message || e), at: 'resume' })); } clearTimeout(BGM.tm); bgmTick(); logEvent('bgm', { on: true, state: BGM.ctx.state });
+    if (BGM.ctx.state !== 'running') { const pr = BGM.ctx.resume(); if (pr && pr.catch) pr.catch(e => logEvent('bgm_err', { msg: String(e && e.message || e), at: 'resume' })); } clearTimeout(BGM.tm); bgmDecode(); bgmTick(); logEvent('bgm', { on: true, state: BGM.ctx.state });
   } catch (e) { logEvent('bgm_err', { msg: String(e && e.message || e) }); } }
 function bgmToggle() { BGM.on = !BGM.on; localStorage.setItem('edoBgm', BGM.on ? 'on' : 'off'); $('bgmB').classList.toggle('off', !BGM.on); $('bgmB').textContent = BGM.on ? '🎵' : '🔇';
   if (BGM.on) bgmStart(); else { clearTimeout(BGM.tm); if (BGM.ctx) BGM.ctx.suspend(); logEvent('bgm', { on: false }); } }
