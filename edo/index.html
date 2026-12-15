@@ -416,7 +416,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1215e';   // ⚠ 版の印
+const BUILD = 'edo-1215f';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -1340,36 +1340,67 @@ function letterReply() { const q = S.letter; if (!q || q.got || S.day <= q.day) 
   return `<h2>📮 ${esc(q.name)}から 返事</h2><p class="hint">きのう 出した「${esc(short)}」の 返事が とどいた。</p><p class="hint say">「${esc(S.name)}へ。手紙 ありがとう。${esc(ans)}。${esc(q.name)}より」</p>${okBtn2}`; }
 
 // ============ 🎵 町の 音楽（監督 12/2 19:10「あと音楽もいれて」）============
-// 12/15 パパ「その場で 作る 音楽は 電子音 まるだし。別な ものを 事前に ロードしといて 流れる ように」→ 録音した 曲（bgm/town1.m4a＝パパの「piano motif」）に かえた。
-//   ・ページを 開いた 瞬間から 裏で 落とす（約330KB）。「はじめる／つづきから」で 解いて、2秒 かけて 音を 上げる
-//   ・前後の 無音は 解いた あとに 測って ループから はずす（AAC・MP3 は 頭や 尻に 無音が 入る。Safari は その 情報を 無視する ことが ある：WebKit bug 228215）
-//   ・夜は 高い 音を 落として こもらせる（前の 合成音の 昼／夜の ちがいを 残す）
-//   ⚠ こちらの 決め：音の 大きさ BGM_GAIN（前の 合成音と 同じ くらいに 合わせた 目安）・夜の こもり 1600Hz
+// 12/15 パパ「ピアノの 曲は 使わん（素材）」「SUNO に いいねが ついてるのが BGM。タイトルに 曲から 受けた イメージを 書いてある。臨機応変に あてて みて」「ループ化も して くれたら 楽」
+//   → パパの 曲 32曲を 場面ごとに あてた（どれを どこに あてたかは 音楽/BGM_場面表.md の 下）。曲は 小節に そろえて 切った ループ（bgm/<場面>.m4a）
+//   ・ファイルの 形：頭 0.25秒は ループの 直前の 音・そのあと ループ本体（BGM_T 秒）・おしりに ループの 頭 0.25秒（AAC の 頭の ずれが あっても つなぎ目が とばない。無音で 測るのは やめた）
+//   ・場面が かわったら 2.5秒 かけて 入れかえる（前の 曲は 下げて 止める）。曲は その 場面に なってから 落とす＋つぎの 時間帯の 曲は 少し 前に 落として おく
+//   ・解いた 曲は 3つまで 持つ（1曲 約20MB。iPhone の メモリを 食わない ように）
+//   ・雨の 日は 高い 音を 落として こもらせる（場面表 A9）
+//   ⚠ こちらの 決め：どの 場面に どの 曲・寄席と 芝居小屋の 中は 音楽なし（噺・芝居の じゃまを しない。場面表 D4）・朝昼夜の 曲は 日ごとに 入れかわる・音の 大きさ BGM_GAIN（曲は ぜんぶ 同じ 大きさに そろえて ある）
 // ⚠ iPhone は さいしょに 画面を さわるまで 音が 出せない → 「はじめる」「つづきから」で 鳴らしはじめる。調べた こと：~/.claude/research/web-bgm-loading.md
-const BGM_URL = 'bgm/town1.m4a', BGM_GAIN = 0.15;
-const BGM = { ctx: null, on: localStorage.getItem('edoBgm') !== 'off', tm: 0, vol: null, src: null, lp: null, g: null, buf: null, dec: null, ls: 0, le: 0, t0: performance.now() };
-BGM.ab = fetch(BGM_URL).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
-  .then(ab => { logEvent('bgm_load', { ms: Math.round(performance.now() - BGM.t0), kb: Math.round(ab.byteLength / 1024) }); return ab; })
-  .catch(e => { logEvent('bgm_err', { at: 'fetch', msg: String(e && e.message || e) }); return null; });
-function bgmDecode() { if (BGM.dec || !BGM.ctx) return;
-  BGM.dec = BGM.ab.then(ab => ab && new Promise((ok, ng) => BGM.ctx.decodeAudioData(ab, ok, ng))).then(b => { if (!b) return;
-    const d = b.getChannelData(0), sr = b.sampleRate, th = 0.003; let i0 = 0, i1 = d.length - 1;
-    while (i0 < i1 && Math.abs(d[i0]) < th) i0++; while (i1 > i0 && Math.abs(d[i1]) < th) i1--;
-    BGM.buf = b; BGM.ls = Math.max(0, i0 / sr - 0.005); BGM.le = Math.min(b.duration, i1 / sr + 0.02);
-    logEvent('bgm_ready', { ms: Math.round(performance.now() - BGM.t0), sr, ls: +BGM.ls.toFixed(3), le: +BGM.le.toFixed(3), dur: +b.duration.toFixed(3) }); bgmPlay();
-  }).catch(e => logEvent('bgm_err', { at: 'decode', msg: String(e && e.message || e) })); }
-function bgmPlay() { if (!BGM.on || !BGM.buf || BGM.src || !BGM.ctx) return; const c = BGM.ctx, s = c.createBufferSource();
-  s.buffer = BGM.buf; s.loop = true; s.loopStart = BGM.ls; s.loopEnd = BGM.le;
-  if (!BGM.lp) { BGM.lp = c.createBiquadFilter(); BGM.lp.type = 'lowpass'; BGM.lp.frequency.value = 20000; BGM.g = c.createGain(); BGM.lp.connect(BGM.g); BGM.g.connect(BGM.vol); }
-  BGM.g.gain.cancelScheduledValues(c.currentTime); BGM.g.gain.setValueAtTime(0.0001, c.currentTime); BGM.g.gain.exponentialRampToValueAtTime(BGM_GAIN, c.currentTime + 2);
-  s.connect(BGM.lp); s.start(0, BGM.ls); BGM.src = s; logEvent('bgm_play', { st: c.state }); }
-function bgmTick() { if (!BGM.ctx || !BGM.on) return; bgmPlay();
-  if (BGM.lp) BGM.lp.frequency.setTargetAtTime(window.edoNight && window.edoNight() ? 1600 : 20000, BGM.ctx.currentTime, 1.5);   // 🌙 夜は こもらせる
+// ponytail: 合図の 短い 曲（ごほうび・寝る）と 天気の 重ね音は まだ, パパが 聞いて 足りないと 言ったら 足す
+const BGM_GAIN = 0.15, BGM_LS = 0.25, BGM_X = 2.5;
+const BGM_T = { title: 39.7752, asa: 66.9773, asa2: 52.0294, hiru: 33.1142, hiru2: 41.6976, hiru3: 52.7724, yu: 49.8001, yoru: 54.5009, haru: 37.9056, natsuyoru: 77.8779, hotaru: 26.6661, tanabata: 26.3083, fuyuyoru: 54.9394, shogatsu: 43.5288, bon: 61.479, kaido: 51.7773, kaido2: 25.9831, kaidoyoru: 58.1906, ryogoku: 50.5457, yoshiwara: 54.8506, fune: 67.4245, kago: 52.577, yane: 51.9694, uchi: 59.0696, yuya: 58.1681, sumo: 59.537, ku: 45.7102, mise: 38.3441, work: 53.087, hikeshi: 16.0503, dorobo: 52.5436, dezome: 30.976 };
+const BGM = { ctx: null, on: localStorage.getItem('edoBgm') !== 'off', tm: 0, vol: null, lp: null, cur: null, src: null, g: null, ab: {}, dec: {}, used: [], t0: performance.now() };
+function bgmFetch(k) { if (!BGM_T[k]) return Promise.resolve(null); if (BGM.ab[k]) return BGM.ab[k]; const t0 = performance.now();
+  return (BGM.ab[k] = fetch('bgm/' + k + '.m4a').then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
+    .then(ab => { logEvent('bgm_load', { k, ms: Math.round(performance.now() - t0), kb: Math.round(ab.byteLength / 1024) }); return ab; })
+    .catch(e => { logEvent('bgm_err', { k, at: 'fetch', msg: String(e && e.message || e) }); delete BGM.ab[k]; return null; })); }
+function bgmBuf(k) { if (!BGM.ctx || !BGM_T[k]) return Promise.resolve(null); if (BGM.dec[k]) return BGM.dec[k]; const t0 = performance.now();
+  BGM.used = [k, ...BGM.used.filter(q => q !== k)]; for (const q of BGM.used.splice(3)) if (q !== BGM.cur) delete BGM.dec[q];   // 解いた 曲は 3つまで
+  return (BGM.dec[k] = bgmFetch(k).then(ab => ab && new Promise((ok, ng) => BGM.ctx.decodeAudioData(ab.slice(0), ok, ng))).then(b => {
+    if (b) logEvent('bgm_ready', { k, ms: Math.round(performance.now() - t0), dur: +b.duration.toFixed(3), sr: b.sampleRate }); return b; })
+    .catch(e => { logEvent('bgm_err', { k, at: 'decode', msg: String(e && e.message || e) }); delete BGM.dec[k]; return null; })); }
+// いまの 場面の 曲（null＝音楽なし）
+const BGM_ROOM = { _uchi: 'uchi', _visit: 'uchi', yuya: 'yuya', sumo: 'sumo', terako: 'ku', yose: null, shibai: null };
+function bgmScene() {
+  if ($('start').classList.contains('on') || !S) return 'title';
+  if ($('work').classList.contains('on')) return J && J.k === '梯子乗り' ? 'dezome' : 'work';
+  if (S.jt) return S.jt.k === '泥棒' ? 'dorobo' : 'hikeshi';
+  const w = (window.edoWhere && window.edoWhere()) || {}, ck = (window.edoClock && window.edoClock()) || { ph: '昼' }, night = ck.ph === '夜' || !!N, c = calOf(S.day), d = S.day || 1;
+  if (w.room) return w.room in BGM_ROOM ? BGM_ROOM[w.room] : 'mise';
+  if (w.ride) return w.ride === 'fune' ? 'fune' : 'kago';
+  if (w.roof) return 'yane';
+  if (w.road) return w.road === 'ryogoku' ? 'ryogoku' : w.road === 'yoshiwara' ? 'yoshiwara' : night ? 'kaidoyoru' : d % 2 ? 'kaido' : 'kaido2';
+  if (c.m === 1 && c.d <= 7 && !night) return 'shogatsu';
+  if (c.m === 7 && c.d === 7 && night) return 'tanabata';
+  if (night && window.edoBon && window.edoBon()) return 'bon';
+  const sea = c.m <= 3 ? 'haru' : c.m <= 6 ? 'natsu' : c.m <= 9 ? 'aki' : 'fuyu';
+  if (ck.ph === '朝') return d % 2 ? 'asa' : 'asa2';
+  if (ck.ph === '昼') return sea === 'haru' && d % 2 ? 'haru' : ['hiru', 'hiru2', 'hiru3'][d % 3];
+  if (ck.ph === '夕') return 'yu';
+  return sea === 'natsu' ? (d % 2 ? 'natsuyoru' : 'hotaru') : sea === 'fuyu' ? 'fuyuyoru' : 'yoru'; }
+function bgmSwap(k) { const c = BGM.ctx, now = c.currentTime;
+  if (BGM.src) { const g = BGM.g, s = BGM.src; g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now); g.gain.exponentialRampToValueAtTime(0.0001, now + BGM_X); try { s.stop(now + BGM_X + 0.1); } catch (e) {} BGM.src = BGM.g = null; }
+  BGM.cur = k; if (!k) return logEvent('bgm_play', { k: null });
+  bgmBuf(k).then(b => { if (!b || BGM.cur !== k || BGM.src || !BGM.on) return; const t = c.currentTime, s = c.createBufferSource(), g = c.createGain();
+    s.buffer = b; s.loop = true; s.loopStart = BGM_LS; s.loopEnd = BGM_LS + BGM_T[k];
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(BGM_GAIN, t + BGM_X); s.connect(g); g.connect(BGM.lp); s.start(t, BGM_LS); BGM.src = s; BGM.g = g;
+    logEvent('bgm_play', { k, st: c.state, ls: BGM_LS, le: +(BGM_LS + BGM_T[k]).toFixed(3) }); }); }
+function bgmTick() { if (!BGM.ctx || !BGM.on) return;
+  if (!BGM.lp) { BGM.lp = BGM.ctx.createBiquadFilter(); BGM.lp.type = 'lowpass'; BGM.lp.frequency.value = 20000; BGM.lp.connect(BGM.vol); }
+  let k = null; try { k = bgmScene(); } catch (e) { k = BGM.cur; }
+  if (k !== BGM.cur) { logEvent('bgm_scene', { k, from: BGM.cur }); bgmSwap(k); }
+  else if (k && !BGM.src) bgmSwap(k);
+  // つぎの 時間帯の 曲を 少し 前に 落として おく（解くのは その 時に なってから）
+  try { const ck = window.edoClock && window.edoClock(); if (ck && S) { const t = ck.t, nx = t < CLK.day * 0.3 - 20 ? null : t < CLK.day * 0.3 ? 'hiru' : t >= CLK.day * 0.8 - 20 && t < CLK.day * 0.8 ? 'yu' : t >= CLK.day - 20 && t < CLK.day ? 'yoru' : null; if (nx) bgmFetch(nx); } } catch (e) {}
+  BGM.lp.frequency.setTargetAtTime(S && weatherOf(S.day) === 'rain' && !(window.edoWhere && (window.edoWhere() || {}).room) ? 2500 : 20000, BGM.ctx.currentTime, 1.5);   // ☔ 雨の 日の 外は こもらせる
   BGM.tm = setTimeout(bgmTick, 1000); }
+bgmFetch('title'); bgmFetch('asa');   // 開いた すぐに 落として おく（題の 画面と、つづきから で 多い 朝）
 function bgmStart() { if (!BGM.on) return; try {
     if (!BGM.ctx) { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
       BGM.ctx = new (window.AudioContext || window.webkitAudioContext)(); BGM.vol = BGM.ctx.createGain(); BGM.vol.gain.value = 0.5; BGM.vol.connect(BGM.ctx.destination); }
-    if (BGM.ctx.state !== 'running') { const pr = BGM.ctx.resume(); if (pr && pr.catch) pr.catch(e => logEvent('bgm_err', { msg: String(e && e.message || e), at: 'resume' })); } clearTimeout(BGM.tm); bgmDecode(); bgmTick(); logEvent('bgm', { on: true, state: BGM.ctx.state });
+    if (BGM.ctx.state !== 'running') { const pr = BGM.ctx.resume(); if (pr && pr.catch) pr.catch(e => logEvent('bgm_err', { msg: String(e && e.message || e), at: 'resume' })); } clearTimeout(BGM.tm); bgmTick(); logEvent('bgm', { on: true, state: BGM.ctx.state });
   } catch (e) { logEvent('bgm_err', { msg: String(e && e.message || e) }); } }
 function bgmToggle() { BGM.on = !BGM.on; localStorage.setItem('edoBgm', BGM.on ? 'on' : 'off'); $('bgmB').classList.toggle('off', !BGM.on); $('bgmB').textContent = BGM.on ? '🎵' : '🔇';
   if (BGM.on) bgmStart(); else { clearTimeout(BGM.tm); if (BGM.ctx) BGM.ctx.suspend(); logEvent('bgm', { on: false }); } }
@@ -3438,7 +3469,23 @@ function mobSheet(o) {
   sheet(`<h2>💬 ${esc(mobTitle(o))}</h2><p class="hint say">「${esc(useR ? rl : line)}」</p>${opened}<div class="row">${btns.join('')}</div>${okBtn}`);
 }
 function mobTalkMenu() { const o = talkO; if (!o) return closeSheet();
-  sheet(`<h2>🗣 ${esc(mobTitle(o))}と 話す</h2><p class="hint">何の 話を する？</p><div class="row">` + TOPICS.map((t, i) => `<button onclick="mobSay(${i})">${t[0]}</button>`).join('') + `<button onclick="mobFreeMenu()">✏ 自分で 書いて 話す</button></div>${okBtn}`); }
+  sheet(`<h2>🗣 ${esc(mobTitle(o))}と 話す</h2><p class="hint">何の 話を する？</p><div class="row">` + TOPICS.map((t, i) => `<button onclick="mobSay(${i})">${t[0]}</button>`).join('') + (seekL(o).length ? `<button onclick="seekSheet()">🔎 知り合いを さがして いる</button>` : '') + `<button onclick="mobFreeMenu()">✏ 自分で 書いて 話す</button></div>${okBtn}`); }
+// 🔎 人さがし（パパ 12/15「町人の 名前が 出て くるの、句を 送る 以外にも いろいろ 使えて しかるべき」→ Fable と 相談して 1・2・6）：
+//   名前を 知って いる 人の ことを 町の 人に 聞く。答えは その 人の 本当の 居場所（家に いる・ごはん・歩いて いる）から 作る（作り話だと 行っても いない）
+// ⚠ こちらの 決め：聞くのも 1回 話した ことに 数える・5人に 1人は「見かけないねえ」・名前は 8人まで（よく 話した 順）・矢じるしは 出さない（町の 名前で さがす）
+// ponytail: 答えは ことばだけ, 監督が「矢じるしが ほしい」と 言ったら curTarget に seek を 足す
+const seekName = id => { const f = (S.friends || []).find(q => q.id === id); return f ? f.name : window.__mobWhere ? (window.__mobWhere(id) || {}).name : null; };
+const seekL = o => Object.keys(S.fr || {}).map(Number).filter(id => id !== o.id && S.fr[id] >= 1 && seekName(id)).sort((a, b) => S.fr[b] - S.fr[a]).slice(0, 8);
+function seekSheet() { const o = talkO; if (!o) return closeSheet();
+  sheet(`<h2>🔎 ${esc(mobTitle(o))}に 聞く</h2><p class="hint">だれを さがして いる？</p><div class="row">` + seekL(o).map(id => `<button onclick="seekAsk(${id})">👤 ${esc(seekName(id))}さん</button>`).join('') + `<button onclick="mobTalkMenu()">もどる</button></div>`); }
+function seekAsk(id) { const o = talkO, nm = seekName(id); if (!o || !nm) return closeSheet();
+  const w = window.__mobWhere ? window.__mobWhere(id) : null, fem = o.sex === '女', know = !!w && w.place && (o.id * 7 + id * 3 + S.day) % 5 !== 0;
+  const ans = !know ? (fem ? `${nm}さん？ さあ、きょうは 見かけないねえ` : `${nm}？ きょうは 見かけねえなあ`)
+    : w.k === 'home' ? `${nm}さんなら いまは ${w.place}の 家に いるよ。たずねて ごらん`
+    : w.k === 'eat' ? `${nm}さんなら ${w.place}で ごはんを 食べてる ころだよ`
+    : w.k === 'gohome' ? `${nm}さんなら さっき ${w.place}で 見たよ。家へ 帰る ところ みたいだった`
+    : `${nm}さんなら さっき ${w.place}の あたりで 見かけたよ` + (w.to && w.to !== w.place ? `。${w.to}の ほうへ 行ったっけ` : '');
+  talkDone(o, ans, 'mob_seek', { who: id, k: know ? w.k : 'none', place: know ? w.place : '' }); }
 // 1回 話した：数えて、顔見知りに なったら 知らせる（話題・返事・自分で 書いた 話 の 3つが ここを 通る）
 function talkDone(o, ans, ev, info) {
   S.fr[o.id] = (S.fr[o.id] || 0) + 1;
@@ -8663,6 +8710,12 @@ if (G && (MOB_N || ROAD_N)) {
   // 友だちの 家（地図）：道の 人は 近くに いない 時も 番号から 家が わかる
   window.__mobHomeOf = id => { const m = mobs.find(o => o.id === id); if (m) return { x: cx(m.home.v), z: cz(m.home.v) }; if (id < RID0) return null;
     const r = byAnchor.get(Math.floor((id - RID0) / 32)); if (!r) return null; const sp = resSpec(r, (id - RID0) % 32), v = sp.home ? sp.home.v : sp.lane[0]; return { x: cx(v), z: cz(v) }; };
+  // 🔎 人さがし・🌸 うわさ 用：その 人が いま どこで 何を して いるか（12/15）
+  window.__mobWhere = id => { const m = mobs.find(o => o.id === id); if (!m) { const h = window.__mobHomeOf(id); return h ? { k: 'home', x: h.x, z: h.z, place: placeAt(h.x, h.z) } : null; }
+    const g = m.goal || {}, hx = cx(m.home.v), hz = cz(m.home.v);
+    if (m.inside && g.kind === 'home') return { k: 'home', x: hx, z: hz, place: placeAt(hx, hz), name: m.name };
+    if (m.inside && g.kind === 'eat') return { k: 'eat', x: m.x, z: m.z, place: placeAt(m.x, m.z), name: m.name };
+    return { k: g.kind === 'home' ? 'gohome' : 'walk', x: m.x, z: m.z, place: placeAt(m.x, m.z), to: g.v >= 0 ? placeAt(cx(g.v), cz(g.v)) : '', name: m.name }; };
   window.__mobIn = id => { const m = mobs.find(o => o.id === id); return m ? !!(m.inside && m.goal && m.goal.kind === 'home') : true; };   // 道の 人（近くに いない）は 家に いる
   if (DEV) window.__roads = ROADS;
   window.__roadOn = () => roadOn;
@@ -8907,6 +8960,11 @@ function mobLiveLine(m) {
     const others = Object.keys(s.fr).map(Number).filter(id => id !== m.id && s.fr[id] >= 1);
     if (others.length) {
       const om = mobs.find(q => q.id === others[m.id % others.length]);
+      // 🌸 うわさ（12/15 Fable と 相談した 2）：その 人が 本当に 覚えて いる あんたの こと／いま 見かけた 場所。なければ 前の まま
+      const pm = om && (om.mem || []).filter(q => q.k === 'player' && q.s > 0.25).sort((a, b) => b.s - a.s)[0];
+      if (pm) return `${callMe}${om.home.name}の ${om.name}さんが あんたの こと 話してたよ。「${pm.txt}」ってね`;
+      const w = om && window.__mobWhere && window.__mobWhere(om.id);
+      if (w && w.k === 'walk' && w.place && (m.id + om.id) % 2) return `${callMe}${om.name}さんの 知り合い かい？ さっき ${w.place}で 見かけたよ`;
       if (om) return `${callMe}おや、あんた ${om.home.name}の ${om.name}さんと 知り合い かい？ あの人、いい 気風してるよねえ`;
     }
   }
@@ -8928,7 +8986,8 @@ function mobLiveLine(m) {
   }
   return callMe + TOWN_SAY[(m.say || 0) % TOWN_SAY.length](g);
 }
-const MOB_SPOT = { k: 'mob', txt: () => (talkM && talkM === callM ? `💬 ${mobWho(talkM)}に 返事を する` : `💬 ${talkM ? mobWho(talkM) : ''}と 話す`), go: () => { const m = talkM; if (!m) return; m.talkT = performance.now() + 5000;
+const MOB_SPOT = { k: 'mob', txt: () => { const s = window.edoS(), met = talkM && s && s.fr && s.fr[talkM.id];   // 👋 名前を 知って いる 人には 名前で 声を かける（12/15）
+    return talkM && talkM === callM ? `💬 ${mobWho(talkM)}に 返事を する` : met ? `💬 ${talkM.name}さん（${talkM.role}）に 声を かける` + (s.friends && s.friends.some(q => q.id === talkM.id) ? ' 🤝' : '') : `💬 ${talkM ? mobWho(talkM) : ''}と 話す`; }, go: () => { const m = talkM; if (!m) return; m.talkT = performance.now() + 5000;
   if (m === callM) { callM = null; m.calling = 0; logEvent('mob_talk', { role: m.role, sex: m.sex, id: m.id, kind: 'call' }); return window.mobCallSheet(mobInfo(m, ''), m.callK); }
   const g = m.goal || {}, line = mobLiveLine(m);
   const ml = window.__mobMemLine ? window.__mobMemLine(m.id) : null;   // 🧠 覚えて いる ことを 話す
@@ -9249,6 +9308,8 @@ function tsujiTick() { const ck = window.edoClock && window.edoClock(), dark = !
 window.edoWakeTown = () => { if (RIDE) rideEnd('spawn'); if (inRoom) uchiExit('tsuji'); roofReset(); P.set(0, 0, 22); yaw = 0; TSUJI.px = 0; TSUJI.pz = 22; camera.position.set(0, 5, 28.5); kSave(true); };   // 町の 南の はし（はじめの 場所）
 if (DEV) window.__tsuji = TSUJI;
 window.edoRiding = () => RIDE && { kind: RIDE.kind, w: RIDE.path.id, d: RIDE.d, d1: RIDE.d1, v: RIDE.v };
+window.edoWhere = () => { try { const k = !inRoom && !RIDE && KDS.length && Math.hypot(P.x, P.z) > KTOWN ? kNear(P.x, P.z) : null;   // 🎵 12/15 場面ごとの 曲：いま どこに いるか
+    return { room: inRoom ? (roomShop || '_uchi') : null, ride: RIDE ? RIDE.kind : null, roof: !!onRoof, road: k && k.off < KW + 1 ? k.R.id : null }; } catch (e) { return {}; } };
 window.edoAloft = () => { try { return !!(RIDE || onRoof); } catch (e) { return false; } };   // 🛶 12/15 乗り物・屋根の 上（招待の 札を 出さない）
 if (DEV) window.__ride = { skip: () => { if (RIDE) { const last = RIDE.segs[RIDE.segs.length - 1]; RIDE.segI = RIDE.segs.length - 1; RIDE.path = last.path; RIDE.d0 = last.d0; RIDE.d1 = last.d1; RIDE.dir = Math.sign(last.d1 - last.d0) || 1; RIDE.d = last.d1 - RIDE.dir * 2; const k = kPoint(RIDE.d, RIDE.path); P.set(k.x, 0, k.z); yaw = k.yaw + (RIDE.dir < 0 ? Math.PI : 0); camera.position.set(P.x + Math.sin(yaw) * 6.5, (RIDE.path.fune ? FUNE_Y : kH(RIDE.d, RIDE.path)) + 5, P.z + Math.cos(yaw) * 6.5); } }, fune: (w) => { const F = w === 'shi' ? FUNE2 : FUNE; return F && { len: F.len, land: F.land, nb: FUNE_NB }; } };
 window.edoRoadPlace = k => { if (k.R.id === 'ryogoku') { const w = k.R.wet, i = Math.round(k.d / k.R.step); return w && w.slice(Math.max(0, i - 2), i + 3).some(Boolean) ? '🌉 両国橋（九十六間）' : k.d > k.R.len - 60 ? '🤼 本所 回向院' : k.d < 330 ? '🏮 両国広小路（西両国）' : k.d > 520 ? '🏘 東両国（本所元町）' : '🛤 両国広小路'; }
