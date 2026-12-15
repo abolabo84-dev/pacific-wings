@@ -444,7 +444,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1215p';   // ⚠ 版の印
+const BUILD = 'edo-1215q';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -481,6 +481,15 @@ async function sendLog() {
 }
 setInterval(sendLog, 60000);
 addEventListener('beforeunload', () => { if (!DEV && sentCount < gameLog.length) try { navigator.sendBeacon(CLOUD_URL, cloudBody(gameLog.slice(sentCount))); } catch (e) {} });
+// 🔄 12/15 監督の iPhone が 前の 日の 版（1214e）を 開いて いた（Safari の 保存。12/12・12/13 も 公開の あと 最初の 1回は 古い 版）。
+//   起動したら 公開中の 版を 見に いき、新しければ 1回だけ 読みなおす（ゲームが はじまる 前だけ。はじまって いたら 知らせる だけ）
+//   ponytail：版の 名前の 大小で くらべる（edo-MMDD+字）。年が かわると 1月の 版が 小さく 見えて 読みなおさない（こわれは しない）
+function buildCheck(t) { const m = String(t).match(/const BUILD = '([^']+)'/); if (!m || !(m[1] > BUILD)) return; const k = 'edoReload_' + m[1], again = !!sessionStorage.getItem(k);
+  logEvent('build_old', { have: BUILD, live: m[1], started: !!S, again }); if (again) return; sessionStorage.setItem(k, '1');
+  if (!S) { const q = new URLSearchParams(location.search); q.set('v', m[1]); setTimeout(() => location.replace(location.pathname + '?' + q), 300); }
+  else news('🔄 新しい 版が 出て いるよ。いちど ゲームを 閉じて ひらき直すと 入れかわる', ''); }
+if (DEV) window.__buildCheck = buildCheck;
+if (!DEV && !WATCH && /^https?:$/.test(location.protocol)) fetch(location.pathname + '?bv=' + Date.now(), { cache: 'no-store', headers: { Range: 'bytes=0-65535' } })   /* 頭の 64KB だけ（版の 印は 42KB あたり。公開先は 206 を 返すのを 12/15 に curl で 確認） */.then(r => (r.ok ? r.text() : '')).then(buildCheck).catch(() => {});
 logEvent('open', { build: BUILD, w: innerWidth, h: innerHeight, touch: (navigator.maxTouchPoints || 0) > 0, ua: navigator.userAgent.slice(0, 160) });
 // 🧹 11/29：どの ゲームも 遊ぶたびに ログの 写しを 1本 ふやし、消す 所が なかった。監督が 遊んだ iPhone（pc-2j4xj・メモでは パパの 電話 ⚠）では 8/30 から 72本 たまり、
 //   11/25 の 夜から セーブが 通らなく なった（覚えた 落語・友だち・回覧板が 消えた）。⚠ 入れものが いっぱい は 推定 → 下の store と save_fail で 確かめる
@@ -812,9 +821,10 @@ const KAGO_TO = { edojo: '江戸城 大手門', ns: '内藤新宿（甲州街道
 const UMA_MON = 16;
 // 🗺 12/15 にぎやかな 所は あとから（パパ「ドラクエの カジノの ある 町みたいに、あとから 行けるから うれしい」＋ 江戸の 暮らしは 真ん中から はじまる → 遠くの 遊び場が ごほうび）
 //   知る しかた：歩いて たどりつく／顔見知りの 町の 人に 教わる（両国・回向院・猿若町だけ。吉原と 宿場は 歩いて 見つける）
+//   ★ 12/15 15:55 監督「2. 今のまま、はじめから行ける」→ ふだんは 品川宿（パパの 決め：知らない うちは 道案内つき 倍の 値段）だけ。しくみは 残し、?know=1 で 前の 6か所に もどる（probe_know が 使う）
 //   知らない 所は 駕籠の 行き先に 出ない（舟は 監督が 名指しで 頼んだ ので 出す）。歩けば いつでも 行ける。前からの セーブは ぜんぶ 知って いる（新しい ゲームだけ）。⚠ こちらの 決め。監督が「今のまま」なら KNOW_ON を false に
-const KNOW_ON = true, KNOW_GATE = ['ryo', 'eko', 'saru', 'yo', 'shi', 'sj'], PLACE_N = { ryo: '両国広小路', eko: '本所 回向院', saru: '浅草 猿若町', yo: '吉原', shi: '品川宿', sj: '千住宿' };
-const knowOk = k => !KNOW_ON || !KNOW_GATE.includes(k) || !!(S && S.know && S.know[k]);
+const KNOW_ON = URLQ.get('know') === '1', KNOW_GATE = KNOW_ON ? ['ryo', 'eko', 'saru', 'yo', 'shi', 'sj'] : ['shi'], PLACE_N = { ryo: '両国広小路', eko: '本所 回向院', saru: '浅草 猿若町', yo: '吉原', shi: '品川宿', sj: '千住宿' };
+const knowOk = k => !KNOW_GATE.includes(k) || !!(S && S.know && S.know[k]);
 window.knowAdd = (k, how) => { if (!S || knowOk(k)) return false; (S.know = S.know || {})[k] = 1; logEvent('know_add', { k, how }); news(`🗺 ${PLACE_N[k]}を ${how === 'walk' ? '見つけた' : '教わった'}。これからは 駕籠でも 行ける`, 'good'); save(); return true; };
 window.knowOk = knowOk;
 // 🛺 12/15 パパ「品川は 駕籠の 行き先から 消さずに 高く 出す 形で」（監督 12/14「品川の 籠が 見えない」）。まだ 行った ことが なくても 出す。道案内つきで 倍の 値段。
@@ -935,7 +945,8 @@ function samuraiVisitSheet() { const list = (S.forged || []).filter(x => x.k ===
   const best = list.slice().sort((a, b) => (b.worth || 60) - (a.worth || 60))[0], f = FORGE_SPEC[best.k], offer = Math.round((best.worth || 60) * 1.4);
   S.samuraiDay = S.day; save(); logEvent('samurai_visit', { name: best.name, offer });
   sheet(`<h2>⚔ 侍の お客さん（名刀の 噂）</h2><p class="hint say">侍「ご免。町の うわさを 聞いて 参った。そなたが 打った ${f.n}『<b>${esc(best.name)}</b>』（${esc(best.grade)}）、見事な 出来と 聞く。ぜひ <b>${offer}文</b>で 譲っては くれまいか——たのむ」</p>` +
-    `<div class="row"><button onclick="samuraiSell(${best.id}, ${offer})">💰 ${offer}文で 譲る</button><button onclick="closeSheet(); news('⚔ 大事な 作品だから 手ばなさなかった。', '')">⚔ 大事だから 手ばなさない</button></div>`); }
+    `<div class="row"><button onclick="samuraiSell(${best.id}, ${offer})">💰 ${offer}文で 譲る</button><button onclick="samuraiKeep(${offer})">⚔ 大事だから 手ばなさない</button></div>`); }
+function samuraiKeep(offer) { logEvent('samurai_keep', { offer }); save(); closeSheet(); news('⚔ 大事な 作品だから 手ばなさなかった。', ''); }   // ⚔ 12/15 17:26 監督「お金で譲るのを断ると名声が上がる（刀の）」→ DEEDS の samurai_keep
 function samuraiSell(id, offer) { const i = (S.forged || []).findIndex(x => x.id === id); if (i < 0) return closeSheet();
   const x = S.forged.splice(i, 1)[0]; if (S.displayForge === id) S.displayForge = null;
   S.mon += offer; S.hyo = (S.hyo || 0) + 2; npcTell('forge', `${S.name}の 名作「${x.name}」を 侍が 買って いった`);
@@ -1770,6 +1781,7 @@ const DEEDS = {   // 行動（ログの 名前）→ [評判, 粋, 徳, 何で �
   baku: () => [-0.3, 0, 0, 'baku'], baku_raid: () => [-3, 0, -0.5, 'baku'], quest_drop: () => [-1, -0.5, -0.5, 'nage'], rq_drop: () => [-1, -0.5, -0.5, 'nage'],
   jt_drop: () => [-0.5, 0, 0, 'nage'], trick: () => [0, 0, -1, ''],
   yose: () => [0, 0.3, 0, ''], shibai: () => [0, 0.5, 0, ''], sumo: () => [0, 0.3, 0, ''], kimo: d => (d.nige ? null : [0, 0.5, 0, 'kimo']), arashi: d => (d.todoke ? [1, 0, 1, 'arashi'] : null), yokaibon: d => (d.odoru ? [0, 0.5, 0, ''] : null),   // 🎭 芝居見物も 粋（こちらの 決め）   // 🎙 寄席に 通う＝粋（こちらの 決め）
+  samurai_keep: () => [2, 1, 0, 'katana'],   // ⚔ 監督 12/15「お金で譲るのを断ると名声が上がる（刀の）」。⚠ 数は こちらの 決め（売った ときの 評判+2 と そろえた）
   saifu: d => (d.todoke ? [1, 0.5, 2, 'shojiki'] : null) };   // 👛 監督 12/12 21:10「拾っても罪にならない」・パパ「もらう事もできる 徳は上がらない」→ もらうのは 上がりも 下がりも しない
 window.edoDeed = (type, data) => { if (!S || type === 'deed') return; const d0 = S.hyoDay ?? S.day; if (S.day > d0 && S.hyo) S.hyo = +(S.hyo * Math.pow(0.97, S.day - d0)).toFixed(2); S.hyoDay = S.day;
   const f = DEEDS[type], v = f && f(data || {}); if (!v) return; const [h, i, t, tag] = v;
@@ -1779,6 +1791,7 @@ window.edoDeed = (type, data) => { if (!S || type === 'deed') return; const d0 =
 const REP_GOOD = { nabe: n => `おまえさんの 鍋は ほっぺたが 落ちるって 評判だよ。いっぺん ありついて みたいねえ`, tasuke: n => `${n}さんは 困って いる 人を ほっとけない 気風の いい 人だって 聞いたよ`,
   kimae: n => `${n}さんは 気前が いいって 町じゅうの うわさだよ`, uke: () => '吉原で 人を 自由に して やったんだってね…… なかなか できる ことじゃ ねえよ', hataraki: n => `${n}さんは 朝っぱらから よく 働くって 評判だねえ`, shojiki: n => `拾った 財布を 落とし主に 届けたんだって？ ${n}さんは 筋の 通った 正直者だ`,
   kimo: n => `夜の 回向院で ガイコツを 見つめかえしたんだって？ ${n}さんは 肝が すわってるねえ`, arashi: n => `墓あらしを 番屋に 知らせたのは ${n}さんだって？ たいした もんだぜ`,
+  katana: n => `侍に 大金を 積まれても、${n}さんは 自分の 刀を 手ばなさなかったんだって。職人の 鑑だねえ`,
   ku: n => `${n}さんの 詠んだ 一句、なかなかの 粋だって 長屋の 衆が ほめて たよ` };
 const REP_BAD = { baku: () => '……ちょいと、あんた ばくち場ばかり 通って いるって うわさだよ', nage: () => '頼まれた ことを 途中で 投げ出す 人だって 聞いたよ…… ほんとかい？', mazui: n => `${n}さんの 鍋かい？ ……いや、まあ、その、おなかは ふくれるって 聞いたよ。ははっ……`, nekobaba: () => 'ちょいと 聞いたかい？ 拾った 財布が そのまま 消えちまったって 話でね…… いや、あんたじゃ なけりゃ いいんだがねえ' };
 function repLine(o) { if (!S) return null; const h = S.hyo || 0, iki = S.iki || 0, toku = S.toku || 0, F = S.fame || {}, nm = S.name, top = T => Object.keys(T).filter(k => F[k]).sort((a, b) => F[b] - F[a])[0], L = [];
