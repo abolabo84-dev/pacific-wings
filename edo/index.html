@@ -348,7 +348,13 @@
 /* 📺 眺める（?watch=1）：操作の 部品を 隠す。地名・お知らせ・漏れ聞こえは 残す */
 body.watch #top, body.watch #next, body.watch #compass, body.watch #stick, body.watch #act, body.watch #call, body.watch #netB, body.watch #mapB, body.watch #bgmB, body.watch #skyB, body.watch #povB, body.watch #keyHint, body.watch #cmd, body.watch #work { display: none !important; }
 #watchOv { position: fixed; inset: 0; z-index: 60; }
-#watchGo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 22px; padding: 16px 30px; border-radius: 12px; border: 2px solid #c9a86a; background: #2b1d12; color: #f3e6c8; }
+#watchOv.pre { background: radial-gradient(ellipse at 50% 40%, #2a1c12 0%, #120c08 70%); display: flex; align-items: center; justify-content: center; }
+#watchCard { width: min(86vw, 360px); padding: 26px 22px 20px; border: 2px solid #b8892e; border-radius: 6px; background: rgba(243,234,216,.97); color: #2a1d10; text-align: center; box-shadow: 0 8px 30px rgba(0,0,0,.6), inset 0 0 0 4px rgba(184,137,46,.25); }
+#watchCard h2 { margin: 0 0 12px; font-size: clamp(18px, 5.6vw, 23px); letter-spacing: .03em; white-space: nowrap; }
+#watchCard p { margin: 0 0 10px; font-size: clamp(14.5px, 4.4vw, 16px); line-height: 1.75; word-break: keep-all; overflow-wrap: anywhere; }
+#watchCard small { display: block; margin-top: 12px; font-size: 12.5px; opacity: .7; }
+#watchGo { margin-top: 8px; width: 100%; font-size: 21px; padding: 14px 0; border-radius: 6px; border: 2px solid #7a1f14; background: linear-gradient(#b5392a, #8e2418); color: #fff8ea; font-weight: bold; letter-spacing: .1em; cursor: pointer; }
+#watchGo:active { transform: translateY(1px); }
 #watchCap { position: absolute; left: 14px; bottom: 16px; color: #f6efe0; font-size: 15px; text-shadow: 0 1px 3px #000, 0 0 8px #000; opacity: .85; pointer-events: none; }
 </style>
 </head>
@@ -424,7 +430,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1215k';   // ⚠ 版の印
+const BUILD = 'edo-1215m';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -3446,6 +3452,23 @@ function takeTap(k) {
 // ⚠ こちらの 決め：話の たね 3つ・3回で 顔見知り・頼みごとは 1度に 1つ・友だちに なった 仕事の 人は その 仕事を 回覧板に のせて くれる（12/1 から は 話しかけた 瞬間に のる＝jobMeet。ここは 前に 開いて いない 時だけ）
 // ponytail: 頼みごとは 届けもの・探しもの の 2つだけ, 買いもの（つくる 順番の 5「お店」）・落語の 噺を 足す とき
 const KNOW_N = 3;
+// 🎭 気質（12/15 パパ「会話が 画一的・無個性」）：ひとり 1つ。同じ 場面でも 言う ことと 歩き方・長居が 変わる。画面には 名前を 出さない（ことばと 動きに だけ 出る）
+//   w＝場所の 点数の 重み（Sims の 性格と 同じ 考え：場所が 知らせる 点数を 大きく／小さく する）。far＝遠くを いやがる 強さ・lux＝ぜいたくな 店（うなぎ・寄席）好き
+//   ⚠ こちらの 決め。落語の 人物の 型は いま 調べて いる（rakugo/jinbutsu.md）→ 届いたら 名前と 台詞を 寄せる
+const KISHITSU = [
+  { k: 'sekkachi', w: { hara: 1.2, tsukare: 0.7, hito: 0.8, asobi: 0.8, far: 2, lux: 1 }, spd: 1.25, stay: 0.6, eat: g => `腹が へった！ ${g}まで ひとっ走りだ`, work: w => `おっと、もたもた してらんねえ！ ${w}へ 急ぐんだ`, home: () => 'さあ 帰るぜ、ぐずぐず してると 日が 暮れちまう！', busy: () => 'いま 手が はなせねえんだ、あとに しとくれ！', bye: 'じゃ、急ぐんで あばよ！' },
+  { k: 'nonbiri', w: { hara: 1, tsukare: 1.6, hito: 1, asobi: 1.2, far: 1, lux: 1 }, spd: 0.8, stay: 1.5, eat: g => `そろそろ ${g}で 何か 食べようかねえ……`, work: w => `${w}かい？ まあ、ぼちぼち 行くさ`, home: () => 'きょうは この へんで…… ふわあ、ねむいねえ', busy: () => 'あいよ、ちょいと 待っとくれ…… いま やってる からねえ', bye: 'まあ、のんびり いこうや' },
+  { k: 'mie', w: { hara: 1, tsukare: 0.8, hito: 1.2, asobi: 1.6, far: 0.8, lux: 1.8 }, spd: 1.0, stay: 1.0, eat: g => `きょうは ちょいと 奮発して ${g}と いくか。江戸っ子は 宵越しの 銭は 持たねえ`, work: w => `${w}の 仕事は おれ じゃなきゃ 回らねえのさ`, home: () => '家へ 帰って 一張羅を たたまなきゃ ならねえ', busy: () => '見てな、ここが 腕の 見せどころよ', bye: 'この 顔、覚えて おきな' },
+  { k: 'mutsuri', w: { hara: 1, tsukare: 1.2, hito: 0.3, asobi: 0.8, far: 1, lux: 1 }, spd: 1.0, stay: 1.0, eat: () => '……飯だ', work: () => '……仕事だ', home: () => '……帰る', busy: () => '……いま 手が 空いて ねえ', bye: '……じゃあな' },
+  { k: 'oshaberi', w: { hara: 1, tsukare: 1, hito: 2.2, asobi: 1.1, far: 1, lux: 1 }, spd: 0.9, stay: 1.25, eat: g => `ねえ 聞いとくれよ、${g}の 品が うまいって 評判でさ、いまから 食べに 行く とこ なのさ`, work: w => `${w}へ 行く とこ なんだけどね、きのうも まあ いろいろ あってさ……`, home: () => '家へ 帰る とこさ。帰ったら 話の つづきを しなきゃ', busy: () => '手は 動かしてる から、口も 動かして いいのさ', bye: 'こんど ゆっくり 話の つづきを 聞いとくれよ' },
+  { k: 'shinpai', w: { hara: 1, tsukare: 1.1, hito: 0.9, asobi: 0.9, far: 1.8, lux: 0.7 }, spd: 1.05, stay: 0.9, eat: g => `${g}、まだ 開いてる かねえ…… 売り切れて たら どうしよう`, work: w => `${w}に おくれたら どうしよう、しかられちまう`, home: () => '戸じまり、ちゃんと したっけかねえ…… 気に なって 帰る とこさ', busy: () => '火の 始末は だいじょうぶ かねえ', bye: '帰り道、気を つけなよ' },
+];
+// 💬 口ぐせ（話し方の 型ごと。ひとり 1つ・ときどき 口から 出る）
+const KUCHI = { shokunin: ['てやんでえ、', 'ちげえねえ、', 'べらぼうめ、', 'こちとら 江戸っ子よ。'], tosei: ['へい、', 'あいよ、', 'ほい 来た、', 'おっと、'],
+  nyobo: ['おやまあ、', 'ちょいと、', 'まったく もう、', 'いやだよ、'], shoka: ['へえ、まいど。', 'これは これは、', 'いやどうも、'], inkyo: ['ほほう、', 'やれやれ、', 'まあ お聞き、', 'どれ、'],
+  buke: ['ふむ、', 'うむ、'], kodomo: ['ねえねえ、', 'あれえ？ ', 'へへっ、'] };
+const kisOf = o => KISHITSU[((o.id * 7 + 3) >>> 0) % KISHITSU.length], kuchiOf = o => { const a = KUCHI[roleGroup(o)] || KUCHI.shokunin; return a[((o.id * 11 + 5) >>> 0) % a.length]; };
+window.edoKis = kisOf; window.edoKuchi = kuchiOf;
 const MOB_FAV = ['うなぎの 蒲焼き', '夜鳴きそば', '屋台の すし', 'ごま油の てんぷら'];
 const TOPICS = [
   ['👋 あいさつ する', o => {
@@ -3460,14 +3483,14 @@ const TOPICS = [
       kodomo: `やあ、${S.name}！ きょうも 遊ぶのかい？`,
     })[rg];
     return ({
-      shokunin: `おう、おれは ${o.home}の ${o.role}で ${o.name}だ。${fav}にゃ 目が ねえ、よろしくな！`,
+      shokunin: `おう、おれは ${o.home}の ${faceRole(o)}で ${o.name}だ。${fav}にゃ 目が ねえ、よろしくな！`,
       nyobo: `あたしは ${o.home}に 住んでる ${o.name}って 言うのさ。また 声を かけて おくれよ`,
-      shoka: `へえ、${o.home}の ${o.role}で ${o.name}と 申します。どうぞ お見知りおきを`,
+      shoka: `へえ、${o.home}の ${faceRole(o)}で ${o.name}と 申します。どうぞ お見知りおきを`,
       inkyo: `ほほう、わしは ${o.home}の ${o.name}だよ。${fav}が 好物でね、よろしくな`,
       tosei: `へい、おいらは ${o.home}の ${o.name}って もんで！ 町で 見かけたら 声を かけなよ`,
       buke: `わたくしは ${o.home}の ${o.name}と 申す。以後、見知りおけ`,
       kodomo: `おいら ${o.home}の ${o.name}って 言うんだ！ よろしくな！`,
-    })[rg];
+    })[rg] + (rg === 'buke' || rg === 'kodomo' ? '' : '　' + kisOf(o).bye);
   }],
   ['☀ 天気の 話を する', o => {
     const w = window.edoWeather ? window.edoWeather() : 'sun';
@@ -3476,13 +3499,16 @@ const TOPICS = [
     if (w === 'snow') return 'おお寒い、雪じゃねえか！ 今夜は あったかい 鍋でも つっつきたいねえ';
     return ['おや、いい 陽気だねえ。せんたく物が ぱりっと かわくよ', '空が 澄んで いるねえ…… あしたも いい 日和かい？', 'ちょうど いい 風だねえ。川っぷちを 歩くと 気持ちいいよ'][(o.id + (S.fr[o.id] || 0)) % 3];
   }],
-  ['🔨 仕事の 話を 聞く', o => o.town ? (o.sex === '女' ? `${o.home}の 家の 切りもりで 朝から てえへんなのさ。水くみ、洗いもの、買い物…… 息つく ひまも ないよ` : `日やといで 江戸じゅう 駆けずりまわってるぜ。きょうは ${o.home}の 荷運びさ`) : `${o.role}の 仕事は 骨が 折れるがね、腕一本で 食ってくのが 江戸っ子さ。あんたも やって みるかい？`],
+  ['🔨 仕事の 話を 聞く', o => HIDE_ROLE[o.role] ? (faceRole(o) === o.role ? 'ここだけの 話だがな…… おれの 本当の 稼ぎは 夜の 仕事さ。あんたは 友だちだから 言うんだぜ。だれにも 言うなよ' : `日やといで 江戸じゅう 駆けずりまわってるぜ。きょうは ${o.home}の 荷運びさ`) : o.town ? (o.sex === '女' ? `${o.home}の 家の 切りもりで 朝から てえへんなのさ。水くみ、洗いもの、買い物…… 息つく ひまも ないよ` : `日やといで 江戸じゅう 駆けずりまわってるぜ。きょうは ${o.home}の 荷運びさ`) : `${o.role}の 仕事は 骨が 折れるがね、腕一本で 食ってくのが 江戸っ子さ。あんたも やって みるかい？`],
 ];
 let talkO = null;
 const isFriend = id => (S.friends || []).some(f => f.id === id), isKnown = id => ((S.fr || {})[id] || 0) >= KNOW_N;
+// 🥷 12/15 パパ「自分で 名乗る 泥棒 いる？笑」→ 泥棒は 友だちに なるまで「日やとい」と 名乗る（表の 顔）。友だちに なると 仕事の 話で 打ち明ける。眺める（📺）の 見出しは 本当の 役のまま
+const HIDE_ROLE = { 泥棒: '日やとい' };
+const faceRole = o => (HIDE_ROLE[o.role] && !((S && S.friends) || []).some(f => f.id === o.id)) ? HIDE_ROLE[o.role] : o.role; window.faceRole = faceRole;
 // 🎂 町の 人の 年（監督 12/12 21:31「年もわかるようにして（話すとき）」・21:22「一年たつと一歳上がる」）。⚠ 16〜63さいの 割りふりは こちらの 決め。正月ごとに 1つ 上がる
 const npcAge = o => 16 + ((o.id * 37) % 48) + Math.max(0, calOf(S.day).y - 1); window.npcAge = npcAge;
-const mobTitle = o => (S.fr && S.fr[o.id] ? `${o.name}（${o.role}・${o.sex}・${npcAge(o)}さい）` : `${o.role}（${o.sex}・${npcAge(o)}さい）`) + (isFriend(o.id) ? ' 🤝 友だち' : isKnown(o.id) ? ' 👋 顔見知り' : '');
+const mobTitle = o => (S.fr && S.fr[o.id] ? `${o.name}（${faceRole(o)}・${o.sex}・${npcAge(o)}さい）` : `${faceRole(o)}（${o.sex}・${npcAge(o)}さい）`) + (isFriend(o.id) ? ' 🤝 友だち' : isKnown(o.id) ? ' 👋 顔見知り' : '');
 function mobSheet(o) {
   talkO = o; S.fr = S.fr || {}; S.friends = S.friends || []; S.jobsOpen = S.jobsOpen || {};
   const q = S.quest, mine = q && q.from === o.id;
@@ -3545,7 +3571,7 @@ function roleGroup(o) {
 }
 const FREE = [
   ['name', /名前|なまえ|だれ|誰/, o => ({ kodomo: `おいら ${o.name}って 言うんだ`, buke: `わたくしは ${o.name}と 申す`, shoka: `へえ、わたくし ${o.name}と 申します`, tosei: `へい、おいらは ${o.name}って もんで`, inkyo: `ほほう、わしは ${o.name}だよ`, nyobo: `あたしは ${o.name}って 言うのさ`, shokunin: `おう、おれは ${o.name}だ` })[roleGroup(o)]],
-  ['job', /仕事|しごと|なにして|何して/, o => (o.town ? (o.sex === '女' ? '家の 切りもりで 朝から てえへんなのさ' : '日やといで あっちこっち 駆けずりまわってるぜ') : `${o.role}を やってるよ。江戸の 暮らしは 腕一本さ`)],
+  ['job', /仕事|しごと|なにして|何して/, o => HIDE_ROLE[o.role] ? (faceRole(o) === o.role ? 'しっ…… 夜の 仕事さ。友だちの あんただけに 言うんだぜ' : '日やといで あっちこっち 駆けずりまわってるぜ') : (o.town ? (o.sex === '女' ? '家の 切りもりで 朝から てえへんなのさ' : '日やといで あっちこっち 駆けずりまわってるぜ') : `${o.role}を やってるよ。江戸の 暮らしは 腕一本さ`)],
   ['food', /すき|好き|食べ|たべ|ごはん|ご飯|おなか|お腹|はら/, o => ['うなぎの 蒲焼きにゃ 目が ねえんだ', '夜鳴きそばを ずずっと すするのが 一番さ', '屋台の すしを ちょいと つまむのが 粋だねえ', 'ごま油で 揚げたての てんぷらが たまらねえ'][o.id % 4]],
   ['hello', /こんにちは|こんにちわ|おはよう|こんばんは|やあ|よろしく/, o => ({ kodomo: 'やあ、いい 天気だねえ！ どっか 行くの？', buke: 'うむ、よい 日和だな', shoka: 'おや これは、いつも ごひいきに ありがとう存じます', tosei: 'へい、お出かけ かい！ きょうも いい 陽気だぜ', inkyo: 'ほう、いい 陽気だねえ。きょうも 達者かい？', nyobo: 'おや、いい 陽気だねえ。きょうも 元気かい？', shokunin: 'おう、いい 天気じゃねえか！ 精が 出るな' })[roleGroup(o)]],
   ['bye', /さよなら|さようなら|またね|じゃあね|ばいばい|バイバイ/, o => ({ kodomo: 'じゃあ、また 遊ぼうな！', buke: 'では、息災でな', shoka: 'では、お気をつけて お帰りなさいまし', tosei: 'あいよ、また 声を かけて おくれよ！', inkyo: 'ほら、足もとに 気をつけて おいでよ', nyobo: 'じゃあ、またね。道中、気をつけて おいでよ', shokunin: 'おう、じゃあ またな！ 達者でな' })[roleGroup(o)]],
@@ -7673,13 +7699,13 @@ $('next').addEventListener('click', e => { e.stopPropagation(); NAV_OFF = !NAV_O
   $('compass').classList.toggle('off', NAV_OFF); logEvent('nav_toggle', { off: NAV_OFF }); news(NAV_OFF ? '⬆ 頭の 上の 矢じるしを しまった（上の 札を 押すと また 出る）' : '⬆ 頭の 上の 矢じるしを 出した', 'k'); });
 // 📺 眺める：1回 タップで 始まる（⚠ 曲を 鳴らすには タップが 要る）。主人公は 消して、町の 人を 1人ずつ 追いかける（下の watchTick）
 if (WATCH) { document.body.classList.add('watch');
-  const ov = document.createElement('div'); ov.id = 'watchOv'; ov.innerHTML = '<button id="watchGo">▶ 町を ながめる</button><div id="watchCap"></div>'; document.body.appendChild(ov);
+  const ov = document.createElement('div'); ov.id = 'watchOv'; ov.className = 'pre'; ov.innerHTML = '<div id="watchCard"><h2>📺 江戸の 町を ながめる</h2><p>町の 人を ひとりずつ 追いかけて、<br>暮らしを ながめます。</p><p>画面を さわると、つぎの 人へ。</p><button id="watchGo">▶ ながめる</button><small>ふだんの セーブには さわりません</small></div><div id="watchCap"></div>'; document.body.appendChild(ov);
   const wake = () => { try { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {} };   // 💡 画面を 消さない（⚠ 使えない 端末では 何も しない）
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S) wake(); });
   $('watchGo').onclick = e => { e.stopPropagation();
     S = { name: '江戸の 人', sex: '男', age: 30, mon: 500, day: 1, hungry: 0, house: null, job: null, tool: null, lent: false, bowls: 0, wear: ['futsu'], clothes: ['futsu'], know: Object.fromEntries(KNOW_GATE.map(k => [k, 1])), clk: 40 };
-    save(); $('watchGo').remove(); logEvent('watch_start', { w: innerWidth, h: innerHeight }); $('cont').onclick(); wake(); };
-  ov.addEventListener('click', () => { if (window.__watchNext) window.__watchNext('tap'); });   // 👆 タップ＝つぎの 人へ
+    save(); $('watchCard').remove(); $('watchOv').classList.remove('pre'); logEvent('watch_start', { w: innerWidth, h: innerHeight }); $('cont').onclick(); wake(); };
+  ov.addEventListener('click', () => { if (!ov.classList.contains('pre') && window.__watchNext) window.__watchNext('tap'); });   // 👆 タップ＝つぎの 人へ
 }
 </script>
 
@@ -8603,6 +8629,34 @@ if (G && (MOB_N || ROAD_N)) {
   const SPREAD = new URLSearchParams(location.search).get('spread') || 'even';
   const works = PL.filter(q => SPREAD === 'near' ? Math.hypot(q[1], q[2] + 40) < 260 : true).map(q => ({ v: nearCell(q[1], q[2]), name: q[0] })).filter(w => w.v >= 0);   // 11/25：町じゅうの 地名（前は まん中 260m だけ）
   const EATS = [{ x: 2, z: 2, name: '屋台', dx: 1 }, { x: 2, z: -14, name: '魚屋', dx: 1 }, { x: 2, z: -24, name: '飯屋', dx: 1 }].map(e => ({ v: nearCell(e.x, e.z), name: e.name, dx: e.dx, dz: 0 }));   // はじめの 通りの 東がわの 店
+  // ============ 🏮 場所の 知らせ（Sims の「物が 広告を 出す」・Forbus の 授業資料 2001 ＝ research/sims-ai.md）============
+  //   場所は「何を どれだけ 満たせるか」を 持つ。町の 人は 空いた 時間（予定の 2つ目・町人の ぶらぶら）に、欲求の 困り具合 × 気質の 重み × 近さ で 点を つけ、
+  //   上から 3つの 中から サイコロで えらぶ（Sims 2 の AI の 人「どうでも いい 所は サイコロで」）。考えるのは 行き先を 決める 瞬間だけ
+  //   ⚠ 点数・増え方・曲線は こちらの 決め。欲求は 画面に 出さない（眺めるの 1行と 町の 人の ことばに だけ 出る）
+  const AD = [
+    { name: '屋台', x: 2, z: 2, dx: 1, ad: { hara: 0.8 }, eat: 1 }, { name: '魚屋', x: 2, z: -14, dx: 1, ad: { hara: 0.6 }, eat: 1 }, { name: '飯屋', x: 2, z: -24, dx: 1, ad: { hara: 0.9 }, eat: 1 },
+    { name: 'うなぎ屋', x: 0, z: -27.5, ad: { hara: 1, asobi: 0.2 }, eat: 1, lux: 1 }, { name: '鍋屋', x: NABEYA.x, z: NABEYA.z - 1, ad: { hara: 0.9, hito: 0.2 }, eat: 1 },
+    { name: '菓子屋', x: KASHIYA.x, z: KASHIYA.z + 1, ad: { hara: 0.3, asobi: 0.3 } },
+    { name: '湯屋', x: YUYA.x, z: YUYA.z + 1, ad: { tsukare: 0.8, hito: 0.5 }, inside: 1 }, { name: '寄席', x: YOSE.x, z: YOSE.z + 1, ad: { asobi: 0.9, hito: 0.3 }, inside: 1, lux: 1 },
+    { name: '酒屋', x: SAKA.x, z: SAKA.z + 1, ad: { asobi: 0.5, hito: 0.5 } }, { name: '井戸', x: -3.5, z: 4.9, ad: { hito: 0.4 } }, { name: '杉森神社', x: 316.5, z: -44, ad: { tsukare: 0.3, asobi: 0.3 } },
+  ].map(a => ({ ...a, v: nearCell(a.x, a.z), dz: 0, dx: a.dx || 0 })).filter(a => a.v >= 0);
+  const NEED_WHY = { hara: '腹が へって', tsukare: '疲れを とりに', hito: '人恋しくて', asobi: '気晴らしに' };
+  const needUp = m => { const now = performance.now() / 1000, d = Math.min(600, now - (m.ndT ?? now)); m.ndT = now;   // 前に 決めた 時から の 分だけ たまる
+    const n = m.nd || (m.nd = { hara: mrand() * 0.6, tsukare: mrand() * 0.5, hito: mrand() * 0.6, asobi: mrand() * 0.5 });
+    n.hara = Math.min(1, n.hara + d / 420); n.tsukare = Math.min(1, n.tsukare + d / (m.town ? 700 : 480)); n.hito = Math.min(1, n.hito + d / 500 * Math.min(1.6, window.edoKis(m).w.hito)); /* 🎭 むっつりは 人恋しさが ゆっくり・おしゃべりは 早く たまる */ n.asobi = Math.min(1, n.asobi + d / 650); return n; };
+  const urg = v => 0.1 + v * v * 1.6;   // 困るほど 急に 効く（Sims の おなか・トイレの 曲線の 向き）
+  const choice = {}; let choiceN = 0; window.__mobChoice = choice;
+  const adPick = (m, from) => { const n = needUp(m), K = window.edoKis(m), w = K.w, fx = cx(from), fz = cz(from), hx = cx(m.home.v), hz = cz(m.home.v);
+    const sc = []; for (const a of AD) { if (!m.eatOk && a.eat) continue; const ax = cx(a.v), az = cz(a.v); if (Math.hypot(ax - hx, az - hz) > 220) continue;   // 家から 遠すぎる 所は 行かない
+      let best = 0, top = '', s = 0; for (const k in a.ad) { const c = a.ad[k] * urg(n[k]) * w[k]; s += c; if (c > best) { best = c; top = k; } }
+      s *= (a.lux ? w.lux : 1) / (1 + w.far * Math.hypot(ax - fx, az - fz) / 70);
+      if (a.eat) { const q = (m.mem || []).find(x => x.k === 'eat' && x.about === a.name); if (q) s *= q.good ? 1 + q.s : Math.max(0.2, 0.7 - q.s); }   // 🧠 うまかった 店の 記憶も 効く
+      sc.push({ a, s, top }); }
+    if (!sc.length) return null; sc.sort((x, y) => y.s - x.s); const c3 = sc.slice(0, 3), sum = c3.reduce((t, x) => t + x.s, 0);
+    let r = mrand() * sum, i = 0; while (i < c3.length - 1 && (r -= c3[i].s) > 0) i++; const ch = c3[i];
+    choice[ch.a.name] = (choice[ch.a.name] || 0) + 1; if (++choiceN % 300 === 0) logEvent('mob_choice', { ...choice });
+    return { ...ch.a, kind: ch.a.eat ? 'eat' : 'asobi', why: NEED_WHY[ch.top], need: ch.top }; };
+  if (DEV) window.__adPick = adPick;
   // ============ 🧠 町の 人の 記憶と 立ち話（パパ 12/2「NPC住人たちは それぞれのくらしをしており 道で会えばNPC同士も立ち話をし、それぞれの知見記憶経験を会話から共有したり
   //   していくらかは記憶としてため（昔のことほどわすれやすい）その記憶はときどきふりかえられ次の行動をきめる材料になったりする」）============
   // しくみ（⚠ 数は こちらの 決め）：
@@ -8631,7 +8685,7 @@ if (G && (MOB_N || ROAD_N)) {
   // 💬 立ち話の しるし（2人の 頭の 上）
   const bubbleMat = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.font = '48px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('💬', 32, 34); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false, transparent: true }); })();
   const bubbleOn = (m, ms) => { if (!m.bub) { m.bub = new THREE.Sprite(bubbleMat); m.bub.scale.set(0.9, 0.9, 1); m.bub.position.y = 2.5; m.mesh.add(m.bub); } m.bub.visible = true; m.bubT = performance.now() + ms; };
-  const gossip = (a, b, now) => {
+  const gossip = (a, b, now) => { for (const q of [a, b]) if (q.nd) q.nd.hito *= 0.5;
     const give = (from, to) => { const q = (from.mem || []).filter(x => !(to.mem || []).some(y => memKey(y) === memKey(x))).sort((x, y) => y.s - x.s)[0]; if (!q) return null;
       memAdd(to, { k: q.k, about: q.about, good: q.good, txt: q.txt, s: q.s * 0.7, src: `${from.home.name}の ${from.name}`, hops: (q.hops || 0) + 1 }); return q.k; };
     const ka = give(a, b), kb = give(b, a);
@@ -8689,7 +8743,7 @@ if (G && (MOB_N || ROAD_N)) {
     const eatOk = SPREAD === 'near' || EATS.some(e => e.v >= 0 && Math.hypot(cx(e.v) - hx, cz(e.v) - hz) < 220);
     const NL = k < 100 ? (sex === '女' ? NM_F : NM_M) : (sex === '女' ? NM_F2 : NM_M2);
     const m = { id: k, name: NL[Math.floor(R() * NL.length)], role, sex, town, eatOk, near, home: { ...home, name: placeAt(hx, hz) }, work: pick(near), plan: Math.floor(R() * 4), mesh, x: 0, z: 0, spd: (sex === '女' ? 1.0 : 1.1) + R() * 0.6, ph: R() * 6, inside: false, t: 0, talkT: 0, path: null, k: 0, hx: 0, hz: -1, side: 0, wo: [(R() - 0.5) * 2.2, (R() - 0.5) * 2.2], say: Math.floor(R() * 3) };
-    mobs.push(m);
+    m.spd *= kisOf(m).spd; mobs.push(m);
     if (Math.hypot(hx, hz - 22) < MOB_NEAR0) mobGo(m, home.v, true);
     else { m.x = hx; m.z = hz; m.inside = true; m.plan = 3; m.t = R2() * 45; nLater++; }   // 遠くの 人：家の 中から 0〜45秒の あいだに 1人ずつ 出て くる
   };
@@ -8734,7 +8788,7 @@ if (G && (MOB_N || ROAD_N)) {
         home: { ...(sp.home || { v: hv, dx: 0, dz: 0 }), name: placeAt(cx(hv), cz(hv)) }, work: { v: L[L.length >> 1], name: placeAt(r.x, r.z) }, plan: Math.floor(R() * 4), mesh, x: cx(hv), z: cz(hv),
         spd: (sp.sex === '女' ? 1.0 : 1.1) + R() * 0.6, ph: R() * 6, inside: false, t: 0, talkT: 0, path: null, k: 0, hx: 0, hz: -1, side: 0, wo: [(R() - 0.5) * 1.2, (R() - 0.5) * 1.2], say: Math.floor(R() * 3) };
       if (R() < 0.25) { m.inside = true; m.plan = 3; m.t = 5 + R() * 40; m.li = Math.max(0, L.indexOf(hv)); } else laneGo(m, true);   // 4人に 1人は 家の 中から
-      r.ppl.push(m); mobs.push(m); } }
+      m.spd *= kisOf(m).spd; r.ppl.push(m); mobs.push(m); } }
   function roadDrop(r) { r.on = false; roadOn--; for (const m of r.ppl) { scene.remove(m.mesh); const i = mobs.indexOf(m); if (i >= 0) mobs.splice(i, 1); } r.ppl = []; }
   const ROAD_ON = 105, ROAD_OFF = 125;   // ⚠ こちらの 決め：見える 80m より 先で 出す・少し 先まで 残す（行ったり 来たりで 出たり 消えたり しない）
   const roadD = (r, x, z) => Math.hypot(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.z0 - z, 0, z - r.z1));
@@ -8782,7 +8836,9 @@ window.saifuTarget = id => { const cand = doors.filter(d => { const dd = Math.hy
     for (let tries = 0; tries < 4; tries++) {
       let kind = [m.town ? 'walk' : 'work', 'eat', m.town ? 'walk' : 'work', 'home'][m.plan]; if (kind === 'eat' && !m.eatOk) kind = 'walk';
       if (kind !== 'home' && kind !== 'eat' && m.near.length > 1) m.work = mpick(m.near);   // 毎回 近くの ちがう 所へ（同じ 所ばかりに ならない）
-      const g = kind === 'home' ? m.home : kind === 'eat' ? memEat(m) : m.work;   // 🧠 ごはんの 店は 記憶を ふりかえって えらぶ
+      const ad = tries < 2 && (m.plan === 1 || (m.town && kind === 'walk' && mrand() < 0.5)) ? adPick(m, from) : null;   // 🏮 空いた 時間は 場所の 知らせで えらぶ
+      const g = ad || (kind === 'home' ? m.home : kind === 'eat' ? memEat(m) : m.work);   // 🧠 ごはんの 店は 記憶を ふりかえって えらぶ
+      if (ad) kind = ad.kind;
       const p = g.v >= 0 && route(from, g.v);
       if (p && p.length > 1) { m.goal = { ...g, kind }; m.path = p; m.k = first ? Math.floor(mrand() * (p.length - 1)) : 0; m.x = cx(p[m.k]); m.z = cz(p[m.k]); m.inside = false; return; }
       m.plan = (m.plan + 1) % 4; }
@@ -8825,7 +8881,8 @@ window.saifuTarget = id => { const cand = doors.filter(d => { const dd = Math.hy
     for (const a of act) { const rx = a.x - P.x, rz = a.z - P.z, d = Math.hypot(rx, rz) || 0.01;   // じぶんには 押し分けられる（じぶんは 動かない）
       if (d < 0.9) { const k = (0.9 - d) / d; if (!blocked(a.x + rx * k, a.z + rz * k, 0.45)) { a.x += rx * k; a.z += rz * k; } else if (!blocked(P.x - rx * k, P.z - rz * k, 0.45)) { P.x -= rx * k; P.z -= rz * k; } } }   // 11/25：壁ぎわで 押せない 人には じぶんが 止められる（体に 入らない）
   }
-  const arrive = m => { const g = m.goal; m.t = g.kind === 'home' ? 25 + mrand() * 35 : g.kind === 'eat' ? 12 + mrand() * 13 : g.kind === 'walk' ? 10 + mrand() * 15 : 20 + mrand() * 30; m.inside = g.kind === 'home' || g.kind === 'eat';
+  const arrive = m => { const g = m.goal; m.t = (g.kind === 'home' ? 25 + mrand() * 35 : g.kind === 'eat' ? 12 + mrand() * 13 : g.kind === 'asobi' ? 15 + mrand() * 20 : g.kind === 'walk' ? 10 + mrand() * 15 : 20 + mrand() * 30) * kisOf(m).stay; m.inside = g.kind === 'home' || g.kind === 'eat' || !!g.inside;
+    if (m.nd) { if (g.ad) for (const k in g.ad) m.nd[k] = Math.max(0, m.nd[k] - g.ad[k]); else if (g.kind === 'eat') m.nd.hara = 0; if (g.kind === 'home') m.nd.tsukare *= 0.3; if (g.kind === 'work') m.nd.tsukare = Math.min(1, m.nd.tsukare + 0.15); }
     if (g.kind === 'eat') { const good = mrand() < (EAT_Q[g.name] ?? 0.6); memAdd(m, { k: 'eat', about: g.name, good, txt: good ? `${g.name}の ごはんが うまかった` : `${g.name}は いまいち だった`, s: 0.9 }); } };   // 🧠 食べた 記憶
   if (ROADS.length) { roadsTick(true, { x: 0, z: 22 });   // はじめの 場所の まわりの 道は 読みこみの 時に 出す（arrive の あと）
     logEvent('road_init', { roads: ROADS.length, on: roadOn, ppl: ROADS.reduce((a, r) => a + r.cnt, 0), ms: Math.round(performance.now() - roadT0) }); }
@@ -8976,7 +9033,7 @@ const mobCaller = now => { if (callM && now > callM.calling) callM = null; if (c
 const questAt = () => { const t = window.edoTarget(); return t ? { x: t.x, z: t.z } : null; };   // 🎯 行き先は 1つ（classic の curTarget）
 const QUEST_SPOT = { k: 'quest', txt: () => (window.edoTarget() || {}).act || '', go: () => { const t = window.edoTarget(); if (t) t.go(); } };
 const questNear = () => { const t = questAt(); return t && Math.hypot(P.x - t.x, P.z - t.z) < 3.5 ? QUEST_SPOT : null; };
-const mobWho = m => { const s = window.edoS(), f = s && s.friends && s.friends.some(q => q.id === m.id); return (s && s.fr && s.fr[m.id] ? `${m.name}（${m.role}・${m.sex || '男'}）` : `${m.role}（${m.sex || '男'}）`) + (f ? ' 🤝' : ''); };
+const mobWho = m => { const s = window.edoS(), f = s && s.friends && s.friends.some(q => q.id === m.id); return (s && s.fr && s.fr[m.id] ? `${m.name}（${window.faceRole(m)}・${m.sex || '男'}）` : `${window.faceRole(m)}（${m.sex || '男'}）`) + (f ? ' 🤝' : ''); };
 const TOWN_SAY = [g => `${g.name}の ほうへ 用事さ。ちょいと 急いで いるんだよ`, g => `${g.name}まで 買い物に 行く ところさ`, g => `${g.name}に 知り合いが いてね…… 顔を 見に 行く ところだよ`];
 const mobInfo = (m, line) => ({ id: m.id, name: m.name, role: m.role, sex: m.sex || '男', town: !!m.town, home: m.home.name, line });
 // 🌿 天気×時間帯×予定×顔見知り×奉納句額/夜行灯×知り合い連鎖で変わる「生きたひとこと」（実測 6〜17字フレーズ＋問いかけ）
@@ -9025,22 +9082,30 @@ function mobLiveLine(m) {
   if (wx === 'rain' && seed < 5) return `${callMe}おやまあ、本降りだねえ…… 軒下で ちょいと 雨宿り してくかい？`;
   if (wx === 'wind' && seed < 5) return `${callMe}すごい 大風じゃねえか！ 江戸は 火事が こわい、火の 元に 気をつけなよ`;
   if (wx === 'snow' && seed < 5) return `${callMe}おお寒い、雪だねえ…… 今夜は あったかい 鍋でも つっつきたいもんだ`;
-  // 5) 予定×時間帯の「1日の暮らし」
+  // 5) 予定×時間帯の「1日の暮らし」— 🎭 12/15 気質で 言い分ける。口ぐせは 3回に 1回 くらい 頭に つく
+  { const rg = roleGroup(m), K = kisOf(m), kc = seed % 3 === 0 ? kuchiOf(m) : '';
+    if (rg !== 'buke' && rg !== 'kodomo' && !(m.role === '泥棒' && g.kind === 'work')) {
+      if (m.t > 0 && !m.town && g.kind === 'work') return callMe + kc + K.busy();
+      if (m.t <= 0 && g.kind === 'eat') return callMe + kc + K.eat(g.name || '屋台');
+      if (m.t <= 0 && g.kind === 'work' && seed % 2) return callMe + kc + K.work(m.work.name);
+      if (m.t <= 0 && g.kind === 'home' && seed % 2) return callMe + kc + K.home();
+    } }
   if (m.role === '泥棒' && g.kind === 'work') return '……な、なにも してねえよ。あっちへ 行きな';
-  if (m.t > 0) return callMe + (m.town ? `${g.name || m.work.name}で 用事を すませて いる ところさ` : `いま ${m.work.name}で ${m.role}の 仕事の さいちゅう だよ`);
+  if (m.t > 0) return callMe + (m.town ? `${g.name || m.work.name}で 用事を すませて いる ところさ` : `いま ${m.work.name}で ${window.faceRole(m)}の 仕事の さいちゅう だよ`);
   if (g.kind === 'eat') return `${callMe}ぐうっと 腹が へっちまった…… ${g.name}で 何か たぐろうかね`;
   if (g.kind === 'work') {
-    if (ph === '朝') return `${callMe}さあ、朝っぱらから 一仕事だ！ ${m.work.name}へ ${m.role}の 仕事に 行く ところさ`;
-    return `${callMe}${m.role}の 仕事でね、これから ${m.work.name}へ 行く ところだよ`;
+    if (ph === '朝') return `${callMe}さあ、朝っぱらから 一仕事だ！ ${m.work.name}へ ${window.faceRole(m)}の 仕事に 行く ところさ`;
+    return `${callMe}${window.faceRole(m)}の 仕事でね、これから ${m.work.name}へ 行く ところだよ`;
   }
   if (g.kind === 'home') {
     if (ph === '夕' || ph === '夜') return `${callMe}ひと仕事 おえたぜ！ そろそろ 日本橋の 屋台に 明かりが つく ころだねえ。${m.home.name}へ 帰るよ`;
     return `${callMe}きょうの ${m.town ? '用事' : '仕事'}は おしまいさ。${m.home.name}の 家へ 帰る ところだよ`;
   }
+  if (g.why && g.kind === 'asobi') return `${callMe}${g.why}、${g.name}へ 行く ところさ`;
   return callMe + TOWN_SAY[(m.say || 0) % TOWN_SAY.length](g);
 }
 const MOB_SPOT = { k: 'mob', txt: () => { const s = window.edoS(), met = talkM && s && s.fr && s.fr[talkM.id];   // 👋 名前を 知って いる 人には 名前で 声を かける（12/15）
-    return talkM && talkM === callM ? `💬 ${mobWho(talkM)}に 返事を する` : met ? `💬 ${talkM.name}さん（${talkM.role}）に 声を かける` + (s.friends && s.friends.some(q => q.id === talkM.id) ? ' 🤝' : '') : `💬 ${talkM ? mobWho(talkM) : ''}と 話す`; }, go: () => { const m = talkM; if (!m) return; m.talkT = performance.now() + 5000;
+    return talkM && talkM === callM ? `💬 ${mobWho(talkM)}に 返事を する` : met ? `💬 ${talkM.name}さん（${window.faceRole(talkM)}）に 声を かける` + (s.friends && s.friends.some(q => q.id === talkM.id) ? ' 🤝' : '') : `💬 ${talkM ? mobWho(talkM) : ''}と 話す`; }, go: () => { const m = talkM; if (!m) return; m.talkT = performance.now() + 5000;
   if (m === callM) { callM = null; m.calling = 0; logEvent('mob_talk', { role: m.role, sex: m.sex, id: m.id, kind: 'call' }); return window.mobCallSheet(mobInfo(m, ''), m.callK); }
   const g = m.goal || {}, line = mobLiveLine(m), tl = knowTell(m);
   const ml = tl || (window.__mobMemLine ? window.__mobMemLine(m.id) : null);   // 🧠 覚えて いる ことを 話す
@@ -11076,7 +11141,9 @@ window.__watchNext = why => watchPick(why || 'tap');
 const watchWhy = (m, now) => { const g = m.goal || {}, at = m.t > 0, nm = g.name || '';
   if (now < (m.talkT || 0)) return '立ち話';
   if (g.kind === 'home') return at ? '家で ひと休み' : '家へ 帰る';
+  if (g.why && !at) return `${g.why} ${nm}へ`;
   if (g.kind === 'eat') return at ? `${nm}で ごはん` : `${nm}へ ごはんを 食べに`;
+  if (g.kind === 'asobi') return `${nm}で ひと息`;
   if (g.kind === 'work') return at ? `${nm}で 仕事` : `${nm}へ 仕事に`;
   return nm ? (at ? `${nm}で 用たし` : `${nm}へ 用たしに`) : 'ぶらぶら'; };
 function watchTick(now, dt) { const s = S(); if (s) s.hungry = 0;   // 🍚 眺める だけ なので おなかは へらない
@@ -11094,7 +11161,7 @@ function watchCam(now, dt, gy) { const m = WT.m, night = !!(window.edoClock && w
   if (now - (WT.capT || 0) > 1000) { WT.capT = now; const cap = $('watchCap'); if (cap) cap.textContent = night ? '🌙 夜の 町' : `${m.name}（${m.role}）　${watchWhy(m, now)}`; }
   const el = (now - WT.cut) / 1000, want = night ? 0.6 : el % 60 > 38 ? 1 : 0; WT.c += (want - WT.c) * (1 - Math.pow(0.35, dt)); WT.a += dt * 0.05;
   if (WT.c > 0.01) { const R = 10 + 14 * WT.c, H = 5 + 20 * WT.c; const cx0 = night ? P.x : m.x, cz0 = night ? P.z : m.z; tmp.set(cx0 + Math.sin(WT.a) * R, gy + H, cz0 + Math.cos(WT.a) * R); camera.position.lerp(tmp, WT.c); camera.lookAt(cx0, gy + 1.2, cz0); } }
-if (DEV) { window.__watch = WT; window.__watchArrow = () => navArrow.visible || mark.visible; window.__navArrow = () => navArrow.visible; }
+if (DEV) { window.__watch = WT; window.__watchArrow = () => navArrow.visible || mark.visible; window.__navArrow = () => navArrow.visible; window.__mobs = () => mobs; window.__mobLine = mobLiveLine; }
 let walked = false, last = performance.now(), moved = 0, sampT = 0, frN = 0, frSum = 0, frT = 0, frGap = 0, frGapMax = 0, frC = 0, frHid = false;
 document.addEventListener('visibilitychange', () => { if (document.hidden) frHid = true; });   // ⏸ 裏に 回った 印（戻った 最初の 1コマを 平均に 入れない）
 const tmp = new THREE.Vector3();
