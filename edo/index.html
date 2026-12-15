@@ -416,7 +416,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'edo-1215i';   // ⚠ 版の印
+const BUILD = 'edo-1215j';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -789,11 +789,14 @@ const KNOW_ON = true, KNOW_GATE = ['ryo', 'eko', 'saru', 'yo', 'shi', 'sj'], PLA
 const knowOk = k => !KNOW_ON || !KNOW_GATE.includes(k) || !!(S && S.know && S.know[k]);
 window.knowAdd = (k, how) => { if (!S || knowOk(k)) return false; (S.know = S.know || {})[k] = 1; logEvent('know_add', { k, how }); news(`🗺 ${PLACE_N[k]}を ${how === 'walk' ? '見つけた' : '教わった'}。これからは 駕籠でも 行ける`, 'good'); save(); return true; };
 window.knowOk = knowOk;
-function kagoSheet(at) { const ok = kagoOk(), know = kagoKnow(), all = Object.keys(KAGO_TO), dests = (at === 'nb' ? all : ['nb', ...all.filter(k => k !== at)]).filter(knowOk), nm = k => (k === 'nb' ? '日本橋（江戸の 町）' : KAGO_TO[k]); logEvent('kago_ask', { at, ok, know });
+// 🛺 12/15 パパ「品川は 駕籠の 行き先から 消さずに 高く 出す 形で」（監督 12/14「品川の 籠が 見えない」）。まだ 行った ことが なくても 出す。道案内つきで 倍の 値段。
+//   一度 着けば 着いた 所で「見つけた」に なり、次から ふつうの 値段（⚠ 倍は こちらの 決め。Skyrim の 馬車＝まだ 見つけて いない 町にも お金で 行ける 型）
+const KNOW_PAY = ['shi'], kagoShow = k => knowOk(k) || KNOW_PAY.includes(k), kagoFare = (k, kind) => (kind === 'uma' ? UMA_MON : KAGO_MON) * (knowOk(k) ? 1 : 2);
+function kagoSheet(at) { const ok = kagoOk(), know = kagoKnow(), all = Object.keys(KAGO_TO), dests = (at === 'nb' ? all : ['nb', ...all.filter(k => k !== at)]).filter(kagoShow), nm = k => (k === 'nb' ? '日本橋（江戸の 町）' : KAGO_TO[k]); logEvent('kago_ask', { at, ok, know });
   sheet(`<h2>🛺 駕籠と 🐴 馬</h2><p class="hint say">${know ? '駕籠かき「おう、お馴染みさんじゃねえか！ 急ぎなら 馬も 出せるぜ——旦那、どこまで だい？」' : '駕籠かき「へい、駕籠 だよ！ 江戸の 街道、どこへでも ひとっ走りさ。急ぎなら 馬子も 呼べるぜ——旦那、どこまで だい？」'}</p><p class="hint">駕籠は 歩きの 半分（${KAGO_MON}文）、馬は 3分の1（${UMA_MON}文）。とちゅうで 降りられる。いま <b>💰 ${S.mon}文</b></p>` +
     (S.house ? `<div class="kago-row"><button ${S.mon >= KAGO_MON ? '' : 'disabled'} onclick="kagoGo('${at}','home')">🛺 🏠 じぶんの 家まで　<span class="cost">${KAGO_MON}文</span></button><button class="uma-b" ${S.mon >= UMA_MON ? '' : 'disabled'} aria-label="馬で じぶんの 家まで" onclick="kagoGo('${at}','home','uma')">🐴 馬 <span class="cost">${UMA_MON}文</span></button></div>` : '') +
-    dests.map(k => `<div class="kago-row"><button ${S.mon >= KAGO_MON ? '' : 'disabled'} onclick="kagoGo('${at}','${k}')">🛺 ${nm(k)}まで　<span class="cost">${KAGO_MON}文</span></button><button class="uma-b" ${S.mon >= UMA_MON ? '' : 'disabled'} aria-label="馬で ${nm(k)}まで" onclick="kagoGo('${at}','${k}','uma')">🐴 馬 <span class="cost">${UMA_MON}文</span></button></div>`).join('') + okBtn2, 'shop'); }
-function kagoGo(at, to = at === 'nb' ? 'ns' : 'nb', kind = 'kago') { const mon = kind === 'uma' ? UMA_MON : KAGO_MON; if (!kagoOk() || S.mon < mon || !window.edoRide) return; closeSheet();
+    dests.map(k => { const kf = kagoFare(k, 'kago'), uf = kagoFare(k, 'uma'), an = knowOk(k) ? '' : '（道案内つき）'; return `<div class="kago-row"><button ${S.mon >= kf ? '' : 'disabled'} onclick="kagoGo('${at}','${k}')">🛺 ${nm(k)}まで${an}　<span class="cost">${kf}文</span></button><button class="uma-b" ${S.mon >= uf ? '' : 'disabled'} aria-label="馬で ${nm(k)}まで${an}" onclick="kagoGo('${at}','${k}','uma')">🐴 馬 <span class="cost">${uf}文</span></button></div>`; }).join('') + (dests.some(k => !knowOk(k)) ? '<p class="hint say">駕籠かき「品川は 道が 長えから、まだ 行った ことが ねえなら 道案内の ぶん 倍 もらうぜ」</p>' : '') + okBtn2, 'shop'); }
+function kagoGo(at, to = at === 'nb' ? 'ns' : 'nb', kind = 'kago') { const mon = to === 'home' ? (kind === 'uma' ? UMA_MON : KAGO_MON) : kagoFare(to, kind); if (!kagoOk() || S.mon < mon || !window.edoRide || (to !== 'home' && !kagoShow(to))) return; closeSheet();
   if (!window.edoRide(kind, at, to)) { news(kind === 'uma' ? '🐴 馬子「いまは その 道を 行けねえな」' : '🛺 駕籠かき「いまは その 道を 行けねえな」', 'bad'); return; }
   S.mon -= mon; logEvent(kind, { from: at, to, mon, left: S.mon }); news(`${kind === 'uma' ? '🐴 ぱっか、ぱっか……' : '🛺 えっさ、ほいさ……'}${to === 'home' ? 'じぶんの 家' : to === 'nb' ? '日本橋' : KAGO_TO[to]}へ（${mon}文）`, 'good'); save(); refresh(); }
 // 🚣 猪牙舟（監督 12/3「船だと徒歩30分のところ１０分になる」）：日本橋の たもと ↔ 山谷堀（吉原の 手前）。歩く 時間の 3分の1。川の 上では 降りられない
@@ -1370,7 +1373,7 @@ function bgmFetch(k) { if (!BGM_T[k]) return Promise.resolve(null); if (BGM.ab[k
 function bgmBuf(k) { if (!BGM.ctx || !BGM_T[k]) return Promise.resolve(null); if (BGM.dec[k]) return BGM.dec[k]; const t0 = performance.now();
   BGM.used = [k, ...BGM.used.filter(q => q !== k)]; for (const q of BGM.used.splice(2)) if (q !== BGM.cur) delete BGM.dec[q];   // 解いた 曲は 2つまで（まるごとの 曲は 大きい）
   return (BGM.dec[k] = bgmFetch(k).then(ab => ab && new Promise((ok, ng) => BGM.ctx.decodeAudioData(ab.slice(0), ok, ng))).then(b => {
-    if (b) logEvent('bgm_ready', { k, ms: Math.round(performance.now() - t0), dur: +b.duration.toFixed(3), sr: b.sampleRate }); return b; })
+    if (b) logEvent('bgm_ready', { k, ms: Math.round(performance.now() - t0), dur: +b.duration.toFixed(3), sr: b.sampleRate, mb: +(b.length * b.numberOfChannels * 4 / 1048576).toFixed(1), held: Object.keys(BGM.dec).length }); return b; })   // 📏 12/15 mb＝広げた 曲の 大きさ（32bit × 長さ × 声部）
     .catch(e => { logEvent('bgm_err', { k, at: 'decode', msg: String(e && e.message || e) }); delete BGM.dec[k]; return null; })); }
 // いまの 場面の 曲（null＝音楽なし）
 // 🐟 魚河岸（日本橋魚市場）の 町：中央区の 資料で「本船町・按針町・長浜町・本小田原町」（https://www.city.chuo.lg.jp/kusei/syokai/tyomeiyurai/nihonbashi/index.html ほか）。本船町は この 地図に 無い
@@ -10299,8 +10302,10 @@ const AMB = (() => {
     }
   };
 })();
+// 📏 12/15 町を 描いた 1回ぶんの 数（⚠ three は 描くたびに 数を 0 から 数え直す。質感の 仕上げで 2回 描くと、前は 仕上げの「1回」しか ログに 残らなかった）
+const DRAWN = { calls: 0, tris: 0 }; function drawnNote() { DRAWN.calls = renderer.info.render.calls; DRAWN.tris = renderer.info.render.triangles; }
 function drawScene() { if (DEV && window.__camLock) { const q = window.__camLock; camera.position.set(q[0], q[1], q[2]); camera.lookAt(q[3], q[4], q[5]); }   // 🔍 検査の 写真 用
-  if (AMB) AMB.tick(performance.now()); if (!LOOK.m) return renderer.render(scene, camera);
+  if (AMB) AMB.tick(performance.now()); if (!LOOK.m) { renderer.render(scene, camera); return drawnNote(); }
   renderer.getDrawingBufferSize(LOOK.v);
   if (!LOOK.rt || LOOK.rt.width !== LOOK.v.x || LOOK.rt.height !== LOOK.v.y) { if (LOOK.rt) LOOK.rt.dispose(); LOOK.rt = new THREE.WebGLRenderTarget(LOOK.v.x, LOOK.v.y, { samples: 4 }); LOOK.rt.texture.colorSpace = THREE.SRGBColorSpace; LOOK.u.tD.value = LOOK.rt.texture; LOOK.u.uRes.value.copy(LOOK.v); }
   renderer.setRenderTarget(LOOK.rt);
@@ -10312,7 +10317,7 @@ function drawScene() { if (DEV && window.__camLock) { const q = window.__camLock
   if (skyOn && !LOOK.sky) { LOOK.sky = new THREE.Mesh(new THREE.SphereGeometry(200, 16, 8), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.ZeroFactor })); LOOK.sky.renderOrder = -999; LOOK.sky.frustumCulled = false; scene.add(LOOK.sky); }
   if (LOOK.sky) { LOOK.sky.visible = !!skyOn; if (skyOn) { LOOK.sky.material.color.copy(bg0); LOOK.sky.position.copy(camera.position); } }
   if (LOOK.m === 5 && bg0 && bg0.isColor) { renderer.setClearColor(bg0, 0); scene.background = null; }
-  renderer.render(scene, camera);
+  renderer.render(scene, camera); drawnNote();
   if (bg0 && !scene.background) scene.background = bg0;
   renderer.setRenderTarget(null); LOOK.u.uT.value = performance.now() / 1000; LOOK.u.uM.value = LOOK.m; renderer.render(LOOK.sc, LOOK.cam); }
 if (LOOK.m) logEvent('look', { m: LOOK.m });
@@ -11031,7 +11036,8 @@ addEventListener('resize', () => { if (mapOn) mapDraw(); });
 
 // ---- まわす ----
 const SPEED = 5.2, TURN = 2.2;                       // ⚠ こちらの 決め（歩き 5.2m/秒＝通りの はしから ウナギ屋まで 約10秒）
-let walked = false, last = performance.now(), moved = 0, sampT = 0, frN = 0, frSum = 0, frT = 0;
+let walked = false, last = performance.now(), moved = 0, sampT = 0, frN = 0, frSum = 0, frT = 0, frGap = 0, frGapMax = 0, frC = 0, frHid = false;
+document.addEventListener('visibilitychange', () => { if (document.hidden) frHid = true; });   // ⏸ 裏に 回った 印（戻った 最初の 1コマを 平均に 入れない）
 const tmp = new THREE.Vector3();
 function tick(now) {
   requestAnimationFrame(tick);
@@ -11139,10 +11145,15 @@ function tick(now) {
   silhouette();
   // ログ：場所（動いた ときだけ 1.5秒ごと）・コマの 重さ（10秒ごと）
   if (now - sampT > 1500 && moved > 0.5) { sampT = now; moved = 0; logEvent('pos', { x: +P.x.toFixed(1), z: +P.z.toFixed(1), yaw: +yaw.toFixed(2) }); }
-  frN++; frSum += raw; if (now - frT > 10000) { if (frT && frSum / frN > 0.04 && MOB.see > 50 && mobs.length) { MOB.see -= 15; logEvent('mob_see', { see: MOB.see, ms: +(frSum / frN * 1000).toFixed(1) }); }   // 🐢 25コマ/秒より おそい 電話では 町の 人を 見せる きょりを 15m ずつ ちぢめる（50m まで）。⚠ 30コマ/秒の 電話（省電力）は そのまま
-  if (frT && LOOK.m && !DEV) LOOK.slow = frSum / frN > 0.045 ? (LOOK.slow || 0) + 1 : 0;
+  // ⏸ 12/15 裏に 回った あとの 1コマと、2秒より 長い 1コマは「止まって いた」（画面を 消した・別の アプリ・裏の タブ）として 平均に 入れず、別に 数える。
+  //   ⚠ 前は 戻った 時の 1コマ（数十秒）が 平均に 混ざり、iPhone で 町の 人の 見える きょりが 理由なく 縮んで 戻らなかった（本番ログ 11回中 6回が 平均 1〜60秒）
+  //   ⚠ 0.5秒で 切ると、ほんとうに 遅い 機械（1コマ 0.7秒）では ぜんぶが「止まった」に なって、軽くする しくみが 働かない（検査の 画面で 実際に そう なった）
+  if (frHid || raw > 2) { frHid = false; frGap++; frGapMax = Math.max(frGapMax, raw); } else { frN++; frSum += raw; }
+  if (now - frT > 10000) { if (frT && frN >= 5 && frSum / frN > 0.04 && MOB.see > 50 && mobs.length) { MOB.see -= 15; logEvent('mob_see', { see: MOB.see, ms: +(frSum / frN * 1000).toFixed(1) }); }   // 🐢 25コマ/秒より おそい 電話では 町の 人を 見せる きょりを 15m ずつ ちぢめる（50m まで）。⚠ 30コマ/秒の 電話（省電力）は そのまま
+  if (frT && frN >= 5 && LOOK.m && !DEV) LOOK.slow = frSum / frN > 0.045 ? (LOOK.slow || 0) + 1 : 0;
   if (LOOK.slow >= 3) { LOOK.slow = 0; logEvent('look_off', { m: LOOK.m, ms: +(frSum / frN * 1000).toFixed(1) }); LOOK.m = 0; }   // 🎞 重すぎたら 質感を 切る
-  if (frT) logEvent('frame', { ms: +(frSum / frN * 1000).toFixed(1), n: frN, mob: mobs.length, vis: mobVis, far: window.__mobFar ? window.__mobFar() : 0, road: window.__roadOn ? window.__roadOn() : 0, calls: renderer.info.render.calls, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries }); frT = now; frN = 0; frSum = 0; }
+  if (frT) logEvent('frame', { ms: frN ? +(frSum / frN * 1000).toFixed(1) : null, n: frN, gap: frGap, gapMax: +frGapMax.toFixed(2), calls: DRAWN.calls, callsMax: frC, tris: DRAWN.tris, mob: mobs.length, vis: mobVis, far: window.__mobFar ? window.__mobFar() : 0, road: window.__roadOn ? window.__roadOn() : 0, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, look: LOOK.m || 0 }); frT = now; frN = 0; frSum = 0; frGap = 0; frGapMax = 0; frC = 0; }
+  if (DRAWN.calls > frC) frC = DRAWN.calls;
 }
 // 📍 いま いる あたりの 地名（地図データ）＝45m より 近い いちばん 近い 名前
 const PLACES = MAP ? MAP.places : []; let placeT = 0, placeName = '';
