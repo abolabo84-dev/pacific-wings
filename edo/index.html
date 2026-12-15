@@ -444,7 +444,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1215t';   // ⚠ 版の印
+const BUILD = 'edo-1215u';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -890,38 +890,53 @@ function kajiBuy(k) { const it = KAJI_ITEMS.find(q => q.k === k); if (!it) retur
   news(`🔨 鍛冶屋で ${it.e} ${it.n}を 買った（${it.mon}文）。`, 'good'); save(); refresh(); kajiyaSheet(); }
 function kajiWork() { if (!S) return; S.jobsOpen = S.jobsOpen || {}; S.jobsOpen['鍛冶屋'] = 1; const L = jobsInit(); if (!L.includes('鍛冶屋')) L.push('鍛冶屋'); save(); jobGo('鍛冶屋'); }
 let pendingForge = null;
+const kireOf = (kind, a) => kind === 'nanbu' ? '' : a >= .75 ? 'すばらしい 切れ味' : a >= .45 ? 'よく 切れる' : a >= .2 ? 'ふつうの 切れ味' : 'なまくら';   // 🔪 切れ味は 言葉だけ（数を 出さない）。a＝6回の ぴったり ぐあいの 平均。⚠ 区切りは こちらの 決め
 function kajiForge(kind) { const f = FORGE_SPEC[kind]; if (!S || !f || S.mon < f.mon || W || J || N) return;
   S.mon -= f.mon; save(); refresh();
   $('sheet').classList.remove('on');
   const w = Math.min(innerWidth - 24, 420), h = 260; pxSize(w, h);
   $('wT').textContent = `${f.e} ${f.n}づくり`; $('wHint').textContent = f.verb + '（赤い 所に 来たら 押そう）'; $('wMsg').textContent = `1かい目（${JT.tries}かい中）`;
-  J = { k: '鍛冶屋', g: { t: 'timing', e: f.e, mv: '🔥', sc: 'wood' }, forge: { kind }, t0: performance.now(), hits: 0, miss: 0, n: 0, taps: [], holes: [], next: 0, i: 0, last: -1, wait: 0, zc: 50 };
+  J = { k: '鍛冶屋', g: { t: 'timing', e: f.e, mv: '🔥', sc: 'wood' }, forge: { kind }, t0: performance.now(), hits: 0, miss: 0, n: 0, taps: [], holes: [], next: 0, i: 0, last: -1, wait: 0, zc: 50, kire: 0 };
   logEvent('forge_start', { kind, mon: S.mon });
   show('work'); J.raf = requestAnimationFrame(jgLoop); }
-function forgeNameSheet(kind, hits) { const f = FORGE_SPEC[kind]; if (!f) return;
-  const grade = hits >= 5 ? '名作' : hits >= 3 ? '上出来' : '素朴な一品', worth = f.base + hits * 6;
-  pendingForge = { kind, hits, grade, worth };
-  sheet(`<h2>${f.e} ${f.n}が できた！（${grade}）</h2>` +
+function forgeNameSheet(kind, hits, kire = hits) { const f = FORGE_SPEC[kind]; if (!f) return;   // 🔪 12/15 監督 22:03「刀の切れ味は、どれだけピッタリかで決まる切れ味がいいほど高い」→ 当たり 1回で 3〜6（ぴったり ほど 高い）。⚠ いちばん 高い 値は 前と 同じ（20:12「刀を買ってもらうは、いつもと同じ」）
+  const grade = hits >= 5 ? '名作' : hits >= 3 ? '上出来' : '素朴な一品', worth = f.base + Math.round(hits * 3 + kire * 3), ki = kireOf(kind, kire / JT.tries);
+  pendingForge = { kind, hits, grade, worth, kire: +kire.toFixed(2), ki };
+  sheet(`<h2>${f.e} ${f.n}が できた！（${grade}${ki ? '・' + ki : ''}）</h2>` +
     `<p class="hint say">鍛冶屋の 親方「${hits >= 5 ? 'おっ…… こいつは たいした 輝きだ！ おれの 目に くるいは ねえ、一生もんの 名作だぜ！' : hits >= 3 ? 'おう、いい 出来じゃねえか！ しっかり 鍛えられたな。' : 'へへ、あじの ある 一品に なったな！'} さあ、立派な 銘（なまえ）を つけて やんな！」</p>` +
     `<p class="hint">${f.n}の 名前を 決めよう（あとから 変える ことも できるよ）：</p>` +
     `<div class="row"><input id="forgeNm" maxlength="16" value="${esc(f.def)}" style="width:100%;padding:12px;font-size:18px;border-radius:10px;border:2px solid #c9a24a;background:#fffaf0;color:#221"></div>` +
     `<div class="row"><button onclick="forgeSaveName()">✨ この 名前に 決める</button></div>`); }
 function forgeSaveName() { if (!pendingForge) return closeSheet();
-  const { kind, hits, grade, worth } = pendingForge, f = FORGE_SPEC[kind];
+  const { kind, hits, grade, worth, kire, ki } = pendingForge, f = FORGE_SPEC[kind];
   const nm = (($('forgeNm') && $('forgeNm').value) || '').trim() || f.def;
   S.forged = S.forged || [];
-  S.forged.push({ id: Date.now() + Math.floor(Math.random() * 999), k: kind, name: nm, grade, day: S.day, worth });
-  pendingForge = null; logEvent('forge', { kind, name: nm, hits, grade, worth }); save(); refresh();
+  S.forged.push({ id: Date.now() + Math.floor(Math.random() * 999), k: kind, name: nm, grade, day: S.day, worth, ki });
+  pendingForge = null; logEvent('forge', { kind, name: nm, hits, grade, worth, kire, ki }); save(); refresh();
   news(`${f.e} 「${nm}」（${f.n}・${grade}）を 打ち上げた！`, 'good');
   forgedListSheet(); }
 function forgedListSheet() { const fg = S.forged || [];
   sheet(`<h2>📜 打った 刀・槍・南部鉄器（${fg.length}点）</h2><p class="hint">鍛冶屋で じぶんで 作った 作品だよ。押すと 名前を つけ直したり、家の おくに 飾ったり できる！</p><div class="row">` +
-    (fg.length ? fg.map((x, i) => { const f = FORGE_SPEC[x.k] || { e: '⚔', n: '品' }, disp = S.displayForge === x.id; return `<button onclick="forgeRename(${i})">${f.e} <b>${esc(x.name)}</b>${disp ? '（🏠 飾って いる）' : ''}　<span class="cost">${f.n}・${esc(x.grade)}・${x.day}日目</span></button>`; }).join('') : '<button disabled>まだ 作って いない（鍛冶屋で 作れるよ）</button>') +
+    (fg.length ? fg.map((x, i) => { const f = FORGE_SPEC[x.k] || { e: '⚔', n: '品' }, disp = S.displayForge === x.id; return `<button onclick="forgeRename(${i})">${f.e} <b>${esc(x.name)}</b>${disp ? '（🏠 飾って いる）' : ''}${S.koshi === x.id ? '（⚔ 腰に 差して いる）' : ''}　<span class="cost">${f.n}・${esc(x.grade)}${x.ki ? '・' + x.ki : ''}・${x.day}日目</span></button>`; }).join('') : '<button disabled>まだ 作って いない（鍛冶屋で 作れるよ）</button>') +
     `</div><div class="row two"><button onclick="kajiyaSheet()">🔨 鍛冶屋へ もどる</button><button onclick="closeSheet()">とじる</button></div>`); }
 function forgeRename(idx) { const x = (S.forged || [])[idx]; if (!x) return forgedListSheet(); const f = FORGE_SPEC[x.k] || { e: '⚔', n: '品' }, disp = S.displayForge === x.id;
-  sheet(`<h2>${f.e} ${esc(x.name)}</h2><p class="hint">${f.n}・${esc(x.grade)}（${x.day}日目に 作った）。名前を 変えたり、じぶんの 家（一の間）に 飾れるよ。</p>` +
+  sheet(`<h2>${f.e} ${esc(x.name)}</h2><p class="hint">${f.n}・${esc(x.grade)}${x.ki ? '・' + x.ki : ''}（${x.day}日目に 作った）。名前を 変えたり、じぶんの 家（一の間）に 飾れるよ。</p>` +
     `<div class="row"><input id="forgeRen" maxlength="16" value="${esc(x.name)}" style="width:100%;padding:12px;font-size:18px;border-radius:10px;border:2px solid #c9a24a;background:#fffaf0;color:#221"></div>` +
-    `<div class="row">${S.house ? `<button onclick="forgeDisplay(${idx})">${disp ? '✅ いま 家の おくに 飾って いる（はずす）' : '🏠 家の おく（一の間）に 飾る'}</button>` : ''}<button onclick="forgeRenameGo(${idx})">✨ 名前を かえる</button></div><div class="row two"><button onclick="forgedListSheet()">もどる</button></div>`); }
+    `<div class="row">${S.house ? `<button onclick="forgeDisplay(${idx})">${disp ? '✅ いま 家の おくに 飾って いる（はずす）' : '🏠 家の おく（一の間）に 飾る'}</button>` : ''}<button onclick="forgeRenameGo(${idx})">✨ 名前を かえる</button></div>` +
+    (x.k === 'katana' ? `<div class="row"><button onclick="koshiToggle(${idx})">${S.koshi === x.id ? '✅ いま 腰に 差して いる（はずす）' : '⚔ 腰に 差す（歩くと 刀が 見える）'}</button><button onclick="koshiColorSheet(${idx})">🎨 柄と 鞘の 色を 変える</button></div>` : '') +
+    `<div class="row two"><button onclick="forgedListSheet()">もどる</button></div>`); }
+// ⚔ 腰の 刀と 色（12/15 監督 22:04・22:05）。色は 6つ（⚠ えらんだ 色は こちらの 決め・横文字の 名前に しない）。⚠「持ち手」は どこの ことか 監督に 聞いて いる
+const KOSHI_C = [['黒', 0x1c1a18], ['朱', 0xb03a22], ['茶', 0x8a5a2e], ['藍', 0x2a3a62], ['白', 0xe6dfcc], ['金', 0xc9a24a]]; window.KOSHI_C = KOSHI_C;
+const koshiCol = (x, part) => x[part] ?? (part === 'saya' ? 2 : 0); window.koshiCol = koshiCol;   // えらぶ 前は 鞘＝茶・柄＝黒（黒い 鞘は 紺の 着物に 溶けて 見えない）
+function koshiToggle(idx) { const x = (S.forged || [])[idx]; if (!x || x.k !== 'katana') return forgedListSheet();
+  S.koshi = S.koshi === x.id ? null : x.id; logEvent(S.koshi ? 'koshi_on' : 'koshi_off', { name: x.name }); save(); window.koshiUpdate && window.koshiUpdate();
+  news(S.koshi ? `⚔ 「${x.name}」を 腰に 差した。` : `⚔ 刀を 腰から はずした。`, 'good'); forgeRename(idx); }
+function koshiColorSheet(idx) { const x = (S.forged || [])[idx]; if (!x || x.k !== 'katana') return forgedListSheet();
+  const row = part => KOSHI_C.map(([n], i) => `<button onclick="koshiColor(${idx},'${part}',${i})">${koshiCol(x, part) === i ? '✅ ' : ''}${n}</button>`).join('');
+  sheet(`<h2>🎨 『${esc(x.name)}』の 色</h2><p class="hint">柄（持つ 所）の 色</p><div class="row">${row('tsuka')}</div><p class="hint">鞘（刀を 入れる 所）の 色</p><div class="row">${row('saya')}</div>` +
+    `<div class="row two"><button onclick="forgeRename(${idx})">もどる</button></div>`); }
+function koshiColor(idx, part, i) { const x = (S.forged || [])[idx]; if (!x || !KOSHI_C[i] || (part !== 'tsuka' && part !== 'saya')) return forgedListSheet();
+  x[part] = i; logEvent('koshi_color', { name: x.name, part, c: KOSHI_C[i][0] }); save(); window.koshiUpdate && window.koshiUpdate(); koshiColorSheet(idx); }
 function forgeDisplay(idx) { const x = (S.forged || [])[idx]; if (!x || !S.house) return forgedListSheet();
   S.displayForge = S.displayForge === x.id ? null : x.id; save(); uchiRedraw();
   news(S.displayForge ? `🏠 「${x.name}」を 家の おく（一の間）に 飾った！` : `🏠 飾りを しまった。`, 'good'); forgedListSheet(); }
@@ -949,7 +964,7 @@ function samuraiVisitSheet() { const list = (S.forged || []).filter(x => x.k ===
 function samuraiKeep(offer) { logEvent('samurai_keep', { offer }); save(); closeSheet(); news('⚔ 大事な 作品だから 手ばなさなかった。', ''); }   // ⚔ 12/15 17:26 監督「お金で譲るのを断ると名声が上がる（刀の）」→ DEEDS の samurai_keep
 function samuraiSell(id, offer) { const i = (S.forged || []).findIndex(x => x.id === id); if (i < 0) return closeSheet();
   const x = S.forged.splice(i, 1)[0]; if (S.displayForge === id) S.displayForge = null;
-  S.mon += offer; S.hyo = (S.hyo || 0) + 2; npcTell('forge', `${S.name}の 名作「${x.name}」を 侍が 買って いった`);
+  S.mon += offer; window.koshiUpdate && window.koshiUpdate(); S.hyo = (S.hyo || 0) + 2; npcTell('forge', `${S.name}の 名作「${x.name}」を 侍が 買って いった`);
   logEvent('samurai_sell', { name: x.name, offer, mon: S.mon }); save(); uchiRedraw(); refresh(); closeSheet();
   news(`⚔ 侍に「${x.name}」を 譲った！ +${offer}文`, 'good'); }
 function dezomeSheet() { S.dezomeDay = S.day; save(); logEvent('dezome_invite', { day: S.day });
@@ -1713,7 +1728,7 @@ function nandemoUriSheet() { const m = miseOf(); if (!m || m.k !== 'nandemo') re
     (fg.length || L.length ? '' : '<button disabled>売れる 物が ない（鍛冶屋で 刀を 打ったり、家具屋で 買えるよ）</button>') +
     `</div><div class="row two"><button onclick="miseNandemoSheet()">もどる</button></div>`); }
 function nandemoUri(kind, key) { let nm, mon;
-  if (kind === 'f') { const i = (S.forged || []).findIndex(x => x.id === key); if (i < 0) return nandemoUriSheet(); const x = S.forged.splice(i, 1)[0]; if (S.displayForge === x.id) S.displayForge = null; nm = `『${x.name}』`; mon = x.worth || 60; }
+  if (kind === 'f') { const i = (S.forged || []).findIndex(x => x.id === key); if (i < 0) return nandemoUriSheet(); const x = S.forged.splice(i, 1)[0]; if (S.displayForge === x.id) S.displayForge = null; window.koshiUpdate && window.koshiUpdate(); nm = `『${x.name}』`; mon = x.worth || 60; }
   else { const it = items()[key]; if (!it || !giveOk(it, key)) return nandemoUriSheet(); items().splice(key, 1); nm = FK(it.k).n; mon = FK(it.k).mon; }
   S.mon += mon; miseBump(S.homeId, 1); logEvent('nandemo_uri', { kind, nm, mon, left: S.mon }); save(); uchiRedraw(); refresh();
   news(`🛒 何でも屋で ${nm}が 売れた！ +${mon}文`, 'good'); nandemoUriSheet(); }
@@ -3136,7 +3151,7 @@ function jgTap(e) {
     if (get === full) J.hits++; J.earned += get; r = get; J.i++; J.stopP = pct; J.wait = now + 750;
     $('wMsg').textContent = (get === full ? `◎ きつね色！ ${neta.fresh ? '新鮮で絶品！ ' : 'サクッと揚がった！ '}+${get}文` : get > 0 ? `○ まあまあ！ +${get}文` : pct < 45 ? `× まだ 生っぽい… 0文` : `× 焦げちゃった… 0文`) + (J.i < L2.length ? `　つぎ：${L2[J.i].e}` : '');
     if (J.i >= L2.length) setTimeout(jgEnd, 900); }
-  else { if (J.wait || J.i >= JT.tries) return; const p = jtPos(now); r = Math.abs(p - J.zc) <= JT.zone ? 1 : 0; if (r) J.hits++; J.i++; J.stop = p; J.wait = now + 700;
+  else { if (J.wait || J.i >= JT.tries) return; const p = jtPos(now); r = Math.abs(p - J.zc) <= JT.zone ? 1 : 0; if (r) J.hits++; if (r && J.forge) J.kire += 1 - Math.abs(p - J.zc) / JT.zone; J.i++; J.stop = p; J.wait = now + 700;
     $('wMsg').textContent = (r ? '◎ ぴったり！ +1文' : '× ずれた…') + (J.i < JT.tries ? `　つぎは ${J.i + 1}かい目` : '');
     if (J.i >= JT.tries) setTimeout(jgEnd, 900); }
   if (J.taps.length < 150) J.taps.push([Math.round(now - J.t0), Math.round(px), Math.round(py), r]);
@@ -3144,7 +3159,7 @@ function jgTap(e) {
 cv.addEventListener('pointerdown', jgTap);
 function jgEnd() {
   if (!J) return; cancelAnimationFrame(J.raf); const j = J, g = j.g; J = null;
-  if (j.forge) { show('town'); return forgeNameSheet(j.forge.kind, j.hits); }   // ⚔ 刀・槍・南部鉄器 → 名前をつける
+  if (j.forge) { show('town'); return forgeNameSheet(j.forge.kind, j.hits, j.kire); }   // ⚔ 刀・槍・南部鉄器 → 名前をつける
   if (g.t === 'karuwaza') { const earn = j.hits * (j.dezome ? 6 : 3); S.mon += earn; logEvent('karuwaza', { hits: j.hits, earned: earn, dezome: !!j.dezome, mon: S.mon }); show('town');
     news(`🎪 ${j.dezome ? '出初式で ' : '梯子乗りで '}${j.hits}わざ きまった！ お客の おひねり ${earn}文 もらった。`, j.hits ? 'good' : ''); save(); refresh();
     return sheet(`<h2>🎪 ${j.dezome ? '出初式 おしまい！' : '梯子乗り おしまい！'}</h2><p class="hint say">見物人「${j.hits >= 4 ? 'よっ、日本一！ 粋だねえ！' : j.hits >= 2 ? 'おおっ、たいした 腕だ！' : 'おっとっと、次は もっと うまく いくぜ！'}」</p><p class="hint">${KARU_WAZA.length}わざ中 ${j.hits}わざ 成功！ おひねり 💰 ${earn}文 もらった。</p><div class="row"><button onclick="karuwazaStart()">🎪 もう 一回 やる</button></div>${okBtn2}`); }
@@ -10520,6 +10535,19 @@ if (DEV) window.__look = m => { LOOK.m = m; };
 let me = null; const P = new THREE.Vector3(0, 0, 22);
 // 👘 じぶんの 着物の 色（はじめ・着がえの たびに よぶ）。作り直さずに 塗りかえる（手に 持った 桶が はずれない）
 let dressT = 0;
+// ⚔ 腰の 刀（12/15 監督 22:04「腰に指すと歩くときに刀が見える」・22:05「刀の柄、鞘…の色を変えられるようにして」）。左の 腰（前は -z・左は -x）の 帯に 差す：柄が 前で 少し 上・鞘は うしろへ 下がる。⚠ 形と 角度は こちらの 決め
+let koshiG = null, koshiNude = false;
+window.koshiUpdate = () => { if (!me) return; const s = S(), x = s && s.koshi ? (s.forged || []).find(q => q.id === s.koshi && q.k === 'katana') : null;
+  if (s && s.koshi && !x) s.koshi = null;   // 売った・譲った 刀は 腰から 消える（ここ 1か所で 見る）
+  if (!x) { if (koshiG) koshiG.visible = false; return; }
+  if (!koshiG) { koshiG = new THREE.Group(); const sm = mat(0x1c1a18), tm = mat(0x1c1a18), gm = mat(0x7a6a3a);
+    const saya = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.042, 0.9, 8), sm); saya.rotation.x = Math.PI / 2; saya.position.z = 0.33; koshiG.add(saya);   // 鞘（うしろ）
+    const tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.025, 12), gm); tsuba.rotation.x = Math.PI / 2; tsuba.position.z = -0.13; koshiG.add(tsuba);   // 鍔
+    const tsuka = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.28, 8), tm); tsuka.rotation.x = Math.PI / 2; tsuka.position.z = -0.28; koshiG.add(tsuka);   // 柄（前）
+    koshiG.position.set(-0.44, 1.02, 0.06); koshiG.rotation.set(0.25, -0.5, 0, 'YXZ'); koshiG.userData = { sm, tm }; }   // うしろから 見て 鞘が 体の 外へ 出る（⚠ 1215u の 試し撮りで 黒い 鞘が 紺の 着物に 溶けた・まっすぐ うしろだと 杖に 見えた → 鞘の 先を 外へ ひらく）
+  if (koshiG.parent !== me) me.add(koshiG);
+  const C = window.KOSHI_C; koshiG.userData.sm.color.setHex(C[window.koshiCol(x, 'saya')][1]); koshiG.userData.tm.color.setHex(C[window.koshiCol(x, 'tsuka')][1]); koshiG.visible = !koshiNude; };
+if (DEV) window.__koshiG = () => koshiG;
 window.dressMe = () => { const d = window.edoDress(); if (me) me.scale.setScalar(window.edoKid && window.edoKid() ? 0.72 : 1); if (!me || !d) return; me.userData.cm.color.setHex(window.EDO_BODY_C[d[0]]); me.userData.om.color.setHex(window.EDO_OBI_C[d[1]]); dressT = 0; }; let yaw = 0, lastS = null, spawnT = 0, firstDoor = false, cur = null, frames = 0;
 // 👤 シルエット：2つ目の 描き手（すけた 板）で、札が 出ている あいだだけ じぶんを 金の ふちと 黒で 描く
 const sil = new THREE.WebGLRenderer({ alpha: true, antialias: true }); sil.setPixelRatio(Math.min(devicePixelRatio, 2)); sil.setClearColor(0x000000, 0);
@@ -10613,7 +10641,7 @@ function spawn() {                                  // ⚠ 場所は セーブ�
   if (RIDE) rideEnd('spawn');
   roofReset();
   if (me) scene.remove(me);
-  me = person(S().sex === '女' ? 0xb5452a : 0x2e4a7a, 0x1a1a1a); scene.add(me); window.dressMe(); if (window.edoUpdateKu3D) window.edoUpdateKu3D();
+  me = person(S().sex === '女' ? 0xb5452a : 0x2e4a7a, 0x1a1a1a); scene.add(me); window.dressMe(); window.koshiUpdate(); if (window.edoUpdateKu3D) window.edoUpdateKu3D();
   P.set(0, 0, 22); yaw = 0; spawnT = performance.now(); firstDoor = false; cur = null; camera.position.set(0, 5, 28.5);
   { const L = S().loc, R = L && kRoad(L.w); if (R) { const k = kPoint(L.d, R); P.set(k.x, 0, k.z); yaw = k.yaw; camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(L.d, R) + 5, P.z + Math.cos(yaw) * 6.5); } }   // 🛤 街道の とちゅうから
   logEvent('spawn', { loc: S().loc ? S().loc.d : null, w: S().loc ? S().loc.w : null });
@@ -10741,7 +10769,7 @@ window.nudeMe = on => { if (!me) return; const fem = S().sex === '女';
       const ar = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.06, 0.66, 8), sk); ar.position.set(sx * 0.39, 1.08, 0); ar.rotation.z = sx * 0.29; nudeG.add(ar); }
     const tw = new THREE.Mesh(new THREE.CylinderGeometry(0.28, fem ? 0.3 : 0.29, fem ? 0.72 : 0.3, 12), wt); tw.position.y = fem ? 1.02 : 0.8; nudeG.add(tw);   // 手ぬぐい（女は 胸から ひざ上）
     me.add(nudeG); }
-  for (const m of me.userData.cl || []) m.visible = !on; if (nudeG) nudeG.visible = !!on;
+  for (const m of me.userData.cl || []) m.visible = !on; if (nudeG) nudeG.visible = !!on; koshiNude = !!on; window.koshiUpdate();   // ♨ 湯屋では 刀も はずす
   if (yuClothes) { yuClothes.visible = !!on; if (on) yuClothes.children[0].material.color.copy(me.userData.cm.color); } };
 function yuyaBuild({ add, bx, W, D, c }) { const wood = 0x9a7a52, dark = 0x3a2414, hw = W / 2 - 0.18;
   // 中央：土間の 入口 → 高い 番台（左右の 男湯・女湯を 見渡す）→ 奥まで 続く 仕切り壁
