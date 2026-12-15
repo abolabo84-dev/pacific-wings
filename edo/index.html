@@ -444,7 +444,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1215r';   // ⚠ 版の印
+const BUILD = 'edo-1215s';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -512,7 +512,7 @@ addEventListener('pointerdown', e => logEvent('tap', { x: Math.round(e.clientX),
 const START_MON = 5;                       // 監督11/4「さいしょは、一人五文持っていて」
 // 監督11/4「長屋は、三文 母屋は、五文 通邸は、一貫（五十文）… 屋敷が七万両」。⚠ 大邸「一部一貫（一部は五貫）」は 値段が 読みきれないので まだ 出していない
 const HOUSES = [
-  { k: '長屋', mon: 3 }, { k: '母屋', mon: 5 }, { k: '通邸', mon: 50, label: '一貫（五十文）' }, { k: '屋敷', mon: Infinity, label: '七万両' },
+  { k: '長屋', mon: 3 }, { k: '母屋', mon: 5 }, { k: '通邸', mon: 50, label: '一貫（五十文）' }, { k: '屋敷', mon: 100, label: '一万両（百文）' },   // 🏯 監督 12/15 18:58「屋敷は、一万両」・18:54「一万両は、百文」（11/4 の「七万両」から 変わった）
 ];
 const JOB_FEE = 1;                         // 監督11/5「仕事入るのに一文必要」
 // 監督11/4 の 仕事と もらえる 道具。⚠ 試作1は ウナギ屋だけ（ほかは 回覧板に 名前だけ 出す）
@@ -871,10 +871,10 @@ const KAJI_ITEMS = [
   { k: 'tobiguchi', n: '鳶口（とびくち）', e: '🪝', mon: 28, desc: '火消しの 仕事で 屋根を 引きはがす（+2文）' },
   { k: 'hiuchi', n: '火打ち金', e: '🔥', mon: 12, desc: '火を おこす 江戸の 道具' },
 ];
-const FORGE_SPEC = {
-  katana: { n: '刀', e: '⚔', mon: 40, def: '江戸丸', verb: '赤く やいた 玉鋼を 打って 刀を 鍛えよう！', base: 60 },
-  yari:   { n: '槍', e: '🔱', mon: 35, def: '日本橋槍', verb: '長い 穂先を しっかり 打って 槍を 鍛えよう！', base: 50 },
-  nanbu:  { n: '南部鉄器', e: '🫖', mon: 30, def: '南部鉄瓶', verb: '溶かした 鉄を 型に 流して 南部鉄器を 作ろう！', base: 45 },
+const FORGE_SPEC = {   // 💰 作る 値段は 監督 12/15 19:01「刀を作るは、20文 槍は、15文 南部鉄器は、15文」（前は 40・35・30）
+  katana: { n: '刀', e: '⚔', mon: 20, def: '江戸丸', verb: '赤く やいた 玉鋼を 打って 刀を 鍛えよう！', base: 60 },
+  yari:   { n: '槍', e: '🔱', mon: 15, def: '日本橋槍', verb: '長い 穂先を しっかり 打って 槍を 鍛えよう！', base: 50 },
+  nanbu:  { n: '南部鉄器', e: '🫖', mon: 15, def: '南部鉄瓶', verb: '溶かした 鉄を 型に 流して 南部鉄器を 作ろう！', base: 45 },
 };
 function kajiyaSheet() { const kj = S.kaji || {}, fg = S.forged || []; logEvent('kajiya_in', { mon: S.mon, owned: Object.keys(kj).filter(k => kj[k]), forged: fg.length });
   sheet(`<h2>🔨 鍛冶屋（町鍛冶）</h2><p class="hint say">鍛冶屋の 親方「おう、よく 来たな！ 包丁、和釘、鳶口まで、鉄の もんなら まかせな。刀や 槍、それに 盛岡の 鋳物師の お株を ちょいと 借りて、南部鉄器だって こさえて みせらあ。仕上げに じぶんの 銘（なまえ）を ほって やんな！」</p><p class="hint">いま 💰 ${S.mon}文</p>` +
@@ -1171,7 +1171,16 @@ function giveTo(n) { const f = visitF, it = items()[n]; if (!f || !it || !giveOk
   sheet(`<h2>🎁 ${esc(f.name)}</h2><p class="hint say">「${esc(nm)}を くれるのかい！ ありがとう。大事に するよ」</p>${okBtn2}`); }
 // 大家の 家：長屋に 住む 人だけ（大家さんの 話の 中の ボタンから）
 function ooyaHomeEnter() { if (window.visitEnter) window.visitEnter({ n: '大家さんの 家', e: '🏠', c: 0x3a3a44, talk: '大家さん', open: () => ooyaHomeSheet() }); else ooyaHomeSheet(); }
-function ooyaHomeSheet() { logEvent('ooya_home', {}); sheet(`<h2>🏠 大家さんの 家</h2><p class="hint say">大家さん「おや、長屋の ${esc(S.name)}かい。こまった ことが あったら、なんでも 言いなさい。旅に 出る ときの 手形（通行の ゆるし）も、ここで 書いて やるからね。支度が ととのったら、また おいで」</p>${okBtn2}`); }
+// 💰 監督 12/15 18:54「大家には、一万両借りられる（一万両は、百文）」。⚠ こちらの 決め：借りるのは 一度に 一回・利子なし・返す 日の 決まりなし・返したら また 借りられる
+const OOYA_LOAN = 100;
+function ooyaHomeSheet() { logEvent('ooya_home', {}); const owe = S.ooyaLoan || 0;
+  sheet(`<h2>🏠 大家さんの 家</h2><p class="hint say">大家さん「おや、長屋の ${esc(S.name)}かい。こまった ことが あったら、なんでも 言いなさい。旅に 出る ときの 手形（通行の ゆるし）も、ここで 書いて やるからね。支度が ととのったら、また おいで」</p>` +
+    (owe ? `<p class="hint">💰 大家さんに 一万両（${owe}文） 借りて いる。いま 💰 ${S.mon}文</p><div class="row"><button ${S.mon >= owe ? '' : 'disabled'} onclick="ooyaRepay()">💰 返す　<span class="cost">一万両（${owe}文）</span></button></div>`
+      : `<div class="row"><button onclick="ooyaBorrow()">💰 お金を 借りる　<span class="cost">一万両（${OOYA_LOAN}文）</span></button></div>`) + okBtn2); }
+function ooyaBorrow() { if (!S || S.ooyaLoan) return closeSheet(); S.ooyaLoan = OOYA_LOAN; S.mon += OOYA_LOAN; logEvent('ooya_loan', { mon: OOYA_LOAN, now: S.mon }); save(); refresh();
+  sheet(`<h2>🏠 大家さんの 家</h2><p class="hint say">大家さん「一万両だね。ほら、持って おいき。あわてなくて いいから、できた ときに 返しに おいで」</p><p class="hint">💰 一万両（${OOYA_LOAN}文）を 借りた。いま ${S.mon}文</p>${okBtn2}`); }
+function ooyaRepay() { const owe = S && S.ooyaLoan; if (!owe || S.mon < owe) return closeSheet(); S.mon -= owe; S.ooyaLoan = 0; logEvent('ooya_repay', { mon: owe, now: S.mon }); save(); refresh();
+  sheet(`<h2>🏠 大家さんの 家</h2><p class="hint say">大家さん「おお、ちゃんと 返しに 来たね。えらい えらい。また こまったら おいで」</p><p class="hint">💰 一万両（${owe}文）を 返した。いま ${S.mon}文</p>${okBtn2}`); }
 
 // ============ 💍 結婚・👶 子ども・🎎 仲人（監督 11/24 18:45「友達と結婚をつくってたまに仲人にされる」「結婚すると子供が生まれる」・11/28 20:45「結婚女の人と友達になると結婚するというのが出てきて押すと結婚する」）============
 // ⚠ こちらの 決め：じぶんが 女の ときは 男の 友だちと（監督の 字は「女の人と」）・家が ある ときだけ・結婚は 一人・相手は じぶんの 家で くらす（町にも 出かける）・
