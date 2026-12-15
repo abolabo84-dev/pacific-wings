@@ -299,6 +299,9 @@
   body.t3d #bgmB { top: 128px; }
   body.t3d #bgmB.off { opacity: .55; }
   body.t3d.hoshi:not(.inroom) #skyB { top: 188px; }   /* 🌌 夜だけ 出る */
+  #kiriB, #kiriN { display: none; } body.t3d.koshi:not(.inroom) #kiriB, body.t3d.kiri:not(.inroom) #kiriN { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; position: absolute; right: 8px; z-index: 6; width: 54px; min-width: 54px; height: 54px; min-height: 54px; margin: 0; padding: 3px 4px; border-radius: 6px; font-size: 20px; line-height: 1.05; background: var(--hudBg, rgba(14,10,8,.86)); border: 1.5px solid var(--hudBd, #c9a24a); color: var(--hudInk, #ffe7a8); }
+  body.t3d.koshi #kiriB::after, body.t3d.kiri #kiriN::after { content: attr(data-lbl); font-size: 10px; line-height: 1; font-weight: bold; opacity: .9; }
+  body.t3d #kiriB { top: 248px; } body.t3d #kiriN { top: 308px; } body.t3d.kiri #kiriB { border-color: #e0574a; }   /* 🗡 腰に 刀が ある 時だけ（夜は 抜けない） */
   body.t3d:not(.inroom) #povB, body.t3d.bigroom #povB { top: 188px; } body.t3d.hoshi:not(.inroom) #povB { top: 248px; }   /* 👁 視点（夜は 🌌 の 下） */
   body.t3d #povB.on { background: linear-gradient(180deg, var(--shu, #b63622), var(--shu2, #872012)); color: #fff8ea; border-color: #f4ebd8; }
   body.t3d.hoshi #skyB.on { background: linear-gradient(180deg, var(--shu, #b63622), var(--shu2, #872012)); color: #fff8ea; border-color: #f4ebd8; }
@@ -413,7 +416,8 @@ body.watch.watchpre #bgmB { display: none !important; }
   <button id="bgmB" aria-label="音楽" data-lbl="音">🎵</button>
   <button id="skyB" aria-label="空を 見上げる" data-lbl="空">🌌</button>
   <button id="povB" aria-label="視点を かえる" data-lbl="視点">👁</button>
-  <div id="keyHint">W・↑ すすむ／A・D まがる／S・↓ さがる／E 入る・話す／Q 売り声（夜）／M 地図／V 視点</div>
+  <button id="kiriB" aria-label="刀を 抜く・振る" data-lbl="抜く" onclick="kiriSwing()">⚔</button><button id="kiriN" aria-label="刀を 納める" data-lbl="納める" onclick="kiriDraw(false)">🗡</button>
+  <div id="keyHint">W・↑ すすむ／A・D まがる／S・↓ さがる／E 入る・話す／Q 売り声（夜）／M 地図／V 視点／F 刀（腰に 差した 時）</div>
   <div id="cmd">
     <button id="bHouse" onclick="houseSheet()">🏠 家</button>
     <button id="bBoard" onclick="boardSheet()">📋 回覧板</button>
@@ -444,7 +448,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1215u';   // ⚠ 版の印
+const BUILD = 'edo-1215v';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -1805,7 +1809,8 @@ const DEEDS = {   // 行動（ログの 名前）→ [評判, 粋, 徳, 何で �
   baku: () => [-0.3, 0, 0, 'baku'], baku_raid: () => [-3, 0, -0.5, 'baku'], quest_drop: () => [-1, -0.5, -0.5, 'nage'], rq_drop: () => [-1, -0.5, -0.5, 'nage'],
   jt_drop: () => [-0.5, 0, 0, 'nage'], trick: () => [0, 0, -1, ''],
   yose: () => [0, 0.3, 0, ''], shibai: () => [0, 0.5, 0, ''], sumo: () => [0, 0.3, 0, ''], kimo: d => (d.nige ? null : [0, 0.5, 0, 'kimo']), arashi: d => (d.todoke ? [1, 0, 1, 'arashi'] : null), yokaibon: d => (d.odoru ? [0, 0.5, 0, ''] : null),   // 🎭 芝居見物も 粋（こちらの 決め）   // 🎙 寄席に 通う＝粋（こちらの 決め）
-  samurai_keep: () => [2, 1, 0, 'katana'],   // ⚔ 監督 12/15「お金で譲るのを断ると名声が上がる（刀の）」。⚠ 数は こちらの 決め（売った ときの 評判+2 と そろえた）
+  samurai_keep: () => [2, 1, 0, 'katana'],
+  kiri: () => [-3, -1, -2, 'kiri'], yaku_catch: () => [-1, 0, -1, 'kiri'],   // 🗡 監督 12/15 22:07・パパ 12/16「1」。⚠ 数は こちらの 決め（ばくちの 手入れ −3 と そろえた）   // ⚔ 監督 12/15「お金で譲るのを断ると名声が上がる（刀の）」。⚠ 数は こちらの 決め（売った ときの 評判+2 と そろえた）
   saifu: d => (d.todoke ? [1, 0.5, 2, 'shojiki'] : null) };   // 👛 監督 12/12 21:10「拾っても罪にならない」・パパ「もらう事もできる 徳は上がらない」→ もらうのは 上がりも 下がりも しない
 window.edoDeed = (type, data) => { if (!S || type === 'deed') return; const d0 = S.hyoDay ?? S.day; if (S.day > d0 && S.hyo) S.hyo = +(S.hyo * Math.pow(0.97, S.day - d0)).toFixed(2); S.hyoDay = S.day;
   const f = DEEDS[type], v = f && f(data || {}); if (!v) return; const [h, i, t, tag] = v;
@@ -1817,7 +1822,7 @@ const REP_GOOD = { nabe: n => `おまえさんの 鍋は ほっぺたが 落ち�
   kimo: n => `夜の 回向院で ガイコツを 見つめかえしたんだって？ ${n}さんは 肝が すわってるねえ`, arashi: n => `墓あらしを 番屋に 知らせたのは ${n}さんだって？ たいした もんだぜ`,
   katana: n => `侍に 大金を 積まれても、${n}さんは 自分の 刀を 手ばなさなかったんだって。職人の 鑑だねえ`,
   ku: n => `${n}さんの 詠んだ 一句、なかなかの 粋だって 長屋の 衆が ほめて たよ` };
-const REP_BAD = { baku: () => '……ちょいと、あんた ばくち場ばかり 通って いるって うわさだよ', nage: () => '頼まれた ことを 途中で 投げ出す 人だって 聞いたよ…… ほんとかい？', mazui: n => `${n}さんの 鍋かい？ ……いや、まあ、その、おなかは ふくれるって 聞いたよ。ははっ……`, nekobaba: () => 'ちょいと 聞いたかい？ 拾った 財布が そのまま 消えちまったって 話でね…… いや、あんたじゃ なけりゃ いいんだがねえ' };
+const REP_BAD = { kiri: () => '……刀を 抜いて 町の 人に 切りつけたって うわさだよ。おっかないねえ', baku: () => '……ちょいと、あんた ばくち場ばかり 通って いるって うわさだよ', nage: () => '頼まれた ことを 途中で 投げ出す 人だって 聞いたよ…… ほんとかい？', mazui: n => `${n}さんの 鍋かい？ ……いや、まあ、その、おなかは ふくれるって 聞いたよ。ははっ……`, nekobaba: () => 'ちょいと 聞いたかい？ 拾った 財布が そのまま 消えちまったって 話でね…… いや、あんたじゃ なけりゃ いいんだがねえ' };
 function repLine(o) { if (!S) return null; const h = S.hyo || 0, iki = S.iki || 0, toku = S.toku || 0, F = S.fame || {}, nm = S.name, top = T => Object.keys(T).filter(k => F[k]).sort((a, b) => F[b] - F[a])[0], L = [];
   if (h >= 3) { const k = top(REP_GOOD); if (k) L.push((h >= 10 ? `おっ、うわさの ${nm}さんかい！ ` : '') + REP_GOOD[k](nm)); }
   if (h <= -8) return 'あんたとは あまり 話したく ないね';
@@ -9058,7 +9063,7 @@ window.saifuTarget = id => { const cand = doors.filter(d => { const dd = Math.hy
       if (m.t > 0) { m.t -= dt; m.moving = false; if (m.t <= 0) { m.plan = (m.plan + 1) % 4; mobGo(m, m.path ? m.path[m.path.length - 1] : m.home.v, false); } }
       else if (m.path) {
         const stopT = now < m.talkT;   // 話して いる 間だけ 止まる（じぶんは よける 相手）
-        if (!stopT) { const q = mobPoint(m), dx = q.x - m.x, dz = q.z - m.z, d = Math.hypot(dx, dz), st = m.spd * dt * (m.slow ?? 1);
+        if (!stopT) { const q = mobPoint(m), dx = q.x - m.x, dz = q.z - m.z, d = Math.hypot(dx, dz), st = m.spd * dt * (m.slow ?? 1) * (m.flee > now ? 2.6 : 1);
           if (d > 0.01) { m.hx = dx / d; m.hz = dz / d; }
           if (d <= st) { m.x = q.x; m.z = q.z; m.k++;
             if (m.k >= m.path.length - 1) arrive(m); }
@@ -10535,18 +10540,62 @@ if (DEV) window.__look = m => { LOOK.m = m; };
 let me = null; const P = new THREE.Vector3(0, 0, 22);
 // 👘 じぶんの 着物の 色（はじめ・着がえの たびに よぶ）。作り直さずに 塗りかえる（手に 持った 桶が はずれない）
 let dressT = 0;
+// 🗡 抜く・振る（12/15 監督 22:07「腰に指すとぬいて切れるけど人を切ると役人が追いかけてくる 捕まると刀が取り上げられる」）
+//   12/16 パパ「1」＝血は 出さない・切られた 人は 倒れずに「いてっ」と 逃げる・役人が 追う・捕まると 刀を 取り上げ・悪い 評判
+//   ⚠ こちらの 決め：前 2m・役人は じぶんの 足あと（24秒ぶん）を たどる・歩き 5.2 に 対して 役人 4.6・70m 引きはなすか 45秒 逃げるか 家や 店に 入ると あきらめる
+const KIRI = { draw: false, swing: -1e9, yaku: null, trail: [], trT: 0, hitT: 0 };
+let bladeG = null, yakuG = null;
+function kiriCan() { const s = S(); return !!(s && s.koshi && !RIDE && !inRoom && !onRoof && !window.edoNight()); }
+function kiriBtns() { document.body.classList.toggle('koshi', kiriCan() || KIRI.draw); document.body.classList.toggle('kiri', KIRI.draw); const b = $('kiriB'); if (b) { const l = KIRI.draw ? '振る' : '抜く'; if (b.dataset.lbl !== l) b.dataset.lbl = l; } }
+window.kiriDraw = on => { if (on && !kiriCan()) return; if (!!on === KIRI.draw) return kiriBtns(); KIRI.draw = !!on;
+  if (on && !bladeG) { bladeG = new THREE.Group(); const bl = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.07, 0.85), new THREE.MeshLambertMaterial({ color: 0xe8edf2, emissive: 0x484c52 })); bl.position.z = -0.5; bladeG.add(bl);
+    const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.025, 12), mat(0x7a6a3a)); tb.rotation.x = Math.PI / 2; tb.position.z = -0.09; bladeG.add(tb);
+    const tk = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.26, 8), mat(0x1c1a18)); tk.rotation.x = Math.PI / 2; tk.position.z = 0.05; bladeG.add(tk); bladeG.userData.tk = tk; bladeG.position.set(0.55, 0.92, -0.1); }
+  if (bladeG) { if (bladeG.parent !== me) me.add(bladeG); bladeG.visible = KIRI.draw; const s = S(), x = s && (s.forged || []).find(q => q.id === s.koshi); if (x) bladeG.userData.tk.material.color.setHex(window.KOSHI_C[window.koshiCol(x, 'tsuka')][1]); }
+  window.koshiUpdate(); logEvent(on ? 'katana_draw' : 'katana_sheathe', {}); kiriBtns(); };
+window.kiriSwing = () => { if (!KIRI.draw) return window.kiriDraw(true); const now = performance.now(); if (now - KIRI.swing < 450) return; KIRI.swing = now;
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw); let hit = null, hd = 2.0;
+  for (const m of mobs) { if (m.inside || !m.mesh || !m.mesh.visible) continue; const dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz); if (d < hd && (dx * fx + dz * fz) / (d || 1) > 0.3) { hd = d; hit = m; } }
+  logEvent('katana_swing', { hit: !!hit }); if (hit) kiriHit(hit, now); };
+function kiriHit(m, now) { m.flee = now + 9000; m.talkT = 0; if (m.t > 0) m.t = 0; KIRI.hitT = now;
+  logEvent('kiri', { id: m.id, role: m.role || '' }); window.news(`🗡 ${mobWho(m)}「いてっ！ な、なにを するんだ！」 走って 逃げて いった。`, 'bad'); window.save && window.save(); yakuStart(now); }
+function yakuStart(now) { if (KIRI.yaku) { KIRI.yaku.t0 = now; return; }   // 追われて いる 間に また 切ると 時計が もどる
+  const tr = KIRI.trail; let sp = null; for (let i = tr.length - 1; i >= 0; i--) if (Math.hypot(tr[i].x - P.x, tr[i].z - P.z) > 20) { sp = i; break; }   // 足あとを 新しい ほうから さかのぼって、はじめて 20m を こえた 所に 出る（⚠ 1215v の 試しで いちばん 古い 所＝30m に 出て いた）
+  if (sp === null) sp = 0; const st = tr[sp] || { x: P.x - Math.sin(yaw) * 10, z: P.z - Math.cos(yaw) * 10 };
+  if (!yakuG) { yakuG = person(0x2e2e3a, 0x1a1a1a, 0x6a1e1a); const jt = box(0.035, 0.035, 0.42, 0x9a9a9a); jt.position.set(0.5, 0.9, -0.2); yakuG.add(jt);   // 十手
+    const l = label('🏮 役人', 3); l.position.y = 2.6; yakuG.add(l); scene.add(yakuG); }
+  KIRI.yaku = { x: st.x, z: st.z, k: sp, t0: now, wait: now + 1500, ph: 0 }; yakuG.position.set(st.x, 0, st.z); yakuG.visible = true;
+  logEvent('yaku_start', { d: Math.round(Math.hypot(st.x - P.x, st.z - P.z)) }); window.news('🏮「御用だ！ 待てえ！」 役人が 追って きた！', 'bad'); }
+function yakuEnd(why) { if (!KIRI.yaku) return; KIRI.yaku = null; if (yakuG) yakuG.visible = false; logEvent('yaku_lost', { why }); if (why !== 'catch') window.news('🏮 役人は 見うしなって、引き上げて いった。', ''); }
+function yakuCatch() { const s = S(), i = (s.forged || []).findIndex(q => q.id === s.koshi), x = i >= 0 ? s.forged.splice(i, 1)[0] : null;
+  if (x && s.displayForge === x.id) s.displayForge = null; s.koshi = null; KIRI.draw = false; if (bladeG) bladeG.visible = false; window.koshiUpdate(); kiriBtns(); yakuEnd('catch');
+  logEvent('yaku_catch', { name: x ? x.name : '' }); window.save && window.save(); window.refresh && window.refresh();
+  window.sheet(`<h2>🏮 御用だ！</h2><p class="hint say">同心「刀を ふりまわして 町の 者に 切りつけたのは おまえだな。この 刀${x ? `『${esc(x.name)}』` : ''}は 預かる！ 二度と するで ないぞ」</p><p class="hint">腰の 刀を 取り上げられた。</p><div class="row two"><button onclick="closeSheet()">はい……</button></div>`); }
+function kiriTick(now, dt) { const night = window.edoNight();
+  if (KIRI.draw && !kiriCan()) window.kiriDraw(false); else kiriBtns();
+  if (!inRoom && now - KIRI.trT > 400) { KIRI.trT = now; const tr = KIRI.trail, l = tr[tr.length - 1]; if (!l || Math.hypot(l.x - P.x, l.z - P.z) > 0.3) { tr.push({ x: P.x, z: P.z }); if (tr.length > 60) { tr.shift(); if (KIRI.yaku && KIRI.yaku.k > 0) KIRI.yaku.k--; } } }
+  if (bladeG && bladeG.visible) { const t = (now - KIRI.swing) / 300; bladeG.rotation.x = t >= 0 && t < 1 ? 1.6 - 1.9 * t : 1.0; }   // 構えは 先を 高く（⚠ 1215v の 試し撮りで 前向きだと 体の かげに かくれた）
+  const Y = KIRI.yaku; if (!Y) return;
+  if (inRoom) return yakuEnd('room'); if (night) return yakuEnd('night');
+  if (!active()) { Y.t0 += dt * 1000; Y.wait += dt * 1000; return; }   // 札を 読んで いる 間は 止まる
+  const d = Math.hypot(P.x - Y.x, P.z - Y.z); if (d < 1.3) return yakuCatch(); if (d > 70) return yakuEnd('far'); if (now - Y.t0 > 45000) return yakuEnd('time');
+  if (now < Y.wait) { yakuG.rotation.y = Math.atan2(-(P.x - Y.x), -(P.z - Y.z)); return; }
+  const tr = KIRI.trail; let tx, tz; if (d < 6) { tx = P.x; tz = P.z; } else { while (Y.k < tr.length - 1 && Math.hypot(tr[Y.k].x - Y.x, tr[Y.k].z - Y.z) < 0.6) Y.k++; const q = tr[Math.min(Y.k, tr.length - 1)] || P; tx = q.x; tz = q.z; }
+  const ex = tx - Y.x, ez = tz - Y.z, e = Math.hypot(ex, ez), st = Math.min(e, 4.6 * dt); if (e > 0.01) { Y.x += ex / e * st; Y.z += ez / e * st; yakuG.rotation.y = Math.atan2(-ex, -ez); }
+  Y.ph += st * 3.2; yakuG.position.set(Y.x, Math.abs(Math.sin(Y.ph)) * 0.07, Y.z); }
+if (DEV) window.__kiri = { K: KIRI, tick: (n, d) => kiriTick(n, d), get yakuG() { return yakuG; }, get bladeG() { return bladeG; } };
 // ⚔ 腰の 刀（12/15 監督 22:04「腰に指すと歩くときに刀が見える」・22:05「刀の柄、鞘…の色を変えられるようにして」）。左の 腰（前は -z・左は -x）の 帯に 差す：柄が 前で 少し 上・鞘は うしろへ 下がる。⚠ 形と 角度は こちらの 決め
 let koshiG = null, koshiNude = false;
 window.koshiUpdate = () => { if (!me) return; const s = S(), x = s && s.koshi ? (s.forged || []).find(q => q.id === s.koshi && q.k === 'katana') : null;
   if (s && s.koshi && !x) s.koshi = null;   // 売った・譲った 刀は 腰から 消える（ここ 1か所で 見る）
-  if (!x) { if (koshiG) koshiG.visible = false; return; }
+  if (!x) { if (koshiG) koshiG.visible = false; if (KIRI.draw) { KIRI.draw = false; if (bladeG) bladeG.visible = false; } return; }
   if (!koshiG) { koshiG = new THREE.Group(); const sm = mat(0x1c1a18), tm = mat(0x1c1a18), gm = mat(0x7a6a3a);
     const saya = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.042, 0.9, 8), sm); saya.rotation.x = Math.PI / 2; saya.position.z = 0.33; koshiG.add(saya);   // 鞘（うしろ）
     const tsuba = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.025, 12), gm); tsuba.rotation.x = Math.PI / 2; tsuba.position.z = -0.13; koshiG.add(tsuba);   // 鍔
     const tsuka = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.28, 8), tm); tsuka.rotation.x = Math.PI / 2; tsuka.position.z = -0.28; koshiG.add(tsuka);   // 柄（前）
     koshiG.position.set(-0.44, 1.02, 0.06); koshiG.rotation.set(0.25, -0.5, 0, 'YXZ'); koshiG.userData = { sm, tm }; }   // うしろから 見て 鞘が 体の 外へ 出る（⚠ 1215u の 試し撮りで 黒い 鞘が 紺の 着物に 溶けた・まっすぐ うしろだと 杖に 見えた → 鞘の 先を 外へ ひらく）
   if (koshiG.parent !== me) me.add(koshiG);
-  const C = window.KOSHI_C; koshiG.userData.sm.color.setHex(C[window.koshiCol(x, 'saya')][1]); koshiG.userData.tm.color.setHex(C[window.koshiCol(x, 'tsuka')][1]); koshiG.visible = !koshiNude; };
+  const C = window.KOSHI_C; koshiG.userData.sm.color.setHex(C[window.koshiCol(x, 'saya')][1]); koshiG.userData.tm.color.setHex(C[window.koshiCol(x, 'tsuka')][1]); koshiG.visible = !koshiNude; koshiG.children[1].visible = koshiG.children[2].visible = !KIRI.draw; };
 if (DEV) window.__koshiG = () => koshiG;
 window.dressMe = () => { const d = window.edoDress(); if (me) me.scale.setScalar(window.edoKid && window.edoKid() ? 0.72 : 1); if (!me || !d) return; me.userData.cm.color.setHex(window.EDO_BODY_C[d[0]]); me.userData.om.color.setHex(window.EDO_OBI_C[d[1]]); dressT = 0; }; let yaw = 0, lastS = null, spawnT = 0, firstDoor = false, cur = null, frames = 0;
 // 👤 シルエット：2つ目の 描き手（すけた 板）で、札が 出ている あいだだけ じぶんを 金の ふちと 黒で 描く
@@ -11279,6 +11328,7 @@ $('mapZ').addEventListener('click', () => { mapAll = !mapAll; mapOff = { x: 0, z
 $('mapPinX').addEventListener('click', () => { if (!S().pin) return; logEvent('map_pin_off', { how: 'btn' }); S().pin = null; window.save(); window.refresh(); mapDraw(); });
 addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
   if (e.code === 'KeyV' && !e.repeat && active()) povSet(!POV);
+  if (e.code === 'KeyF' && !e.repeat && active()) window.kiriSwing(); if (e.code === 'KeyR' && !e.repeat && active()) window.kiriDraw(false);   // 🗡
   if (e.code === 'KeyM' && !e.repeat) { e.preventDefault(); mapOn ? mapClose('key') : active() && mapOpen('key'); }
   else if (e.code === 'Escape') { if (mapOn) mapClose('key'); else if ($('sheet').classList.contains('on') && !sheetLock) window.closeSheet(); } });
 addEventListener('resize', () => { if (mapOn) mapDraw(); });
@@ -11383,6 +11433,7 @@ function tick(now) {
   { const H = S().homes || {}; for (const u of URIYA) { const own = !!H[u.id]; if (u.l.userData.own !== own) { u.l.userData.own = own; u.l.material.map.dispose(); const nl = label(own ? '🏠 じぶんの 家' : '🏠 売り家'); u.l.material.map = nl.material.map; scene.remove(nl); } u.l.visible = !!S().house; } }
   { const m = window.edoMise(), t = m ? m.n : ''; if (miseK.userData.text !== t) { miseK.userData.text = t; miseK.userData.setText(t); kbTick.n = null; } miseK.visible = !!t && kbTick.n !== true; }
   okeHandSync();
+  kiriTick(now, dt);   // 🗡 抜く・役人
   if (inRoom) {   // 🏠 家の 中：町の 戸口・町の 人・地名・つぎの 印は 見ない
     if (P.z > RM.z + roomDim().D / 2 + 0.1) uchiExit('walk');
     else { const s = S(); if (s.oke === 2 && !roomShop) { const its = s.items || [], mi = its.findIndex(it => it.k === 'mizugame' && it.i != null); if (mi >= 0) { const q = cellPos(its[mi].i, its[mi].j, 'mizugame'); if (Math.hypot(P.x - q.x, P.z - q.z) < 1.4) window.mizuIre(); } }
