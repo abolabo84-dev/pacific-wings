@@ -444,7 +444,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1215s';   // ⚠ 版の印
+const BUILD = 'edo-1215t';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -8037,6 +8037,7 @@ if (DEV) window.__HT = () => HT;
 const ROJIS = [];   // 路地の 井戸と お稲荷さんの 場所（路地の 人が 使う）
 const ROJI = new Map(), ROJIL = [], rojiAdd = (x0, z0, x1, z1, hole, shut) => { const r = [x0, z0, x1, z1, hole], c = MAP.cell, h = MAP.half; if (!hole && !shut) ROJIL.push(r); if (shut) return;   // shut＝どこからも 入れない 路地（地図に 描かない・歩く 所に しない）
   for (let j = Math.floor((z0 + h) / c); j <= Math.floor((z1 - 1e-3 + h) / c); j++) for (let i = Math.floor((x0 + h) / c); i <= Math.floor((x1 - 1e-3 + h) / c); i++) { const k = j * MAP.n + i; if (!ROJI.has(k)) ROJI.set(k, []); ROJI.get(k).push(r); } };
+const RJ = { on: 0, k: 0, t: -1e9 }; if (DEV) window.__RJ = RJ;   // 🏚 路地カメラ（on＝いま 路地の 中か・k＝寄せ ぐあい 0〜1）
 const inRoji = (x, z) => { if (!ROJI.size) return false; const L = ROJI.get(Math.floor((z + MAP.half) / MAP.cell) * MAP.n + Math.floor((x + MAP.half) / MAP.cell)); if (!L) return false; let ok = false; for (const r of L) if (x > r[0] && x < r[2] && z > r[1] && z < r[3]) { if (r[4]) return false; ok = true; } return ok; };
 const HT = { kido: 0, roji: 0, ido: 0, inari: 0, ita: 0, nuri: 0, kura: 0, kuraS: 0, naga: 0, nagaK: 0, itaK: 0 };
 const ROOF_H = G ? new Float32Array(MAP.n * MAP.n) : null;   // 🪜 はしごで 屋根に 登る ときの 屋根の 高さ
@@ -11405,7 +11406,8 @@ function tick(now) {
   // カメラ（うしろ 6.5m・上 5m。⚠ 建物の 中に 入らないように、ぶつかる 手前まで 寄せて そのぶん 上げる）
   const fp = POV && !RIDE && !onRoof && !!me; if (me && me.visible === fp) me.visible = !fp;   // 👁 自分の 目：じぶんの 体は 見せない
   if (fp) { const ey = gy + 1.66 * me.scale.y, fx = -Math.sin(yaw), fz = -Math.cos(yaw); camera.position.set(P.x + fx * 0.15, ey, P.z + fz * 0.15); camera.lookAt(P.x + fx * 10, ey - 0.5, P.z + fz * 10); } else {
-  let k = 1; const CB = RIDE ? 9 : onRoof ? 8.2 : 6.5, CH = RIDE ? 6.5 : onRoof ? 5.8 : 5; if (!RIDE && !onRoof) for (let i = 10; i >= 0; i--) { k = i / 10; if (!blocked(P.x + Math.sin(yaw) * 6.5 * k, P.z + Math.cos(yaw) * 6.5 * k, 0.4)) break; }   // 壁を 背に したら ま上まで 寄る（k=0）
+  { const rj = !RIDE && !onRoof && !inRoom && inRoji(P.x, P.z) ? 1 : 0; if (rj !== RJ.on) { RJ.on = rj; if (now - RJ.t > 2000) { RJ.t = now; logEvent(rj ? 'roji_in' : 'roji_out', { x: Math.round(P.x), z: Math.round(P.z) }); } } RJ.k += (rj - RJ.k) * (1 - Math.pow(0.05, dt)); }   // 🏚 路地の 中は カメラを 低く 近く（12/15 パパ「家と家の間の路地が窮屈」→ 見比べ ②を えらんだ。高い カメラだと 長屋の 屋根が 路地に かぶさって 地面が 見えなかった）。約 1秒で 寄せる・もどす
+  let k = 1; const CB = RIDE ? 9 : onRoof ? 8.2 : 6.5 - 3.1 * RJ.k, CH = RIDE ? 6.5 : onRoof ? 5.8 : 5 - 2.6 * RJ.k; if (!RIDE && !onRoof) for (let i = 10; i >= 0; i--) { k = i / 10; if (!blocked(P.x + Math.sin(yaw) * CB * k, P.z + Math.cos(yaw) * CB * k, 0.4)) break; }   // 壁を 背に したら ま上まで 寄る（k=0）
   tmp.set(P.x + Math.sin(yaw) * CB * k, gy + CH + (1 - k) * 3, P.z + Math.cos(yaw) * CB * k);   // 🛺🚣 乗って いる 間は うしろ 9m・上 6.5m（駕籠かき・船頭で 前が 見えなく ならない）
   camera.position.lerp(tmp, 1 - Math.pow(0.001, dt));
   camera.lookAt(P.x - Math.sin(yaw) * (1 + 5 * k), gy + 1.6, P.z - Math.cos(yaw) * (1 + 5 * k)); }
