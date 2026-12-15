@@ -444,7 +444,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1215q';   // ⚠ 版の印
+const BUILD = 'edo-1215r';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -10610,6 +10610,34 @@ function spawn() {                                  // ⚠ 場所は セーブ�
 }
 const outside = (x, z, r) => (G ? [[r, r], [r, -r], [-r, r], [-r, -r]].some(([a, b]) => !walk(cellAt(x + a, z + b)) && !inPlaza(x + a, z + b) && !inRoji(x + a, z + b)) : Math.abs(x) > BOUND.x || z < BOUND.zMin || z > BOUND.zMax);
 const blocked = (x, z, r = 0.5) => (inRoom ? roomBlocked(x, z, r) : onRoof ? roofHAt(x, z) <= 0 : (outside(x, z, r) && !kOn(x, z)) || boxes.some(b => Math.abs(x - b.x) < b.w / 2 + r && Math.abs(z - b.z) < b.d / 2 + r));   // 🛤 街道・🪜 屋根の 上は 歩ける
+// 🧭 12/15 パパ「矢印通りに すすんだら 川の 向こうだった」（矢印は まっすぐ 目当てを 指して いた）
+//   → 町の 升目（4m）で 歩ける 所（通り・橋・路地・広場）を たどり、道なりに 16m 先を 指す。「あと 何m」も 道のり
+//   町の 外（街道）・部屋の 中・屋根の 上・道が 見つからない ときは 前と 同じ まっすぐ。⚠ 升目は 4m なので 細い 所は おおまか
+const NAV = { key: '', D: null, W: null };
+function navW() { if (NAV.W) return NAV.W; const n = MAP.n, c = MAP.cell, W = new Uint8Array(n * n);
+  for (let k = 0; k < n * n; k++) { const i = k % n, j = (k - i) / n, x = (i + 0.5) * c - MAP.half, z = (j + 0.5) * c - MAP.half; W[k] = walk(G[k]) || ROJI.has(k) || inPlaza(x, z) ? 1 : 0; }
+  return (NAV.W = W); }
+function navField(tx, tz) { const n = MAP.n, c = MAP.cell, ti = Math.floor((tx + MAP.half) / c), tj = Math.floor((tz + MAP.half) / c), key = ti + ',' + tj; if (NAV.key === key) return NAV.D;
+  const W = navW(), D = new Int32Array(n * n).fill(-1), B = [[]];
+  for (let r = 0; r <= 6 && !B[0].length; r++) for (let j = tj - r; j <= tj + r; j++) for (let i = ti - r; i <= ti + r; i++)   // 目当てが 川や 建物の 上なら、いちばん 近い 歩ける 升を ゴールに
+    if (Math.max(Math.abs(i - ti), Math.abs(j - tj)) === r && i >= 0 && j >= 0 && i < n && j < n && W[j * n + i]) { D[j * n + i] = 0; B[0].push(j * n + i); }
+  for (let c0 = 0; c0 < B.length; c0++) { const L = B[c0]; if (!L) continue; for (const k of L) { if (D[k] !== c0) continue; const i = k % n, j = (k - i) / n;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { if (!di && !dj) continue; const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= n || jj >= n) continue; const kk = jj * n + ii;
+      if (!W[kk] || di && dj && (!W[j * n + ii] || !W[jj * n + i])) continue; const nc = c0 + (di && dj ? 3 : 2); if (D[kk] >= 0 && D[kk] <= nc) continue; D[kk] = nc; (B[nc] = B[nc] || []).push(kk); } } }
+  NAV.key = key; NAV.D = D; return D; }
+function navAim(px, pz, tx, tz) { const sd = Math.hypot(tx - px, tz - pz), flat = { x: tx, z: tz, d: sd, near: sd < 9, arrive: false, flat: true };
+  if (!G || inRoom || onRoof || sd < 9) return flat; const n = MAP.n, c = MAP.cell, D = navField(tx, tz), W = NAV.W, pi = Math.floor((px + MAP.half) / c), pj = Math.floor((pz + MAP.half) / c);
+  let k = -1, best = 1e9; for (let r = 0; r <= 3 && k < 0; r++) for (let j = pj - r; j <= pj + r; j++) for (let i = pi - r; i <= pi + r; i++) { if (i < 0 || j < 0 || i >= n || j >= n) continue; const q = j * n + i; if (D[q] >= 0 && D[q] < best) { best = D[q]; k = q; } }
+  if (k < 0) return flat; if (D[k] === 0) return { x: tx, z: tz, d: sd, near: true, arrive: true };
+  const path = []; for (let s2 = 0; s2 < 6 && D[k] > 0; s2++) { const i = k % n, j = (k - i) / n; let nk = k;
+    for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { const ii = i + di, jj = j + dj; if ((!di && !dj) || ii < 0 || jj < 0 || ii >= n || jj >= n) continue; const kk = jj * n + ii;
+      if (D[kk] < 0 || D[kk] >= D[nk] || di && dj && (!W[j * n + ii] || !W[jj * n + i])) continue; nk = kk; }
+    if (nk === k) break; k = nk; path.push(k); }
+  const at = q => { const i = q % n; return [(i + 0.5) * c - MAP.half, ((q - i) / n + 0.5) * c - MAP.half]; }, clear = (x, z) => { const L = Math.hypot(x - px, z - pz);   // 🌉 橋は 升 1つ（4m）の はば：まっすぐ 見通せる いちばん 先の 升を 指す（ななめに 欄干の 外へ 出ない）
+    for (let s3 = 0.5; s3 < L; s3 += 0.5) { const qx = px + (x - px) * s3 / L, qz = pz + (z - pz) * s3 / L; for (const [ox, oz] of [[0.4, 0.4], [0.4, -0.4], [-0.4, 0.4], [-0.4, -0.4]]) { const i = Math.floor((qx + ox + MAP.half) / c), j = Math.floor((qz + oz + MAP.half) / c); if (i < 0 || j < 0 || i >= n || j >= n || !W[j * n + i]) return false; } } return true; };
+  let aim = path.length ? at(path[0]) : at(k); for (let s3 = path.length - 1; s3 >= 1; s3--) { const q = at(path[s3]); if (clear(q[0], q[1])) { aim = q; break; } }
+  return { x: aim[0], z: aim[1], d: Math.max(sd, best * 2), near: false, arrive: false }; }
+if (DEV) { window.__navAim = navAim; window.__cellAt = cellAt; window.__T = T; }
 if (DEV) window.__rojiReach = () => { const L = ROJIL, n = L.length, par = L.map((_, i) => i), f = i => (par[i] === i ? i : (par[i] = f(par[i]))), tch = (a, b) => a[0] <= b[2] + .05 && b[0] <= a[2] + .05 && a[1] <= b[3] + .05 && b[1] <= a[3] + .05;   // 🧪 路地の かたまりごとに、通りへ 出られるか
   for (let i = 0; i < n; i++) for (let k = i + 1; k < n; k++) if (Math.abs(L[i][1] - L[k][1]) < 12 && tch(L[i], L[k])) par[f(i)] = f(k);
   const C = new Map(); L.forEach((r, i) => { const k = f(i); if (!C.has(k)) C.set(k, []); C.get(k).push(r); });
@@ -11357,10 +11385,11 @@ function tick(now) {
   if (a.classList.contains('on') !== on) a.classList.toggle('on', on);
   // ➡ つぎは ここ
   const n = window.edoNext(), ns = n && (n.k === 'quest' ? questAt() : n.k === 'pin' ? S().pin : SPOTS.find(s => s.k === n.k));
-  if (n && n.k === 'pin' && ns && Math.hypot(ns.x - P.x, ns.z - P.z) < 6) { S().pin = null; window.save(); logEvent('map_pin_reach', { x: ns.x, z: ns.z }); window.news('📍 ピンの 所に ついた。', 'good'); window.refresh && window.refresh(); }
-  { const cmp = $('compass'); if (ns && !night) { const dx = ns.x - P.x, dz = ns.z - P.z, near = Math.hypot(dx, dz) < 9;   // ➤ つぎの 所の 方角（じぶんの 前が 上）
+  const NA = ns && !night ? navAim(P.x, P.z, ns.x, ns.z) : null;   // 🧭 道なりの 向き（12/15）
+  if (n && n.k === 'pin' && ns && (Math.hypot(ns.x - P.x, ns.z - P.z) < 6 || NA && NA.arrive)) { S().pin = null; window.save(); logEvent('map_pin_reach', { x: ns.x, z: ns.z }); window.news('📍 ピンの 所に ついた。', 'good'); window.refresh && window.refresh(); }
+  { const cmp = $('compass'); if (ns && !night) { const dx = NA.x - P.x, dz = NA.z - P.z, near = NA.near;   // ➤ つぎの 所の 方角（じぶんの 前が 上）。🧭 12/15 から 道なり
       const a = Math.atan2(dx, dz) - Math.atan2(-Math.sin(yaw), -Math.cos(yaw)); cmp.style.transform = `rotate(${(-a * 180 / Math.PI).toFixed(0)}deg)`; cmp.style.visibility = near ? 'hidden' : 'visible'; mark.userData.near = near;
-      const d = Math.hypot(dx, dz), dT = near ? '' : `あと ${d < 100 ? Math.round(d / 5) * 5 : Math.round(d / 10) * 10}m`; if ($('cmpD').textContent !== dT) $('cmpD').textContent = dT;
+      const d = Math.hypot(dx, dz) || 1, dd = NA.d, dT = near ? '' : `あと ${dd < 100 ? Math.round(dd / 5) * 5 : Math.round(dd / 10) * 10}m`; if ($('cmpD').textContent !== dT) $('cmpD').textContent = dT;
       navArrow.visible = !near && !inRoom && !WATCH && !NAV_OFF; if (navArrow.visible) { const ux = dx / d, uz = dz / d, pu = 1 + .06 * Math.sin(now / 220); navArrow.position.set(P.x, gy + 2.75 + (RIDE && RIDE.kind === 'uma' ? UMA_UP : 0) + .08 * Math.sin(now / 260), P.z); navArrow.rotation.y = Math.atan2(-ux, -uz); navArrow.scale.setScalar(.75 * pu); /* 頭の 上に うかべる（地面だと 体で かくれたり 画面の 外に 出たり した） */ } }
     else { cmp.style.visibility = 'hidden'; navArrow.visible = false; $('cmpD').textContent = ''; } }
   mark.visible = !!ns && !night && !mark.userData.near && !WATCH; if (ns) { mark.position.set(ns.x, 5.6 + Math.sin(now / 300) * 0.4, ns.z); mark.rotation.y = now / 500; }
