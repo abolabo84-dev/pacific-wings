@@ -441,6 +441,7 @@ body.watch.watchpre #bgmB { display: none !important; }
 <div id="ver"></div>
 
 <script src="../common/net.js"></script>
+<script src="taru.js?v=1215x"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -448,7 +449,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1215v';   // ⚠ 版の印
+const BUILD = 'edo-1215x';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -3534,7 +3535,7 @@ const KISHITSU = [
 const KUCHI = { shokunin: ['てやんでえ、', 'ちげえねえ、', 'べらぼうめ、', 'こちとら 江戸っ子よ。'], tosei: ['へい、', 'あいよ、', 'ほい 来た、', 'おっと、'],
   nyobo: ['おやまあ、', 'ちょいと、', 'まったく もう、', 'いやだよ、'], shoka: ['へえ、まいど。', 'これは これは、', 'いやどうも、'], inkyo: ['ほほう、', 'やれやれ、', 'まあ お聞き、', 'どれ、'],
   buke: ['ふむ、', 'うむ、'], kodomo: ['ねえねえ、', 'あれえ？ ', 'へへっ、'] };
-const kisOf = o => KISHITSU[((o.id * 7 + 3) >>> 0) % KISHITSU.length], kuchiOf = o => { const a = KUCHI[roleGroup(o)] || KUCHI.shokunin; return a[((o.id * 11 + 5) >>> 0) % a.length]; };
+const kisOf = o => { const t = window.TARU && TARU.byId[o.id]; return (t && KISHITSU.find(q => q.k === t.kis)) || KISHITSU[((o.id * 7 + 3) >>> 0) % KISHITSU.length]; }, kuchiOf = o => { const a = KUCHI[roleGroup(o)] || KUCHI.shokunin; return a[((o.id * 11 + 5) >>> 0) % a.length]; };
 window.edoKis = kisOf; window.edoKuchi = kuchiOf;
 const MOB_FAV = ['うなぎの 蒲焼き', '夜鳴きそば', '屋台の すし', 'ごま油の てんぷら'];
 const TOPICS = [
@@ -3574,7 +3575,7 @@ const isFriend = id => (S.friends || []).some(f => f.id === id), isKnown = id =>
 const HIDE_ROLE = { 泥棒: '日やとい' };
 const faceRole = o => (HIDE_ROLE[o.role] && !((S && S.friends) || []).some(f => f.id === o.id)) ? HIDE_ROLE[o.role] : o.role; window.faceRole = faceRole;
 // 🎂 町の 人の 年（監督 12/12 21:31「年もわかるようにして（話すとき）」・21:22「一年たつと一歳上がる」）。⚠ 16〜63さいの 割りふりは こちらの 決め。正月ごとに 1つ 上がる
-const npcAge = o => 16 + ((o.id * 37) % 48) + Math.max(0, calOf(S.day).y - 1); window.npcAge = npcAge;
+const npcAge = o => { const t = window.TARU && TARU.byId[o.id]; return (t ? t.age : 16 + ((o.id * 37) % 48)) + Math.max(0, calOf(S.day).y - 1); }; window.npcAge = npcAge;   // 🪣 樽の 十人は 表の 年
 const mobTitle = o => (S.fr && S.fr[o.id] ? `${o.name}（${faceRole(o)}・${o.sex}・${npcAge(o)}さい）` : `${faceRole(o)}（${o.sex}・${npcAge(o)}さい）`) + (isFriend(o.id) ? ' 🤝 友だち' : isKnown(o.id) ? ' 👋 顔見知り' : '');
 function mobSheet(o) {
   talkO = o; S.fr = S.fr || {}; S.friends = S.friends || []; S.jobsOpen = S.jobsOpen || {};
@@ -8183,7 +8184,7 @@ function label(text, w = 7) {
   else if (UI === '2') { r(8, 14, 496, 100, 50); c.fillStyle = 'rgba(16,12,10,.82)'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#c9a24a'; c.stroke(); c.fillStyle = '#ffe7a8'; c.font = `bold 58px ${mincho}`; }
   else { c.fillStyle = 'rgba(20,14,8,.82)'; c.fillRect(0, 0, 512, 128); c.strokeStyle = '#c9a86a'; c.lineWidth = 8; c.strokeRect(4, 4, 504, 120); c.fillStyle = '#fff'; c.font = `bold 64px ${gothic}`; }
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, 256, 68, 470);
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.ZeroFactor })); w *= 0.62; sp.scale.set(w, w / 4, 1);   // ⚠ 名札は 前の 6割の 大きさ・alpha=0 で墨線に 潰されない
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor })); w *= 0.62; sp.scale.set(w, w / 4, 1);   // ⚠ 名札は 前の 6割の 大きさ・alpha=0 で墨線に 潰されない（12/16 パパ「通行人に 吹き出しの 枠が 残る」→ 透明に するのは 札の 見えて いる 所だけ。前は 板の 四角 ぜんぶを 透明に して いて、江戸絵の 見た目で 消えた 札の 四角に 墨線が 引かれて いた）
   LABELS.push(sp); return sp;
 }
 const LV = { near: 6.5, nearIn: 10.5, far: 28, farIn: 20 }, lwp = new THREE.Vector3();
@@ -8807,26 +8808,29 @@ if (G && (MOB_N || ROAD_N)) {
   const NM_M2 = [...NM_M, '半七', '佐吉', '平助', '伊之助', '長吉', '新助', '太助', '権兵衛', '茂兵衛', '庄助', '弥太郎', '亀吉', '松五郎', '寅吉'], NM_F2 = [...NM_F, 'おけい', 'おしず', 'おなつ', 'おゆき', 'おりん', 'おちよ', 'おたね', 'おもと', 'おくに', 'おいと'];   // ⚠ こちらの 決め（落語に よく 出る 名前）
   let jobN = 0, nLater = 0; const MOB_NEAR0 = 260, mobT0 = performance.now();
   let r2s = 4242; const R2 = () => (r2s = (r2s * 16807) % 2147483647) / 2147483647;   // ⚠ 1人 1人の 種（R）は 使わない（使うと 101人目からの 人が 変わる）
-  const addMob = (k, fixed) => {
-    const R = rngOf(k), pick = a => a[Math.floor(R() * a.length)], town = !fixed && k % 10 < 3, sex = town && R() < 0.75 ? '女' : '男';
+  const addMob = (k, fixed, ov) => {   // ov＝🪣 樽の 十人（名前・男女・戸口を 表から）
+    const R = rngOf(k), pick = a => a[Math.floor(R() * a.length)], town = ov ? ov.town : !fixed && k % 10 < 3, sex = ov ? ov.sex : town && R() < 0.75 ? '女' : '男';
     const role = fixed || (town ? '町人' : ROLES[jobN++ % ROLES.length]);
-    const home = SPREAD === 'near' ? pick(k % 2 && doorsNear.length ? doorsNear : doorsFar.length ? doorsFar : doors) : pick(regions.length ? regions[k % regions.length] : doors);
+    const home = ov ? ov.door : SPREAD === 'near' ? pick(k % 2 && doorsNear.length ? doorsNear : doorsFar.length ? doorsFar : doors) : pick(regions.length ? regions[k % regions.length] : doors);
     const hx = cx(home.v), hz = cz(home.v), byD = works.map(w => ({ w, d: Math.hypot(cx(w.v) - hx, cz(w.v) - hz) })).sort((a, b) => a.d - b.d);
     let near = SPREAD === 'near' ? works : byD.filter(o => o.d < 220).map(o => o.w);
     if (near.length < 3) for (let t = 0; t < 4; t++) { const d = pick(doors), x = cx(d.v), z = cz(d.v); if (Math.hypot(x - hx, z - hz) < 160) near.push({ v: d.v, name: placeAt(x, z) }); }   // 近くに 地名が ない＝近所の 家が 行き先
     if (!near.length) near = byD.slice(0, 2).map(o => o.w);
     const cloth = role === '奉行' ? 0x2a2a3a : role === '泥棒' ? 0x22304a : sex === '女' ? pick(FEM) : pick(CLOTH), hair = sex === '男' && R() < 0.25 ? 0xdddddd : 0x1a1a1a;
-    const mesh = new THREE.Mesh(mobGeo(cloth, hair), mobMat); if (role === '力士') mesh.scale.set(1.35, 1.05, 1.35); if (sex === '女') mesh.scale.set(0.94, 0.95, 0.94); mesh.visible = false; scene.add(mesh);
+    const mesh = new THREE.Mesh(mobGeo(cloth, hair), mobMat); if (role === '力士') mesh.scale.set(1.35, 1.05, 1.35); if (sex === '女') mesh.scale.set(0.94, 0.95, 0.94); if (ov && ov.child) mesh.scale.set(0.72, 0.72, 0.72); mesh.visible = false; scene.add(mesh);
     const eatOk = SPREAD === 'near' || EATS.some(e => e.v >= 0 && Math.hypot(cx(e.v) - hx, cz(e.v) - hz) < 220);
     const NL = k < 100 ? (sex === '女' ? NM_F : NM_M) : (sex === '女' ? NM_F2 : NM_M2);
-    const m = { id: k, name: NL[Math.floor(R() * NL.length)], role, sex, town, eatOk, near, home: { ...home, name: placeAt(hx, hz) }, work: pick(near), plan: Math.floor(R() * 4), mesh, x: 0, z: 0, spd: (sex === '女' ? 1.0 : 1.1) + R() * 0.6, ph: R() * 6, inside: false, t: 0, talkT: 0, path: null, k: 0, hx: 0, hz: -1, side: 0, wo: [(R() - 0.5) * 2.2, (R() - 0.5) * 2.2], say: Math.floor(R() * 3) };
-    m.spd *= kisOf(m).spd; mobs.push(m);
+    const m = { id: k, name: ov ? ov.name : NL[Math.floor(R() * NL.length)], role, sex, town, eatOk, near, home: { ...home, name: placeAt(hx, hz) }, work: pick(near), plan: Math.floor(R() * 4), mesh, x: 0, z: 0, spd: (sex === '女' ? 1.0 : 1.1) + R() * 0.6, ph: R() * 6, inside: false, t: 0, talkT: 0, path: null, k: 0, hx: 0, hz: -1, side: 0, wo: [(R() - 0.5) * 2.2, (R() - 0.5) * 2.2], say: Math.floor(R() * 3) };
+    if (ov) m.taru = ov.k; m.spd *= kisOf(m).spd; mobs.push(m);
     if (Math.hypot(hx, hz - 22) < MOB_NEAR0) mobGo(m, home.v, true);
     else { m.x = hx; m.z = hz; m.inside = true; m.plan = 3; m.t = R2() * 45; nLater++; }   // 遠くの 人：家の 中から 0〜45秒の あいだに 1人ずつ 出て くる
   };
   for (let k = 0; k < MOB_N && doors.length && works.length; k++) addMob(k);
   // 🛢 油屋の 人：ほかの 仕事と 同じ くらいの 数（600人なら 22人）。番号 1000〜（?mob= は 1000 まで なので ぶつからない）
   if (doors.length && works.length) for (let i = 0, nA = Math.round(jobN / ROLES.length); i < nA; i++) addMob(1000 + i, '油屋');
+  // 🪣 樽（taru.js）：じぶんの 家の となりの 長屋の 十人。番号 2000〜。戸口は 長屋に いちばん 近い 3つ
+  if (window.TARU && doors.length && works.length) { const ds = doors.map(d => ({ d, r: Math.hypot(cx(d.v) - TARU.at[0], cz(d.v) - TARU.at[1]) })).sort((a, b) => a.r - b.r);
+    TARU.list.forEach((t, i) => addMob(t.id, t.role, { k: t.k, name: t.n, sex: t.sex, town: !!t.town, child: !!t.child, door: ds[i % Math.min(3, ds.length)].d })); }
   // 🛣 道を 数える（はじめの 場所から 歩いて 行ける 通りの ます）：横向き・縦向きに 分けて、つながった ますを 1本。20m より 短い ものは 角の あまり
   const ROADS = [], roadOf = new Int32Array(n * n).fill(-1), byAnchor = new Map(), roadT0 = performance.now();
   if (ROAD_N) {
@@ -9060,7 +9064,17 @@ window.saifuTarget = id => { const cand = doors.filter(d => { const dd = Math.hy
     for (const m of mobs) {
       if (night) { m.mesh.visible = false; continue; }
       { const ex = m.x - P.x, ez = m.z - P.z; if (ex * ex + ez * ez > FAR2) { farN++; m.acc = (m.acc || 0) + dt; if (m.acc >= 0.5) { farStep(m, m.acc); m.acc = 0; } continue; } if (m.acc) { m.acc = 0; } }
-      if (m.t > 0) { m.t -= dt; m.moving = false; if (m.t <= 0) { m.plan = (m.plan + 1) % 4; mobGo(m, m.path ? m.path[m.path.length - 1] : m.home.v, false); } }
+      if (m.follow) {   // 🪣 樽：「遊ぼ」と 言われた 子が ついて くる（時間が 来るか、はなれすぎるか、家に 入ると おしまい）
+        const fx = P.x - m.x, fz = P.z - m.z, fd = Math.hypot(fx, fz) || 0.01;
+        if (now > m.follow || fd > 40 || inRoom) { m.follow = 0; if (window.taruPlayEnd) window.taruPlayEnd(m.id); m.plan = 3; const v0 = nearCell(m.x, m.z); mobGo(m, v0 >= 0 ? v0 : m.home.v, false); }
+        else { m.inside = false; m.t = 0; m.moving = fd > 1.8;   // ⚠ まっすぐ 追うと 家の 壁で 足ぶみ する（12/16 実測）→ 町の 人と 同じ 道さがしで 1秒ごとに 道を 引きなおす。同じ ます まで 来たら まっすぐ
+          if (m.moving) { if (now > (m.fT || 0)) { m.fT = now + 1000; const a = nearCell(m.x, m.z), b = nearCell(P.x, P.z); m.fp = a >= 0 && b >= 0 && a !== b ? route(a, b) : null; m.fk = 1; }
+            let tx = P.x, tz = P.z; const via = m.fp && m.fk < m.fp.length - 1; if (via) { tx = cx(m.fp[m.fk]); tz = cz(m.fp[m.fk]); if (Math.hypot(tx - m.x, tz - m.z) < 0.5) m.fk++; }
+            const dx = tx - m.x, dz = tz - m.z, d = Math.hypot(dx, dz) || 0.01, st = Math.min(d, 5.6 * dt), nx = m.x + dx / d * st, nz = m.z + dz / d * st;
+            if (via) { m.x = nx; m.z = nz; } else { const ox = m.x, oz = m.z; if (!blocked(nx, m.z, 0.3)) m.x = nx; if (!blocked(m.x, nz, 0.3)) m.z = nz; if (m.x === ox && m.z === oz) m.moving = false; }   // 壁で 進めない ときは 足ぶみ しないで 立って 待つ
+            m.ph += st * 3.2; m.mesh.rotation.y = Math.atan2(-dx, -dz); }
+          else m.mesh.rotation.y = Math.atan2(-fx, -fz); }
+      } else if (m.t > 0) { m.t -= dt; m.moving = false; if (m.t <= 0) { m.plan = (m.plan + 1) % 4; mobGo(m, m.path ? m.path[m.path.length - 1] : m.home.v, false); } }
       else if (m.path) {
         const stopT = now < m.talkT;   // 話して いる 間だけ 止まる（じぶんは よける 相手）
         if (!stopT) { const q = mobPoint(m), dx = q.x - m.x, dz = q.z - m.z, d = Math.hypot(dx, dz), st = m.spd * dt * (m.slow ?? 1) * (m.flee > now ? 2.6 : 1);
@@ -9184,6 +9198,8 @@ function mobLiveLine(m) {
 }
 const MOB_SPOT = { k: 'mob', txt: () => { const s = window.edoS(), met = talkM && s && s.fr && s.fr[talkM.id];   // 👋 名前を 知って いる 人には 名前で 声を かける（12/15）
     return talkM && talkM === callM ? `💬 ${mobWho(talkM)}に 返事を する` : met ? `💬 ${talkM.name}さん（${window.faceRole(talkM)}）に 声を かける` + (s.friends && s.friends.some(q => q.id === talkM.id) ? ' 🤝' : '') : `💬 ${talkM ? mobWho(talkM) : ''}と 話す`; }, go: () => { const m = talkM; if (!m) return; m.talkT = performance.now() + 5000;
+  if (m.taru && window.taruTalk) { const call = m === callM, g0 = m.goal || {}; if (call) { callM = null; m.calling = 0; } m.talkT = performance.now() + 20000; logEvent('mob_talk', { role: m.role, sex: m.sex, id: m.id, kind: 'taru' });   // 🪣 樽の 十人は 新しい 話し方へ
+    return window.taruTalk({ id: m.id, key: m.taru, st: { kind: g0.kind || '', stay: m.t > 0, draw: KIRI.draw, call } }); }
   if (m === callM) { callM = null; m.calling = 0; logEvent('mob_talk', { role: m.role, sex: m.sex, id: m.id, kind: 'call' }); return window.mobCallSheet(mobInfo(m, ''), m.callK); }
   const g = m.goal || {}, line = mobLiveLine(m), tl = knowTell(m);
   const ml = tl || (window.__mobMemLine ? window.__mobMemLine(m.id) : null);   // 🧠 覚えて いる ことを 話す
@@ -10543,6 +10559,15 @@ let dressT = 0;
 // 🗡 抜く・振る（12/15 監督 22:07「腰に指すとぬいて切れるけど人を切ると役人が追いかけてくる 捕まると刀が取り上げられる」）
 //   12/16 パパ「1」＝血は 出さない・切られた 人は 倒れずに「いてっ」と 逃げる・役人が 追う・捕まると 刀を 取り上げ・悪い 評判
 //   ⚠ こちらの 決め：前 2m・役人は じぶんの 足あと（24秒ぶん）を たどる・歩き 5.2 に 対して 役人 4.6・70m 引きはなすか 45秒 逃げるか 家や 店に 入ると あきらめる
+// 🪣 樽（taru.js）の ための 口：道を 聞かれた とき（文の 中の 橋・地名を さがして、いまの 場所からの 向きと 遠さ）／ついて くる／話が おわったら 歩きだす
+window.__taruWay = w => { if (!MAP) return null; let hit = null; const mid = b => ({ name: b.name, x: (b.a[0] + b.b[0]) / 2, z: (b.a[1] + b.b[1]) / 2 });
+  for (const b of MAP.bridges || []) if (b.name && (w.includes(b.name) || (b.name === '日本橋' && w.includes('にほんばし')) || (b.name === '江戸橋' && w.includes('えどばし')))) hit = mid(b);
+  if (!hit) for (const q of MAP.places || []) { const n = String(q[0]).split('\u3000')[0].replace('ト云', ''); if (n.length >= 2 && w.includes(n)) { hit = { name: n, x: q[1], z: q[2] }; break; } }
+  if (!hit && /川|橋|渡|(?<![あ-ん])かわ(?![いらりっく])|かわ(を|は|の|に|へ)|はし(を|は|の|に|へ|$)|わた(る|れ|り|ろ)/.test(w)) { let bd = 1e9; for (const b of MAP.bridges || []) { if (!b.name) continue; const c = mid(b), d = Math.hypot(c.x - P.x, c.z - P.z); if (d < bd) { bd = d; hit = c; } } }
+  if (!hit) return null; const dx = hit.x - P.x, dz = hit.z - P.z, a = Math.round(Math.atan2(dx, -dz) / (Math.PI / 4));   // 北＝通りを 日本橋へ 向かう 向き（-z）
+  return { name: hit.name, dir: ['北', '北東', '東', '南東', '南', '南西', '西', '北西'][(a + 8) % 8], dist: Math.hypot(dx, dz) }; };
+window.__taruFollow = (id, secs) => { const m = mobs.find(q => q.id === id); if (m) { m.follow = performance.now() + secs * 1000; m.talkT = 0; } };
+window.__taruRelease = id => { const m = mobs.find(q => q.id === id); if (m) m.talkT = 0; };
 const KIRI = { draw: false, swing: -1e9, yaku: null, trail: [], trT: 0, hitT: 0 };
 let bladeG = null, yakuG = null;
 function kiriCan() { const s = S(); return !!(s && s.koshi && !RIDE && !inRoom && !onRoof && !window.edoNight()); }
@@ -10557,7 +10582,7 @@ window.kiriSwing = () => { if (!KIRI.draw) return window.kiriDraw(true); const n
   const fx = -Math.sin(yaw), fz = -Math.cos(yaw); let hit = null, hd = 2.0;
   for (const m of mobs) { if (m.inside || !m.mesh || !m.mesh.visible) continue; const dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz); if (d < hd && (dx * fx + dz * fz) / (d || 1) > 0.3) { hd = d; hit = m; } }
   logEvent('katana_swing', { hit: !!hit }); if (hit) kiriHit(hit, now); };
-function kiriHit(m, now) { m.flee = now + 9000; m.talkT = 0; if (m.t > 0) m.t = 0; KIRI.hitT = now;
+function kiriHit(m, now) { m.flee = now + 9000; m.talkT = 0; if (m.t > 0) m.t = 0; KIRI.hitT = now; if (window.taruDeed) window.taruDeed('kiri');
   logEvent('kiri', { id: m.id, role: m.role || '' }); window.news(`🗡 ${mobWho(m)}「いてっ！ な、なにを するんだ！」 走って 逃げて いった。`, 'bad'); window.save && window.save(); yakuStart(now); }
 function yakuStart(now) { if (KIRI.yaku) { KIRI.yaku.t0 = now; return; }   // 追われて いる 間に また 切ると 時計が もどる
   const tr = KIRI.trail; let sp = null; for (let i = tr.length - 1; i >= 0; i--) if (Math.hypot(tr[i].x - P.x, tr[i].z - P.z) > 20) { sp = i; break; }   // 足あとを 新しい ほうから さかのぼって、はじめて 20m を こえた 所に 出る（⚠ 1215v の 試しで いちばん 古い 所＝30m に 出て いた）
