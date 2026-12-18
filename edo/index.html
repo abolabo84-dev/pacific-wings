@@ -468,7 +468,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1218d';   // ⚠ 版の印
+const BUILD = 'edo-1219a';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -2069,16 +2069,20 @@ function sorobanAns(v) { if (!SOR) return closeSheet(); const ok = v === SOR.ans
 //   寄席は ふつうの 町家の 2階（下は 住まい）・出る 人の 名と 日を 書いた 行灯・天保ごろから 高座（間口 9尺〜2間）・客は 畳に すわる・扇子と 手ぬぐい（見台は 上方なので 置かない）
 // ⚠ こちらの 決め：湯銭は 監督の 13文（史実の 湯銭は 天保 8文〜幕末 24文で ちがうが 監督の 決めを 使う）・寄席の 木戸銭 10文・湯屋で 聞く うわさ・1日 1回
 const YU_MON = 13, YOSE_MON = 10;
+// ♨ 混浴（監督 12/18 21:20「6イ」＝混浴に する。聞いた 文：ゲームの 時代は もう 男湯と 女湯に 分かれて いた・前の「もちろん男湯、女湯」も 添えて）
+//   見せ方は パパ 12/18「湯から首から上だけでてるかたちにしよか」：湯船の 人は 首から 上だけ・湯は 透けない。板の間（着がえ）は 男女 別の まま、洗い場と 湯船を いっしょに
+//   ⚠ 1850年ごろの 江戸の 史実とは ちがう（edo-gekijo.md 4-3：寛政3年 1791 入込湯 停止・天保で 分けた）。false に すると 12/13 の 男湯・女湯に もどる
+const KONYOKU = true;
 const YU_TALK = ['ちょいと 聞いたかい？ 品川の 道の つきあたりの 海で 釣りが できるんだとさ。たまに 財布まで 釣れるって うわさだよ', '5月28日の 夜は 両国の 川開きさ。大川に どんと 花火が 揚がるぜ', '鍋ってえのは 具の 組み合わせで 味が 化けるんだ。友だちの 好物を 入れて やんな、そりゃあ 喜ぶぜ',
   'ハゼは 夏から 秋が 旬さ。日本橋の 船宿の そばの 川で よく 釣れるよ', '杉森神社の 富くじ、当たれば 千両だってさ…… 夢が あるねえ', '手習所の お師匠さんは やさしいが、字も 俳句も 毎日 ふれねえと 腕は 上がらねえってさ', 'ばくち場に 入りびたる ヤツは、町じゅうで 悪い うわさに なっちまうよ', '夜の 辻に 立つ 地口行灯（じぐちあんどん）、見たかい？ 元の 言葉と 音を そろえて 化かすのが 江戸の 粋さ'];
 function yuyaSheet() { const fem = S.sex === '女', done = S.yuDay === S.day;
-  sheet(`<h2>♨ 風呂屋（湯屋）・${fem ? '女湯' : '男湯'}</h2><p class="hint say">番台の おばさん「${done ? 'おや、きょうは もう ひとっ風呂 あびたね。また あした おいでよ' : `いらっしゃい！ 湯銭は ${YU_MON}文だよ。石榴口は ひくいから、頭を ぶつけねえよう かがんで くぐりなよ`}」</p><div class="row">` +
+  sheet(`<h2>♨ 風呂屋（湯屋）${KONYOKU ? '' : '・' + (fem ? '女湯' : '男湯')}</h2><p class="hint say">番台の おばさん「${done ? 'おや、きょうは もう ひとっ風呂 あびたね。また あした おいでよ' : `いらっしゃい！ 湯銭は ${YU_MON}文だよ。石榴口は ひくいから、頭を ぶつけねえよう かがんで くぐりなよ`}」</p><div class="row">` +
     `<button ${done || S.mon < YU_MON ? 'disabled' : ''} onclick="yuyaGo()">♨ 湯に つかる　<span class="cost">${YU_MON}文</span></button>` +
     (fem ? '' : `<button ${S.yuDay === S.day && !S.yu2 ? '' : 'disabled'} onclick="yuya2()">🍵 二階で 休む（うわさ話を 聞く）</button>`) + `</div>${okBtn2}`); }
 function yuyaGo() { if (S.yuDay === S.day || S.mon < YU_MON) return; S.mon -= YU_MON; S.yuDay = S.day; S.yu2 = 0; logEvent('yuya', { mon: YU_MON, left: S.mon, sex: S.sex }); save(); refresh(); if (window.nudeMe) window.nudeMe(true);
   const L = ['「ふう、これだよ これ、いい 湯だねえ」と となりの 職人。', '「あちちっ！」と 子どもが はしゃいで いる。', 'もくもくの 湯けむりで 前が よく 見えない。'];
   news(`♨ 湯屋で さっぱり した（${YU_MON}文）。`, 'good');
-  sheet(`<h2>♨ いい 湯だ</h2><p class="hint say">板の間で 着物を ぬいで 棚に 入れ、手ぬぐい 一本で 石榴口を かがんで くぐると、湯けむりの 中に 湯船。${L[S.day % L.length]}<br>体が ぽかぽか して、さっぱり した。</p>${S.sex === '女' ? '' : `<div class="row"><button onclick="yuya2()">🍵 二階で 休む（うわさ話を 聞く）</button></div>`}${okBtn2}`); }
+  sheet(`<h2>♨ いい 湯だ</h2><p class="hint say">板の間で 着物を ぬいで 棚に 入れ、手ぬぐい 一本で 石榴口を かがんで くぐると、湯けむりの 中に 湯船。${KONYOKU ? '湯船は 男も 女も いっしょ。湯けむりで 首から 上しか 見えない。' : ''}${L[S.day % L.length]}<br>体が ぽかぽか して、さっぱり した。</p>${S.sex === '女' ? '' : `<div class="row"><button onclick="yuya2()">🍵 二階で 休む（うわさ話を 聞く）</button></div>`}${okBtn2}`); }
 function yuya2() { if (S.yuDay !== S.day || S.yu2) return closeSheet(); S.yu2 = 1; const rl = repLine({ id: 90000 + S.day, sex: '男' }), t = rl && S.day % 2 ? rl : YU_TALK[(S.day * 7) % YU_TALK.length];
   logEvent('yuya2', { rep: !!(rl && S.day % 2) }); save();
   sheet(`<h2>🍵 湯屋の 二階</h2><p class="hint">湯あがりの 男たちが、お茶を 飲んだり 碁を 打ったり 句を 詠んだり して いる。</p><p class="hint say">「${esc(t)}」</p><div class="row"><button onclick="kuSheet('yuya','haiku')">🖌 湯あがりの 一句を 詠む</button></div>${okBtn2}`); }
@@ -10921,7 +10925,7 @@ function kajiyaBuild({ add, bx, W, D }) {
 //   ⚠ こちらの 決め：広さ（13×8 ます）・色・人の 並び（男湯・女湯に 湯船 5人ずつ＋脱衣場 2人ずつ＝計 14人）
 // ♨ 12/14 監督 21:52「風呂屋で服脱げない」→ 湯銭を はらうと 板の間で 着物を ぬいで 棚へ・手ぬぐい 一本に なる。外へ 出ると 着る
 //    （湯屋の しくみ：板の間で ぬいで 棚に＝edo-gekijo.md・守貞謾稿 巻25。手ぬぐいの 巻き方は こちらの 決め）
-let nudeG = null, yuClothes = null;
+let nudeG = null, yuClothes = null; const YU_KZ = 0.95;   // ♨ 混浴の 仕切りの 奥の はし（洗い場の 手前の へり ≒ 0.05 + 1.85/2）
 window.nudeMe = on => { if (!me) return; const fem = S().sex === '女';
   if (on && (!nudeG || nudeG.userData.fem !== fem)) { if (nudeG) me.remove(nudeG); const sk = mat(0xf0c8a0), wt = mat(0xf2f0e8); nudeG = new THREE.Group(); nudeG.userData.fem = fem;
     const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.26, 0.66, 12), sk); tr.position.y = 1.16; nudeG.add(tr);
@@ -10935,7 +10939,8 @@ function yuyaBuild({ add, bx, W, D, c }) { const wood = 0x9a7a52, dark = 0x3a241
   // 中央：土間の 入口 → 高い 番台（左右の 男湯・女湯を 見渡す）→ 奥まで 続く 仕切り壁
   add(bx(1.15, 1.25, 0.95, dark), 0, 0.625, D / 2 - 1.65);
   { const bd = person(0x5a4a3a, 0x1a1a1a); bd.rotation.y = Math.PI; add(bd, 0, 0.68, D / 2 - 1.65); }   // 番台の 主人（入口を 向く）
-  add(bx(0.16, 2.25, D - 2.1, 0x5a3a22), 0, 1.125, -1.05);   // 男湯と 女湯の 仕切り壁（上は 湯気が 通じる よう あける）
+  if (KONYOKU) { const z0 = YU_KZ, z1 = D / 2 - 2.1; if (z1 > z0) add(bx(0.16, 2.25, z1 - z0, 0x5a3a22), 0, 1.125, (z0 + z1) / 2); }   // ♨ 混浴：仕切りは 板の間（着がえ）だけ。洗い場から 奥は いっしょ
+  else add(bx(0.16, 2.25, D - 2.1, 0x5a3a22), 0, 1.125, -1.05);   // 男湯と 女湯の 仕切り壁（上は 湯気が 通じる よう あける）
   const zk = -D / 2 + 2.75;
   for (const [sd, isFem] of [[-1, false], [1, true]]) {   // sd=-1：左＝男湯、sd=+1：右＝女湯
     const cx = sd * (hw / 2 + 0.09), sw = hw - 0.2;
@@ -10959,12 +10964,16 @@ function yuyaBuild({ add, bx, W, D, c }) { const wood = 0x9a7a52, dark = 0x3a241
       add(bx(0.76, 0.06, 0.08, dark), cx - sw / 2 + 0.72, 2.6, zk + 0.08); }
     // 湯船と 湯面（男湯・女湯 それぞれに 5人）
     add(bx(sw - 0.4, 0.6, 1.65, wood), cx, 0.3, -D / 2 + 1.0);
-    const wa = new THREE.Mesh(new THREE.BoxGeometry(sw - 0.6, 0.02, 1.35), new THREE.MeshLambertMaterial({ color: 0x8ab8c8, transparent: true, opacity: 0.85 })); add(wa, cx, 0.6, -D / 2 + 1.0);
-    for (let k = 0; k < 5; k++) { const p = person(0xe8bc94, 0x1a1a1a, 0xe8bc94); p.rotation.y = (k % 2 ? 0.35 : -0.35) + Math.PI; add(p, cx - sw / 2 + 0.7 + k * (sw - 1.4) / 4, -0.75, -D / 2 + 0.8 + (k % 2) * 0.45); }
+    const wa = new THREE.Mesh(new THREE.BoxGeometry(sw - 0.6, 0.02, 1.35), new THREE.MeshLambertMaterial(KONYOKU ? { color: 0x7aa8b8 } : { color: 0x8ab8c8, transparent: true, opacity: 0.85 })); add(wa, cx, 0.6, -D / 2 + 1.0);
+    // ♨ 混浴は 首から 上だけ（-0.9：肩・そでの 上が 湯面 0.6 より 下。-0.75 だと 肩が 0.1 出る）・湯は 透けない。女は 赤い 櫛
+    for (let k = 0; k < 5; k++) { const p = person(0xe8bc94, 0x1a1a1a, 0xe8bc94); p.rotation.y = (k % 2 ? 0.35 : -0.35) + Math.PI;
+      if (KONYOKU && (k + (sd > 0 ? 1 : 0)) % 2) { const kg = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.07, 0.05), rmat(0xb02a22)); kg.position.set(0, 1.97, -0.12); p.add(kg); }
+      add(p, cx - sw / 2 + 0.7 + k * (sw - 1.4) / 4, KONYOKU ? -0.9 : -0.75, -D / 2 + 0.8 + (k % 2) * 0.45); }
     const cl = isFem ? [0xb5452a, 0x8a5a7a] : [0x2e4a7a, 0x4a5262];
     for (let k = 0; k < 2; k++) { const p = person(cl[k], 0x1a1a1a); p.rotation.y = sd < 0 ? Math.PI / 2 : -Math.PI / 2; add(p, sd * (W / 2 - 1.1), 0.12, D / 2 - 2.6 + k * 0.9); }   // 脱衣場の 人
-    const kb = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.52), new THREE.MeshLambertMaterial({ map: kanbanTex(isFem ? '女湯' : '男湯') })); add(kb, cx, 2.45, -D / 2 + 0.02);
-    const l2 = label(isFem ? '♨ 女湯' : '♨ 男湯', 3.0); l2.position.set(RM.x + cx, 2.3, RM.z + D / 2 - 1.6); roomG.add(l2); }
+    if (!KONYOKU) { const kb = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.52), new THREE.MeshLambertMaterial({ map: kanbanTex(isFem ? '女湯' : '男湯') })); add(kb, cx, 2.45, -D / 2 + 0.02); }
+    const l2 = label(KONYOKU ? (isFem ? '♨ 板の間（女）' : '♨ 板の間（男）') : isFem ? '♨ 女湯' : '♨ 男湯', 3.0); l2.position.set(RM.x + cx, 2.3, RM.z + D / 2 - 1.6); roomG.add(l2); }
+  if (KONYOKU) { const l4 = label('♨ 湯船は 男女 いっしょ', 3.0); l4.position.set(RM.x, 2.5, RM.z - D / 2 + 1.0); roomG.add(l4); }
   // 男湯の 隅に 二階（休み場）への 階段（江戸の 湯屋は 男湯の 2階が 休み場）
   for (let k = 0; k < 6; k++) add(bx(0.85, 0.22, 0.34, 0x6a4a2a), -W / 2 + 0.65, 0.18 + k * 0.3, D / 2 - 0.6 - k * 0.26);
   { const l3 = label('🍵 二階（男湯の 休み場）', 2.8); l3.position.set(RM.x - W / 2 + 1.1, 2.3, RM.z + D / 2 - 0.9); roomG.add(l3); }
@@ -11161,8 +11170,9 @@ function roomBlocked(x, z, r) {
   const { g, W, D } = roomDim(), lx = x - RM.x, lz = z - RM.z, dx = -W / 2 + (g.door[0] + 0.5) * RM.c;
   if (Math.abs(lx) > W / 2 - r || lz < -D / 2 + r) return true;
   if (lz > D / 2 - r && (Math.abs(lx - dx) > RM.c / 2 - 0.1 || lz > D / 2 + 0.6)) return true;   // 手前は 入口だけ 出られる
-  if (roomShop === 'yuya') { if (Math.abs(lx) < 0.55 + r && lz < D / 2 - 1.15) return true;   // ♨ 番台と 仕切り壁
-    if (lz < D / 2 - 1.3 && (S().sex === '女' ? lx < 0 : lx > 0)) return true;   // 反対の 性別の 湯へは 入れない
+  if (roomShop === 'yuya') { const kz = KONYOKU ? YU_KZ - r : -1e9;   // ♨ 混浴：仕切りと「反対の 板の間へ 入れない」は 洗い場より 手前だけ
+    if (Math.abs(lx) < 0.55 + r && lz < D / 2 - 1.15 && lz > kz) return true;   // ♨ 番台と 仕切り壁
+    if (lz < D / 2 - 1.3 && lz > kz && (S().sex === '女' ? lx < 0 : lx > 0)) return true;   // 反対の 性別の 湯（混浴では 板の間）へは 入れない
     return lz < -D / 2 + 1.9 + r; }
   if (roomShop === 'kajiya') return lz < -D / 2 + RM.c * 2.1 + r;
   if (roomShop === 'yose') return lz < -D / 2 + 1.95 + r;   // 🎙 高座には 上がらない   // 🔨 火床・金床より おくへは 行けない
@@ -11379,7 +11389,10 @@ function mapDraw() {
     const TX = Math.max(90, Math.min(W - 90, X)), TY = Math.max(30, Math.min(H - 60, Y)) + 24;
     text(TX, TY, `${R.name}（${R.end}へ）`, { must: true, col: '#6a4a1a', size: 13 }); out.push('•' + R.name);
     // 🎲🏮 この 道の 先に ある 所（町の 地図では 遠くて 点が 出ない ため、矢印の 下に 名前だけ）監督 12/3「地図のせといて」
-    const far = SPOTS.filter(sp => SPOT_NAME[sp.k] && Math.hypot(sp.x, sp.z) > MAP.half && (kNear(sp.x, sp.z) || {}).R === R).map(sp => SPOT_NAME[sp.k]());
+    // 🙏 12/19 監督 12/18 21:33「地図に日向院（＝回向院 ⚠ 読み）がのっていない」：両国の 道は 町の 外（吉原の 道の 途中）で 分かれる ので、町の 地図に 矢印が なく、回向院も どこにも 出て いなかった（検査で 確認）→ 分かれ道と その 先の 所も 親の 道の 下に 並べる
+    //   分かれ道の 先の 所まで 全部 並べると 吉原の 下が 15行に なり 町を かくした（スクショで 確認）→ 分かれ道は 名前 1行だけ
+    const sub = KDS.filter(R2 => R2.join && R2.join.R === R);
+    const far = sub.map(R2 => /へ）$/.test(R2.name) ? R2.name : `${R2.name}（${R2.end}へ）`).concat(SPOTS.filter(sp => SPOT_NAME[sp.k] && Math.hypot(sp.x, sp.z) > MAP.half && (kNear(sp.x, sp.z) || {}).R === R).map(sp => SPOT_NAME[sp.k]()));
     far.forEach((t, i) => { if (text(TX, TY + 17 * (i + 1), `この 先：${t}`, { must: true, col: '#5a2a6a', size: 12 })) out.push('•先 ' + t); }); } }   // ⚠ must でないと 重なりで 消えて いた（甲州街道の 下・2行め）
   // じぶん（向きつき）＝12/1 ブラッシュアップで 1.4倍
   { const X = sx(P.x), Y = sy(P.z), fx = -Math.sin(yaw), fz = -Math.cos(yaw), a = Math.atan2(fz, fx);
