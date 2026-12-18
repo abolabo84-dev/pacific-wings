@@ -468,7 +468,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1218c';   // ⚠ 版の印
+const BUILD = 'edo-1218d';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -2100,11 +2100,15 @@ function yoseGo() { if (S.yoseDay === S.day || S.mon < YOSE_MON) return;
 const SHIBAI_MON = 50;
 const shibaiNow = i => (window.KAWARA && window.KAWARA.today(i || 0)) || null;
 const shibaiAt = i => (window.KAWARA && window.KAWARA.ZA[i || 0] && window.KAWARA.ZA[i || 0].n) || '猿若町';   // 🎭 12/18 町の 4か所の 小屋（監督 12/14 21:30）も 同じ 札。i＝kawara.js の K.ZA の 番号   // 🎭 12/18 きょうの 出し物（歌舞伎瓦版と 同じ：kawara.js）
-function shibaiSheet(i) { i = i || 0; const done = S.shibaiDay === S.day, yaku = !i && hasJob('歌舞伎役者'), now = shibaiNow(i), here = (S.shibaiAt || 0) === i;
-  sheet(`<h2>🎭 芝居小屋（${shibaiAt(i)}）</h2><p class="hint say">木戸芸者「${done ? (here ? 'きょうの 芝居は はねたよ（おわったよ）。また おいで' : 'きょうは もう よそで 見て きたね。芝居は 一日に ひとつ。また あした おいで') : `さあさあ、評判の 芝居だよ！${now ? ` きょうは「${now.t}」。` : ''} 木戸銭 ${SHIBAI_MON}文。鼠木戸は せまいから、頭に 気を つけて！`}」</p><div class="row">` +
-    `<button ${done || S.mon < SHIBAI_MON ? 'disabled' : ''} onclick="shibaiGo(${i})">🎭 芝居を 見る　<span class="cost">${SHIBAI_MON}文</span></button>` + (yaku ? `<button onclick="closeSheet(); workGo('歌舞伎役者')">💄 楽屋で 顔を つくる（役者の 仕事）</button>` : '') + `</div>${okBtn2}`); }
-function shibaiGo(i) { i = i || 0; if (S.shibaiDay === S.day || S.mon < SHIBAI_MON) return; S.mon -= SHIBAI_MON; S.shibaiDay = S.day; S.shibaiAt = i; const now = shibaiNow(i); logEvent('shibai', { mon: SHIBAI_MON, left: S.mon, play: now && now.t, at: shibaiAt(i) }); save(); refresh();
-  sheet(`<h2>🎭 芝居${now ? `「${now.t}」` : ''}</h2><p class="hint say">「チョン、チョン」と 拍子木（柝）が 鳴って、幕が あいた。</p><p class="hint say">花道から 役者が あらわれて、ぴたりと 見得を きった！<br>二階の 桟敷から「待ってました！」と 声が とぶ。</p><p class="hint">平土間の 客も 桟敷の 客も、みんな 夢中で 舞台を 見て いる。</p>${okBtn2}`); }
+// 🎭 通さん場（監督 12/18 19:55「忠臣蔵は、四段目の判官切腹のときは、出入り止めになるんだって」）：忠臣蔵の 日は、四段目の あいだ 客席に 入れず、待って から 入る
+//   調べた（~/.claude/research/edo-kabuki-bantsuke.md）：歌舞伎座の 案内「四段目…は、古くから『通さん場』と呼ばれ…客席内へのお出入りを一部ご遠慮」。
+//   ⚠ 1850年の 江戸三座に もう あったかは 未確認（どの 資料も「古くから」だけ）。⚠ 弁当を 止めた・木戸を しめたは 資料が 弱い／無いので 入れない。「出入り止め」は 当時の 言葉として 見つからなかった（画面は「通さん場」）
+const shibaiChu = now => !!now && now.t === '忠臣蔵';
+function shibaiSheet(i) { i = i || 0; const done = S.shibaiDay === S.day, yaku = !i && hasJob('歌舞伎役者'), now = shibaiNow(i), here = (S.shibaiAt || 0) === i, chu = shibaiChu(now);
+  sheet(`<h2>🎭 芝居小屋（${shibaiAt(i)}）</h2><p class="hint say">木戸芸者「${done ? (here ? 'きょうの 芝居は はねたよ（おわったよ）。また おいで' : 'きょうは もう よそで 見て きたね。芝居は 一日に ひとつ。また あした おいで') : `さあさあ、評判の 芝居だよ！${now ? ` きょうは「${now.t}」。` : ''}${chu ? ' ……おっと、いまは 四段目の 最中だ。通さん場だから、幕が 引くまで 客席には 入れねえよ。' : ''} 木戸銭 ${SHIBAI_MON}文。鼠木戸は せまいから、頭に 気を つけて！`}」</p><div class="row">` +
+    `<button ${done || S.mon < SHIBAI_MON ? 'disabled' : ''} onclick="shibaiGo(${i})">${chu && !done ? '⏳ 四段目が おわるまで 待って、芝居を 見る' : '🎭 芝居を 見る'}　<span class="cost">${SHIBAI_MON}文</span></button>` + (yaku ? `<button onclick="closeSheet(); workGo('歌舞伎役者')">💄 楽屋で 顔を つくる（役者の 仕事）</button>` : '') + `</div>${okBtn2}`); }
+function shibaiGo(i) { i = i || 0; if (S.shibaiDay === S.day || S.mon < SHIBAI_MON) return; S.mon -= SHIBAI_MON; S.shibaiDay = S.day; S.shibaiAt = i; const now = shibaiNow(i), chu = shibaiChu(now); logEvent('shibai', { mon: SHIBAI_MON, left: S.mon, play: now && now.t, at: shibaiAt(i), tosan: chu }); save(); refresh();
+  sheet(`<h2>🎭 芝居${now ? `「${now.t}」` : ''}</h2>${chu ? '<p class="hint say">四段目の あいだ、客席の 出入りは 止められて いた。場内は しーんと して いる。幕が 引いて、やっと 中へ 入れた。</p>' : ''}<p class="hint say">「チョン、チョン」と 拍子木（柝）が 鳴って、幕が あいた。</p><p class="hint say">花道から 役者が あらわれて、ぴたりと 見得を きった！<br>二階の 桟敷から「待ってました！」と 声が とぶ。</p><p class="hint">平土間の 客も 桟敷の 客も、みんな 夢中で 舞台を 見て いる。</p>${okBtn2}`); }
 // ============ 👻 回向院の 夜（監督 12/12 21:45・21:47／12/13 6:41「１A」・6:42「墓荒しにあったりして」）============
 // 調べた（~/.claude/research/edo-yokai.md）：回向院は 明暦の 大火（1657）の 死者を とむらった 寺。お盆は 7月13日の 夕方に 迎え火・16日の 夜に 送り火。
 //   ⚠「肝試し」と いう ことばの たしかな 例は 1968年。「がしゃどくろ」は 1966年に できた 妖怪なので 使わない（ゲームでは「ガイコツ」）。妖怪盆踊りは 監督の 空想
@@ -2127,9 +2131,12 @@ function yokaiBonGo(o) { logEvent('yokaibon', { odoru: !!o }); save(); refresh()
 //   土俵は まるい 二重土俵 13尺・四本柱は 赤（今の 4色は 1858年から）・屋形の 妻が 南北／女の 人は 旧幕の ころ 見物できず、明治5年（1872）から
 // ⚠ こちらの 決め：いつでも 見られる（本当は 年 2回 晴天十日）・木戸銭 30文・取組の ようす
 const SUMO_MON = 30;
+// 🤼 監督 12/18 19:53「神社で相撲小屋があるらしい」→ 木戸の 男の 一言に にじませる（新しい 小屋は 作らない）
+//   調べた（~/.claude/research/edo-gekijo.md 3-2）：深川八幡（富岡八幡宮）で 1684年 許可・1801年まで 興行（深川江戸資料館『資料館ノート』106）。天保4年（1833）から 回向院が 定場所（NDL）。嘉永3年（1850）の 番付は 回向院（江戸博）。
+//   ⚠ 1850年に 江戸の 神社で 花相撲・草相撲が あったかは 未確認
 function sumoSheet() { const done = S.sumoDay === S.day, riki = hasJob('力士');
   if (S.sex === '女') { logEvent('sumo_no', { sex: S.sex }); return sheet(`<h2>🤼 相撲小屋（回向院）</h2><p class="hint say">木戸の 男「すまねえ、女の 人は 相撲を 見られねえ 決まりなんだ」</p><p class="hint">江戸の ころ、女の 人は 相撲を 見物できなかった。見られるように なったのは 明治5年（1872年）から</p>${okBtn2}`); }
-  sheet(`<h2>🤼 相撲小屋（回向院）</h2><p class="hint say">木戸の 男「${done ? 'きょうの 取組は おわったよ。また おいで' : `晴天十日の 勧進相撲だ！ 木戸銭 ${SUMO_MON}文`}」</p><div class="row">` +
+  sheet(`<h2>🤼 相撲小屋（回向院）</h2><p class="hint say">木戸の 男「${done ? 'きょうの 取組は おわったよ。また おいで' : `晴天十日の 勧進相撲だ！ むかしは 深川の 八幡さまの 境内でも やってたが、いまは ここが 定場所よ。木戸銭 ${SUMO_MON}文`}」</p><div class="row">` +
     `<button ${done || S.mon < SUMO_MON ? 'disabled' : ''} onclick="sumoGo()">🤼 相撲を 見る　<span class="cost">${SUMO_MON}文</span></button>` + (riki ? `<button onclick="closeSheet(); workGo('力士')">💪 土俵に 上がる（力士の 仕事）</button>` : '') + (hasJob('行司') ? `<button onclick="closeSheet(); workGo('行司')">🪭 軍配を ふる（行司の 仕事）</button>` : '') + `</div>${okBtn2}`); }
 function sumoGo() { if (S.sumoDay === S.day || S.mon < SUMO_MON) return; S.mon -= SUMO_MON; S.sumoDay = S.day; logEvent('sumo', { mon: SUMO_MON, left: S.mon }); save(); refresh();
   const w = ['寄り切り', '押し出し', '上手投げ'][S.day % 3];
