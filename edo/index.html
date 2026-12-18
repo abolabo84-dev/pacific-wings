@@ -460,6 +460,7 @@ body.watch.watchpre #bgmB { display: none !important; }
 <script src="../common/net.js"></script>
 <script src="taru.js?v=1215x"></script>
 <script src="hon.js?v=1217b"></script>
+<script src="kawara.js?v=1218a"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -467,7 +468,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1217b';   // ⚠ 版の印
+const BUILD = 'edo-1218a';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -478,7 +479,7 @@ const LOG_TAG = URLQ.get('tag') || (WATCH ? 'watch' : 'edo');   // 📺 眺め�
 const STARTED = new Date().toISOString();
 const LOG_KEY = 'yuujinGameLog_' + STARTED.replace(/[:.]/g, '-') + '_' + LOG_TAG;
 const gameLog = [];
-function logEvent(type, data) { gameLog.push({ t: Math.round(performance.now()), type, data }); if (window.edoDeed) window.edoDeed(type, data); }   // 🌸 行動で 評判・粋・徳が 動く（下の DEEDS）
+function logEvent(type, data) { gameLog.push({ t: Math.round(performance.now()), type, data }); if (window.edoDeed) window.edoDeed(type, data); if (window.KAWARA) window.KAWARA.note(type, data); }   // 🌸 行動で 評判・粋・徳が 動く（下の DEEDS）
 function saveLog() {
   try { localStorage.setItem(LOG_KEY, JSON.stringify({ ver: location.pathname, tag: LOG_TAG, build: BUILD, started: STARTED, events: gameLog.slice(-3000) })); }
   catch (e) { console.warn('⚠ ログを保存できなかった', e); }
@@ -1790,7 +1791,7 @@ function boardSheet(tab) {
   let body = '';
   if (boardTab === 'home') {
     body = `<p class="hint">いま <b>🏠 ${esc(S.house)}</b>　💰 <b>${S.mon}文</b>${S.ryo ? `　🪙 ${S.ryo}両` : ''}</p>` +
-      uchiRow() +
+      uchiRow() + (window.KAWARA ? window.KAWARA.row() : '') +   // 📰 12/18 瓦版・歌舞伎瓦版（kawara.js）
       (play ? `<div class="uk-sec">🔨 いま できる 仕事</div><div class="row">${play}</div>` : `<div class="row"><button onclick="boardSheet('join')">📋 お仕事募集を 見る（${JOB_FEE}文で 入れる）</button></div>`);
   } else if (boardTab === 'work') {
     body = `<p class="hint">給料は 1日 1回 <b>${PAY_PLUS}文</b> ＋ うまく できた ぶん（1日に 何回でも はたらける）。いま <b>💰 ${S.mon}文</b></p>` +
@@ -2097,11 +2098,12 @@ function yoseGo() { if (S.yoseDay === S.day || S.mon < YOSE_MON) return;
 //   中：本舞台・下手（客から 見て 左）寄りの 花道・桝で 区切った 平土間・上下 2階の 桟敷・芝居茶屋の 客は 手すりに 赤い 毛氈
 // ⚠ こちらの 決め：木戸銭 50文・見る 中身（どの 芝居かは 決めない）・1日 1回・櫓の 紋の 形と 色（どの 座の 紋かは 決めない）
 const SHIBAI_MON = 50;
-function shibaiSheet() { const done = S.shibaiDay === S.day, yaku = hasJob('歌舞伎役者');
-  sheet(`<h2>🎭 芝居小屋（猿若町）</h2><p class="hint say">木戸芸者「${done ? 'きょうの 芝居は はねたよ（おわったよ）。また おいで' : `さあさあ、評判の 芝居だよ！ 木戸銭 ${SHIBAI_MON}文。鼠木戸は せまいから、頭に 気を つけて！`}」</p><div class="row">` +
+const shibaiNow = () => (window.KAWARA && window.KAWARA.today(0)) || null;   // 🎭 12/18 きょうの 出し物（歌舞伎瓦版と 同じ：kawara.js）
+function shibaiSheet() { const done = S.shibaiDay === S.day, yaku = hasJob('歌舞伎役者'), now = shibaiNow();
+  sheet(`<h2>🎭 芝居小屋（猿若町）</h2><p class="hint say">木戸芸者「${done ? 'きょうの 芝居は はねたよ（おわったよ）。また おいで' : `さあさあ、評判の 芝居だよ！${now ? ` きょうは「${now.t}」。` : ''} 木戸銭 ${SHIBAI_MON}文。鼠木戸は せまいから、頭に 気を つけて！`}」</p><div class="row">` +
     `<button ${done || S.mon < SHIBAI_MON ? 'disabled' : ''} onclick="shibaiGo()">🎭 芝居を 見る　<span class="cost">${SHIBAI_MON}文</span></button>` + (yaku ? `<button onclick="closeSheet(); workGo('歌舞伎役者')">💄 楽屋で 顔を つくる（役者の 仕事）</button>` : '') + `</div>${okBtn2}`); }
-function shibaiGo() { if (S.shibaiDay === S.day || S.mon < SHIBAI_MON) return; S.mon -= SHIBAI_MON; S.shibaiDay = S.day; logEvent('shibai', { mon: SHIBAI_MON, left: S.mon }); save(); refresh();
-  sheet(`<h2>🎭 芝居</h2><p class="hint say">「チョン、チョン」と 拍子木（柝）が 鳴って、幕が あいた。</p><p class="hint say">花道から 役者が あらわれて、ぴたりと 見得を きった！<br>二階の 桟敷から「待ってました！」と 声が とぶ。</p><p class="hint">平土間の 客も 桟敷の 客も、みんな 夢中で 舞台を 見て いる。</p>${okBtn2}`); }
+function shibaiGo() { if (S.shibaiDay === S.day || S.mon < SHIBAI_MON) return; S.mon -= SHIBAI_MON; S.shibaiDay = S.day; const now = shibaiNow(); logEvent('shibai', { mon: SHIBAI_MON, left: S.mon, play: now && now.t }); save(); refresh();
+  sheet(`<h2>🎭 芝居${now ? `「${now.t}」` : ''}</h2><p class="hint say">「チョン、チョン」と 拍子木（柝）が 鳴って、幕が あいた。</p><p class="hint say">花道から 役者が あらわれて、ぴたりと 見得を きった！<br>二階の 桟敷から「待ってました！」と 声が とぶ。</p><p class="hint">平土間の 客も 桟敷の 客も、みんな 夢中で 舞台を 見て いる。</p>${okBtn2}`); }
 // ============ 👻 回向院の 夜（監督 12/12 21:45・21:47／12/13 6:41「１A」・6:42「墓荒しにあったりして」）============
 // 調べた（~/.claude/research/edo-yokai.md）：回向院は 明暦の 大火（1657）の 死者を とむらった 寺。お盆は 7月13日の 夕方に 迎え火・16日の 夜に 送り火。
 //   ⚠「肝試し」と いう ことばの たしかな 例は 1968年。「がしゃどくろ」は 1966年に できた 妖怪なので 使わない（ゲームでは「ガイコツ」）。妖怪盆踊りは 監督の 空想
@@ -3017,6 +3019,7 @@ function dayAfter() {
     if (wasKid && !isKid()) { news('🎉 十さいに なって、大人の なかまいり。体も 大きく なった。', 'good'); window.dressMe && window.dressMe(); } }
     if (tomiDue().some(t => t.d === S.day)) news('🎫 きょうは 四月一日。杉森神社で 富くじの 当たりが 決まる 日だ。', 'k'); }
   nakoMaybe();   // 🎎 ときどき 仲人を たのまれる
+  if (window.KAWARA) window.KAWARA.morning();   // 📰 12/18 監督 12/15「家に来る散らし」
   { const wx = weatherOf(S.day); if (wx === 'rain') news('☔ きょうは 雨。和傘職人や 駕籠屋の 仕事が 繁盛しそうだ（+3文）。', 'k');
     else if (wx === 'wind') news('💨 きょうは 大風！ 火の 用心（火消し +3文）。風が 止んだ 明日は 天ぷら屋台が 大繁盛するぞ！', 'k');
     else if (wx === 'snow') news('❄ きょうは 雪！ じぶんの 鍋屋が 飛ぶように 売れそうだ（+3文）。', 'k');
