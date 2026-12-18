@@ -468,7 +468,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1218b';   // ⚠ 版の印
+const BUILD = 'edo-1218c';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -10587,7 +10587,7 @@ const AMB = (() => {
 })();
 // 📏 12/15 町を 描いた 1回ぶんの 数（⚠ three は 描くたびに 数を 0 から 数え直す。質感の 仕上げで 2回 描くと、前は 仕上げの「1回」しか ログに 残らなかった）
 const DRAWN = { calls: 0, tris: 0 }; function drawnNote() { DRAWN.calls = renderer.info.render.calls; DRAWN.tris = renderer.info.render.triangles; }
-function drawScene() { if (DEV && window.__camLock) { const q = window.__camLock; camera.position.set(q[0], q[1], q[2]); camera.lookAt(q[3], q[4], q[5]); }   // 🔍 検査の 写真 用
+function drawScene0() { if (DEV && window.__camLock) { const q = window.__camLock; camera.position.set(q[0], q[1], q[2]); camera.lookAt(q[3], q[4], q[5]); }   // 🔍 検査の 写真 用
   if (AMB) AMB.tick(performance.now()); if (!LOOK.m) { renderer.render(scene, camera); return drawnNote(); }
   renderer.getDrawingBufferSize(LOOK.v);
   if (!LOOK.rt || LOOK.rt.width !== LOOK.v.x || LOOK.rt.height !== LOOK.v.y) { if (LOOK.rt) LOOK.rt.dispose(); LOOK.rt = new THREE.WebGLRenderTarget(LOOK.v.x, LOOK.v.y, { samples: 4 }); LOOK.rt.texture.colorSpace = THREE.SRGBColorSpace; LOOK.u.tD.value = LOOK.rt.texture; LOOK.u.uRes.value.copy(LOOK.v); }
@@ -10603,6 +10603,28 @@ function drawScene() { if (DEV && window.__camLock) { const q = window.__camLock
   renderer.render(scene, camera); drawnNote();
   if (bg0 && !scene.background) scene.background = bg0;
   renderer.setRenderTarget(null); LOOK.u.uT.value = performance.now() / 1000; LOOK.u.uM.value = LOOK.m; renderer.render(LOOK.sc, LOOK.cam); }
+// 📱 12/18 パパ「iphoneで一度ブラウザから別アプリにうつって、またブラウザに戻って再開したら画像がバグって一部が黒くなった」→ パパ「3」
+//   ⚠ 原因は 未確認：12/18 の iPhone の 記録（iOS 16.7）は 25秒 裏に 回って 戻った あと、gl_lost は 出て いない＝描き手は 生きて いて 一部だけ 壊れた、と 見た
+//   1. 戻ったら 下絵（LOOK.rt）を 作りなおし、絵の 素材を ぜんぶ 送りなおす
+//   2. 1.5秒 たっても 画面の まっ黒な 点が 裏に 回る 前より 大きく 増えて いたら、セーブして 出なおす（gl_lost の ときと 同じ）
+//   ⚠ こちらの 決め：画面の 8×8 点を 5秒ごとに 見る・まっ黒＝RGB の 合計 6 未満・出なおすのは 2割 以上 かつ 前より 15点（100点 中）以上 増えた とき
+const BACK = { hid: 0, pre: null, chk: 0, k: 0 };
+function blackFrac() { const gl = renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(4); let b = 0;
+  for (let i = 1; i <= 8; i++) for (let j = 1; j <= 8; j++) { gl.readPixels(Math.floor(w * i / 9), Math.floor(h * j / 9), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (px[0] + px[1] + px[2] < 6) b++; }
+  return b / 64; }
+function backTick(now) { if (document.hidden) return;   // ⚠ 描いた 直後（同じ コマ）に 読む。あとで 読むと 画面の 中身は 消えて いる
+  if (BACK.chk && now >= BACK.chk) { BACK.chk = 0; const f = BACK.fake ?? blackFrac(), pre = BACK.pre ?? 0, bad = f >= 0.2 && f > pre + 0.15; logEvent('gl_back_chk', { black: +f.toFixed(2), pre: +pre.toFixed(2), bad });
+    if (bad) { try { if (window.edoS && window.edoS()) save(); } catch (er) {} setTimeout(() => location.reload(), 300); } BACK.k = now; return; }
+  if (!BACK.chk && now - BACK.k > 5000) { BACK.k = now; BACK.pre = blackFrac(); } }
+function drawScene() { drawScene0(); backTick(performance.now()); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) { BACK.hid = performance.now(); return; }
+  const away = BACK.hid ? performance.now() - BACK.hid : 0; BACK.hid = 0; if (away < 1000) return;
+  if (LOOK.rt) { LOOK.rt.dispose(); LOOK.rt = null; }
+  let n = 0; const re = t => { if (t && t.isTexture && t.image && !t.isRenderTargetTexture) { t.needsUpdate = true; n++; } };
+  scene.traverse(o => { for (const m of o.material ? [].concat(o.material) : []) { for (const k in m) re(m[k]); if (m.uniforms) for (const k in m.uniforms) re(m.uniforms[k] && m.uniforms[k].value); } });
+  logEvent('gl_back', { away: Math.round(away / 1000), tex: n, pre: BACK.pre });
+  BACK.chk = performance.now() + 1500; });
+if (DEV) window.__back = { BACK, blackFrac };
 if (LOOK.m) logEvent('look', { m: LOOK.m });
 if (DEV) window.__look = m => { LOOK.m = m; };
 
