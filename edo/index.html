@@ -476,7 +476,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1219d';   // ⚠ 版の印
+const BUILD = 'edo-1219e';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -9003,7 +9003,8 @@ if (G && (MOB_N || ROAD_N)) {
   const mobMat = new THREE.MeshLambertMaterial({ vertexColors: true }), SEE_U = { value: MOB.see },
     _mobFade = mobMat.onBeforeCompile = sh => { sh.uniforms.uSee = SEE_U;   // 🌫 12/15 パパ「突然 人が 消えたり」：描く 境目（80m）で パッと 消えて いた → 手前 20m で 霧の 色に 溶かす
       sh.vertexShader = 'varying float vMobD;\n' + sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n vMobD = length(mvPosition.xyz);');
-      sh.fragmentShader = 'uniform float uSee;\nvarying float vMobD;\n' + sh.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\n#ifdef USE_FOG\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(uSee - 22.0, uSee - 1.0, vMobD));\n#endif'); }, ROLES = JOBS.map(j => j[0]).filter(r => r !== '油屋');   // 監督 11/4 の 17の 仕事＋11/23 の 魚屋・船頭（19）
+      sh.fragmentShader = 'uniform float uSee;\nvarying float vMobD;\n' + sh.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\n#ifdef USE_FOG\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(uSee - 22.0, uSee - 1.0, vMobD));\n#endif'); }, ROLES = [...JOBS.slice(0, 19).map(j => j[0]), '鍛冶屋'];   // 監督 11/4 の 17の 仕事＋11/23 の 魚屋・船頭（19）＋鍛冶屋（12/13 から）＝20 で 固定
+  // ⚠ 12/19：前は「JOBS ぜんぶ（油屋 ぬき）」だったので 仕事を 足すたびに 割る 数が 変わり、人の 仕事が ずれた（12/13 鍛冶屋で 19→20・1219c 紙屑買で 20→21）。1219b の 形（20）に もどして 固定。新しい 仕事の 人は 下で 番号を 分けて 足す
   // ⚠ 油屋（11/26）は ROLES に 入れない：入れると 割る 数が 19 → 20 に なって、前から いる 人の 仕事が ぜんぶ ずれる（友だちの 仕事が 変わる）。油屋の 人は 下で 番号 1000〜 に 足す
   // 🗺 11/25 監督 11/23「すべての地域に均等に人と建物と店が歩いてたりある」：町を 130m の ますに 分け、家（戸口）の ある ますに 同じ 数ずつ 住む
   //   仕事場・用事の 行き先は 家から 220m 以内の 地名（遠くの 仕事場へ みんなで 歩くと まん中に 集まる＝11/25 に 測って 47ますの うち 35ますが 0人だった）
@@ -9043,6 +9044,10 @@ if (G && (MOB_N || ROAD_N)) {
   // 🪣 樽（taru.js）：じぶんの 家の となりの 長屋の 十人。番号 2000〜。戸口は 長屋に いちばん 近い 3つ
   if (window.TARU && doors.length && works.length) { const ds = doors.map(d => ({ d, r: Math.hypot(cx(d.v) - TARU.at[0], cz(d.v) - TARU.at[1]) })).sort((a, b) => a.r - b.r);
     TARU.list.forEach((t, i) => addMob(t.id, t.role, { k: t.k, name: t.n, sex: t.sex, town: !!t.town, child: !!t.child, door: ds[i % Math.min(3, ds.length)].d })); }
+  // 🧺 12/19 あとから 足した 仕事の 人：ROLES には 入れず、番号 5000〜（仕事ごとに 100ずつ）で 足す＝前から いる 人の 仕事は ずれない。樽の 十人の あとに 足す（前の 人の 並びを 変えない）
+  //   ⚠ こちらの 決め：数は 油屋の 半分（600人なら 11人）。⚠ この 表の 順番は 変えない（変えると 番号が ずれる）。新しい 仕事は うしろに 足す
+  const LATER_ROLES = ['紙屑買'];
+  if (doors.length && works.length) LATER_ROLES.forEach((r, j) => { for (let i = 0, nA = Math.max(4, Math.round(jobN / ROLES.length / 2)); i < nA; i++) addMob(5000 + j * 100 + i, r); });
   // 🛣 道を 数える（はじめの 場所から 歩いて 行ける 通りの ます）：横向き・縦向きに 分けて、つながった ますを 1本。20m より 短い ものは 角の あまり
   const ROADS = [], roadOf = new Int32Array(n * n).fill(-1), byAnchor = new Map(), roadT0 = performance.now();
   if (ROAD_N) {
