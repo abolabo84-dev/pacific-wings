@@ -476,7 +476,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1219e';   // ⚠ 版の印
+const BUILD = 'edo-1219f';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -554,7 +554,11 @@ const JOBS = [
   ['魚屋', 'てんびん棒'], ['船頭', 'さお'],   // 監督 11/23 15:04「職業に魚屋 船頭をいれて」。⚠ 道具は こちらの 決め（監督は 名前だけ）
   ['油屋', '油桶'],   // 監督 11/26 21:59「職業に油屋つくって」。⚠ 道具は こちらの 決め（監督は 名前だけ）
   ['紙屑買', '目籠'], // 🧺 12/19 監督 12/18 21:25「くず屋」→ 1850年の 江戸の 言い方は「紙屑買」（research/edo-aramono-kuzuya.md・工藤 2015）。⚠ 画面の 名前は 監督の 答え待ち（返信_1219 Q2）。仕事に したのは こちらの 決め
+  // 👷 12/19 監督 12/18 19:43「大工、畳刺、笠張り、籠編み、野菜売り、読売、魚売り、貸本屋、水売り、渡し船」・21:19「４ア」（仕事を 入れて ほしい）。調べた：~/.claude/research/edo-shigoto-mizuuri-tatami.md
+  //   ⚠ 笠張りは 江戸の 職名として 資料に 見つからず（和傘職人の「傘張り」と まぎれる）→ 監督に 聞く。野菜売り・魚売り・貸本屋・渡し船・大工は もう ある（魚屋・貸本屋の 店・船頭・大工）。道具は こちらの 決め
+  //   ⚠ この 4つは 鍛冶屋の うしろに 足す（ROLES は 20で 固定＝町の 人の 仕事は ずれない。人は LATER_ROLES で 足す）
   ['鍛冶屋', '金槌'], // 監督 12/13 17:23「鍛冶屋を作ってくて」・調べた：~/.claude/research/edo-kajiya.md。⚠ 道具は こちらの 決め
+  ['水売り', '水桶'], ['畳刺', '畳針'], ['籠編み', '竹ひご'], ['読売', '摺り物'],   // 👷 12/19（上の 注）
 ];
 // 監督 11/23 14:47「すべてのお仕事の給料プラス７文」→ ⚠ こちらの 読み：1日の 給料＝うまく できた ぶん ＋ 七文（0ぱいでも 七文）
 const PAY_PLUS = 7;
@@ -581,8 +585,14 @@ const JG = {
   茶人:       { t: 'timing', e: '🍵', what: 'お湯を わかして 客を 呼ぶ', h: '湯気が 赤い 所に 来たら 押して お客を 呼ぼう', mv: '♨' , sc: 'tatami' },
   船頭:       { t: 'timing', e: '🛶', what: 'さおを さして 船を 進める', h: '船が 赤い 所に 来たら 押して さおを さそう', mv: '🛶' , sc: 'water' },
   油屋:       { t: 'timing', e: '🛢', what: '升に 油を はかる', h: '油が 赤い 所に 来たら 押して 止めよう', mv: '💧' , sc: 'wood' },
-  紙屑買:     { t: 'whack', e: '🧺', what: '反古を 買って まわる', h: '紙くずを 出す 家（📜）を 回ろう。古い 器（🏺）は 買っちゃ いけない きまり', tgt: '📜', bad: '🏺', sc: 'street' },   // 🧺 町触は「紙屑の 外 一切 買い取るな」（工藤 2015・天保14）。⚠ ゲームの 形は こちらの 決め
+  紙屑買:     { t: 'whack', e: '🧺', what: '反古を 買って まわる', h: '紙くずを 出す 家（📜）を 回ろう。古い 器（🏺）は 買っちゃ いけない きまり', tgt: '📜', bad: '🏺', badW: 'を 買った', sc: 'street' },   // 🧺 町触は「紙屑の 外 一切 買い取るな」（工藤 2015・天保14）。⚠ ゲームの 形は こちらの 決め
   鍛冶屋:     { t: 'timing', e: '🔨', what: '赤く やいた 鉄を 打つ', h: '鉄が 赤い 所に 来たら 押して 金槌で トンテンカン！', mv: '🔥' , sc: 'wood' },
+  // 👷 12/19 史実（research/edo-shigoto-mizuuri-tatami.md）：冷水売り＝夏・砂糖と 白玉・一椀 四文・「ひやっこい」（守貞謾稿・松下の 読み下し）／畳刺＝床に 表を かぶせ 長い ほうの 縁を 麻糸で 縫う（ニッポニカ）
+  //   籠編み＝竹細工の 職人（ニッポニカ）／読売＝大声で 読みながら 売る・お上の 目を さける（マイペディア・森田）。⚠ ミニゲームの 形は こちらの 決め。水売りを 夏 だけに するのは まだ（一年 できる）
+  水売り:     { t: 'whack', e: '🪣', what: '冷や水を 売る', h: '「ひやっこい、ひやっこい」。手を あげた お客（🙋）に 一杯 売ろう', tgt: '🙋', sc: 'street' },
+  読売:       { t: 'whack', e: '📰', what: '読みながら 売る', h: '大きな 声で 読んで、集まった 人（🙋）に 売ろう。お役人（👮）には 見つかるな', tgt: '🙋', bad: '👮', badW: 'に 見つかった', sc: 'street' },
+  籠編み:     { t: 'mash', e: '🧺', what: '竹で 籠を 編む', h: '竹ひごを 上、下、上、下…。左と 右を かわりばんこに 押そう', per: 6, alt: true, lr: ['上（左）', '下（右）'], sc: 'wood' },
+  畳刺:       { t: 'trace', e: '🪡', what: '畳の 縁を 縫う', h: '畳の 長い へりを 針（ゆび）で なぞって 縫いつけよう', box: [.04, .40, .92, .18], rows: 1, cols: 14, bg: '#9aa25a', todo: '#d8cfa0', done: '#2a2440', sc: 'tatami' },
   絵師:       { t: 'trace', e: '🖌', what: '筆で なぞる', h: 'うすい 線を 筆（ゆび）で なぞろう', box: [.06, .44, .88, .12], rows: 1, cols: 16, bg: '#efe6d0', todo: '#cfc6b2', done: '#141414' , sc: 'paper' },
   歌舞伎役者: { t: 'trace', e: '🎭', what: '顔を つくる', h: '顔を ゆびで なぞって おしろいを ぬろう', box: [.3, .1, .4, .8], rows: 5, cols: 4, bg: '#3b2a1c', todo: '#e8bc94', done: '#fbfbf7' , sc: 'night' },
   和傘職人:   { t: 'trace', e: '☂', what: 'かさに のりを ぬる', h: 'かさの 紙を ゆびで なぞって のりを ぬろう', box: [.1, .28, .8, .44], rows: 3, cols: 10, bg: '#3b2a1c', todo: '#e9dcb8', done: '#b5452a' , sc: 'night' },
@@ -3266,12 +3276,12 @@ function jgLoop(now) {
         cx.fillStyle = '#1b130c'; cx.beginPath(); cx.ellipse(c.x, c.y + 22, 40, 12, 0, 0, 7); cx.fill();
         if (o && now - o.t > o.life) J.holes[i] = null;
         else if (o) spr(o.bad ? g.bad : g.tgt, c.x, c.y, 50); }
-      $('wMsg').textContent = `${g.tgt} ${J.hits}こ` + (g.bad ? `　${g.bad}を たたいた ${J.miss}` : '');
+      $('wMsg').textContent = `${g.tgt} ${J.hits}こ` + (g.bad ? `　${g.bad}${g.badW || 'を たたいた'} ${J.miss}` : '');
     } else {   // 連打：相手（右）を おし出す／かごを はこぶ
       const v = Math.min(1, J.n / (g.per * 6)), x = w * (.15 + .7 * v);
       cx.fillStyle = '#5a4430'; cx.fillRect(w * .08, h * .62, w * .84, 10);
       if (g.alt) { cx.fillStyle = J.last === 0 ? '#c0392b' : '#3b2a1c'; cx.fillRect(4, 4, w / 2 - 8, h * .25); cx.fillStyle = J.last === 1 ? '#c0392b' : '#3b2a1c'; cx.fillRect(w / 2 + 4, 4, w / 2 - 8, h * .25);
-        cx.font = 'bold 24px sans-serif'; cx.fillStyle = '#fff'; cx.fillText('えっさ（左）', w / 4, h * .13); cx.fillText('ほいさ（右）', w * .75, h * .13); }
+        cx.font = 'bold 24px sans-serif'; cx.fillStyle = '#fff'; const LR = g.lr || ['えっさ（左）', 'ほいさ（右）']; cx.fillText(LR[0], w / 4, h * .13); cx.fillText(LR[1], w * .75, h * .13); }
       spr(g.e, x, h * .5, 56);
       $('wMsg').textContent = `${J.n}かい`;
     }
@@ -9046,7 +9056,7 @@ if (G && (MOB_N || ROAD_N)) {
     TARU.list.forEach((t, i) => addMob(t.id, t.role, { k: t.k, name: t.n, sex: t.sex, town: !!t.town, child: !!t.child, door: ds[i % Math.min(3, ds.length)].d })); }
   // 🧺 12/19 あとから 足した 仕事の 人：ROLES には 入れず、番号 5000〜（仕事ごとに 100ずつ）で 足す＝前から いる 人の 仕事は ずれない。樽の 十人の あとに 足す（前の 人の 並びを 変えない）
   //   ⚠ こちらの 決め：数は 油屋の 半分（600人なら 11人）。⚠ この 表の 順番は 変えない（変えると 番号が ずれる）。新しい 仕事は うしろに 足す
-  const LATER_ROLES = ['紙屑買'];
+  const LATER_ROLES = ['紙屑買', '水売り', '畳刺', '籠編み', '読売'];   // 👷 12/19 4つ 足した
   if (doors.length && works.length) LATER_ROLES.forEach((r, j) => { for (let i = 0, nA = Math.max(4, Math.round(jobN / ROLES.length / 2)); i < nA; i++) addMob(5000 + j * 100 + i, r); });
   // 🛣 道を 数える（はじめの 場所から 歩いて 行ける 通りの ます）：横向き・縦向きに 分けて、つながった ますを 1本。20m より 短い ものは 角の あまり
   const ROADS = [], roadOf = new Int32Array(n * n).fill(-1), byAnchor = new Map(), roadT0 = performance.now();
