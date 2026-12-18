@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>綱渡り（試し）</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; background: #120c08; overflow: hidden; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; color: #f3e6c8; }
+  canvas { display: block; }
+  #ui { position: fixed; inset: 0; pointer-events: none; }
+  .panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(88vw, 380px); background: rgba(30, 18, 10, .92); border: 2px solid #b8893a; border-radius: 10px; padding: 18px 16px; text-align: center; pointer-events: auto; box-shadow: 0 8px 30px #000a; }
+  .panel h1 { font-size: 22px; margin: 0 0 6px; color: #f6d27a; letter-spacing: .1em; }
+  .panel p { font-size: 15px; line-height: 1.7; margin: 8px 0; }
+  .panel button { display: block; width: 100%; margin: 10px 0 0; padding: 13px 8px; font: inherit; font-size: 17px; color: #2a1608; background: linear-gradient(#f6e2b0, #d9b46a); border: 1px solid #8a6326; border-radius: 8px; }
+  .panel button small { display: block; font-size: 12px; color: #5a3a14; margin-top: 2px; }
+  #say { position: absolute; left: 0; right: 0; top: max(14px, env(safe-area-inset-top)); text-align: center; font-size: 18px; text-shadow: 0 2px 4px #000, 0 0 10px #000; padding: 0 12px; }
+  #mark { position: absolute; right: 8px; bottom: max(6px, env(safe-area-inset-bottom)); font-size: 10px; opacity: .55; }
+  #waza { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); padding: 12px 22px; font: inherit; font-size: 18px; color: #2a1608; background: linear-gradient(#ffe9a8, #e6b04a); border: 2px solid #7a4d10; border-radius: 30px; pointer-events: auto; display: none; box-shadow: 0 0 18px #ffd36a; }
+  .pad { position: absolute; bottom: max(14px, env(safe-area-inset-bottom)); width: 44vw; height: 26vh; border-radius: 16px; background: rgba(255, 230, 170, .13); border: 2px solid rgba(255, 220, 150, .45); pointer-events: auto; display: none; font-size: 40px; color: rgba(255, 235, 190, .8); align-items: center; justify-content: center; }
+  .pad.on { background: rgba(255, 220, 140, .35); }
+  #padL { left: 3vw; } #padR { right: 3vw; }
+  #grip { position: absolute; left: 50%; bottom: 18%; transform: translateX(-50%); width: 60vw; height: 12px; border: 1px solid #f3e6c8; border-radius: 6px; display: none; }
+  #grip i { display: block; height: 100%; background: #e0553a; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div id="ui">
+  <div id="say"></div>
+  <button id="waza">🪭 ここで わざを 見せる</button>
+  <div class="pad" id="padL">◀</div><div class="pad" id="padR">▶</div>
+  <div id="grip"><i></i></div>
+  <div class="panel" id="title">
+    <h1>綱渡り</h1>
+    <p>小屋の 綱を 向こうの 台まで 渡りきろう。<br>からだが かたむいたら、反対へ もどして こらえる。</p>
+    <p style="font-size:13px;opacity:.8">どの 操作が 気持ちいいか、ためして ほしい</p>
+    <button data-m="drag">① 指を すべらせる<small>画面の どこでも、左右へ すべらせる</small></button>
+    <button data-m="tilt">② 傾ける<small>手の 中の 電話を 左右に 傾ける</small></button>
+    <button data-m="pad">③ 左右を 押す<small>下の 左と 右を 押して いる あいだ</small></button>
+  </div>
+  <div class="panel" id="end" style="display:none">
+    <h1 id="endH"></h1>
+    <p id="endP"></p>
+    <button id="again">もう一度</button>
+    <button id="change">操作を かえる</button>
+  </div>
+  <div id="mark"></div>
+</div>
+<script type="module">
+// 🎪 綱渡りの 試し（監督 12/18 21:24「かるわざ屋敷をつくって（遊園地）」・パパ 12/18「かるわざ場はゲームとして絶対おもしろくできるから、ちょっと深く考えてみて」→「綱渡りの試しページつくって」）
+//   操作を 3つ くらべる：① 指を すべらせる ② 傾ける ③ 左右を 押す。手ごたえで 選んで もらう
+//   芯：押す タイミングでは なく「ぐらっ → こらえる → 立てなおす」を つづける（さかさの 振り子）。わざを 見せるかは 自分で 選ぶ。落ちかけたら ぶら下がって よじのぼる
+// ⚠ こちらの 決め：物理の 数・綱の 高さ（4.5m）と 長さ（12m）・下の 布団・小屋の つくり。軽業の 史実は 調べ中（未確認）
+// ログは ゲームと 同じ クラウドへ（tag=tsuna）。?dev=1 は 送らない
+import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+const BUILD = 'tsuna-1218a';
+const Q = new URLSearchParams(location.search), DEV = Q.get('dev') === '1';
+const $ = id => document.getElementById(id);
+$('mark').textContent = BUILD;
+
+// ---------- 記録（全部の 入力と タイミング） ----------
+const STARTED = new Date().toISOString(), TAG = 'tsuna';
+const RUN = 'yuujinGameLog_' + STARTED.replace(/[:.]/g, '-') + '_' + TAG;
+const CLOUD_URL = 'https://script.google.com/macros/s/AKfycbyMDP1lVKD7YRe3A0Z37qr9W6fMOcIyPiy-c_d2kZs1ywQCeeBrwLz7sm6-5tKqYomX/exec', CLOUD_KEY = 'yuujin2026';
+try { if (!localStorage.getItem('yuujinDevice')) localStorage.setItem('yuujinDevice', 'pc-' + Math.random().toString(36).slice(2, 7)); } catch (e) {}
+let DEVICE = 'unknown'; try { DEVICE = localStorage.getItem('yuujinDevice') || 'unknown'; } catch (e) {}
+const log = []; let sent = 0, sending = false;
+function logEvent(type, data) { log.push({ t: Math.round(performance.now()), type, data }); }
+window.gameLogPeek = () => log;
+const body = ev => JSON.stringify({ key: CLOUD_KEY, runId: RUN, device: DEVICE, ver: location.pathname, tag: TAG, build: BUILD, events: ev });
+async function sendLog() { if (DEV || sending || sent >= log.length) return; sending = true; const upto = log.length;
+  try { const r = await fetch(CLOUD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: body(log.slice(sent, upto)) }); if (!r.ok) throw new Error('HTTP ' + r.status); sent = upto; } catch (e) { console.warn('ログを 送れなかった', e); } finally { sending = false; } }
+setInterval(sendLog, 20000);
+const flush = () => { if (!DEV && sent < log.length) try { navigator.sendBeacon(CLOUD_URL, body(log.slice(sent))); sent = log.length; } catch (e) {} };
+addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { logEvent('vis', { hidden: document.hidden }); if (document.hidden) flush(); });
+logEvent('open', { w: innerWidth, h: innerHeight, dpr: devicePixelRatio, ua: navigator.userAgent.slice(0, 120) });
+
+// ---------- 絵 ----------
+const renderer = new THREE.WebGLRenderer({ antialias: devicePixelRatio < 2 });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x1a110b); scene.fog = new THREE.Fog(0x1a110b, 14, 34);
+const cam = new THREE.PerspectiveCamera(66, innerWidth / innerHeight, 0.05, 80); cam.rotation.order = 'YXZ';
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); });
+scene.add(new THREE.HemisphereLight(0xffe2b0, 0x3a2614, 0.9));
+const sun = new THREE.DirectionalLight(0xfff0d0, 0.9); sun.position.set(6, 12, 4); scene.add(sun);
+const lamp = new THREE.PointLight(0xffa050, 18, 16, 1.6); lamp.position.set(0, 6.5, -6); scene.add(lamp);
+const M = c => new THREE.MeshLambertMaterial({ color: c });
+const box = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c)); m.position.set(x, y, z); scene.add(m); return m; };
+// よしずの 壁（細い 縦縞）
+function yoshizu() { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
+  for (let x = 0; x < 256; x += 4) { const v = 150 + Math.random() * 50 | 0; g.fillStyle = `rgb(${v},${v * .8 | 0},${v * .5 | 0})`; g.fillRect(x, 0, 3, 64); g.fillStyle = '#3a2814'; g.fillRect(x + 3, 0, 1, 64); }
+  g.fillStyle = '#5a3c1c'; g.fillRect(0, 20, 256, 3); g.fillRect(0, 44, 256, 3);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 3); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const yz = yoshizu();
+const wall = (w, x, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 8), new THREE.MeshLambertMaterial({ map: yz, side: THREE.DoubleSide })); m.position.set(x, 4, z); m.rotation.y = ry; scene.add(m); };
+wall(30, -8, -6, Math.PI / 2); wall(30, 8, -6, -Math.PI / 2); wall(16, 0, -21, 0); wall(16, 0, 9, Math.PI);
+box(16, 0.1, 30, 0x4a3420, 0, 0, -6);   // 土間
+for (let z = 8; z > -21; z -= 3.5) box(16.4, 0.25, 0.25, 0x2a1a0e, 0, 8, z);   // 梁
+// 綱と 台
+const ROPE_Y = 4.5, ROPE_L = 12;
+const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, ROPE_L + 2, 8), M(0xd8c08a)); rope.rotation.x = Math.PI / 2; rope.position.set(0, ROPE_Y, -ROPE_L / 2); scene.add(rope);
+for (const z of [1, -ROPE_L - 1]) { box(1.6, 0.15, 1.6, 0x6a4a28, 0, ROPE_Y - 0.08, z); for (const dx of [-0.7, 0.7]) for (const dz of [-0.7, 0.7]) box(0.12, ROPE_Y, 0.12, 0x4a3018, dx, ROPE_Y / 2, z + dz); }
+// 下の 布団（⚠ こちらの 決め）
+box(2.6, 0.35, ROPE_L, 0x8a3a2a, 0, 0.2, -ROPE_L / 2);
+// 提灯
+for (const [x, z] of [[-7, -2], [7, -2], [-7, -10], [7, -10], [-7, -17], [7, -17]]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.6, 10), new THREE.MeshBasicMaterial({ color: 0xff8a3a })); l.position.set(x, 6.2, z); scene.add(l); }
+// 向こうの 台の 親方
+const oya = new THREE.Group(); oya.position.set(0.3, ROPE_Y, -ROPE_L - 1.1); scene.add(oya);
+{ const b = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 1.1, 8), M(0x2a3a5a)); b.position.y = 0.55; oya.add(b); const h = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), M(0xe8c49a)); h.position.y = 1.25; oya.add(h);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.5, 0.08), M(0x2a3a5a)); arm.position.set(0.28, 1.05, 0); oya.add(arm); oya.userData.arm = arm; }
+// 客（見上げて いる）
+const KIMONO = [0x3a4a6a, 0x6a2a2a, 0x2a4a3a, 0x5a4a2a, 0x4a3a5a, 0x7a5a3a, 0x2a2a2a, 0x6a5a6a];
+const crowd = [];
+{ const bodyG = new THREE.CylinderGeometry(0.2, 0.27, 1.0, 7), headG = new THREE.SphereGeometry(0.15, 8, 6), skin = M(0xe2bc92), hair = M(0x141010);
+  for (let i = 0; i < 150; i++) { let x, z; do { x = (Math.random() - .5) * 15; z = 6 - Math.random() * 25; } while (Math.abs(x) < 1.6 && z < 0.5 && z > -ROPE_L - 0.5);
+    const g = new THREE.Group(); g.position.set(x, 0.05, z); const b = new THREE.Mesh(bodyG, M(KIMONO[i % KIMONO.length])); b.position.y = 0.5 + Math.random() * .1; g.add(b);
+    const h = new THREE.Mesh(headG, skin); h.position.y = 1.15; g.add(h); const hh = new THREE.Mesh(headG, hair); hh.scale.set(1.02, .6, 1.02); hh.position.y = 1.24; g.add(hh);
+    g.userData = { ph: Math.random() * 6, by: 0 }; scene.add(g); crowd.push(g); } }
+// 手に 持つ 傘（見えて いる 所で 体重の 向きが わかる）
+const kasa = new THREE.Group(); cam.add(kasa); scene.add(cam);
+{ const top = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.28, 16, 1, true), new THREE.MeshLambertMaterial({ color: 0xb8302a, side: THREE.DoubleSide })); top.position.y = 0.42; kasa.add(top);
+  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.75, 6), M(0x5a3a18)); kasa.add(stick); const hand = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), M(0xe2bc92)); hand.position.y = -0.32; kasa.add(hand); }
+kasa.position.set(0.42, 0.02, -1.05); kasa.scale.setScalar(0.5);
+// おひねり（紙の つぶ）
+const hineri = []; const hG = new THREE.BoxGeometry(0.07, 0.07, 0.07), hM = new THREE.MeshBasicMaterial({ color: 0xf6f0e0 });
+function throwHineri(n) { for (let i = 0; i < n; i++) { const c = crowd[Math.random() * crowd.length | 0], m = new THREE.Mesh(hG, hM); m.position.copy(c.position).add(new THREE.Vector3(0, 1.3, 0));
+  const to = new THREE.Vector3(cam.position.x + (Math.random() - .5) * 2, ROPE_Y + .3, cam.position.z - 1 - Math.random() * 2); const v = to.sub(m.position); v.y += 4; v.multiplyScalar(0.55);
+  m.userData = { v, life: 2.4 }; scene.add(m); hineri.push(m); } }
+
+// ---------- 音（その場で 作る：ざわめき・どよめき・拍手・拍子木・どすん） ----------
+let AC = null, murmur = null;
+function audioInit() { if (AC) return; try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+  const len = AC.sampleRate * 2, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0); let last = 0;
+  for (let i = 0; i < len; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+  const src = AC.createBufferSource(); src.buffer = buf; src.loop = true; const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = 0.8;
+  murmur = AC.createGain(); murmur.gain.value = 0.05; src.connect(bp).connect(murmur).connect(AC.destination); src.start(); }
+function noiseHit(t0, dur, freq, q, vol) { if (!AC) return; const n = AC.sampleRate * dur | 0, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const s = AC.createBufferSource(); s.buffer = b; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; const g = AC.createGain(); g.gain.value = vol; s.connect(f).connect(g).connect(AC.destination); s.start(t0); }
+function clap(sec, vol) { if (!AC) return; const t = AC.currentTime; for (let i = 0; i < sec * 40; i++) noiseHit(t + Math.random() * sec, 0.05, 1200 + Math.random() * 1600, 1.2, vol * (0.4 + Math.random() * .6) * (1 - i / (sec * 40) * .5)); }
+function hyoshigi() { if (!AC) return; const t = AC.currentTime; for (const dt of [0, 0.32]) { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 2100; g.gain.setValueAtTime(0.5, t + dt); g.gain.exponentialRampToValueAtTime(0.001, t + dt + 0.12); o.connect(g).connect(AC.destination); o.start(t + dt); o.stop(t + dt + 0.15); noiseHit(t + dt, 0.04, 3000, 2, 0.6); } }
+function gasp() { if (!AC) return; const t = AC.currentTime; for (let i = 0; i < 18; i++) noiseHit(t + Math.random() * .25, 0.35, 500 + Math.random() * 500, 1.5, 0.25); }
+function thud() { if (!AC) return; const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(40, t + .3); g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + .4); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + .45); noiseHit(t, .3, 200, .7, 1); }
+
+// ---------- 操作 ----------
+let MODE = null, uT = 0, uS = 0, tilt0 = null, tiltNow = 0, dragX0 = null, taps = 0;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const cvs = renderer.domElement;
+function pdown(x) { if (G.ph === 'hang') { taps++; logEvent('tap', { n: taps }); return; } if (MODE === 'drag') dragX0 = x; }
+function pmove(x) { if (MODE === 'drag' && dragX0 !== null) uT = clamp((x - dragX0) / 90, -1, 1); }
+function pup() { if (MODE === 'drag') { dragX0 = null; uT = 0; } }
+cvs.addEventListener('touchstart', e => { e.preventDefault(); pdown(e.touches[0].clientX); }, { passive: false });
+cvs.addEventListener('touchmove', e => { e.preventDefault(); pmove(e.touches[0].clientX); }, { passive: false });
+cvs.addEventListener('touchend', e => { e.preventDefault(); if (!e.touches.length) pup(); }, { passive: false });
+cvs.addEventListener('mousedown', e => pdown(e.clientX)); addEventListener('mousemove', e => pmove(e.clientX)); addEventListener('mouseup', pup);
+for (const [id, s] of [['padL', -1], ['padR', 1]]) { const p = $(id);
+  const on = e => { e.preventDefault(); if (G.ph === 'hang') { taps++; logEvent('tap', { n: taps }); return; } uT = s; p.classList.add('on'); };
+  const off = e => { e.preventDefault(); if (uT === s) uT = 0; p.classList.remove('on'); };
+  p.addEventListener('touchstart', on, { passive: false }); p.addEventListener('touchend', off, { passive: false }); p.addEventListener('touchcancel', off, { passive: false }); p.addEventListener('mousedown', on); p.addEventListener('mouseup', off); p.addEventListener('mouseleave', off); }
+addEventListener('keydown', e => { if (e.key === 'ArrowLeft') uT = -1; if (e.key === 'ArrowRight') uT = 1; if (e.key === ' ' && G.ph === 'hang') taps++; });
+addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') uT = 0; });
+function onOri(e) { const g = e.gamma || 0; tiltNow = g; if (MODE === 'tilt') { if (tilt0 === null) tilt0 = g; uT = clamp((g - tilt0) / 22, -1, 1); } }
+async function tiltPerm() { try { if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') { const r = await DeviceOrientationEvent.requestPermission(); logEvent('tilt_perm', { r }); if (r !== 'granted') return false; }
+  addEventListener('deviceorientation', onOri); return true; } catch (e) { logEvent('tilt_perm', { err: String(e).slice(0, 80) }); return false; } }
+
+// ---------- 遊び ----------
+// 物理（⚠ こちらの 決め）：かたむき th（右が +）。th'' = A·sin th − C·th' + B·u + ゆれ。|th| が FALL を こえたら ぶら下がる
+const P = { A: 2.3, C: 0.9, B: 5.2, SIG: 1.15, TAU: 0.8, STEP: 0.55, V: 1.0, FALL: 0.62, WAZA_AT: 6, WAZA_OFFER: 2.6, WAZA_T: 4, HANG_T: 3.6, HANG_N: 7 };
+const G = { ph: 'title', th: 0, om: 0, n: 0, x: 0, t: 0, wobbleMax: 0, hangs: 0, saved: 0, waza: null, offerT: 0, hangT: 0, climbT: 0, fallT: 0, samp: 0, gasped: false, run: 0 };
+function say(s) { $('say').innerHTML = s; }
+function start(m) { audioInit(); if (AC && AC.state === 'suspended') AC.resume();
+  MODE = m; uT = uS = 0; tilt0 = null; Object.assign(G, { ph: 'ready', th: 0.02, om: 0, n: 0, x: 0, t: 0, wobbleMax: 0, hangs: 0, saved: 0, waza: null, offerT: 0, hangT: 0, climbT: 0, fallT: 0, samp: 0, gasped: false, run: G.run + 1 });
+  $('title').style.display = 'none'; $('end').style.display = 'none'; $('padL').style.display = $('padR').style.display = m === 'pad' ? 'flex' : 'none';
+  logEvent('start', { mode: m, run: G.run }); hyoshigi();
+  say({ drag: '指を 左右に すべらせて、かたむきを もどそう', tilt: '電話を 左右に 傾けて、かたむきを もどそう', pad: '左と 右を 押して、かたむきを もどそう' }[m]);
+  setTimeout(() => { if (G.ph === 'ready') { G.ph = 'walk'; logEvent('go', {}); } }, 1400); }
+document.querySelectorAll('#title button').forEach(b => b.addEventListener('click', async () => { const m = b.dataset.m;
+  if (m === 'tilt') { const ok = await tiltPerm(); if (!ok) { say('傾きが 読めなかった。① か ③ で ためして ね'); logEvent('tilt_ng', {}); return; } }
+  start(m); }));
+$('again').addEventListener('click', () => start(MODE));
+$('change').addEventListener('click', () => { $('end').style.display = 'none'; $('title').style.display = 'block'; $('padL').style.display = $('padR').style.display = 'none'; say(''); logEvent('change', {}); });
+$('waza').addEventListener('click', e => { e.stopPropagation(); if (G.ph !== 'offer') return; G.ph = 'waza'; G.waza = { t: 0 }; $('waza').style.display = 'none'; logEvent('waza', { th: +G.th.toFixed(3) }); say('片足で こらえろ！'); });
+$('waza').addEventListener('touchstart', e => { e.stopPropagation(); }, { passive: true });
+
+function finish(how) { G.ph = 'done'; uT = 0; const big = G.saved > 0 || how === 'waza';
+  logEvent('done', { how, t: +G.t.toFixed(2), hangs: G.hangs, saved: G.saved, waza: G.waza ? G.waza.ok : null, wob: +G.wobbleMax.toFixed(3), mode: MODE });
+  clap(big ? 4 : 2.5, big ? 0.5 : 0.35); throwHineri(big ? 40 : 18);
+  $('endH').textContent = '渡りきった！';
+  $('endP').innerHTML = G.saved ? '落ちかけて、よじのぼって、渡りきった。<br>小屋が 割れんばかりの 大歓声！' : G.waza && G.waza.ok ? '綱の まん中で わざを 見せた。<br>おひねりが 雨の ように 降って くる！' : '客が「よっ、日本一！」と 声を かけた。';
+  setTimeout(() => { $('end').style.display = 'block'; $('padL').style.display = $('padR').style.display = 'none'; }, 1800); sendLog(); }
+function fell() { G.ph = 'fall'; G.fallT = 0; thud(); gasp(); logEvent('fall', { x: +G.x.toFixed(2), t: +G.t.toFixed(2), mode: MODE });
+  $('grip').style.display = 'none';
+  setTimeout(() => { $('endH').textContent = '落ちた……'; $('endP').innerHTML = '下の 布団で 助かった。<br>親方「もう いっぺん 上がって こい」'; $('end').style.display = 'block'; $('padL').style.display = $('padR').style.display = 'none'; sendLog(); }, 1400); }
+
+let gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+function step(dt) {
+  uS += (uT - uS) * Math.min(1, dt * 12);
+  if (G.ph === 'walk' || G.ph === 'offer' || G.ph === 'waza' || G.ph === 'ready') {
+    G.t += dt; const hard = G.ph === 'waza' ? 1.35 : 1, walking = G.ph === 'walk';
+    G.n += (-G.n / P.TAU) * dt + P.SIG * hard * Math.sqrt(2 / P.TAU) * Math.sqrt(dt) * gauss() * (G.ph === 'ready' ? 0.3 : 1);
+    const stepSway = walking ? P.STEP * Math.sin(G.x / 0.55 * Math.PI) : 0;
+    const acc = P.A * hard * Math.sin(G.th) - P.C * G.om + P.B * uS + G.n + stepSway;
+    G.om += acc * dt; G.th += G.om * dt;
+    if (walking) G.x += P.V * Math.max(0.15, 1 - Math.abs(G.th) / 0.5) * dt;
+    G.wobbleMax = Math.max(G.wobbleMax, Math.abs(G.th));
+    if (Math.abs(G.th) > 0.42 && !G.gasped) { G.gasped = true; gasp(); logEvent('gasp', { th: +G.th.toFixed(3) }); } if (Math.abs(G.th) < 0.2) G.gasped = false;
+    if (G.ph === 'walk' && G.x >= P.WAZA_AT && G.offerT === 0) { G.ph = 'offer'; G.offerT = 0.0001; $('waza').style.display = 'block'; logEvent('offer', {}); say('綱の まん中だ。わざを 見せるか？'); }
+    if (G.ph === 'offer') { G.offerT += dt; if (G.offerT > P.WAZA_OFFER) { G.ph = 'walk'; $('waza').style.display = 'none'; logEvent('offer_skip', {}); say(''); } }
+    if (G.ph === 'waza') { G.waza.t += dt; if (G.waza.t > P.WAZA_T) { G.waza.ok = true; G.ph = 'walk'; logEvent('waza_ok', {}); clap(2.5, 0.45); throwHineri(26); say('おひねりが 飛んで きた！'); setTimeout(() => G.ph === 'walk' && say(''), 1800); } }
+    if (Math.abs(G.th) > P.FALL) { G.ph = 'hang'; G.hangs++; G.hangT = 0; taps = 0; G.hangSide = Math.sign(G.th); $('waza').style.display = 'none'; $('grip').style.display = 'block'; gasp(); logEvent('hang', { x: +G.x.toFixed(2), th: +G.th.toFixed(3), in: G.waza && !G.waza.ok ? 'waza' : 'walk' });
+      say('足が すべった！ 綱に つかまれ！<br>画面を すばやく たたいて よじのぼれ！'); }
+    if (G.x >= ROPE_L) finish(G.waza && G.waza.ok ? 'waza' : 'walk');
+  } else if (G.ph === 'hang') {
+    G.hangT += dt; $('grip').firstChild.style.width = Math.max(0, 100 * (1 - G.hangT / P.HANG_T)) + '%';
+    if (taps >= P.HANG_N) { G.ph = 'climb'; G.climbT = 0; G.saved++; logEvent('climb', { t: +G.hangT.toFixed(2), taps }); $('grip').style.display = 'none'; say('よじのぼった！'); clap(3, 0.5); }
+    else if (G.hangT > P.HANG_T) fell();
+  } else if (G.ph === 'climb') { G.climbT += dt; if (G.climbT > 0.9) { G.ph = 'walk'; G.th = 0; G.om = 0; G.n = 0; if (G.waza && !G.waza.ok) G.waza = null; say(''); } }
+  else if (G.ph === 'fall') G.fallT += dt;
+  // 記録：0.1秒ごとに かたむき・入力・場所
+  if (G.ph !== 'title' && G.ph !== 'done') { G.samp += dt; if (G.samp >= 0.1) { G.samp = 0; logEvent('s', { p: G.ph, th: +G.th.toFixed(3), u: +uS.toFixed(2), x: +G.x.toFixed(2), g: MODE === 'tilt' ? +tiltNow.toFixed(1) : undefined }); } }
+}
+
+function view(dt, now) {
+  const baseY = ROPE_Y + 1.55, z = -G.x;
+  let y = baseY, roll = -G.th * 0.95, sideX = Math.sin(G.th) * 0.6, pitch = -0.22;
+  if (G.ph === 'title') { y = baseY + 0.4; roll = Math.sin(now * .0004) * .03; pitch = -0.35; }
+  if (G.ph === 'waza') pitch = -0.32 + Math.sin(now * .003) * .02;
+  if (G.ph === 'hang') { y = ROPE_Y - 0.55 + Math.sin(G.hangT * 9) * 0.03; roll = G.hangSide * 0.12; sideX = G.hangSide * 0.25; pitch = 0.35; }
+  if (G.ph === 'climb') { const k = Math.min(1, G.climbT / 0.9); y = ROPE_Y - 0.55 + (baseY - ROPE_Y + 0.55) * k; roll = G.hangSide * 0.12 * (1 - k); sideX = 0; pitch = 0.35 - 0.57 * k; }
+  if (G.ph === 'fall') { const k = Math.min(1, G.fallT / 0.7); y = baseY - (baseY - 1.0) * (k * k); roll = G.hangSide * (0.12 + k * 0.6); pitch = 0.35 + k * 0.6; }
+  cam.position.set(sideX, y, z + 0.6); cam.rotation.set(pitch, 0, roll);
+  kasa.position.x = 0.42 + uS * 0.12; kasa.rotation.z = -uS * 0.3 + G.th * 0.15; kasa.visible = G.ph !== 'hang' && G.ph !== 'fall';
+  // 客：かたむくほど 見上げて ざわつく
+  const ex = Math.min(1, Math.abs(G.th) / 0.5);
+  for (const c of crowd) { const u = c.userData; c.position.y = 0.05 + Math.max(0, Math.sin(now * .004 + u.ph)) * (G.ph === 'done' || G.ph === 'climb' ? 0.18 : 0.02 + ex * 0.05); c.lookAt(cam.position.x, c.position.y, cam.position.z); }
+  if (murmur) murmur.gain.value += ((0.04 + ex * 0.16 + (G.ph === 'hang' ? 0.15 : 0)) - murmur.gain.value) * Math.min(1, dt * 4);
+  oya.userData.arm.rotation.z = G.ph === 'done' ? Math.sin(now * .012) * .8 : 0.1;
+  for (let i = hineri.length - 1; i >= 0; i--) { const h = hineri[i], u = h.userData; u.v.y -= 9.8 * dt * 0.55; h.position.addScaledVector(u.v, dt); h.rotation.x += dt * 6; u.life -= dt; if (u.life <= 0 || h.position.y < 0) { scene.remove(h); hineri.splice(i, 1); } }
+}
+
+let last = performance.now();
+function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; step(dt); view(dt, now); renderer.render(scene, cam); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+if (DEV) window.__tsuna = { G, P, start, get u() { return uS; }, set uT(v) { uT = v; }, tap: () => taps++ };
+</script>
+</body>
+</html>
