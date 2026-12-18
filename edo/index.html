@@ -468,7 +468,7 @@ body.watch.watchpre #bgmB { display: none !important; }
 <script src="../common/net.js"></script>
 <script src="taru.js?v=1215x"></script>
 <script src="hon.js?v=1217b"></script>
-<script src="kawara.js?v=1219b"></script>
+<script src="kawara.js?v=1219c"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -476,7 +476,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1219j';   // ⚠ 版の印
+const BUILD = 'edo-1219k';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -553,7 +553,7 @@ const JOBS = [
   ['行司', '軍配'], ['歌舞伎役者', '化粧道具'], ['絵師', '筆'], ['茶人', '釜'], ['和傘職人', 'のり'], ['植木屋', 'ハサミ'], ['火消し', '提灯'], ['駕籠屋', 'かご'], ['泥棒', '鍵'],
   ['魚屋', 'てんびん棒'], ['船頭', 'さお'],   // 監督 11/23 15:04「職業に魚屋 船頭をいれて」。⚠ 道具は こちらの 決め（監督は 名前だけ）
   ['油屋', '油桶'],   // 監督 11/26 21:59「職業に油屋つくって」。⚠ 道具は こちらの 決め（監督は 名前だけ）
-  ['紙屑買', '目籠'], // 🧺 12/19 監督 12/18 21:25「くず屋」→ 1850年の 江戸の 言い方は「紙屑買」（research/edo-aramono-kuzuya.md・工藤 2015）。⚠ 画面の 名前は 監督の 答え待ち（返信_1219 Q2）。仕事に したのは こちらの 決め
+  ['くず屋', '目籠'], // 🧺 12/19 監督 12/18 21:25「くず屋」・12/19 07:24「2イ」（くず屋で いい）。⚠ 1850年の 江戸の 言い方は「紙屑買」（research/edo-aramono-kuzuya.md・工藤 2015）。⚠ 画面の 名前は 監督の 答え待ち（返信_1219 Q2）。仕事に したのは こちらの 決め
   // 👷 12/19 監督 12/18 19:43「大工、畳刺、笠張り、籠編み、野菜売り、読売、魚売り、貸本屋、水売り、渡し船」・21:19「４ア」（仕事を 入れて ほしい）。調べた：~/.claude/research/edo-shigoto-mizuuri-tatami.md
   //   ⚠ 笠張りは 江戸の 職名として 資料に 見つからず（和傘職人の「傘張り」と まぎれる）→ 監督に 聞く。野菜売り・魚売り・貸本屋・渡し船・大工は もう ある（魚屋・貸本屋の 店・船頭・大工）。道具は こちらの 決め
   //   ⚠ この 4つは 鍛冶屋の うしろに 足す（ROLES は 20で 固定＝町の 人の 仕事は ずれない。人は LATER_ROLES で 足す）
@@ -585,7 +585,7 @@ const JG = {
   茶人:       { t: 'timing', e: '🍵', what: 'お湯を わかして 客を 呼ぶ', h: '湯気が 赤い 所に 来たら 押して お客を 呼ぼう', mv: '♨' , sc: 'tatami' },
   船頭:       { t: 'timing', e: '🛶', what: 'さおを さして 船を 進める', h: '船が 赤い 所に 来たら 押して さおを さそう', mv: '🛶' , sc: 'water' },
   油屋:       { t: 'timing', e: '🛢', what: '升に 油を はかる', h: '油が 赤い 所に 来たら 押して 止めよう', mv: '💧' , sc: 'wood' },
-  紙屑買:     { t: 'whack', e: '🧺', what: '反古を 買って まわる', h: '紙くずを 出す 家（📜）を 回ろう。古い 器（🏺）は 買っちゃ いけない きまり', tgt: '📜', bad: '🏺', badW: 'を 買った', sc: 'street' },   // 🧺 町触は「紙屑の 外 一切 買い取るな」（工藤 2015・天保14）。⚠ ゲームの 形は こちらの 決め
+  くず屋:     { t: 'whack', e: '🧺', what: '反古を 買って まわる', h: '紙くずを 出す 家（📜）を 回ろう。古い 器（🏺）は 買っちゃ いけない きまり', tgt: '📜', bad: '🏺', badW: 'を 買った', sc: 'street' },   // 🧺 町触は「紙屑の 外 一切 買い取るな」（工藤 2015・天保14）。⚠ ゲームの 形は こちらの 決め
   鍛冶屋:     { t: 'timing', e: '🔨', what: '赤く やいた 鉄を 打つ', h: '鉄が 赤い 所に 来たら 押して 金槌で トンテンカン！', mv: '🔥' , sc: 'wood' },
   // 👷 12/19 史実（research/edo-shigoto-mizuuri-tatami.md）：冷水売り＝夏・砂糖と 白玉・一椀 四文・「ひやっこい」（守貞謾稿・松下の 読み下し）／畳刺＝床に 表を かぶせ 長い ほうの 縁を 麻糸で 縫う（ニッポニカ）
   //   籠編み＝竹細工の 職人（ニッポニカ）／読売＝大声で 読みながら 売る・お上の 目を さける（マイペディア・森田）。⚠ ミニゲームの 形は こちらの 決め。水売りを 夏 だけに するのは まだ（一年 できる）
@@ -603,7 +603,7 @@ const JG = {
 // 店の 帳場で「手伝う」→ その 店の 仕事の ミニゲームを 手伝いとして する（日は 進まない・お駄賃 一文）→ 何回か 手伝うと 店の 主人が 仕事を 回覧板に のせて くれる
 // ⚠ こちらの 決め：どの 店が どの 仕事か（魚屋→魚屋・家具屋→大工・着物屋→和傘職人）・3回で 開く・お駄賃 一文。回数は 画面に 出さない（12/1 パパ「おぼえることを目的化するのはやめる」）
 // ponytail: 手伝える 店は 3つ, 監督が「この 店も」と 言ったら HELP に 足す
-const HELP = { sakana: { job: '魚屋', who: '魚屋の 親方' }, kagu: { job: '大工', who: '家具屋の 親方' }, kimono: { job: '和傘職人', who: '着物屋の だんな' }, aramono: { job: '紙屑買', who: '荒物屋の だんな' } }, HELP_N = 3, HELP_PAY = 1;
+const HELP = { sakana: { job: '魚屋', who: '魚屋の 親方' }, kagu: { job: '大工', who: '家具屋の 親方' }, kimono: { job: '和傘職人', who: '着物屋の だんな' }, aramono: { job: 'くず屋', who: '荒物屋の だんな' } }, HELP_N = 3, HELP_PAY = 1;
 let helpShop = null;   // いま 手伝って いる 店（ミニゲームの おわりで 見る）
 const helpBtn = shop => (HELP[shop] && !jobOpen(HELP[shop].job) ? `<button onclick="helpGo('${shop}')">🙋 店を 手伝う</button>` : '');
 function helpGo(shop) { const h = HELP[shop]; if (!h || helpShop || W || J || N) return; helpShop = shop; logEvent('help_start', { shop, job: h.job }); if (!jobGo(h.job, true)) helpShop = null; }
@@ -634,7 +634,10 @@ const UN = { cols: 14, rows: 4, need: 0.7, done: 0.9, bowls: 6, pay: 1, t0: 6000
 
 const SAVE_KEY = WATCH ? 'edoSaveWatch' : 'edoSave1';   // 📺 眺める ときは 別の 場所。⚠ 本物の セーブは 読まない・書かない・消さない（空腹で たおれると over() が セーブを 消す）
 let S = null;
-const readSave = () => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return null; } };
+const RENAME_JOB = { 紙屑買: 'くず屋' };   // 🧺 12/19 監督「2イ」：前の セーブの 仕事の 名前を 読みかえる（仕事の 一覧・教わった 仕事・熟練 など、名前を 鍵に して いる 所）
+const saveMig = v => { if (!v || typeof v !== 'object') return v; for (const [o, n] of Object.entries(RENAME_JOB)) { if (v.job === o) v.job = n;
+    for (const k of Object.keys(v)) { const x = v[k]; if (Array.isArray(x)) { for (let i = 0; i < x.length; i++) if (x[i] === o) x[i] = n; } else if (x && typeof x === 'object' && o in x) { if (!(n in x)) x[n] = x[o]; delete x[o]; } } } return v; };
+const readSave = () => { try { return saveMig(JSON.parse(localStorage.getItem(SAVE_KEY))); } catch (e) { return null; } };
 // ⚠ こちらの 決め：何か するたびに 自動で セーブ（5日 食べないで 最初からに なったら 消える）
 // 🧹 11/29：入らなかったら ほかの ログの 写しを ぜんぶ 消して もう一回 → まだ だめなら 今回の 写しも 消して もう一回（クラウドへは 送る）。失敗は ログに 残す
 let saveFails = 0;
@@ -887,14 +890,16 @@ window.knowAdd = (k, how) => { if (!S || knowOk(k)) return false; (S.know = S.kn
 window.knowOk = knowOk;
 // 🛺 12/15 パパ「品川は 駕籠の 行き先から 消さずに 高く 出す 形で」（監督 12/14「品川の 籠が 見えない」）。まだ 行った ことが なくても 出す。道案内つきで 倍の 値段。
 //   一度 着けば 着いた 所で「見つけた」に なり、次から ふつうの 値段（⚠ 倍は こちらの 決め。Skyrim の 馬車＝まだ 見つけて いない 町にも お金で 行ける 型）
-const KNOW_PAY = ['shi'], kagoShow = k => knowOk(k) || KNOW_PAY.includes(k), kagoFare = (k, kind) => (kind === 'uma' ? UMA_MON : KAGO_MON) * (knowOk(k) ? 1 : 2);
-function kagoSheet(at) { const ok = kagoOk(), know = kagoKnow(), all = Object.keys(KAGO_TO), dests = (at === 'nb' ? all : ['nb', ...all.filter(k => k !== at)]).filter(kagoShow), nm = k => (k === 'nb' ? '日本橋（江戸の 町）' : KAGO_TO[k]); logEvent('kago_ask', { at, ok, know });
+// 🎭 12/19 監督 07:25「籠にどこどこの歌舞伎小屋をいれて」：町の 芝居小屋（呉服町二丁目・四日市・品川町・海賊橋・人形町）も 行き先に。町の 中なので 家まで と 同じ（その場で 小屋の 前へ）・知らなくても 出す
+const isZa = k => String(k).startsWith('za_'), zaList = () => (window.edoZa ? window.edoZa() : []), kagoNm = k => (k === 'nb' ? '日本橋（江戸の 町）' : isZa(k) ? ((zaList().find(q => q.k === k) || {}).n || '芝居小屋') : KAGO_TO[k]);
+const KNOW_PAY = ['shi'], kagoShow = k => isZa(k) || knowOk(k) || KNOW_PAY.includes(k), kagoFare = (k, kind) => (kind === 'uma' ? UMA_MON : KAGO_MON) * (isZa(k) || knowOk(k) ? 1 : 2);
+function kagoSheet(at) { const ok = kagoOk(), know = kagoKnow(), all = [...Object.keys(KAGO_TO), ...zaList().map(q => q.k)], dests = (at === 'nb' ? all : ['nb', ...all.filter(k => k !== at)]).filter(kagoShow), nm = kagoNm; logEvent('kago_ask', { at, ok, know });
   sheet(`<h2>🛺 駕籠と 🐴 馬</h2><p class="hint say">${know ? '駕籠かき「おう、お馴染みさんじゃねえか！ 急ぎなら 馬も 出せるぜ——旦那、どこまで だい？」' : '駕籠かき「へい、駕籠 だよ！ 江戸の 街道、どこへでも ひとっ走りさ。急ぎなら 馬子も 呼べるぜ——旦那、どこまで だい？」'}</p><p class="hint">駕籠は 歩きの 半分（${KAGO_MON}文）、馬は 3分の1（${UMA_MON}文）。とちゅうで 降りられる。いま <b>💰 ${S.mon}文</b></p>` +
     (S.house ? `<div class="kago-row"><button ${S.mon >= KAGO_MON ? '' : 'disabled'} onclick="kagoGo('${at}','home')">🛺 🏠 じぶんの 家まで　<span class="cost">${KAGO_MON}文</span></button><button class="uma-b" ${S.mon >= UMA_MON ? '' : 'disabled'} aria-label="馬で じぶんの 家まで" onclick="kagoGo('${at}','home','uma')">🐴 馬 <span class="cost">${UMA_MON}文</span></button></div>` : '') +
-    dests.map(k => { const kf = kagoFare(k, 'kago'), uf = kagoFare(k, 'uma'), an = knowOk(k) ? '' : '（道案内つき）'; return `<div class="kago-row"><button ${S.mon >= kf ? '' : 'disabled'} onclick="kagoGo('${at}','${k}')">🛺 ${nm(k)}まで${an}　<span class="cost">${kf}文</span></button><button class="uma-b" ${S.mon >= uf ? '' : 'disabled'} aria-label="馬で ${nm(k)}まで${an}" onclick="kagoGo('${at}','${k}','uma')">🐴 馬 <span class="cost">${uf}文</span></button></div>`; }).join('') + (dests.some(k => !knowOk(k)) ? '<p class="hint say">駕籠かき「品川は 道が 長えから、まだ 行った ことが ねえなら 道案内の ぶん 倍 もらうぜ」</p>' : '') + okBtn2, 'shop'); }
+    dests.map(k => { const kf = kagoFare(k, 'kago'), uf = kagoFare(k, 'uma'), an = isZa(k) || knowOk(k) ? '' : '（道案内つき）'; return `<div class="kago-row"><button ${S.mon >= kf ? '' : 'disabled'} onclick="kagoGo('${at}','${k}')">🛺 ${nm(k)}まで${an}　<span class="cost">${kf}文</span></button><button class="uma-b" ${S.mon >= uf ? '' : 'disabled'} aria-label="馬で ${nm(k)}まで${an}" onclick="kagoGo('${at}','${k}','uma')">🐴 馬 <span class="cost">${uf}文</span></button></div>`; }).join('') + (dests.some(k => !isZa(k) && !knowOk(k)) ? '<p class="hint say">駕籠かき「品川は 道が 長えから、まだ 行った ことが ねえなら 道案内の ぶん 倍 もらうぜ」</p>' : '') + okBtn2, 'shop'); }
 function kagoGo(at, to = at === 'nb' ? 'ns' : 'nb', kind = 'kago') { if (to === 'eko' && window.edoDemizu()) { news('🛺 駕籠かき「本所は 出水で 水の 中だ。きょうは 行けねえよ」', 'bad'); logEvent('dmz_block', { k: 'kago', to }); return; } const mon = to === 'home' ? (kind === 'uma' ? UMA_MON : KAGO_MON) : kagoFare(to, kind); if (!kagoOk() || S.mon < mon || !window.edoRide || (to !== 'home' && !kagoShow(to))) return; closeSheet();
   if (!window.edoRide(kind, at, to)) { news(kind === 'uma' ? '🐴 馬子「いまは その 道を 行けねえな」' : '🛺 駕籠かき「いまは その 道を 行けねえな」', 'bad'); return; }
-  S.mon -= mon; logEvent(kind, { from: at, to, mon, left: S.mon }); news(`${kind === 'uma' ? '🐴 ぱっか、ぱっか……' : '🛺 えっさ、ほいさ……'}${to === 'home' ? 'じぶんの 家' : to === 'nb' ? '日本橋' : KAGO_TO[to]}へ（${mon}文）`, 'good'); save(); refresh(); }
+  S.mon -= mon; logEvent(kind, { from: at, to, mon, left: S.mon }); news(`${kind === 'uma' ? '🐴 ぱっか、ぱっか……' : '🛺 えっさ、ほいさ……'}${to === 'home' ? 'じぶんの 家' : to === 'nb' ? '日本橋' : kagoNm(to)}へ（${mon}文）`, 'good'); save(); refresh(); }
 // 🚣 猪牙舟（監督 12/3「船だと徒歩30分のところ１０分になる」）：日本橋の たもと ↔ 山谷堀（吉原の 手前）。歩く 時間の 3分の1。川の 上では 降りられない
 //   値段：守貞謾稿の 翻刻「柳橋→山谷堀 一艘片路百四十八文」（舟 1そう・片道。三次＝原本の 画像は 見て いない ⚠）
 //   品川へ（監督 12/4「4ほしい」）：日本橋の たもと ↔ 品川の 浜。江戸の 海を 南へ。⚠ 資料に ない 道なので 値段も こちらの 決め（道のりが 長いので 吉原より 高く）
@@ -906,7 +911,7 @@ function funeGo(at, to = at === 'nb' ? 'yo' : 'nb') { if (window.edoDemizu()) { 
   if (!window.edoRide('fune', at, to)) { news('🚣 船頭「いまは 舟を 出せねえな」', 'bad'); return; }
   S.mon -= mon; logEvent('fune', { from: at, to, mon, left: S.mon }); news(`🚣 ぎっ、ぎっ……舟が 出た（${mon}文）`, 'good'); save(); refresh(); }
 window.edoRideDone = (kind, to) => { logEvent('ride_done', { kind, to }); refresh();
-  news(to === 'off' ? (kind === 'uma' ? '🐴 馬を 降りた。' : '🛺 駕籠を 降りた。') : kind === 'fune' && to !== 'home' ? (to === 'yo' ? '🚣 山谷堀の 船着き場に 着いた。日本堤を 歩けば 吉原の 大門だよ。' : to === 'shi' ? '🚣 品川の 浜に 着いた。品川宿は すぐ そこだよ。' : '🚣 日本橋の たもとに 着いた。') : to === 'home' ? `${kind === 'uma' ? '🐴' : kind === 'fune' ? '🚣' : '🛺'} じぶんの 家の 前に 着いた。` : `${kind === 'uma' ? '🐴' : '🛺'} ${to === 'nb' ? '町の 入り口' : KAGO_TO[to]}に 着いた。`, 'good'); save(); };
+  news(to === 'off' ? (kind === 'uma' ? '🐴 馬を 降りた。' : '🛺 駕籠を 降りた。') : kind === 'fune' && to !== 'home' ? (to === 'yo' ? '🚣 山谷堀の 船着き場に 着いた。日本堤を 歩けば 吉原の 大門だよ。' : to === 'shi' ? '🚣 品川の 浜に 着いた。品川宿は すぐ そこだよ。' : '🚣 日本橋の たもとに 着いた。') : to === 'home' ? `${kind === 'uma' ? '🐴' : kind === 'fune' ? '🚣' : '🛺'} じぶんの 家の 前に 着いた。` : `${kind === 'uma' ? '🐴' : '🛺'} ${to === 'nb' ? '町の 入り口' : kagoNm(to)}に 着いた。`, 'good'); save(); };
 // 🏮 小道具屋と 提灯・🪜 はしご（監督 12/3 17:06「小道具やで提灯」・12/13 17:27「小物屋にはしごを入れて」＋パパ 12/13「2B 屋根登り＋火消し」）
 //   ⚠ 史実で 提灯を 売ったのは 提灯屋（ニッポニカ・大辞泉）。小道具屋で 提灯・はしごを 売るのは 監督の きめ。値段は 未確認（こちらの 決め）＝edo-yoru.md / edo-kajiya.md
 //   ぶら提灯＝ふつうの 人の 提灯（ニッポニカ）。1つ 買えば ずっと 使える ⚠（ろうそくは 数えない）
@@ -9136,7 +9141,7 @@ if (G && (MOB_N || ROAD_N)) {
     TARU.list.forEach((t, i) => addMob(t.id, t.role, { k: t.k, name: t.n, sex: t.sex, town: !!t.town, child: !!t.child, door: ds[i % Math.min(3, ds.length)].d })); }
   // 🧺 12/19 あとから 足した 仕事の 人：ROLES には 入れず、番号 5000〜（仕事ごとに 100ずつ）で 足す＝前から いる 人の 仕事は ずれない。樽の 十人の あとに 足す（前の 人の 並びを 変えない）
   //   ⚠ こちらの 決め：数は 油屋の 半分（600人なら 11人）。⚠ この 表の 順番は 変えない（変えると 番号が ずれる）。新しい 仕事は うしろに 足す
-  const LATER_ROLES = ['紙屑買', '水売り', '畳刺', '籠編み', '読売'];   // 👷 12/19 4つ 足した
+  const LATER_ROLES = ['くず屋', '水売り', '畳刺', '籠編み', '読売'];   // 12/19「2イ」紙屑買 → くず屋（id は 同じ）   // 👷 12/19 4つ 足した
   if (doors.length && works.length) LATER_ROLES.forEach((r, j) => { for (let i = 0, nA = Math.max(4, Math.round(jobN / ROLES.length / 2)); i < nA; i++) addMob(5000 + j * 100 + i, r); });
   // 🛣 道を 数える（はじめの 場所から 歩いて 行ける 通りの ます）：横向き・縦向きに 分けて、つながった ますを 1本。20m より 短い ものは 角の あまり
   const ROADS = [], roadOf = new Int32Array(n * n).fill(-1), byAnchor = new Map(), roadT0 = performance.now();
@@ -9657,7 +9662,7 @@ const KAGO_YA = G ? [['gofuku', '呉服町', -206.2, 158.0], ['toori', '通一�
 for (const q of KAGO_YA) SPOTS.push({ k: 'kago_' + q.k, free: true, x: q.x, z: q.z, hw: 2.5, hz: 2.5, txt: () => `🛺 駕籠屋（${q.n}）`, go: () => window.kagoSheet('nb') });
 // 🎭 町の 芝居小屋（監督 12/14 21:30「歌舞伎小屋ある場所／呉服町二丁目、四日市、品川町、　海賊橋あたり」・12/15 15:51「自分でそうしたいだけ」）：歌舞伎瓦版（kawara.js）に 出る 4か所
 //   場所＝駕籠屋と 同じく、切絵図の 地名の 字の 位置に いちばん 近い 通り。⚠「四日市」は 切絵図の「四日市町」と 読んだ・いまは 入口の 目印だけ（建物と 中は まだ）・木戸銭と 1日 1回は 猿若町と 同じ
-const SHIBAI_YA = G ? [[1, 'gofuku', '呉服町二丁目', -68.2, 157.6], [2, 'yokka', '四日市', 124.9, -88.2], [3, 'shina', '品川町', -152.3, -121.9], [4, 'kaizoku', '海賊橋', 310.6, -14.0]].map(([i, k, n, x0, z0]) => {
+const SHIBAI_YA = G ? [[1, 'gofuku', '呉服町二丁目', -68.2, 157.6], [2, 'yokka', '四日市', 124.9, -88.2], [3, 'shina', '品川町', -152.3, -121.9], [4, 'kaizoku', '海賊橋', 310.6, -14.0], [5, 'ningyo', '人形町', 262, -366]].map(([i, k, n, x0, z0]) => {   // 🎭 12/19 監督 07:23「1イ」人形町に 中村座の 小屋。⚠ 人形町（葺屋町・堺町）は 町の 外（日本橋から 北東へ 630〜720m・切絵図を ゲームの 座標に 直した）→ その 方角の 町の はし（小網町一丁目の 近く）に 置く＝こちらの 決め
   // 🎭 12/19「2ア」大きい 小屋：通りに 面した 区画の 面で、左右に 3こま（28m）・奥へ 5こま 以上 あいて いる 所（小屋は 8割の 大きさ＝幅 16m・奥 18m・茶屋まで 幅 30m）。正面の 通りに 入口
   const Cc = MAP.cell, ci = v => Math.floor((v + MAP.half) / Cc), ctr = c => (c + 0.5) * Cc - MAP.half, at = (a, b) => (a < 0 || b < 0 || a >= MAP.n || b >= MAP.n ? T.OUT : G[b * MAP.n + a]), cand = [];
   for (let dj = -14; dj <= 14; dj++) for (let di = -14; di <= 14; di++) { const a0 = ci(x0) + di, b0 = ci(z0) + dj; if (!walk(at(a0, b0))) continue;
@@ -9671,6 +9676,7 @@ const SHIBAI_YA = G ? [[1, 'gofuku', '呉服町二丁目', -68.2, 157.6], [2, 'y
   return null; }).filter(Boolean) : [];
 for (const q of SHIBAI_YA) SPOTS.push({ k: 'shibai_' + q.k, free: true, x: q.x, z: q.z, hw: 2.5, hz: 2.5, txt: () => `🎭 芝居小屋（${q.n}）`, go: () => window.shibaiSheet(q.i) });
 if (DEV) window.__shibaiYa = SHIBAI_YA;
+window.edoZa = () => SHIBAI_YA.map(q => ({ k: 'za_' + q.k, n: `${q.n}（芝居小屋）`, x: q.x, z: q.z }));   // 🛺 駕籠の 行き先（12/19）
 if (FUNE) { const k = kPoint(FUNE.land, YR);
   SPOTS.push({ k: 'fune_nb', free: true, x: FUNE_NB.x, z: FUNE_NB.z, hw: 3, hz: 3, txt: () => '🚣 船宿（猪牙舟）', go: () => window.funeSheet('nb') },
     { k: 'fune_yo', free: true, x: k.x, z: k.z, hw: 6, hz: 6, txt: () => '🚣 船宿（日本橋まで）', go: () => window.funeSheet('yo') }); }
@@ -9842,7 +9848,7 @@ setTimeout(() => { const KW = window.KAWARA; for (const q of SHIBAI_YA) {   // �
   if (q.fx != null) { const T2 = new THREE.Group(); T2.position.set(q.fx - q.wx * 0.25, 0, q.fz - q.wz * 0.25); T2.rotation.y = Math.atan2(-q.wz, q.wx); T2.scale.setScalar(0.8); scene.add(T2);
     const ti = KW && KW.P ? [...new Set(KW.PROG.map(r => r.p[q.i]))].map(k => KW.P[k] && KW.P[k].t).filter(Boolean).slice(0, 4) : [];   // 小名題＝この 小屋が 1年に かける 演目（歌舞伎瓦版の 表）
     while (ti.length < 4) ti.push(['忠臣蔵', '勧進帳', '助六', '暫'][ti.length]);
-    shibaiHall(T2, { za: q.n.replace('二丁目', ''), zamoto: '大芝居', titles: ti });   // ⚠ 櫓下看板＝町の 名・櫓の 幕＝「大芝居」は こちらの 決め（本当の 座の 名は 使わない）
+    shibaiHall(T2, q.k === 'ningyo' ? { za: '中村座', zamoto: '中村勘三郎', titles: ti } : { za: q.n.replace('二丁目', ''), zamoto: '大芝居', titles: ti });   // 人形町は 監督「1イ」中村座   // ⚠ 櫓下看板＝町の 名・櫓の 幕＝「大芝居」は こちらの 決め（本当の 座の 名は 使わない）
     const l = label(`🎭 芝居小屋（${q.n}）`, 7); l.position.set(q.fx + q.wx * 7, 12.6, q.fz + q.wz * 7); scene.add(l); continue; }
   const g = new THREE.Group();
   [[-0.9, 0x9c2a2a], [0.9, 0x2a3a7a]].forEach(([dx, c]) => { const po = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.4, 6), mat(0x5a4630)); po.position.set(dx, 1.7, 0); g.add(po);
@@ -9917,6 +9923,10 @@ function warpHome() { const h = homeDoor(); P.set(h.x, 0, h.z); yaw = h.yaw; cam
     for (const k of ['ryo', 'eko', 'saru', 'yo', 'shi', 'sj']) { if (window.knowOk(k)) continue; const p = kagoPt(k); if (!p) continue; const q = kPoint(p.d, p.R); if (Math.hypot(q.x - P.x, q.z - P.z) < 45) window.knowAdd(k, 'walk'); } };
   setInterval(() => { try { knowTick(); } catch (e) {} }, 1500); if (DEV) window.__kagoXY = k => { const p = kagoPt(k); return p && kPoint(p.d, p.R); }; }
 window.edoRide = (kind, from, to) => {
+  if (String(to).startsWith('za_')) { const q = SHIBAI_YA.find(o => 'za_' + o.k === to); if (!q) return false;   // 🎭 12/19 町の 芝居小屋へ（家まで と 同じ 形）
+    const go = () => { P.set(q.x, 0, q.z); yaw = q.wx != null ? Math.atan2(-q.wx, -q.wz) : yaw; camera.position.set(P.x + Math.sin(yaw) * 6.5, 5, P.z + Math.cos(yaw) * 6.5); kSave(true); };
+    if (from === 'nb') { if (inRoom) uchiExit('ride'); go(); setTimeout(() => window.edoRideDone && window.edoRideDone(kind, to), 0); return true; }
+    const ok = window.edoRide(kind, from, 'nb'); if (!ok) return false; const d0 = RIDE.done; RIDE.done = how => { if (how === 'off') return d0 && d0(how); go(); window.edoRideDone && window.edoRideDone(kind, to); }; return true; }
   if (to === 'home') { if (from === 'nb') { if (inRoom) uchiExit('ride'); warpHome(); setTimeout(() => window.edoRideDone && window.edoRideDone(kind, 'home'), 0); return true; }
     const ok = window.edoRide(kind, from, 'nb'); if (!ok) return false; const d0 = RIDE.done; RIDE.done = how => { if (how === 'off') return d0 && d0(how); warpHome(); window.edoRideDone && window.edoRideDone(kind, 'home'); }; return true; }
   if (kind === 'kago' || kind === 'uma') { const segs = kagoSegs(from, to); if (!segs) return false;
@@ -10042,7 +10052,7 @@ window.edoRoadExtra = G2 => {
   if (YR) { const R = YR, SARU = { x: 489.5, z: -4216.5 }, d = 4260;   // 🎭 猿若町（尾張屋版 今戸箕輪浅草絵図「猿若町」の 字の 位置＝道から 西へ 約100m。⚠ 道の 上を 歩く ので、道ぞいの いちばん 近い 所に 置く）
     const sd = Math.hypot(side(R, d, 10).x - SARU.x, side(R, d, 10).z - SARU.z) < Math.hypot(side(R, d, -10).x - SARU.x, side(R, d, -10).z - SARU.z) ? 1 : -1;
     const q = side(R, d, sd * 7), T = new THREE.Group(); T.position.set(q.x, q.y, q.z); T.rotation.y = q.yaw + (sd > 0 ? 0 : Math.PI); G2.add(T); if (DEV) window.__saruT = T;   // T の 中：x＝道から はなれる 向き（正面は x=0）・z＝道ぞい
-    shibaiHall(T, { za: '中村座', zamoto: '中村勘三郎', titles: ['仮名手本忠臣蔵', '勧進帳', '助六由縁江戸桜', '暫'] });   // 🎭 12/19 作りは shibaiHall へ（町の 4か所と 同じ 作り）
+    shibaiHall(T, { za: '市村座', zamoto: '市村座', titles: ['仮名手本忠臣蔵', '勧進帳', '助六由縁江戸桜', '暫'] });   // 🎭 12/19 パパ「イ」：中村座は 人形町（監督「1イ」）へ → 猿若町は 二丁目に あった 市村座（精選版日国「猿若町」・research/edo-gekijo.md）。⚠ 座元の 名は 調べて いないので 幕も「市村座」／作りは shibaiHall へ（町の 4か所と 同じ 作り）
     const l = label('🎭 芝居小屋（猿若町）', 9); l.position.set(q.x, q.y + 13.5, q.z); G2.add(l);
     window.SHIBAI_P = side(R, d, sd * 3.2); if (DEV) window.__shibaiF = { x: q.x, z: q.z }; }
   if (YR) { const R = YR;
