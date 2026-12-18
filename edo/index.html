@@ -468,7 +468,7 @@ body.watch.watchpre #bgmB { display: none !important; }
 <script src="../common/net.js"></script>
 <script src="taru.js?v=1215x"></script>
 <script src="hon.js?v=1217b"></script>
-<script src="kawara.js?v=1219a"></script>
+<script src="kawara.js?v=1219b"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -476,7 +476,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1219i';   // ⚠ 版の印
+const BUILD = 'edo-1219j';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -9658,7 +9658,15 @@ for (const q of KAGO_YA) SPOTS.push({ k: 'kago_' + q.k, free: true, x: q.x, z: q
 // 🎭 町の 芝居小屋（監督 12/14 21:30「歌舞伎小屋ある場所／呉服町二丁目、四日市、品川町、　海賊橋あたり」・12/15 15:51「自分でそうしたいだけ」）：歌舞伎瓦版（kawara.js）に 出る 4か所
 //   場所＝駕籠屋と 同じく、切絵図の 地名の 字の 位置に いちばん 近い 通り。⚠「四日市」は 切絵図の「四日市町」と 読んだ・いまは 入口の 目印だけ（建物と 中は まだ）・木戸銭と 1日 1回は 猿若町と 同じ
 const SHIBAI_YA = G ? [[1, 'gofuku', '呉服町二丁目', -68.2, 157.6], [2, 'yokka', '四日市', 124.9, -88.2], [3, 'shina', '品川町', -152.3, -121.9], [4, 'kaizoku', '海賊橋', 310.6, -14.0]].map(([i, k, n, x0, z0]) => {
-  for (let r = 0; r < 80; r += 1.5) for (let a = 0; a < 24; a++) { const x = x0 + Math.cos(a / 24 * Math.PI * 2) * r, z = z0 + Math.sin(a / 24 * Math.PI * 2) * r;
+  // 🎭 12/19「2ア」大きい 小屋：通りに 面した 区画の 面で、左右に 3こま（28m）・奥へ 5こま 以上 あいて いる 所（小屋は 8割の 大きさ＝幅 16m・奥 18m・茶屋まで 幅 30m）。正面の 通りに 入口
+  const Cc = MAP.cell, ci = v => Math.floor((v + MAP.half) / Cc), ctr = c => (c + 0.5) * Cc - MAP.half, at = (a, b) => (a < 0 || b < 0 || a >= MAP.n || b >= MAP.n ? T.OUT : G[b * MAP.n + a]), cand = [];
+  for (let dj = -14; dj <= 14; dj++) for (let di = -14; di <= 14; di++) { const a0 = ci(x0) + di, b0 = ci(z0) + dj; if (!walk(at(a0, b0))) continue;
+    for (const [wx, wz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (at(a0 + wx, b0 + wz) !== T.BLOCK) continue; const rx = wz, rz = wx; let ok = true;
+      for (let o = -3; o <= 3 && ok; o++) { if (!walk(at(a0 + rx * o, b0 + rz * o))) ok = false; for (let dd = 1; dd <= 5 && ok; dd++) if (at(a0 + rx * o + wx * dd, b0 + rz * o + wz * dd) !== T.BLOCK) ok = false; }
+      if (!ok) continue; const fx = ctr(a0) + wx * Cc / 2, fz = ctr(b0) + wz * Cc / 2, x = fx - wx * 3.4, z = fz - wz * 3.4;
+      if (SPOTS.every(q => Math.hypot(q.x - x, q.z - z) > 12)) cand.push({ d: di * di + dj * dj, fx, fz, wx, wz, x, z }); } }
+  cand.sort((a, b) => a.d - b.d); const c = cand[0]; if (c) return { i, k, n, x: c.x, z: c.z, fx: c.fx, fz: c.fz, wx: c.wx, wz: c.wz };
+  for (let r = 0; r < 80; r += 1.5) for (let a = 0; a < 24; a++) { const x = x0 + Math.cos(a / 24 * Math.PI * 2) * r, z = z0 + Math.sin(a / 24 * Math.PI * 2) * r;   // 区画が 見つからない ときは 前の とおり 入口だけ
     if (walk(cellAt(x, z)) && walk(cellAt(x + 2, z)) && walk(cellAt(x - 2, z)) && walk(cellAt(x, z + 2)) && walk(cellAt(x, z - 2)) && SPOTS.every(q => Math.hypot(q.x - x, q.z - z) > 6)) return { i, k, n, x, z }; }
   return null; }).filter(Boolean) : [];
 for (const q of SHIBAI_YA) SPOTS.push({ k: 'shibai_' + q.k, free: true, x: q.x, z: q.z, hw: 2.5, hz: 2.5, txt: () => `🎭 芝居小屋（${q.n}）`, go: () => window.shibaiSheet(q.i) });
@@ -9751,7 +9759,92 @@ if (kaidoG) window.edoBakuBuild(kaidoG);
 // 乗る：path（道 または 川）の d0 から d1 へ。v は 速さ（m/秒）
 let RIDE = null; const UMA_UP = 1.1, RIDE_OFF = { k: 'ride_off', txt: () => '🛑 ここで 降りる', go: () => rideEnd('off') };
 setTimeout(() => { for (const q of KAGO_YA) { const g = rideMesh('kago'); g.position.set(q.x + 1.2, 0, q.z); g.scale.setScalar(0.8); scene.add(g); const l = label(`🛺 駕籠屋（${q.n}）`, 4); l.position.set(q.x, 3.4, q.z); scene.add(l); } }, 0);   // 🛺 町の 駕籠屋の 見た目（駕籠と 駕籠かき 2人）
-setTimeout(() => { for (const q of SHIBAI_YA) { const g = new THREE.Group();   // 🎭 町の 芝居小屋の 目印（のぼり 2本。⚠ 形と 色は こちらの 決め・建物は まだ）
+// 🎭 芝居小屋の 建物（12/19 猿若町の 作りを 切り出した。町の 4か所＝監督 12/18 21:18「2ア」猿若町みたいな 大きい 小屋 でも 使う）
+//   T の 中：x＝道から はなれる 向き（正面は x=0）・z＝道ぞい。o.za＝櫓下看板・o.zamoto＝櫓の 横の 幕・o.titles＝小名題 4枚
+function shibaiHall(T, o) {
+    const tb = (w, h, dd, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), mat(c)); m.position.set(x, y, z); T.add(m); return m; };
+    // 🎭 12/15 パパ「芝居小屋の 雑さが 目立つ」→ 守貞謾稿 巻24 #35〜#37（広重 写・嘉永7年 中村座）を 見なおして 作りなおし：
+    //   ① 屋根の 斜面が 通りを 向き、看板の 帯の すぐ 上まで 下りる（前は 三角の 妻が 通りを 向いて 白い かべが 大きく 見えた）
+    //   ② 櫓＝柱の 台に 紺の 幕・紋は 正面だけ（前は 箱の 両面に 丸＝顔に 見えた）／横の 幕に 座元の 名
+    //   ③ 正面の 幅 いっぱいに 絵看板と 名題看板の 帯　④ 軒下に 紋入りの 白い 提灯が びっしり　⑤ 1階は 茶屋の 縁台・大入の 布・鼠木戸・人
+    //   ⚠ こちらの 決め：絵看板の 絵・紋の 形・提灯の 数・人の 数（原本の 絵の 写しでは ない）
+    const ctex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+    const pl = (w, h, tex, x, y, z, ry = -Math.PI / 2, o = {}) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tex, side: o.ds ? THREE.DoubleSide : THREE.FrontSide })); m.position.set(x, y, z); m.rotation.y = ry; T.add(m); return m; };
+    const crest = (g, cx, cy, r, ink) => { g.strokeStyle = ink; g.fillStyle = ink; g.lineWidth = r * 0.16; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();   // 丸に 舞鶴（形は こちらの 決め）
+      for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(cx, cy + r * 0.1); g.quadraticCurveTo(cx + sd * r * 0.75, cy - r * 0.55, cx + sd * r * 0.72, cy + r * 0.15); g.quadraticCurveTo(cx + sd * r * 0.4, cy + r * 0.05, cx, cy + r * 0.32); g.fill(); }
+      g.beginPath(); g.arc(cx, cy - r * 0.3, r * 0.13, 0, 7); g.fill(); };
+    // かべ・屋根（棟は 道ぞい＝斜面が 通りを 向く）
+    tb(22, 1.2, 20, 0x3a3530, 11, 0.6, 0); tb(22, 6.9, 20, 0xe8e4da, 11, 4.65, 0);
+    { const ang = Math.atan2(5.4, 11.9), L = Math.hypot(11.9, 5.4);
+      const kw = ctex(256, 256, (g, w, h) => { g.fillStyle = '#585b63'; g.fillRect(0, 0, w, h); for (let k = 0; k < 16; k++) { g.fillStyle = k % 2 ? '#4e5159' : '#62656d'; g.fillRect(0, k * 16, w, 9); g.fillStyle = '#3a3c42'; g.fillRect(0, k * 16 + 13, w, 3); }   // 瓦の 筋（棟から 軒へ）
+        g.fillStyle = 'rgba(0,0,0,.18)'; for (let k = 0; k < 32; k++) g.fillRect(k * 8, 0, 1, h); }); kw.wrapS = kw.wrapT = THREE.RepeatWrapping; kw.repeat.set(1, 4);
+      for (const [cx2, rz] of [[5.05, ang], [16.95, -ang]]) { const r = new THREE.Mesh(new THREE.BoxGeometry(L, 0.35, 21.2), new THREE.MeshLambertMaterial({ map: kw })); r.position.set(cx2, 10.5, 0); r.rotation.z = rz; r.rotation.order = 'YXZ'; T.add(r); kw.rotation = Math.PI / 2; }
+      const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute([0, 8.05, 0, 22, 8.05, 0, 11, 12.95, 0], 3)); gg.computeVertexNormals();
+      for (const gz of [-10, 10]) { const gm = new THREE.Mesh(gg, new THREE.MeshLambertMaterial({ color: 0xe8e4da, side: THREE.DoubleSide })); gm.position.z = gz; T.add(gm); }   // 両はしの 三角（妻）
+      tb(1.0, 0.9, 21.6, 0x1c1c20, 11, 13.45, 0);   // 棟（黒い 帯）
+      const dt2 = ctex(64, 64, (g, w, h) => { g.fillStyle = '#1c1c20'; g.fillRect(0, 0, w, h); crest(g, 32, 32, 22, '#e8e2d2'); });
+      for (let k = -2; k <= 2; k++) pl(0.8, 0.8, dt2, 10.48, 13.45, k * 4);   // 棟の 紋
+      for (const ez of [-10.9, 10.9]) { tb(1.3, 1.5, 0.45, 0x1c1c20, 11, 14.0, ez); tb(0.5, 0.5, 0.5, 0x1c1c20, 10.4, 14.75, ez); } }   // 棟の はしの 飾り
+    // 櫓（約 9尺四方）：4本の 柱・上の 屋根・三方の 幕（正面に 紋、横に 座元の 名）
+    // 🏯 12/19 パパ「中村勘三郎の 文字が 芝居小屋で 埋まってる」＋スクショ：屋根は 奥へ 行くほど 高い（x=0 で 8.05・x=11 で 12.95）のに 櫓を yy=9.05 に まっすぐ 置いて いた →
+    //   横の 幕の 下半分が 屋根に めりこんで いた。櫓を 屋根の いちばん 高い 所（奥の 柱）より 上に 上げ、柱は 屋根まで のばす
+    { const yx = 2.6, s9 = 2.7, h9 = 2.5, roofY = x => 8.05 + x * (4.9 / 11) + 0.4, yy = roofY(yx + s9 / 2) + 0.15;
+      for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const lx = yx + px * s9 / 2, y0 = roofY(lx) - 0.2, y1 = yy + h9 + 0.3; tb(0.16, y1 - y0, 0.16, 0x2a1a10, lx, (y0 + y1) / 2, pz * s9 / 2); }
+      tb(s9 + 0.1, 0.12, s9 + 0.1, 0x3a2414, yx, yy - 0.06, 0);   // 櫓の 床
+      tb(s9 + 0.5, 0.22, s9 + 0.5, 0x2a2a2e, yx, yy + h9 + 0.35, 0); tb(s9 + 0.2, 0.12, s9 + 0.2, 0x5a3a22, yx, yy + h9 + 0.12, 0);
+      const fm = ctex(128, 128, (g, w, h) => { g.fillStyle = '#1f2a4e'; g.fillRect(0, 0, w, h); g.fillStyle = '#16203c'; for (let k = 1; k < 4; k++) g.fillRect(k * 32 - 1, 0, 2, h); crest(g, 64, 62, 34, '#efe8d6'); });
+      pl(s9, h9, fm, yx - s9 / 2 - 0.03, yy + h9 / 2, 0);
+      const sm = tateTex(o.zamoto, '#1f2a4e', '#efe8d6', 64, 128);
+      pl(s9, h9, sm, yx, yy + h9 / 2, -s9 / 2 - 0.03, Math.PI); pl(s9, h9, sm, yx, yy + h9 / 2, s9 / 2 + 0.03, 0); }
+    // 看板の 帯（正面の 幅 いっぱい）
+    tb(0.25, 4.75, 20.5, 0x2a2018, -0.12, 5.5, 0);
+    const pal = ['#c8402a', '#24407a', '#e0a830', '#2a6a44', '#6a2a62', '#d86a3a', '#1e1e24', '#f0e6d0'];
+    const ekan = seed => ctex(256, 240, (g, w, h) => { let r = seed * 9301 + 49297; const R = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+      const bgc = ['#3a5a6a', '#8a6a3a', '#5a2a2a', '#2a3a5a', '#4a5a3a'][seed % 5]; g.fillStyle = bgc; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,240,210,.18)'; g.fillRect(0, h * 0.68, w, h * 0.32);
+      if (seed % 2) { g.fillStyle = 'rgba(255,255,255,.15)'; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(R() * w, R() * h * 0.5, 10 + R() * 18, 0, 7); g.fill(); } }   // 雲・松の かげ
+      const n = 2 + (seed % 2); for (let k = 0; k < n; k++) { const cx = w * (k + 0.5) / n + (R() - 0.5) * 20, by = h * 0.9, ht = h * (0.58 + R() * 0.12), c1 = pal[Math.floor(R() * 6)], c2 = pal[Math.floor(R() * 8)];
+        g.fillStyle = c1; g.beginPath(); g.moveTo(cx - 34, by); g.lineTo(cx + 34, by); g.lineTo(cx + 16, by - ht * 0.72); g.lineTo(cx - 16, by - ht * 0.72); g.fill();   // 着物
+        g.beginPath(); g.moveTo(cx - 16, by - ht * 0.7); g.lineTo(cx - 44 - R() * 14, by - ht * (0.5 + R() * 0.3)); g.lineTo(cx - 36, by - ht * 0.42); g.fill();   // そで（見得の うで）
+        g.beginPath(); g.moveTo(cx + 16, by - ht * 0.7); g.lineTo(cx + 44 + R() * 14, by - ht * (0.55 + R() * 0.3)); g.lineTo(cx + 36, by - ht * 0.45); g.fill();
+        g.fillStyle = c2; for (let q = 0; q < 6; q++) { g.fillRect(cx - 26 + R() * 46, by - ht * (0.1 + R() * 0.55), 7, 7); }   // 柄
+        g.fillStyle = '#1a1210'; g.fillRect(cx - 18, by - ht * 0.52, 36, 8);   // 帯
+        g.fillStyle = '#f6e4cc'; g.beginPath(); g.arc(cx, by - ht * 0.8, 12, 0, 7); g.fill(); g.fillStyle = '#c8302a'; g.fillRect(cx - 9, by - ht * 0.8, 3, 7); g.fillRect(cx + 6, by - ht * 0.8, 3, 7);   // 顔・くまどり
+        g.fillStyle = '#111'; g.beginPath(); g.arc(cx, by - ht * 0.84, 12.5, Math.PI, 0); g.fill(); g.fillRect(cx - 4, by - ht * 0.84 - 20, 8, 10);   // まげ
+        if (R() < 0.6) { g.strokeStyle = '#d8d8e0'; g.lineWidth = 4; g.beginPath(); g.moveTo(cx + 40, by - ht * 0.66); g.lineTo(cx + 78, by - ht * 0.98); g.stroke(); } }   // 刀
+      g.strokeStyle = '#d8b050'; g.lineWidth = 4; g.strokeRect(8, 8, w - 16, h - 16); g.strokeStyle = '#120c08'; g.lineWidth = 10; g.strokeRect(0, 0, w, h); });
+    for (const [z, k] of [[-8.55, 0], [-5.75, 1], [3.6, 2], [6.35, 3], [9.0, 4]]) pl(2.6, 2.75, ekan(k + 1), -0.27, 5.75, z);   // 絵看板 5枚
+    o.titles.forEach((t, k) => pl(0.72, 2.75, tateTex(t, '#f2ecdc', '#1a1210', 48, 190), -0.27, 5.75, -3.85 + k * 0.82));   // 小名題看板 4枚
+    pl(1.25, 4.3, tateTex('大名題', '#f2ecdc', '#1a1210', 64, 230), -0.29, 5.5, 1.75);   // 大名題看板（たてに 長い）
+    pl(1.5, 1.6, tateTex(o.za, '#f4ebd4', '#1a1210', 64, 110), -0.29, 6.75, 0);   // 櫓下看板
+    { const yk = ctex(512, 48, (g, w, h) => { g.fillStyle = '#f2ecdc'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a2018'; for (let k = 0; k < 64; k++) { const x = 6 + k * 7.9; g.fillRect(x, 6 + (k % 3) * 2, 2.4, 22 + (k * 7) % 14); } g.strokeStyle = '#120c08'; g.lineWidth = 5; g.strokeRect(0, 0, w, h); });
+      for (const z of [-7.15, 6.35]) pl(5.4, 0.62, yk, -0.27, 3.85, z); }   // 役割看板（役者の 名の 列）
+    // 庇と 紋入りの 白い 提灯（びっしり）
+    { const r = tb(1.9, 0.16, 20.8, 0x3a3c44, -0.85, 3.2, 0); r.rotation.z = -0.12;
+      const lt = ctex(96, 64, (g, w, h) => { g.fillStyle = '#f3ead4'; g.fillRect(0, 0, w, h); g.fillStyle = '#1a1210'; g.fillRect(0, 0, w, 7); g.fillRect(0, h - 7, w, 7); g.fillStyle = 'rgba(120,90,50,.25)'; for (let y = 12; y < h - 8; y += 6) g.fillRect(0, y, w, 1); crest(g, 24, 32, 13, '#1a1210'); crest(g, 72, 32, 13, '#1a1210'); });
+      const lg = new THREE.CylinderGeometry(0.27, 0.27, 0.66, 12), lm = new THREE.MeshLambertMaterial({ map: lt, emissive: 0x4a3418 });
+      for (let k = 0; k < 24; k++) { const ln = new THREE.Mesh(lg, lm); ln.position.set(-1.35, 2.55, -9.9 + k * 0.86); T.add(ln); }
+      for (const tz of [-14.5, 14.5]) {   // 両脇の 芝居茶屋（二階建て・二階に 手すり・のれん・提灯）
+        tb(8, 3.0, 7.2, 0x7a5a3a, 4.2, 1.5, tz); tb(8.6, 0.25, 7.8, 0x3a3c44, 4.2, 3.1, tz);
+        tb(7.4, 2.4, 6.8, 0xd8cdb8, 4.2, 4.4, tz); tb(8.2, 0.35, 7.6, 0x3a3c44, 4.2, 5.75, tz);
+        tb(0.1, 0.5, 6.6, 0x5a3a22, 0.45, 3.75, tz); for (let k = 0; k < 9; k++) tb(0.06, 0.5, 0.06, 0x5a3a22, 0.45, 3.5, tz - 3.2 + k * 0.8);   // 二階の 手すり
+        tb(0.08, 0.9, 3.2, 0x263a62, 0.15, 2.0, tz);
+        for (const lz of [-2.0, 2.0]) { const ln = new THREE.Mesh(lg, lm); ln.position.set(-0.25, 2.5, tz + lz); T.add(ln); } } }
+    // 1階：中は 暗い 土間・鼠木戸（中村座は 竪の 格子）・大入の 布・茶屋の 縁台
+    tb(0.12, 2.8, 20, 0x2a1d14, -0.06, 1.5, 0);
+    tb(0.3, 1.2, 1.0, 0x1a120c, -0.2, 0.6, 0); for (let k = 0; k < 5; k++) tb(0.06, 1.1, 0.06, 0x8a6a44, -0.38, 0.6, -0.4 + k * 0.2);
+    pl(1.7, 2.1, ctex(96, 120, (g, w, h) => { g.fillStyle = '#f4f0e6'; g.fillRect(0, 0, w, h); g.fillStyle = '#141010'; g.font = 'bold 50px serif'; g.textAlign = 'center'; g.fillText('大', w / 2, 52); g.fillText('入', w / 2, 108); }), -0.2, 1.55, -2.6);   // 大入
+    for (const bz of [-6.8, -4.6, 4.4, 6.6, 8.7]) { tb(0.9, 0.1, 1.9, 0x8a6a44, -0.8, 0.5, bz); for (const lz of [-0.8, 0.8]) tb(0.08, 0.45, 0.08, 0x5a3a22, -0.8, 0.23, bz + lz); }   // 縁台
+    tb(1.2, 0.6, 1.2, 0x6a4a2a, -1.8, 0.3, 1.9); { const kg = person(0x7a2a2a, 0x1a1a1a); kg.position.set(-1.8, 0.6, 1.9); kg.rotation.y = -Math.PI / 2; T.add(kg); }   // 木戸芸者の 台
+    { const cl = [0x2e4a7a, 0x7a3a2a, 0x3a5a3a, 0x5a3a6a, 0x8a6a3a, 0x2a2a3a, 0xa04a5a, 0x4a6a8a];   // 見物の 人（立ちどまって 看板を 見上げる・縁台の 前）
+      [[-3.2, -7.6, 0.2], [-2.6, -5.2, -0.4], [-3.6, -1.2, 0.1], [-2.4, 3.1, 0.5], [-3.4, 5.4, -0.2], [-2.2, 7.8, 0.3], [-4.4, 2.2, 0.0], [-1.8, -3.4, 0.6]].forEach(([px, pz, ry], k) => { const pp = person(cl[k % cl.length], 0x1a1a1a); pp.position.set(px, 0, pz); pp.rotation.y = -Math.PI / 2 + ry; T.add(pp); }); }
+}
+setTimeout(() => { const KW = window.KAWARA; for (const q of SHIBAI_YA) {   // 🎭 町の 芝居小屋（12/19「2ア」猿若町と 同じ 作りを 8割で）。区画が 見つからない 所は 前の のぼり 2本
+  if (q.fx != null) { const T2 = new THREE.Group(); T2.position.set(q.fx - q.wx * 0.25, 0, q.fz - q.wz * 0.25); T2.rotation.y = Math.atan2(-q.wz, q.wx); T2.scale.setScalar(0.8); scene.add(T2);
+    const ti = KW && KW.P ? [...new Set(KW.PROG.map(r => r.p[q.i]))].map(k => KW.P[k] && KW.P[k].t).filter(Boolean).slice(0, 4) : [];   // 小名題＝この 小屋が 1年に かける 演目（歌舞伎瓦版の 表）
+    while (ti.length < 4) ti.push(['忠臣蔵', '勧進帳', '助六', '暫'][ti.length]);
+    shibaiHall(T2, { za: q.n.replace('二丁目', ''), zamoto: '大芝居', titles: ti });   // ⚠ 櫓下看板＝町の 名・櫓の 幕＝「大芝居」は こちらの 決め（本当の 座の 名は 使わない）
+    const l = label(`🎭 芝居小屋（${q.n}）`, 7); l.position.set(q.fx + q.wx * 7, 12.6, q.fz + q.wz * 7); scene.add(l); continue; }
+  const g = new THREE.Group();
   [[-0.9, 0x9c2a2a], [0.9, 0x2a3a7a]].forEach(([dx, c]) => { const po = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.4, 6), mat(0x5a4630)); po.position.set(dx, 1.7, 0); g.add(po);
     const nb = new THREE.Mesh(new THREE.BoxGeometry(0.5, 2.1, 0.03), mat(c)); nb.position.set(dx + (dx < 0 ? 0.29 : -0.29), 2.25, 0); g.add(nb); });
   g.position.set(q.x + 1.4, 0, q.z); scene.add(g); const l = label(`🎭 芝居小屋（${q.n}）`, 4); l.position.set(q.x, 4.1, q.z); scene.add(l); } }, 0);
@@ -9949,81 +10042,7 @@ window.edoRoadExtra = G2 => {
   if (YR) { const R = YR, SARU = { x: 489.5, z: -4216.5 }, d = 4260;   // 🎭 猿若町（尾張屋版 今戸箕輪浅草絵図「猿若町」の 字の 位置＝道から 西へ 約100m。⚠ 道の 上を 歩く ので、道ぞいの いちばん 近い 所に 置く）
     const sd = Math.hypot(side(R, d, 10).x - SARU.x, side(R, d, 10).z - SARU.z) < Math.hypot(side(R, d, -10).x - SARU.x, side(R, d, -10).z - SARU.z) ? 1 : -1;
     const q = side(R, d, sd * 7), T = new THREE.Group(); T.position.set(q.x, q.y, q.z); T.rotation.y = q.yaw + (sd > 0 ? 0 : Math.PI); G2.add(T); if (DEV) window.__saruT = T;   // T の 中：x＝道から はなれる 向き（正面は x=0）・z＝道ぞい
-    const tb = (w, h, dd, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), mat(c)); m.position.set(x, y, z); T.add(m); return m; };
-    // 🎭 12/15 パパ「芝居小屋の 雑さが 目立つ」→ 守貞謾稿 巻24 #35〜#37（広重 写・嘉永7年 中村座）を 見なおして 作りなおし：
-    //   ① 屋根の 斜面が 通りを 向き、看板の 帯の すぐ 上まで 下りる（前は 三角の 妻が 通りを 向いて 白い かべが 大きく 見えた）
-    //   ② 櫓＝柱の 台に 紺の 幕・紋は 正面だけ（前は 箱の 両面に 丸＝顔に 見えた）／横の 幕に 座元の 名
-    //   ③ 正面の 幅 いっぱいに 絵看板と 名題看板の 帯　④ 軒下に 紋入りの 白い 提灯が びっしり　⑤ 1階は 茶屋の 縁台・大入の 布・鼠木戸・人
-    //   ⚠ こちらの 決め：絵看板の 絵・紋の 形・提灯の 数・人の 数（原本の 絵の 写しでは ない）
-    const ctex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
-    const pl = (w, h, tex, x, y, z, ry = -Math.PI / 2, o = {}) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tex, side: o.ds ? THREE.DoubleSide : THREE.FrontSide })); m.position.set(x, y, z); m.rotation.y = ry; T.add(m); return m; };
-    const crest = (g, cx, cy, r, ink) => { g.strokeStyle = ink; g.fillStyle = ink; g.lineWidth = r * 0.16; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();   // 丸に 舞鶴（形は こちらの 決め）
-      for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(cx, cy + r * 0.1); g.quadraticCurveTo(cx + sd * r * 0.75, cy - r * 0.55, cx + sd * r * 0.72, cy + r * 0.15); g.quadraticCurveTo(cx + sd * r * 0.4, cy + r * 0.05, cx, cy + r * 0.32); g.fill(); }
-      g.beginPath(); g.arc(cx, cy - r * 0.3, r * 0.13, 0, 7); g.fill(); };
-    // かべ・屋根（棟は 道ぞい＝斜面が 通りを 向く）
-    tb(22, 1.2, 20, 0x3a3530, 11, 0.6, 0); tb(22, 6.9, 20, 0xe8e4da, 11, 4.65, 0);
-    { const ang = Math.atan2(5.4, 11.9), L = Math.hypot(11.9, 5.4);
-      const kw = ctex(256, 256, (g, w, h) => { g.fillStyle = '#585b63'; g.fillRect(0, 0, w, h); for (let k = 0; k < 16; k++) { g.fillStyle = k % 2 ? '#4e5159' : '#62656d'; g.fillRect(0, k * 16, w, 9); g.fillStyle = '#3a3c42'; g.fillRect(0, k * 16 + 13, w, 3); }   // 瓦の 筋（棟から 軒へ）
-        g.fillStyle = 'rgba(0,0,0,.18)'; for (let k = 0; k < 32; k++) g.fillRect(k * 8, 0, 1, h); }); kw.wrapS = kw.wrapT = THREE.RepeatWrapping; kw.repeat.set(1, 4);
-      for (const [cx2, rz] of [[5.05, ang], [16.95, -ang]]) { const r = new THREE.Mesh(new THREE.BoxGeometry(L, 0.35, 21.2), new THREE.MeshLambertMaterial({ map: kw })); r.position.set(cx2, 10.5, 0); r.rotation.z = rz; r.rotation.order = 'YXZ'; T.add(r); kw.rotation = Math.PI / 2; }
-      const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute([0, 8.05, 0, 22, 8.05, 0, 11, 12.95, 0], 3)); gg.computeVertexNormals();
-      for (const gz of [-10, 10]) { const gm = new THREE.Mesh(gg, new THREE.MeshLambertMaterial({ color: 0xe8e4da, side: THREE.DoubleSide })); gm.position.z = gz; T.add(gm); }   // 両はしの 三角（妻）
-      tb(1.0, 0.9, 21.6, 0x1c1c20, 11, 13.45, 0);   // 棟（黒い 帯）
-      const dt2 = ctex(64, 64, (g, w, h) => { g.fillStyle = '#1c1c20'; g.fillRect(0, 0, w, h); crest(g, 32, 32, 22, '#e8e2d2'); });
-      for (let k = -2; k <= 2; k++) pl(0.8, 0.8, dt2, 10.48, 13.45, k * 4);   // 棟の 紋
-      for (const ez of [-10.9, 10.9]) { tb(1.3, 1.5, 0.45, 0x1c1c20, 11, 14.0, ez); tb(0.5, 0.5, 0.5, 0x1c1c20, 10.4, 14.75, ez); } }   // 棟の はしの 飾り
-    // 櫓（約 9尺四方）：4本の 柱・上の 屋根・三方の 幕（正面に 紋、横に 座元の 名）
-    // 🏯 12/19 パパ「中村勘三郎の 文字が 芝居小屋で 埋まってる」＋スクショ：屋根は 奥へ 行くほど 高い（x=0 で 8.05・x=11 で 12.95）のに 櫓を yy=9.05 に まっすぐ 置いて いた →
-    //   横の 幕の 下半分が 屋根に めりこんで いた。櫓を 屋根の いちばん 高い 所（奥の 柱）より 上に 上げ、柱は 屋根まで のばす
-    { const yx = 2.6, s9 = 2.7, h9 = 2.5, roofY = x => 8.05 + x * (4.9 / 11) + 0.4, yy = roofY(yx + s9 / 2) + 0.15;
-      for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const lx = yx + px * s9 / 2, y0 = roofY(lx) - 0.2, y1 = yy + h9 + 0.3; tb(0.16, y1 - y0, 0.16, 0x2a1a10, lx, (y0 + y1) / 2, pz * s9 / 2); }
-      tb(s9 + 0.1, 0.12, s9 + 0.1, 0x3a2414, yx, yy - 0.06, 0);   // 櫓の 床
-      tb(s9 + 0.5, 0.22, s9 + 0.5, 0x2a2a2e, yx, yy + h9 + 0.35, 0); tb(s9 + 0.2, 0.12, s9 + 0.2, 0x5a3a22, yx, yy + h9 + 0.12, 0);
-      const fm = ctex(128, 128, (g, w, h) => { g.fillStyle = '#1f2a4e'; g.fillRect(0, 0, w, h); g.fillStyle = '#16203c'; for (let k = 1; k < 4; k++) g.fillRect(k * 32 - 1, 0, 2, h); crest(g, 64, 62, 34, '#efe8d6'); });
-      pl(s9, h9, fm, yx - s9 / 2 - 0.03, yy + h9 / 2, 0);
-      const sm = tateTex('中村勘三郎', '#1f2a4e', '#efe8d6', 64, 128);
-      pl(s9, h9, sm, yx, yy + h9 / 2, -s9 / 2 - 0.03, Math.PI); pl(s9, h9, sm, yx, yy + h9 / 2, s9 / 2 + 0.03, 0); }
-    // 看板の 帯（正面の 幅 いっぱい）
-    tb(0.25, 4.75, 20.5, 0x2a2018, -0.12, 5.5, 0);
-    const pal = ['#c8402a', '#24407a', '#e0a830', '#2a6a44', '#6a2a62', '#d86a3a', '#1e1e24', '#f0e6d0'];
-    const ekan = seed => ctex(256, 240, (g, w, h) => { let r = seed * 9301 + 49297; const R = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
-      const bgc = ['#3a5a6a', '#8a6a3a', '#5a2a2a', '#2a3a5a', '#4a5a3a'][seed % 5]; g.fillStyle = bgc; g.fillRect(0, 0, w, h); g.fillStyle = 'rgba(255,240,210,.18)'; g.fillRect(0, h * 0.68, w, h * 0.32);
-      if (seed % 2) { g.fillStyle = 'rgba(255,255,255,.15)'; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(R() * w, R() * h * 0.5, 10 + R() * 18, 0, 7); g.fill(); } }   // 雲・松の かげ
-      const n = 2 + (seed % 2); for (let k = 0; k < n; k++) { const cx = w * (k + 0.5) / n + (R() - 0.5) * 20, by = h * 0.9, ht = h * (0.58 + R() * 0.12), c1 = pal[Math.floor(R() * 6)], c2 = pal[Math.floor(R() * 8)];
-        g.fillStyle = c1; g.beginPath(); g.moveTo(cx - 34, by); g.lineTo(cx + 34, by); g.lineTo(cx + 16, by - ht * 0.72); g.lineTo(cx - 16, by - ht * 0.72); g.fill();   // 着物
-        g.beginPath(); g.moveTo(cx - 16, by - ht * 0.7); g.lineTo(cx - 44 - R() * 14, by - ht * (0.5 + R() * 0.3)); g.lineTo(cx - 36, by - ht * 0.42); g.fill();   // そで（見得の うで）
-        g.beginPath(); g.moveTo(cx + 16, by - ht * 0.7); g.lineTo(cx + 44 + R() * 14, by - ht * (0.55 + R() * 0.3)); g.lineTo(cx + 36, by - ht * 0.45); g.fill();
-        g.fillStyle = c2; for (let q = 0; q < 6; q++) { g.fillRect(cx - 26 + R() * 46, by - ht * (0.1 + R() * 0.55), 7, 7); }   // 柄
-        g.fillStyle = '#1a1210'; g.fillRect(cx - 18, by - ht * 0.52, 36, 8);   // 帯
-        g.fillStyle = '#f6e4cc'; g.beginPath(); g.arc(cx, by - ht * 0.8, 12, 0, 7); g.fill(); g.fillStyle = '#c8302a'; g.fillRect(cx - 9, by - ht * 0.8, 3, 7); g.fillRect(cx + 6, by - ht * 0.8, 3, 7);   // 顔・くまどり
-        g.fillStyle = '#111'; g.beginPath(); g.arc(cx, by - ht * 0.84, 12.5, Math.PI, 0); g.fill(); g.fillRect(cx - 4, by - ht * 0.84 - 20, 8, 10);   // まげ
-        if (R() < 0.6) { g.strokeStyle = '#d8d8e0'; g.lineWidth = 4; g.beginPath(); g.moveTo(cx + 40, by - ht * 0.66); g.lineTo(cx + 78, by - ht * 0.98); g.stroke(); } }   // 刀
-      g.strokeStyle = '#d8b050'; g.lineWidth = 4; g.strokeRect(8, 8, w - 16, h - 16); g.strokeStyle = '#120c08'; g.lineWidth = 10; g.strokeRect(0, 0, w, h); });
-    for (const [z, k] of [[-8.55, 0], [-5.75, 1], [3.6, 2], [6.35, 3], [9.0, 4]]) pl(2.6, 2.75, ekan(k + 1), -0.27, 5.75, z);   // 絵看板 5枚
-    ['仮名手本忠臣蔵', '勧進帳', '助六由縁江戸桜', '暫'].forEach((t, k) => pl(0.72, 2.75, tateTex(t, '#f2ecdc', '#1a1210', 48, 190), -0.27, 5.75, -3.85 + k * 0.82));   // 小名題看板 4枚
-    pl(1.25, 4.3, tateTex('大名題', '#f2ecdc', '#1a1210', 64, 230), -0.29, 5.5, 1.75);   // 大名題看板（たてに 長い）
-    pl(1.5, 1.6, tateTex('中村座', '#f4ebd4', '#1a1210', 64, 110), -0.29, 6.75, 0);   // 櫓下看板
-    { const yk = ctex(512, 48, (g, w, h) => { g.fillStyle = '#f2ecdc'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a2018'; for (let k = 0; k < 64; k++) { const x = 6 + k * 7.9; g.fillRect(x, 6 + (k % 3) * 2, 2.4, 22 + (k * 7) % 14); } g.strokeStyle = '#120c08'; g.lineWidth = 5; g.strokeRect(0, 0, w, h); });
-      for (const z of [-7.15, 6.35]) pl(5.4, 0.62, yk, -0.27, 3.85, z); }   // 役割看板（役者の 名の 列）
-    // 庇と 紋入りの 白い 提灯（びっしり）
-    { const r = tb(1.9, 0.16, 20.8, 0x3a3c44, -0.85, 3.2, 0); r.rotation.z = -0.12;
-      const lt = ctex(96, 64, (g, w, h) => { g.fillStyle = '#f3ead4'; g.fillRect(0, 0, w, h); g.fillStyle = '#1a1210'; g.fillRect(0, 0, w, 7); g.fillRect(0, h - 7, w, 7); g.fillStyle = 'rgba(120,90,50,.25)'; for (let y = 12; y < h - 8; y += 6) g.fillRect(0, y, w, 1); crest(g, 24, 32, 13, '#1a1210'); crest(g, 72, 32, 13, '#1a1210'); });
-      const lg = new THREE.CylinderGeometry(0.27, 0.27, 0.66, 12), lm = new THREE.MeshLambertMaterial({ map: lt, emissive: 0x4a3418 });
-      for (let k = 0; k < 24; k++) { const ln = new THREE.Mesh(lg, lm); ln.position.set(-1.35, 2.55, -9.9 + k * 0.86); T.add(ln); }
-      for (const tz of [-14.5, 14.5]) {   // 両脇の 芝居茶屋（二階建て・二階に 手すり・のれん・提灯）
-        tb(8, 3.0, 7.2, 0x7a5a3a, 4.2, 1.5, tz); tb(8.6, 0.25, 7.8, 0x3a3c44, 4.2, 3.1, tz);
-        tb(7.4, 2.4, 6.8, 0xd8cdb8, 4.2, 4.4, tz); tb(8.2, 0.35, 7.6, 0x3a3c44, 4.2, 5.75, tz);
-        tb(0.1, 0.5, 6.6, 0x5a3a22, 0.45, 3.75, tz); for (let k = 0; k < 9; k++) tb(0.06, 0.5, 0.06, 0x5a3a22, 0.45, 3.5, tz - 3.2 + k * 0.8);   // 二階の 手すり
-        tb(0.08, 0.9, 3.2, 0x263a62, 0.15, 2.0, tz);
-        for (const lz of [-2.0, 2.0]) { const ln = new THREE.Mesh(lg, lm); ln.position.set(-0.25, 2.5, tz + lz); T.add(ln); } } }
-    // 1階：中は 暗い 土間・鼠木戸（中村座は 竪の 格子）・大入の 布・茶屋の 縁台
-    tb(0.12, 2.8, 20, 0x2a1d14, -0.06, 1.5, 0);
-    tb(0.3, 1.2, 1.0, 0x1a120c, -0.2, 0.6, 0); for (let k = 0; k < 5; k++) tb(0.06, 1.1, 0.06, 0x8a6a44, -0.38, 0.6, -0.4 + k * 0.2);
-    pl(1.7, 2.1, ctex(96, 120, (g, w, h) => { g.fillStyle = '#f4f0e6'; g.fillRect(0, 0, w, h); g.fillStyle = '#141010'; g.font = 'bold 50px serif'; g.textAlign = 'center'; g.fillText('大', w / 2, 52); g.fillText('入', w / 2, 108); }), -0.2, 1.55, -2.6);   // 大入
-    for (const bz of [-6.8, -4.6, 4.4, 6.6, 8.7]) { tb(0.9, 0.1, 1.9, 0x8a6a44, -0.8, 0.5, bz); for (const lz of [-0.8, 0.8]) tb(0.08, 0.45, 0.08, 0x5a3a22, -0.8, 0.23, bz + lz); }   // 縁台
-    tb(1.2, 0.6, 1.2, 0x6a4a2a, -1.8, 0.3, 1.9); { const kg = person(0x7a2a2a, 0x1a1a1a); kg.position.set(-1.8, 0.6, 1.9); kg.rotation.y = -Math.PI / 2; T.add(kg); }   // 木戸芸者の 台
-    { const cl = [0x2e4a7a, 0x7a3a2a, 0x3a5a3a, 0x5a3a6a, 0x8a6a3a, 0x2a2a3a, 0xa04a5a, 0x4a6a8a];   // 見物の 人（立ちどまって 看板を 見上げる・縁台の 前）
-      [[-3.2, -7.6, 0.2], [-2.6, -5.2, -0.4], [-3.6, -1.2, 0.1], [-2.4, 3.1, 0.5], [-3.4, 5.4, -0.2], [-2.2, 7.8, 0.3], [-4.4, 2.2, 0.0], [-1.8, -3.4, 0.6]].forEach(([px, pz, ry], k) => { const pp = person(cl[k % cl.length], 0x1a1a1a); pp.position.set(px, 0, pz); pp.rotation.y = -Math.PI / 2 + ry; T.add(pp); }); }
+    shibaiHall(T, { za: '中村座', zamoto: '中村勘三郎', titles: ['仮名手本忠臣蔵', '勧進帳', '助六由縁江戸桜', '暫'] });   // 🎭 12/19 作りは shibaiHall へ（町の 4か所と 同じ 作り）
     const l = label('🎭 芝居小屋（猿若町）', 9); l.position.set(q.x, q.y + 13.5, q.z); G2.add(l);
     window.SHIBAI_P = side(R, d, sd * 3.2); if (DEV) window.__shibaiF = { x: q.x, z: q.z }; }
   if (YR) { const R = YR;
@@ -11185,7 +11204,7 @@ if (G) { const C = MAP.cell, H0 = MAP.half, ctr = i => (i + 0.5) * C - H0, ci = 
   const hash = t => [...t].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
   const sign = k => signTex[k] || (signTex[k] = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 80; const g = c.getContext('2d'); g.fillStyle = '#2a1c10'; g.fillRect(0, 0, 256, 80); g.strokeStyle = '#c8a050'; g.lineWidth = 6; g.strokeRect(3, 3, 250, 74);
     g.fillStyle = '#f3e6c4'; g.font = 'bold 40px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${SHOPS[k].e} ${SHOPS[k].n}`, 128, 42); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })());
-  const busy = (x, z) => SPOTS.some(q => q.free ? Math.hypot(q.x - x, q.z - z) < 10 : Math.abs(x) < (q.hw || 4.2) + 6 && Math.abs(z - q.z) < (q.hz || 2.6) + 6);
+  const busy = (x, z) => SHIBAI_YA.some(q => q.fx != null && Math.hypot(q.fx - x, q.fz - z) < 19) || SPOTS.some(q => q.free ? Math.hypot(q.x - x, q.z - z) < 10 : Math.abs(x) < (q.hw || 4.2) + 6 && Math.abs(z - q.z) < (q.hz || 2.6) + 6);
   const find = (px, pz) => { const i0 = ci(px), j0 = ci(pz), cand = [];   // 12/19 近い 順に 候補を ぜんぶ 返す（前は いちばん 近い 1つ だけ → ほかの 入口と 近いと その 町は 店なし）
     for (let dj = -14; dj <= 14; dj++) for (let di = -14; di <= 14; di++) { const i = i0 + di, j = j0 + dj; if (!walk(at(i, j))) continue;
       for (const [wx, wz] of DIRS) { if (at(i + wx, j + wz) !== T.BLOCK) continue; const rx = wz, rz = wx; let ok = true;

@@ -87,6 +87,7 @@
   K.PROG = [   // 月 → 興行の 名・[猿若町, 呉服町二丁目, 四日市, 品川町, 海賊橋]。どの 時期も 5つの 小屋で 題が ちがう（監督「歌舞伎は、場所で違う」）⚠ 割りふりは こちらの 決め
     { m: [1, 2], s: '初春狂言', p: ['soga', 'suke', 'kan', 'doj', 'shira'] }, { m: [3, 4], s: '弥生狂言', p: ['suke', 'sen', 'ben', 'chu', 'kok'] }, { m: [5, 6], s: '皐月狂言', p: ['chu', 'shira', 'sug', 'kan', 'suke'] },
     { m: [7, 8], s: '盆狂言', p: ['yot', 'ben', 'chu', 'sen', 'kan'] }, { m: [9, 10], s: '菊月狂言', p: ['kan', 'sug', 'suke', 'shira', 'doj'] }, { m: [11, 12], s: '顔見世', p: ['kao', 'chu', 'yot', 'ben', 'sen'] }];
+  K.P = P;   // 12/19 町の 芝居小屋の 小名題に 使う
   K.season = () => { const m = calOf(S.day).m; return K.PROG.find(q => q.m.includes(m)) || K.PROG[0]; };
   K.today = i => P[K.season().p[i || 0]] || null;   // i：K.ZA の 番号（0 猿若町・1 呉服町二丁目・2 四日市・3 品川町・4 海賊橋）
   K.shibai = () => { if (!S.house) return; const h = st(), first = h.seenS !== S.day, q = K.season(); h.seenS = S.day; logEvent('kawara_shibai', { day: S.day, first, season: q.s, plays: q.p.slice() }); if (first) save();
