@@ -476,7 +476,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1219h';   // ⚠ 版の印
+const BUILD = 'edo-1219i';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -1948,7 +1948,7 @@ function jobPlayBtns(t3d) {
   return myJobs().map(k => k === 'ウナギ屋' ? (t3d ? '' : `<button onclick="$('sheet').classList.remove('on'); workGo()">🍱 ウナギ屋の 仕事を する（タレを かける）</button>`)   // 歩ける 町では 川ぞいの 店で する（前の まま）
     : k === 'てんぷら屋' ? `<button class="uk-play-hot" onclick="tempuraStart()">🍤 てんぷら屋：ごま油で 揚げる（1串 4文）</button>` + (t3d && S.house ? `<button class="uk-play" onclick="$('sheet').classList.remove('on'); sobaStart('${k}')">🌙 屋台を かついで 夜の 町へ 出る（${k}）</button>` : '')
     : YATAI[k] ? (t3d && S.house ? `<button class="uk-play" onclick="$('sheet').classList.remove('on'); sobaStart('${k}')">🌙 屋台を かついで 夜の 町へ 出る（${k}）</button>` : '')
-    : JG[k].t === 'walk' && !t3d ? '' : `<button class="uk-play" onclick="jobGo('${k}')">${JG[k].e} ${k}の 仕事を する（${JG[k].what}）</button>`).join('');
+    : JG[k].t === 'walk' && !t3d ? '' : jobOff(k) ? `<button class="uk-play" disabled>${JG[k].e} ${k}は 夏の 仕事（いまは 売れない）</button>` : `<button class="uk-play" onclick="jobGo('${k}')">${JG[k].e} ${k}の 仕事を する（${JG[k].what}）</button>`).join('');
 }
 function workMenu() { const t3d = document.body.classList.contains('t3d'), b = jobPlayBtns(t3d);
   sheet(`<h2>🔨 仕事を する</h2><p class="hint">いま 💰 ${S.mon}文</p><div class="row">${b || '<button disabled>まだ 仕事に 入って いない</button>'}</div>${okBtn2}`); }
@@ -3186,8 +3186,11 @@ const LATER = [], later = fn => { if ($('sheet').classList.contains('on') || she
 // ponytail: 数字は 仮, ログ（jg_end の taps＝[ms, x, y, 当たり]）を 見て 直す
 const JGT = { whack: 20000, mash: 10000 }, HOLES = 6, JT = { tries: 6, period: 1800, step: 150, min: 900, zone: 11 };
 let J = null;
+// 🪣 12/19 水売り（冷や水売り）は 夏だけ：守貞謾稿「夏月、清冷の泉を汲み…」（松下の 読み下し・research/edo-shigoto-mizuuri-tatami.md）。⚠ 旧暦の 夏＝4〜6月と した（東都歳事記「5月より」は 孫引きで 原本 未見）
+const JOB_SEASON = { 水売り: m => m >= 4 && m <= 6 }, jobOff = k => !!(JOB_SEASON[k] && S && !JOB_SEASON[k](calOf(S.day).m));
 function jobGo(k, help) {
   const g = JG[k]; if (!S || !g || (!hasJob(k) && !help) || W || J || N) return false;
+  if (jobOff(k)) { news('🪣 冷や水は 暑い 夏の 売り物。夏に なったら 売りに 出よう。', 'k'); logEvent('job_season', { k, m: calOf(S.day).m }); return false; }
   if (g.t === 'trace') { $('sheet').classList.remove('on'); workGo(k, help); return true; }
   if (g.t === 'walk') return jtStart(k);
   $('sheet').classList.remove('on');
@@ -11172,7 +11175,7 @@ const SHOPS = { kagu: { n: '家具屋', e: '🪑', c: 0x6a4a2a, open: () => wind
   shibai: { n: '芝居小屋', e: '🎭', c: 0x2a2a5a, g: { w: 12, d: 10, door: [9, 9], oshi: [-9, -9], cnt: 0 }, build: o => shibaiBuild(o), open: () => window.shibaiSheet() } };
 const SHOP_G = { w: 6, d: 4, door: [3, 3], oshi: [-9, -9], cnt: 1 };
 // 🏮 町ごとの 店（監督 12/15 15:54「いまのような店が並んでいるのをほかのところにもつくる」・12/18 21:21「店を通一丁にあるように、一つの町に一つその商店街をつくって」）
-//   家から 300m 以内の 町（地図の 町の 名前）ごとに、通りに 面した 店を 4けん。店の 中身は 通一丁目の 店と 同じ（菓子屋・荒物屋・酒屋 など。入ると 同じ 店の 中）
+//   地図の 町の 名前ごとに（12/19 夕：300m 以内 → 町ぜんぶ。屋敷は のぞく）、通りに 面した 店を 4けん。店の 中身は 通一丁目の 店と 同じ（菓子屋・荒物屋・酒屋 など。入ると 同じ 店の 中）
 //   ⚠ こちらの 決め：町の 数（300m 以内）・4けん・店の 選び方（町の 名前で きまる）・のれんの 色・看板の 形。画面では「商店街」と 言わない（今の 言葉）→「〇〇の 店」
 //   ⚠ 置き方：町の 名前の 点から 40m 以内で、建物の 表が 4けんぶん（8m おき）続く 通りを さがす。ほかの 入口と 10m 以内なら その 町は 置かない。表の 順番は 変えない（町の 名前の 順）
 const MACHI_SHOP = [];
@@ -11183,21 +11186,26 @@ if (G) { const C = MAP.cell, H0 = MAP.half, ctr = i => (i + 0.5) * C - H0, ci = 
   const sign = k => signTex[k] || (signTex[k] = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 80; const g = c.getContext('2d'); g.fillStyle = '#2a1c10'; g.fillRect(0, 0, 256, 80); g.strokeStyle = '#c8a050'; g.lineWidth = 6; g.strokeRect(3, 3, 250, 74);
     g.fillStyle = '#f3e6c4'; g.font = 'bold 40px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${SHOPS[k].e} ${SHOPS[k].n}`, 128, 42); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })());
   const busy = (x, z) => SPOTS.some(q => q.free ? Math.hypot(q.x - x, q.z - z) < 10 : Math.abs(x) < (q.hw || 4.2) + 6 && Math.abs(z - q.z) < (q.hz || 2.6) + 6);
-  const find = (px, pz) => { const i0 = ci(px), j0 = ci(pz); let best = null, bd = 1e9;
-    for (let dj = -10; dj <= 10; dj++) for (let di = -10; di <= 10; di++) { const i = i0 + di, j = j0 + dj; if (!walk(at(i, j))) continue;
+  const find = (px, pz) => { const i0 = ci(px), j0 = ci(pz), cand = [];   // 12/19 近い 順に 候補を ぜんぶ 返す（前は いちばん 近い 1つ だけ → ほかの 入口と 近いと その 町は 店なし）
+    for (let dj = -14; dj <= 14; dj++) for (let di = -14; di <= 14; di++) { const i = i0 + di, j = j0 + dj; if (!walk(at(i, j))) continue;
       for (const [wx, wz] of DIRS) { if (at(i + wx, j + wz) !== T.BLOCK) continue; const rx = wz, rz = wx; let ok = true;
         for (let k = 0; k < 7 && ok; k++) { const a = i + rx * k, b = j + rz * k; if (!walk(at(a, b)) || at(a + wx, b + wz) !== T.BLOCK || walk(at(a - wx, b - wz)) === false && at(a - wx, b - wz) === T.BLOCK) ok = false; }
-        if (!ok) continue; const d = di * di + dj * dj; if (d < bd) { bd = d; best = { i, j, wx, wz, rx, rz }; } } }
-    return best; };
-  for (const q of MAP.places || []) { const nm = String(q[0]).split('\u3000')[0]; if (q[3] !== '町村字' || seen.has(nm) || nm === '通一丁目') continue; const r = Math.hypot(q[1], q[2] - 22); if (r > 300) continue; seen.add(nm);
-    const f = find(q[1], q[2]); if (!f) continue; const pts = [0, 2, 4, 6].map(k => ({ x: ctr(f.i + f.rx * k), z: ctr(f.j + f.rz * k) })); if (pts.some(p => busy(p.x, p.z))) continue;
+        if (!ok) continue; cand.push({ d: di * di + dj * dj, i, j, wx, wz, rx, rz }); } }
+    return cand.sort((a, b) => a.d - b.d); };
+  const IN = {};   // 🔧 12/19 のれんと 看板は 種類ごとに まとめて 描く（店 200けんで 400回 → 18回）
+  const put = (kind, geo, mat, x, y, z, ry) => { const o = IN[kind] || (IN[kind] = { geo, mat, m: [] }), M = new THREE.Matrix4(); M.makeRotationY(ry); M.setPosition(x, y, z); o.m.push(M); };
+  const PS = (MAP.places || []).filter(q => q[3] === '町村字').sort((a, b) => Math.hypot(a[1], a[2] - 22) - Math.hypot(b[1], b[2] - 22)), seenP = new Set();   // 12/19 町ぜんぶ（近い 町から）
+  for (const q of PS) { const nm = String(q[0]).split('\u3000')[0], pk = [q[1], q[2]], dup = [...seenP].some(o => Math.hypot(o[0] - q[1], o[1] - q[2]) < 6); seenP.add(pk); if (seen.has(nm) || dup || nm === '通一丁目' || /屋敷$/.test(nm)) continue; seen.add(nm);   // 屋敷は 町で ない・同じ 点の 別名（西川岸町／西河岸町）は 1つ
+    let f = null, pts = null; for (const c of find(q[1], q[2])) { const pp = [0, 2, 4, 6].map(k => ({ x: ctr(c.i + c.rx * k), z: ctr(c.j + c.rz * k) })); if (!pp.some(p => busy(p.x, p.z))) { f = c; pts = pp; break; } }
+    if (!f) continue;
     const h = hash(nm), kinds = []; for (let t = 0; kinds.length < 4; t++) { const k = POOL[(h + t * 5) % POOL.length]; if (!kinds.includes(k)) kinds.push(k); }
     pts.forEach((p, n) => { const k = kinds[n], sh = SHOPS[k], wx = f.wx, wz = f.wz, bx = p.x + wx * (C / 2 - 0.12), bz = p.z + wz * (C / 2 - 0.12), ry = Math.atan2(-wx, -wz);
-      const nr = new THREE.Mesh(NGEO, norenMat(k)); nr.position.set(bx, 2.35, bz); nr.rotation.y = ry; scene.add(nr);   // のれん
-      const sg = new THREE.Mesh(SGEO, signMat(k)); sg.position.set(bx - wx * 0.02, 3.35, bz - wz * 0.02); sg.rotation.y = ry; scene.add(sg);   // 看板
+      put('n' + k, NGEO, norenMat(k), bx, 2.35, bz, ry);   // のれん
+      put('s' + k, SGEO, signMat(k), bx - wx * 0.02, 3.35, bz - wz * 0.02, ry);   // 看板
       MACHI_SHOP.push({ machi: nm, k, x: +p.x.toFixed(1), z: +p.z.toFixed(1) });
       SPOTS.push({ k: 'machi_' + MACHI_SHOP.length, free: true, x: p.x - wx * 0.6, z: p.z - wz * 0.6, hw: 1.6, hz: 1.6, txt: () => `${sh.e} ${sh.n}（${nm}）に 入る`, go: () => shopEnter(k) }); });
     const l = label(`🏮 ${nm}の 店`, 5); const m0 = pts[1], m1 = pts[2]; l.position.set((m0.x + m1.x) / 2 - f.wx * 1.5, 5.2, (m0.z + m1.z) / 2 - f.wz * 1.5); scene.add(l); }
+  for (const o of Object.values(IN)) { const im = new THREE.InstancedMesh(o.geo, o.mat, o.m.length); o.m.forEach((M, i) => im.setMatrixAt(i, M)); im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); scene.add(im); }
   window.machiShops = () => MACHI_SHOP.slice(); }
 // 🏠 友だちの 家・大家の 家（つくる 順番の 4）も 同じ 表で：SHOPS._visit に { n, e, c, talk, open } を 入れて 入る（家の 人＝talk は おくに すわる）   // cnt＝帳場の 列（これより おくへは 行けない）
 const roomDim = () => { const g = roomShop ? (SHOPS[roomShop].g || SHOP_G) : window.uchiGrid(); return { g, W: g.w * RM.c, D: g.d * RM.c }; };
@@ -11689,6 +11697,7 @@ function mapDraw() {
   const pin = (x, z, t, col, o = {}) => { const X = sx(x), Y = sy(z); if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) return;
     g.beginPath(); g.arc(X, Y, o.r || 6, 0, 7); g.fillStyle = col; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
     out.push('•' + t);   // 印は 字が 重なって 書けなくても 出ている（検査 用に 数える）
+    if (o.dot) return;   // 12/19 字なしの 点だけ（町ぜんたいの 町ごとの 店）
     g.font = 'bold 14px sans-serif'; const tw = g.measureText(t).width; if (X + 9 + tw > W - 4) { text(X - 9 - tw, Y, t, { left: true, size: 14, must: o.must, col: o.tcol }); return; }   // 右の はしで 切れない
     if (!text(X + 9, Y, t, { left: true, size: 14, must: o.must, col: o.tcol })) text(X - 9 - tw, Y, t, { left: true, size: 14, col: o.tcol }); };
   // 🛤 甲州街道の 出口（町の はし）：矢じるしと 名前
@@ -11700,8 +11709,13 @@ function mapDraw() {
     // 🙏 12/19 監督 12/18 21:33「地図に日向院（＝回向院 ⚠ 読み）がのっていない」：両国の 道は 町の 外（吉原の 道の 途中）で 分かれる ので、町の 地図に 矢印が なく、回向院も どこにも 出て いなかった（検査で 確認）→ 分かれ道と その 先の 所も 親の 道の 下に 並べる
     //   分かれ道の 先の 所まで 全部 並べると 吉原の 下が 15行に なり 町を かくした（スクショで 確認）→ 分かれ道は 名前 1行だけ
     const sub = KDS.filter(R2 => R2.join && R2.join.R === R);
-    const far = sub.map(R2 => /へ）$/.test(R2.name) ? R2.name : `${R2.name}（${R2.end}へ）`).concat(SPOTS.filter(sp => SPOT_NAME[sp.k] && Math.hypot(sp.x, sp.z) > MAP.half && (kNear(sp.x, sp.z) || {}).R === R).map(sp => SPOT_NAME[sp.k]()));
-    far.forEach((t, i) => { if (text(TX, TY + 17 * (i + 1), `この 先：${t}`, { must: true, col: '#5a2a6a', size: 12 })) out.push('•先 ' + t); }); } }   // ⚠ must でないと 重なりで 消えて いた（甲州街道の 下・2行め）
+    const far = sub.map(R2 => [/へ）$/.test(R2.name) ? R2.name : `${R2.name}（${R2.end}へ）`, true]).concat(SPOTS.filter(sp => SPOT_NAME[sp.k] && Math.hypot(sp.x, sp.z) > MAP.half && (kNear(sp.x, sp.z) || {}).R === R).map(sp => [SPOT_NAME[sp.k](), true]));
+    if (mapAll) {   // 町ぜんたい：先の 所は 種類で まとめ（吉原の 引手茶屋 桜屋・菊屋… → 吉原の 引手茶屋）、「・」で つないで 折り返す
+      const br = far.slice(0, sub.length), sp = [...new Set(far.slice(sub.length).map(([t]) => t.replace(/^(.+の .+?) \S+$/, '$1')))], L = [];
+      g.font = 'bold 12px sans-serif'; for (const t of sp) { const cur = L[L.length - 1]; if (cur && g.measureText(`この 先：${cur}・${t}`).width < Math.min(W - 24, 300)) L[L.length - 1] = `${cur}・${t}`; else L.push(t); }
+      far.length = 0; far.push(...br, ...L.map(t => [t, true])); }
+    let row = 0; far.forEach(([t, must]) => { if (text(TX, TY + 17 * (row + 1), `この 先：${t}`, { must, col: '#5a2a6a', size: 12 })) { out.push('•先 ' + t); row++; } }); } }   // ⚠ must でないと 重なりで 消えて いた（甲州街道の 下・2行め）
+    // 🗺 12/19 町ぜんたいでは 先の 所が 10行 ちかく 町の 上に 積み重なった（スクショ）→ 町ぜんたいでは 先の 所を 種類で まとめて「・」で つなぐ（消さない：監督 12/3「地図のせといて」・パパ 12/4「ええ」。空きが ある ときだけ 書く 形は 町の 印より 先に 書くので 積み重なった）
   // じぶん（向きつき）＝12/1 ブラッシュアップで 1.4倍
   { const X = sx(P.x), Y = sy(P.z), fx = -Math.sin(yaw), fz = -Math.cos(yaw), a = Math.atan2(fz, fx);
     g.save(); g.translate(X, Y); g.rotate(a); g.scale(1.4, 1.4); g.beginPath(); g.moveTo(13, 0); g.lineTo(-8, 8); g.lineTo(-4, 0); g.lineTo(-8, -8); g.closePath();
@@ -11709,7 +11723,7 @@ function mapDraw() {
   const s = S(), nx = window.edoNext(), q = questAt();
   if (q) pin(q.x, q.z, window.edoTarget().pin, '#f1c40f', { r: 8 });   // 🎯 行き先の 名前は curTarget
   for (const p of STAR_P) if (!p.need || p.need(S())) pin(p.x, p.z, `🎭 ${p.n}`, '#8e44ad');   // 落語の スター
-  { const done = new Set(); for (const q of MACHI_SHOP) if (!done.has(q.machi)) { done.add(q.machi); pin(q.x, q.z, '🏮 ' + q.machi + 'の 店', '#b8432c'); } }   // 🏮 12/19 町ごとの 店
+  { const done = new Set(); for (const q of MACHI_SHOP) if (!done.has(q.machi)) { done.add(q.machi); pin(q.x, q.z, '🏮 ' + q.machi + 'の 店', '#b8432c', mapAll ? { r: 3.5, dot: true } : {}); } }   // 🏮 12/19 町ごとの 店（町ぜんたいでは 点だけ）
   if (S().house) for (const u of URIYA) pin(u.x, u.z, (S().homes || {})[u.id] ? '🏠 じぶんの 家' : '売り家', (S().homes || {})[u.id] ? '#c0392b' : '#7f8c8d');   // 🏠 売り家（監督 11/24「地図に…買える家」）
   for (const f of s.friends || []) { const h = window.__mobHomeOf && window.__mobHomeOf(f.id); if (h) pin(h.x, h.z, `🤝 ${f.name}の 家`, '#27ae60'); }
   for (const sp of SPOTS) if (!sp.when || sp.when()) { const nm = SPOT_NAME[sp.k]; if (!nm) continue; const t = nm(); if (nx && nx.k === sp.k) { g.beginPath(); g.arc(sx(sp.x), sy(sp.z), 12, 0, 7); g.lineWidth = 3; g.strokeStyle = '#f1c40f'; g.stroke(); }
