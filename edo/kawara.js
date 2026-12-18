@@ -51,6 +51,8 @@
     if (wx === 'rain') L.push('一日 雨。傘屋と 駕籠屋は 大いそがし だった。');
     else if (wx === 'wind') L.push('大風。あちこちで のれんが あおられた。火消しは 夜まで 見まわった。');
     else if (wx === 'snow') L.push('雪。あたたかい 鍋を 出す 店に 人が ならんだ。');
+    if (window.edoDemizuOf && window.edoDemizuOf(y)) L.push('本所・深川に 出水。助船が 出て、逃げおくれた 人を 両国の 広小路へ はこんだ。');   // 🌊 12/19 出水（edo-kouzui.md）
+    else if (window.edoDemizuRumorOf && window.edoDemizuRumorOf(y - 1) && !window.edoDemizuOf(y)) L.push('「川上の 堤が 切れた」と いう うわさが 流れたが、根も 葉も ない 話 だった。');
     if (c.m === 1 && c.d === 1) L.push('元日。町じゅうが 新しい 年を 祝った。');
     if (c.m === 4 && c.d === 1) L.push('杉森神社で 富くじの 当たりが 決まった。境内は 人で いっぱい だった。');
     if (c.m === 7 && c.d === 13) L.push('お盆の 入り。夕方、家々の 前で 迎え火が たかれた。');
