@@ -460,7 +460,7 @@ body.watch.watchpre #bgmB { display: none !important; }
 <script src="../common/net.js"></script>
 <script src="taru.js?v=1215x"></script>
 <script src="hon.js?v=1217b"></script>
-<script src="kawara.js?v=1218a"></script>
+<script src="kawara.js?v=1218b"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -468,7 +468,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1218a';   // ⚠ 版の印
+const BUILD = 'edo-1218b';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -2098,11 +2098,12 @@ function yoseGo() { if (S.yoseDay === S.day || S.mon < YOSE_MON) return;
 //   中：本舞台・下手（客から 見て 左）寄りの 花道・桝で 区切った 平土間・上下 2階の 桟敷・芝居茶屋の 客は 手すりに 赤い 毛氈
 // ⚠ こちらの 決め：木戸銭 50文・見る 中身（どの 芝居かは 決めない）・1日 1回・櫓の 紋の 形と 色（どの 座の 紋かは 決めない）
 const SHIBAI_MON = 50;
-const shibaiNow = () => (window.KAWARA && window.KAWARA.today(0)) || null;   // 🎭 12/18 きょうの 出し物（歌舞伎瓦版と 同じ：kawara.js）
-function shibaiSheet() { const done = S.shibaiDay === S.day, yaku = hasJob('歌舞伎役者'), now = shibaiNow();
-  sheet(`<h2>🎭 芝居小屋（猿若町）</h2><p class="hint say">木戸芸者「${done ? 'きょうの 芝居は はねたよ（おわったよ）。また おいで' : `さあさあ、評判の 芝居だよ！${now ? ` きょうは「${now.t}」。` : ''} 木戸銭 ${SHIBAI_MON}文。鼠木戸は せまいから、頭に 気を つけて！`}」</p><div class="row">` +
-    `<button ${done || S.mon < SHIBAI_MON ? 'disabled' : ''} onclick="shibaiGo()">🎭 芝居を 見る　<span class="cost">${SHIBAI_MON}文</span></button>` + (yaku ? `<button onclick="closeSheet(); workGo('歌舞伎役者')">💄 楽屋で 顔を つくる（役者の 仕事）</button>` : '') + `</div>${okBtn2}`); }
-function shibaiGo() { if (S.shibaiDay === S.day || S.mon < SHIBAI_MON) return; S.mon -= SHIBAI_MON; S.shibaiDay = S.day; const now = shibaiNow(); logEvent('shibai', { mon: SHIBAI_MON, left: S.mon, play: now && now.t }); save(); refresh();
+const shibaiNow = i => (window.KAWARA && window.KAWARA.today(i || 0)) || null;
+const shibaiAt = i => (window.KAWARA && window.KAWARA.ZA[i || 0] && window.KAWARA.ZA[i || 0].n) || '猿若町';   // 🎭 12/18 町の 4か所の 小屋（監督 12/14 21:30）も 同じ 札。i＝kawara.js の K.ZA の 番号   // 🎭 12/18 きょうの 出し物（歌舞伎瓦版と 同じ：kawara.js）
+function shibaiSheet(i) { i = i || 0; const done = S.shibaiDay === S.day, yaku = !i && hasJob('歌舞伎役者'), now = shibaiNow(i), here = (S.shibaiAt || 0) === i;
+  sheet(`<h2>🎭 芝居小屋（${shibaiAt(i)}）</h2><p class="hint say">木戸芸者「${done ? (here ? 'きょうの 芝居は はねたよ（おわったよ）。また おいで' : 'きょうは もう よそで 見て きたね。芝居は 一日に ひとつ。また あした おいで') : `さあさあ、評判の 芝居だよ！${now ? ` きょうは「${now.t}」。` : ''} 木戸銭 ${SHIBAI_MON}文。鼠木戸は せまいから、頭に 気を つけて！`}」</p><div class="row">` +
+    `<button ${done || S.mon < SHIBAI_MON ? 'disabled' : ''} onclick="shibaiGo(${i})">🎭 芝居を 見る　<span class="cost">${SHIBAI_MON}文</span></button>` + (yaku ? `<button onclick="closeSheet(); workGo('歌舞伎役者')">💄 楽屋で 顔を つくる（役者の 仕事）</button>` : '') + `</div>${okBtn2}`); }
+function shibaiGo(i) { i = i || 0; if (S.shibaiDay === S.day || S.mon < SHIBAI_MON) return; S.mon -= SHIBAI_MON; S.shibaiDay = S.day; S.shibaiAt = i; const now = shibaiNow(i); logEvent('shibai', { mon: SHIBAI_MON, left: S.mon, play: now && now.t, at: shibaiAt(i) }); save(); refresh();
   sheet(`<h2>🎭 芝居${now ? `「${now.t}」` : ''}</h2><p class="hint say">「チョン、チョン」と 拍子木（柝）が 鳴って、幕が あいた。</p><p class="hint say">花道から 役者が あらわれて、ぴたりと 見得を きった！<br>二階の 桟敷から「待ってました！」と 声が とぶ。</p><p class="hint">平土間の 客も 桟敷の 客も、みんな 夢中で 舞台を 見て いる。</p>${okBtn2}`); }
 // ============ 👻 回向院の 夜（監督 12/12 21:45・21:47／12/13 6:41「１A」・6:42「墓荒しにあったりして」）============
 // 調べた（~/.claude/research/edo-yokai.md）：回向院は 明暦の 大火（1657）の 死者を とむらった 寺。お盆は 7月13日の 夕方に 迎え火・16日の 夜に 送り火。
@@ -9385,6 +9386,14 @@ const KAGO_YA = G ? [['gofuku', '呉服町', -206.2, 158.0], ['toori', '通一�
     if (walk(cellAt(x, z)) && walk(cellAt(x + 2, z)) && walk(cellAt(x - 2, z)) && walk(cellAt(x, z + 2)) && walk(cellAt(x, z - 2)) && SPOTS.every(q => Math.hypot(q.x - x, q.z - z) > 6)) return { k, n, x, z }; }
   return null; }).filter(Boolean) : [];
 for (const q of KAGO_YA) SPOTS.push({ k: 'kago_' + q.k, free: true, x: q.x, z: q.z, hw: 2.5, hz: 2.5, txt: () => `🛺 駕籠屋（${q.n}）`, go: () => window.kagoSheet('nb') });
+// 🎭 町の 芝居小屋（監督 12/14 21:30「歌舞伎小屋ある場所／呉服町二丁目、四日市、品川町、　海賊橋あたり」・12/15 15:51「自分でそうしたいだけ」）：歌舞伎瓦版（kawara.js）に 出る 4か所
+//   場所＝駕籠屋と 同じく、切絵図の 地名の 字の 位置に いちばん 近い 通り。⚠「四日市」は 切絵図の「四日市町」と 読んだ・いまは 入口の 目印だけ（建物と 中は まだ）・木戸銭と 1日 1回は 猿若町と 同じ
+const SHIBAI_YA = G ? [[1, 'gofuku', '呉服町二丁目', -68.2, 157.6], [2, 'yokka', '四日市', 124.9, -88.2], [3, 'shina', '品川町', -152.3, -121.9], [4, 'kaizoku', '海賊橋', 310.6, -14.0]].map(([i, k, n, x0, z0]) => {
+  for (let r = 0; r < 80; r += 1.5) for (let a = 0; a < 24; a++) { const x = x0 + Math.cos(a / 24 * Math.PI * 2) * r, z = z0 + Math.sin(a / 24 * Math.PI * 2) * r;
+    if (walk(cellAt(x, z)) && walk(cellAt(x + 2, z)) && walk(cellAt(x - 2, z)) && walk(cellAt(x, z + 2)) && walk(cellAt(x, z - 2)) && SPOTS.every(q => Math.hypot(q.x - x, q.z - z) > 6)) return { i, k, n, x, z }; }
+  return null; }).filter(Boolean) : [];
+for (const q of SHIBAI_YA) SPOTS.push({ k: 'shibai_' + q.k, free: true, x: q.x, z: q.z, hw: 2.5, hz: 2.5, txt: () => `🎭 芝居小屋（${q.n}）`, go: () => window.shibaiSheet(q.i) });
+if (DEV) window.__shibaiYa = SHIBAI_YA;
 if (FUNE) { const k = kPoint(FUNE.land, YR);
   SPOTS.push({ k: 'fune_nb', free: true, x: FUNE_NB.x, z: FUNE_NB.z, hw: 3, hz: 3, txt: () => '🚣 船宿（猪牙舟）', go: () => window.funeSheet('nb') },
     { k: 'fune_yo', free: true, x: k.x, z: k.z, hw: 6, hz: 6, txt: () => '🚣 船宿（日本橋まで）', go: () => window.funeSheet('yo') }); }
@@ -9454,6 +9463,10 @@ if (kaidoG) window.edoBakuBuild(kaidoG);
 // 乗る：path（道 または 川）の d0 から d1 へ。v は 速さ（m/秒）
 let RIDE = null; const UMA_UP = 1.1, RIDE_OFF = { k: 'ride_off', txt: () => '🛑 ここで 降りる', go: () => rideEnd('off') };
 setTimeout(() => { for (const q of KAGO_YA) { const g = rideMesh('kago'); g.position.set(q.x + 1.2, 0, q.z); g.scale.setScalar(0.8); scene.add(g); const l = label(`🛺 駕籠屋（${q.n}）`, 4); l.position.set(q.x, 3.4, q.z); scene.add(l); } }, 0);   // 🛺 町の 駕籠屋の 見た目（駕籠と 駕籠かき 2人）
+setTimeout(() => { for (const q of SHIBAI_YA) { const g = new THREE.Group();   // 🎭 町の 芝居小屋の 目印（のぼり 2本。⚠ 形と 色は こちらの 決め・建物は まだ）
+  [[-0.9, 0x9c2a2a], [0.9, 0x2a3a7a]].forEach(([dx, c]) => { const po = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.4, 6), mat(0x5a4630)); po.position.set(dx, 1.7, 0); g.add(po);
+    const nb = new THREE.Mesh(new THREE.BoxGeometry(0.5, 2.1, 0.03), mat(c)); nb.position.set(dx + (dx < 0 ? 0.29 : -0.29), 2.25, 0); g.add(nb); });
+  g.position.set(q.x + 1.4, 0, q.z); scene.add(g); const l = label(`🎭 芝居小屋（${q.n}）`, 4); l.position.set(q.x, 4.1, q.z); scene.add(l); } }, 0);
 function rideMesh(kind) { const g = new THREE.Group();
   if (kind === 'kago') {   // 🛺 江戸四ツ手駕籠（守貞謾稿 後集巻3 #17 目視準拠：細い竹柱4本・横開き＋垂れ布・浅い編み底・丸みのある軽い屋根・担ぎ棒）
     const bam = mat(0x9a8454), weave = mat(0x886c40), rfM = mat(0x4a3c28), clM = new THREE.MeshLambertMaterial({ color: 0x35465e, side: THREE.DoubleSide });
@@ -11296,7 +11309,8 @@ function mapBaseDraw() {                              // 町の 絵（1回だけ
   return cv; }
 const SPOT_NAME = { home: () => (S().house ? '🏠 じぶんの 家' : '🏷 売り家'), yatai: () => '🍜 屋台', jii: () => '👴 じいさん', sakana: () => '🐟 魚屋', meshi: () => '🍚 飯屋',
   unagi: () => (S().job ? '🍱 ウナギ屋（仕事場）' : '🍱 ウナギ屋'), shini: () => (S().doc ? '💀 死神' : '🧓 つえの じいさん'), byo: () => '🩺 病人の 家', chiri: () => '🎂 旦那', kagu: () => '🪑 家具屋', kimono: () => '👘 着物屋', ido: () => '🪣 井戸', jinja: () => '⛩ 杉森神社', saka: () => '🍶 酒屋', honya: () => '📚 本屋', kodogu: () => '🏮 小道具屋', fune_nb: () => '🚣 船宿', baku_buke: () => '🎲 中間部屋（ばくち）', baku_tera: () => '🎲 荒れ寺（ばくち）', baku_shuku: () => '🎲 品川の 賭場（ばくち）', kashi: () => '🍡 菓子屋', nabeya: () => '🍲 鍋屋', kajiya: () => '🔨 鍛冶屋', terako: () => '✍ 手習所', yuya: () => '♨ 風呂屋', yose: () => '🎙 寄席', shibai: () => '🎭 芝居小屋（猿若町）', sumo: () => '🤼 相撲小屋（回向院）', yoshi_cha: () => '🏮 吉原の 引手茶屋', shina_cha: () => '🏮 品川宿の 旅籠', senju_cha: () => '🏮 千住宿の 旅籠（芸者）', senju_cha1: () => '🏮 ' + YUK.senju.houses[1], senju_cha2: () => '🏮 ' + YUK.senju.houses[2], yado_sj: () => '🛏 千住宿の 旅籠', kago_sj: () => '🛺 駕籠屋（千住宿）', kago_eko: () => '🛺 駕籠屋（回向院）', kago_saru: () => '🛺 駕籠屋（猿若町）', edojo_mon: () => '🏯 江戸城 大手門', kago_edojo: () => '🛺 駕籠屋（大手前）', yoshi_cha1: () => '🏮 ' + YUK.yoshiwara.houses[1], kago_yo2: () => '🛺 駕籠屋（吉原）', tsuri_shi: () => '🎣 品川の 釣り場', haze: () => '🎣 ハゼ釣り（日本橋の 川）', nori: () => '🟫 品川の 海苔干し', yoshi_cha2: () => '🏮 ' + YUK.yoshiwara.houses[2], shina_cha1: () => '🏮 ' + YUK.shinagawa.houses[1], shina_cha2: () => '🏮 ' + YUK.shinagawa.houses[2] };
-for (const q of KAGO_YA) SPOT_NAME['kago_' + q.k] = () => `🛺 駕籠屋（${q.n}）`;   // 🛺 12/7
+for (const q of KAGO_YA) SPOT_NAME['kago_' + q.k] = () => `🛺 駕籠屋（${q.n}）`;
+for (const q of SHIBAI_YA) SPOT_NAME['shibai_' + q.k] = () => `🎭 芝居小屋（${q.n}）`;   // 🎭 12/18   // 🛺 12/7
 function mapDraw() {
   const cv = $('mapCv'), dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight - $('mapBar').offsetHeight;
   cv.width = W * dpr; cv.height = innerHeight * dpr; cv.style.width = W + 'px'; cv.style.height = innerHeight + 'px';
