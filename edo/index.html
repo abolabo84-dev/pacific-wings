@@ -496,7 +496,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1219q';   // ⚠ 版の印
+const BUILD = 'edo-1219r';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -12295,7 +12295,9 @@ function tick(now) {
     const ox = P.x, oz = P.z, scr = inRoom && !(POV && bigRoom()); let nx = P.x, nz = P.z;
     if (scr) { const mg = Math.hypot(sx, sy); if (mg > 0.12) { const ux = sx / mg, uz = sy / mg, st = SPEED * Math.min(1, mg) * dt, d0 = Math.atan2(-ux, -uz) - yaw; yaw += Math.atan2(Math.sin(d0), Math.cos(d0)) * (1 - Math.pow(0.0005, dt)); nx = P.x + ux * st; nz = P.z + uz * st; } }
     else { yaw -= sx * TURN * dt; const step = -sy * SPEED * dt; nx = P.x - Math.sin(yaw) * step; nz = P.z - Math.cos(yaw) * step; }
-    { const rk = inRoom ? (roomShop || 'uchi') + (scr ? ':scr' : ':pov') : ''; if (rk !== roomWalkK) { roomWalkK = rk; if (rk) logEvent('room_walk', { k: rk }); } }
+    { const rk = inRoom ? (roomShop || 'uchi') + (scr ? ':scr' : ':pov') : ''; if (rk !== roomWalkK) { roomWalkK = rk; if (rk) logEvent('room_walk', { k: rk });
+      // 🏠 12/19 パパ「なおしといて」：下の 操作の 説明も 部屋の 中の 歩き方に あわせる（自分の 目の ときは 町と 同じ）
+      const kh = $('keyHint'); if (kh) { kh.dataset.town = kh.dataset.town || kh.textContent; kh.textContent = rk && scr ? 'W・↑ 奥へ／S・↓ 手前へ／A・D 左・右へ（たおした 方へ 歩く）／E 話す・使う' + (bigRoom() ? '／V 視点' : '') : kh.dataset.town; } } }
     if (!blocked(nx, P.z)) P.x = nx;                 // x と z を 別々に＝壁に そって すべる
     if (!blocked(P.x, nz)) P.z = nz;                 // ⚠ 町の 人では 止めない（止めると 前の 人と にらみ合いに なって 進めなかった 11/23 本番テスト）→ 町の 人の ほうが よける・押される
     moved += Math.hypot(P.x - ox, P.z - oz);
