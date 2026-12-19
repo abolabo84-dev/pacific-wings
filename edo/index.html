@@ -496,7 +496,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1219o';   // ⚠ 版の印
+const BUILD = 'edo-1219p';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -12012,9 +12012,10 @@ function roomCam(snap) {   // 部屋が ぜんぶ 入る 高さ（画面の 横�
 }
 
 // ---- 入力（三国志合戦と 同じ 流儀：左右で 向き・前後で 歩く） ----
-// 🪟 12/19 上の 窓の 見え方の ためし（?hud=a|b|c・?hud=off で もどす）。B は 上の 窓を 押すと ひらく／たたむ
+// 🪟 12/19 上の 窓の 見え方（?hud=a|b|c で えらぶ・?hud=off で 前の 形）。B は 上の 窓を 押すと ひらく／たたむ
+// 12/19 パパ「Cで」→ ふだんは C（歩いて いる あいだ 窓が うすくなる）
 let hudMoveT = 0, hudMv = false;
-{ const q = new URLSearchParams(location.search).get('hud'); if (q) { if (/^[abc]$/.test(q)) localStorage.setItem('edoHud', q); else localStorage.removeItem('edoHud'); } const h = localStorage.getItem('edoHud'); if (h) { document.body.classList.add('hud' + h.toUpperCase()); logEvent('hud_try', { h }); } }
+{ const q = new URLSearchParams(location.search).get('hud'); if (q) localStorage.setItem('edoHud', /^[abc]$/.test(q) ? q : 'off'); const h = localStorage.getItem('edoHud') || 'c'; if (h !== 'off') { document.body.classList.add('hud' + h.toUpperCase()); if (q) logEvent('hud_try', { h }); } }
 $('top').addEventListener('click', () => { if (!document.body.classList.contains('hudB')) return; document.body.classList.toggle('hudOpen'); logEvent('hud_open', { on: document.body.classList.contains('hudOpen') }); });
 const keys = {}; const stick = { active: false, x: 0, y: 0, id: null, cx: 0, cy: 0 };
 let mapOn = false;   // 🗺 地図が 出ている あいだは 歩かない・話さない（下の 地図の ところ）
