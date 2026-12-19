@@ -89,6 +89,14 @@
   /* 🕹 11/22 の 本番ログ（スマホ 375×640）：始めて すぐ 画面の まんなかを 5秒で 7回 押し、歩けたのは 80秒後。そのあとも スティックの すぐ 右（x 200〜218）を 押して 外していた
      → スティックの 場所を 左下に いつも 見せる・さわれる 所を 横 50%→58% に */
   body.t3d #stick { display: block; position: absolute; left: 0; bottom: 0; width: 58%; height: 50%; z-index: 11; touch-action: none; }
+  /* 🎬 12/19 れんしゅう（群雄合戦と 同じ 形） */
+  #tutCap { display: none; position: fixed; left: 50%; transform: translateX(-50%); width: min(94vw, 560px); z-index: 80; top: 30%;
+            background: rgba(10,8,4,.94); border: 2px solid #ffe066; border-radius: 12px; padding: 10px 12px 8px; text-align: center; }
+  #tutTxt { font-size: clamp(16px, 4.4vw, 21px); font-weight: bold; line-height: 1.45; color: #fff; }
+  #tutX { margin-top: 6px; background: #5d4037; font-size: 13px; padding: 3px 12px; min-height: 32px; width: auto; }
+  body.tut #tutCap { display: block; }
+  .tutHi { outline: 3px solid #ffe066 !important; outline-offset: 2px; box-shadow: 0 0 14px #ffe066 !important; animation: tutP .9s ease-in-out infinite alternate; }
+  @keyframes tutP { from { outline-color: #ffe066; } to { outline-color: #ff8a00; } }
   #stickHint { display: none; position: absolute; left: 28px; bottom: 64px; width: 110px; height: 110px; border-radius: 50%; border: 3px solid rgba(255,255,255,.75);
                background: rgba(0,0,0,.28); z-index: 10; pointer-events: none; }
   #stickHint::after { content: ''; position: absolute; left: 30px; top: 30px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.6); }
@@ -446,6 +454,7 @@ body.watch.watchpre #bgmB { display: none !important; }
   </div>
   <button id="go">はじめる</button>
   <button id="cont" style="display:none;margin-top:10px">📂 つづきから</button>
+  <button id="btnTut" style="margin-top:10px">🎬 れんしゅう（見るだけ）</button>
   <button id="mapInfo" onclick="mapInfo()">📜 この 町の 地図に ついて</button>
   <button id="bRoom" onclick="roomSheet()" style="margin-top:10px">👥 みんなで あそぶ</button>
 </div>
@@ -488,6 +497,7 @@ body.watch.watchpre #bgmB { display: none !important; }
 
 <div id="sheet"><div id="sheetBox"></div></div>
 <div id="mapV"><canvas id="mapCv"></canvas><div id="mapBar"><div id="mapLeg"><i style="background:#8c8c88"></i>町家<i style="background:#e2c46a"></i>道・橋<i style="background:#6fa3c8"></i>川・堀<i style="background:#fbf8ef"></i>武家屋敷<br><span class="mapTip">👆 ゆびで 地図を うごかせる・地図を トンと おすと 📍ピン（町で 矢印が 案内する）</span><span class="mapTipW">👆 地図を トンと おすと、その 場所へ 行って ながめる</span></div><div class="row"><button id="mapZ">🔍 町ぜんたい</button><button id="mapX">✕ とじる</button></div><div class="row" id="mapPinRow" style="margin-top:8px; display:none"><button id="mapPinX" style="grid-column: 1 / 3">📍 ピンを はずす</button></div></div></div>
+<div id="tutCap"><div id="tutTxt"></div><button id="tutX">✕ れんしゅうを やめる</button></div>
 <div id="stickHint"><span>ここを おして<br>ゆびを うごかす</span></div>
 <div id="ver"></div>
 
@@ -502,7 +512,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1219x';   // ⚠ 版の印
+const BUILD = 'edo-1219y';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -667,7 +677,9 @@ const readSave = () => { try { return saveMig(JSON.parse(localStorage.getItem(SA
 // ⚠ こちらの 決め：何か するたびに 自動で セーブ（5日 食べないで 最初からに なったら 消える）
 // 🧹 11/29：入らなかったら ほかの ログの 写しを ぜんぶ 消して もう一回 → まだ だめなら 今回の 写しも 消して もう一回（クラウドへは 送る）。失敗は ログに 残す
 let saveFails = 0;
+var TUT = null;   // 🎬 れんしゅう中は セーブしない（だれかの つづきを 上書きしない）
 function save() {
+  if (TUT) return true;
   if (S && window.__mobMemSave) { try { S.npcMem = window.__mobMemSave(); } catch (e) {} }   // 🧠 プレイヤーの ことを 覚えて いる 人の 記憶
   const txt = JSON.stringify(S), put = () => { try { localStorage.setItem(SAVE_KEY, txt); return true; } catch (e) { return e; } };
   let r = put(); if (r === true) return true;
@@ -800,6 +812,51 @@ $('cont').onclick = () => { bgmStart(); S = readSave(); if (!S) return;
   if (S.house) roomsFix(); $('news').innerHTML = ''; logEvent('continue', { day: S.day, mon: S.mon });
   news(`${S.name}は 江戸の 町に もどって来た。`, 'k'); restoreLost(); show('town'); refresh(); if (S.kami === 1) kamiSheet(); };
 if (readSave()) $('cont').style.display = '';
+// ============ 🎬 れんしゅう（12/19 パパ「Yu's Gamesのラインナップで まだチュートリアルがないものがあったら、つけとこう」）============
+// 形は v6・群雄合戦の れんしゅうと 同じ（監督の 設計 8/18「自動的に うごいて、文字で 説明が でる」「小学生でも わかる ことばで」）。
+// 新しい 町で 歩いて、ボタンを 押して、地図・時計を 見せる。⚠ セーブは しない（save() の 頭で 止める）・おわったら ページを 読みなおして 最初の 画面へ
+const tutSec = t => Math.min(8, Math.max(3.2, 1.6 + String(t).length * 0.24));
+const tutWait = ms => new Promise(r => setTimeout(r, ms));
+const tutLive = me => TUT === me && !me.stop;
+const tutHi = el => { document.querySelectorAll('.tutHi').forEach(e => e.classList.remove('tutHi')); if (el) el.classList.add('tutHi'); };
+function tutPlace() { const cap = $('tutCap'); if ($('sheet').classList.contains('on') || $('mapV').classList.contains('on')) { cap.style.top = 'auto'; cap.style.bottom = '8px'; } else { cap.style.top = '30%'; cap.style.bottom = 'auto'; } }
+async function tutSay(me, t, el) { if (!tutLive(me)) throw 'stop'; $('tutTxt').textContent = t; tutHi(el || null); tutPlace(); logEvent('tut_line', { t: t.slice(0, 30) });
+  await tutWait(tutSec(t) * 1000); if (!tutLive(me)) throw 'stop'; }
+const tutKey = (code, down) => dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key: code }));
+async function tutWalk(me, ms, turn) {   // 歩く（タッチの 端末では 左下に スティックの 絵を 出して 動かして 見せる）
+  const touch = document.body.classList.contains('touch'), sb = $('stickBase'), sk = $('stickKnob'), cx = 90, cy = innerHeight - 150;
+  if (touch) { sb.style.display = sk.style.display = 'block'; sb.style.left = (cx - 55) + 'px'; sb.style.top = (cy - 55) + 'px'; sk.style.left = (cx - 25 + (turn ? 30 : 0)) + 'px'; sk.style.top = (cy - 25 - 40) + 'px'; }
+  tutKey('KeyW', true); if (turn) tutKey(turn, true);
+  const t0 = performance.now(); while (performance.now() - t0 < ms && tutLive(me)) { await tutWait(100); if (me.untilAct && $('act').classList.contains('on')) break; }
+  tutKey('KeyW', false); if (turn) tutKey(turn, false); if (touch) sb.style.display = sk.style.display = 'none'; if (!tutLive(me)) throw 'stop'; }
+function tutEnd(how) { if (!TUT) return; TUT.stop = true; logEvent('tut_end', { how }); setTimeout(() => location.reload(), 300); }
+async function tutRun() { if (TUT) return; const me = TUT = { stop: false }; document.body.classList.add('tut'); logEvent('tut_start', {}); bgmStart();
+  S = { name: 'れんしゅう', sex: '男', age: 10, mon: START_MON, day: 1, hungry: 0, house: null, job: null, tool: null, lent: false, bowls: 0, wear: ['futsu'], clothes: ['futsu'], know: {}, clk: 60 };
+  $('news').innerHTML = ''; show('town'); refresh();
+  const touch = document.body.classList.contains('touch');
+  try {
+    await tutWait(1500);
+    await tutSay(me, '🎬 江戸の 町の れんしゅう。見て いるだけで いいよ');
+    await tutSay(me, touch ? '👆 画面の 左下を ゆびで おして、うごかすと 歩くよ' : '⌨ W か ↑ で すすむ。A・D で まがる', touch ? $('stick') : $('keyHint'));
+    await tutWalk(me, 2200); await tutWalk(me, 900, 'KeyA');
+    if (window.tutPut) window.tutPut(-2.2, 1, 0);   // じいさん（-2.2, -6）の 手前。ここから まっすぐ 歩くと ボタンが 出る
+    me.untilAct = true; await tutSay(me, '近くに 入れる 所や 話せる 人が いると、右下に ボタンが 出るよ'); await tutWalk(me, 6000); me.untilAct = false;
+    if ($('act').classList.contains('on')) { await tutSay(me, touch ? 'この ボタンを 押すと、入ったり 話したり できる' : 'この ボタン（E キー）を 押すと、入ったり 話したり できる', $('act'));
+      if (!/入る/.test($('act').textContent)) { $('act').click(); await tutWait(900);   // ⚠ 店や 家に 入る ボタンは 押さない（中に 入ると この あとの 説明が ずれる）
+        if ($('sheet').classList.contains('on')) { await tutSay(me, '札が 出た。下の ボタンで えらぶよ。今日は 見るだけ'); closeSheet(); await tutWait(600); }
+        else await tutSay(me, '町の 人は、ふきだしで 答えて くれるよ'); } }
+    await tutSay(me, '🗺 地図。行きたい 所や 店が わかる', $('mapB')); $('mapB').click(); await tutWait(600);
+    await tutSay(me, '地図は ✕ で とじる', $('mapX')); $('mapX').click(); await tutWait(500);
+    await tutSay(me, '右上は 時計。昼と 夜が めぐる。夜は 町が くらく なるよ', $('tokei'));
+    await tutSay(me, '左上は お金と 日にち。おなかが すいたら 何か 食べよう', $('top'));
+    await tutSay(me, '👁 で 見る 向きを かえられる', $('povB'));
+    await tutSay(me, 'さいしょは 五文。家を 買って、仕事で お金を ためよう');
+    await tutSay(me, '🎬 れんしゅう おしまい。「はじめる」で 江戸の 暮らしを はじめよう');
+    tutEnd('done');
+  } catch (e) { if (e !== 'stop') { logEvent('tut_err', { e: String(e).slice(0, 80) }); tutEnd('err'); } }
+}
+$('btnTut').onclick = () => tutRun();
+$('tutX').onclick = () => tutEnd('x');
 
 function refresh() {
   if (!S) return;
@@ -8870,7 +8927,8 @@ async function kaidoHeights(R) {
 }
 if (KDS.length) { kaidoBuild(); (async () => { for (const R of KDS) { try { await kaidoHeights(R); } catch (e) { logEvent('build_err', { at: 'kaido_h:' + R.id, msg: String(e && e.message || e).slice(0, 120) }); } } })(); }   // ⚠ 1本ずつ（標高タイルを 同時に 読みすぎない）
 // to：'ns'＝おわり（宿場）・ほか＝はじめ。id：道（駕籠は 甲州街道）
-if (DEV) window.__tp = (x, z, y) => { P.set(x, 0, z); yaw = y; };   // 🔍 検査の 写真 用（看板 など）
+if (DEV) window.__tp = (x, z, y) => { P.set(x, 0, z); yaw = y; };
+window.tutPut = (x, z, y) => { if (inRoom || TBON) return; P.set(x, 0, z); yaw = y; camera.position.set(P.x + Math.sin(yaw) * 6.5, 5, P.z + Math.cos(yaw) * 6.5); };   // 🎬 れんしゅう：じいさんの 手前に 立つ   // 🔍 検査の 写真 用（看板 など）
 window.kaidoWarp = (to, id = 'koshu') => { const R = kRoad(id); if (!R) return; const d = to === 'ns' || to === 'end' ? R.len - 30 : 0, k = kPoint(d, R); if (inRoom) uchiExit('kago'); P.set(k.x, 0, k.z); yaw = k.yaw + (to === 'ns' || to === 'end' ? Math.PI : 0); camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(d, R) + 5, P.z + Math.cos(yaw) * 6.5); kSave(true); };
 // 🛤 街道の 上に いる ときは 場所を セーブ（町に もどったら 消す）。開き直すと そこから
 // 🧳 12/19 お伊勢参りの 道の 変数と「歩けるか」（kSave・blocked より 前に 置く：起動中に 呼ばれても まだ ない、に ならない よう）
