@@ -394,6 +394,9 @@
 /* 📺 眺める（?watch=1）：操作の 部品を 隠す。地名・お知らせ・漏れ聞こえは 残す */
 body.watch #top, body.watch #next, body.watch #compass, body.watch #stick, body.watch #act, body.watch #call, body.watch #netB, body.watch #mapB, body.watch #skyB, body.watch #povB, body.watch #keyHint, body.watch #cmd, body.watch #work { display: none !important; }
 #watchOv { position: fixed; inset: 0; z-index: 60; }
+body.watchmap #watchOv { pointer-events: none; }
+.mapTipW { display: none; } body.watch .mapTip { display: none; } body.watch .mapTipW { display: inline; }   /* 🗺 眺めるの 地図は 押した 所へ 行く */   /* 🗺 眺めるで 地図を 開いて いる あいだは 地図を 押せる */
+#watchList h4 { margin: 8px 4px 2px; font-size: 13px; color: #6b5233; } #watchList .wrow { display: flex; gap: 4px; } #watchList .wrow button { text-align: center; padding: 10px 0; }
 body.watch.t3d #bgmB { top: 12px; right: 12px; z-index: 61; }
 body.watch.watchpre #bgmB { display: none !important; }
 #volBox { position: fixed; z-index: 62; right: 70px; width: 236px; padding: 10px 12px 12px; border-radius: 8px; background: var(--hudBg, rgba(14,10,8,.92)); border: 1.5px solid var(--hudBd, #c9a24a); color: var(--hudInk, #ffe7a8); box-shadow: 0 4px 18px rgba(0,0,0,.5); font-size: 15px; }
@@ -481,7 +484,7 @@ body.watch.watchpre #bgmB { display: none !important; }
 <div id="mgDai"></div><div id="mgIn"></div>
 
 <div id="sheet"><div id="sheetBox"></div></div>
-<div id="mapV"><canvas id="mapCv"></canvas><div id="mapBar"><div id="mapLeg"><i style="background:#8c8c88"></i>町家<i style="background:#e2c46a"></i>道・橋<i style="background:#6fa3c8"></i>川・堀<i style="background:#fbf8ef"></i>武家屋敷<br>👆 ゆびで 地図を うごかせる・地図を トンと おすと 📍ピン（町で 矢印が 案内する）</div><div class="row"><button id="mapZ">🔍 町ぜんたい</button><button id="mapX">✕ とじる</button></div><div class="row" id="mapPinRow" style="margin-top:8px; display:none"><button id="mapPinX" style="grid-column: 1 / 3">📍 ピンを はずす</button></div></div></div>
+<div id="mapV"><canvas id="mapCv"></canvas><div id="mapBar"><div id="mapLeg"><i style="background:#8c8c88"></i>町家<i style="background:#e2c46a"></i>道・橋<i style="background:#6fa3c8"></i>川・堀<i style="background:#fbf8ef"></i>武家屋敷<br><span class="mapTip">👆 ゆびで 地図を うごかせる・地図を トンと おすと 📍ピン（町で 矢印が 案内する）</span><span class="mapTipW">👆 地図を トンと おすと、その 場所へ 行って ながめる</span></div><div class="row"><button id="mapZ">🔍 町ぜんたい</button><button id="mapX">✕ とじる</button></div><div class="row" id="mapPinRow" style="margin-top:8px; display:none"><button id="mapPinX" style="grid-column: 1 / 3">📍 ピンを はずす</button></div></div></div>
 <div id="stickHint"><span>ここを おして<br>ゆびを うごかす</span></div>
 <div id="ver"></div>
 
@@ -8087,8 +8090,23 @@ if (WATCH) { document.body.classList.add('watch', 'watchpre');
   // 🗺 12/15 パパ「町から 町を 任意に 移動できると いいな」→ 駕籠の 行き先と 同じ 町へ 飛ぶ
   $('watchTown').onclick = e => { e.stopPropagation(); const old = $('watchList'); if (old) { old.remove(); return; }
     const L = document.createElement('div'); L.id = 'watchList'; L.onclick = ev => ev.stopPropagation();
-    L.innerHTML = [['nb', '日本橋の 町'], ['uo', '🐟 魚河岸（安針町・長浜町）'], ...Object.entries(KAGO_TO)].map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('');
-    L.querySelectorAll('button').forEach(b => b.onclick = ev => { ev.stopPropagation(); L.remove(); if (window.__watchGo) window.__watchGo(b.dataset.k); });
+    // 🗺 12/19 パパ：行き先に 地図と 東海道の 宿場、季節・時刻・早送りも ここから
+    const ff = () => `⏩ 時間を はやく すすめる（いま ${window.__watchFF && window.__watchFF() ? 'はやい' : 'ふつう'}）`;
+    L.innerHTML = '<h4>行き先</h4><button data-go="map">🗺 地図から えらぶ</button>' + [['nb', '日本橋の 町'], ['uo', '🐟 魚河岸（安針町・長浜町）'], ...Object.entries(KAGO_TO)].map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('') +
+      '<button data-go="tabi">🧳 東海道の 宿場（伊勢まで）</button><h4>季節</h4><div class="wrow">' + ['春', '夏', '秋', '冬'].map(q => `<button data-s="${q}">${q}</button>`).join('') +
+      '</div><h4>時刻</h4><div class="wrow">' + ['朝', '昼', '夕', '夜'].map(q => `<button data-t="${q}">${q}</button>`).join('') + `</div><button data-go="ff">${ff()}</button>`;
+    const bind = () => L.querySelectorAll('button').forEach(b => b.onclick = async ev => { ev.stopPropagation(); const d = b.dataset;
+      if (d.k) { L.remove(); window.__watchGo && window.__watchGo(d.k); }
+      else if (d.ti) { L.remove(); window.__watchTabi && window.__watchTabi(+d.ti); }
+      else if (d.s) { L.remove(); window.__watchSeason && window.__watchSeason(d.s); }
+      else if (d.t) { L.remove(); window.__watchTime && window.__watchTime(d.t); }
+      else if (d.go === 'map') { L.remove(); window.__watchMap && window.__watchMap(); }
+      else if (d.go === 'ff') { window.__watchFF && window.__watchFF(!window.__watchFF()); b.textContent = ff(); }
+      else if (d.go === 'tabi') { b.textContent = '🧳 道の 地図を 読んで いる……'; const li = window.__watchTabiList && await window.__watchTabiList();
+        if (!li) { b.textContent = '⚠ 道の 地図が 読みこめなかった（もう 一度 押す）'; return; }
+        L.innerHTML = '<h4>東海道の 宿場</h4><button data-go="back">← もどる</button>' + li.map(([i, n]) => `<button data-ti="${i}">${n}</button>`).join(''); L.scrollTop = 0; bind(); }
+      else if (d.go === 'back') { L.remove(); $('watchTown').onclick(ev); } });
+    bind();
     ov.appendChild(L); };
 }
 </script>
@@ -12184,7 +12202,7 @@ function mapOpen(how) {
   if (!mapBase) mapBase = mapBaseDraw();
   stop(); mapOn = true; mapAll = false; mapOff = { x: 0, z: 0 }; mapT0 = performance.now(); $('mapV').classList.add('on'); mapDraw();
   logEvent('map_open', { how, x: +P.x.toFixed(1), z: +P.z.toFixed(1), friends: (S().friends || []).length, quest: !!S().quest, n: mapLast.length }); }
-function mapClose(how) { if (!mapOn) return; mapOn = false; $('mapV').classList.remove('on'); logEvent('map_close', { how, ms: Math.round(performance.now() - mapT0), all: mapAll }); }
+function mapClose(how) { document.body.classList.remove('watchmap'); if (!mapOn) return; mapOn = false; $('mapV').classList.remove('on'); logEvent('map_close', { how, ms: Math.round(performance.now() - mapT0), all: mapAll }); }
 $('mapB').addEventListener('click', () => mapOpen('btn'));
 $('mapX').addEventListener('click', () => mapClose('btn'));
 $('mapZ').addEventListener('click', () => { mapAll = !mapAll; mapOff = { x: 0, z: 0 }; mapDraw(); logEvent('map_view', { all: mapAll }); });
@@ -12200,6 +12218,7 @@ $('mapZ').addEventListener('click', () => { mapAll = !mapAll; mapOff = { x: 0, z
     const W = mapV.W, H = mapV.H; if (e.clientY > H) return;   // 下の ボタンの 所は ピンに しない
     const x = mapV.c0x + (e.clientX - W / 2) / mapV.sc, z = mapV.c0z + (e.clientY - H / 2) / mapV.sc;
     if (Math.abs(x) > MAP.half || Math.abs(z) > MAP.half) return;
+    if (WATCH) { mapClose('watch'); window.__watchGoXY(x, z); return; }   // 📺 眺める：押した 所へ 行く（ピンは 立てない）
     S().pin = { x: +x.toFixed(1), z: +z.toFixed(1) }; window.save(); logEvent('map_pin', { x: S().pin.x, z: S().pin.z, all: mapAll }); window.refresh(); mapDraw(); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { pd = null; }); }
 $('mapPinX').addEventListener('click', () => { if (!S().pin) return; logEvent('map_pin_off', { how: 'btn' }); S().pin = null; window.save(); window.refresh(); mapDraw(); });
@@ -12228,9 +12247,24 @@ function watchPick(why) { if (!WATCH) return; const nearOnly = !!WT.goK && WT.go
 window.__watchNext = why => watchPick(why || 'tap');
 // 🐟 12/19 パパ「魚河岸って 眺めるモードでも いける？」→ 行き先に 魚河岸を 足す（map.json の 長浜町 5.2,-209.5 の ちかくの 通り）。朝と 昼は「魚市場の朝」が 流れる
 const WATCH_UO = (() => { const c0 = { x: 5.2, z: -209.5 }; if (typeof G === 'undefined' || !G) return c0; for (let r = 0; r < 40; r += 2) for (let a = 0; a < 16; a++) { const x = c0.x + Math.cos(a / 16 * Math.PI * 2) * r, z = c0.z + Math.sin(a / 16 * Math.PI * 2) * r; if (cellAt(x, z) === T.STREET) return { x, z }; } return c0; })();
+// 🗺 12/19 パパ「眺めるモード 伊勢とか 行けるところは全部いけるようにしてほしいし 町の中でもすきなところに移動できるようにしてほしい（地図とかから場所をえらべるといいかもね）」
+//   「季節を任意の季節にジャンプできたりしてほしい」「時間も好きな時間にすすめられる」→ 行き先に 地図・東海道の 宿場、季節と 時刻と 早送りを 足す
+const watchMove = (x, z, yw, k, nm, y = 0) => { if (inRoom) uchiExit('watch'); if (RIDE) rideEnd('spawn'); roofReset(); P.set(x, 0, z); yaw = yw; camera.position.set(x + Math.sin(yw) * 6.5, y + 5, z + Math.cos(yw) * 6.5); WT.fp = null;
+  if (window.__roadsAll) window.__roadsAll(); WT.m = null; WT.goK = k; WT.goN = nm; WT.trail = []; logEvent('watch_go', { to: k }); const cap = $('watchCap'); if (cap) cap.textContent = '🗺 ' + nm + 'へ'; WT.capT = performance.now() + 1500; };
 window.__watchGo = k => { let x = 0, z = 22, yw = 0; if (k === 'uo') { x = WATCH_UO.x; z = WATCH_UO.z; } else if (k !== 'nb') { const p = kagoPt(k); if (!p) return; const q = kPoint(p.d, p.R); x = q.x; z = q.z; yw = q.yaw; }
-  if (inRoom) uchiExit('watch'); if (RIDE) rideEnd('spawn'); roofReset(); P.set(x, 0, z); yaw = yw; camera.position.set(x + Math.sin(yw) * 6.5, 5, z + Math.cos(yw) * 6.5);
-  if (window.__roadsAll) window.__roadsAll(); WT.m = null; WT.goK = k; WT.goN = k === 'nb' ? '日本橋の 町' : k === 'uo' ? '魚河岸' : KAGO_TO[k]; WT.trail = []; logEvent('watch_go', { to: k }); const cap = $('watchCap'); if (cap) cap.textContent = '🗺 ' + WT.goN + 'へ'; WT.capT = performance.now() + 1500; };
+  watchMove(x, z, yw, k, k === 'nb' ? '日本橋の 町' : k === 'uo' ? '魚河岸' : KAGO_TO[k]); };
+window.__watchGoXY = (x0, z0) => { let x = x0, z = z0; find: for (let r = 0; r < 40; r += 1.5) for (let a = 0; a < 16; a++) { const tx = x0 + Math.cos(a / 16 * Math.PI * 2) * r, tz = z0 + Math.sin(a / 16 * Math.PI * 2) * r; if (cellAt(tx, tz) === T.STREET && !blocked(tx, tz)) { x = tx; z = tz; break find; } }
+  let nm = '地図で えらんだ 所', bd = 45; for (const q of PLACES) { const d = Math.hypot(q[1] - x, q[2] - z); if (d < bd) { bd = d; nm = q[0] + ' あたり'; } }
+  watchMove(x, z, 0, 'map', nm); };
+window.__watchMap = () => { mapOpen('watch'); if (!mapOn) return false; mapAll = true; mapOff = { x: 0, z: 0 }; mapDraw(); document.body.classList.add('watchmap'); return true; };
+window.__watchTabiList = async () => { const r = await tabiLoad(); return r ? TB.J.shuku.map((q, i) => [i, window.tabiShukuName(q)]) : null; };
+window.__watchTabi = async i => { const r = await tabiLoad(); const q = r && TB.J.shuku[i]; if (!q) return false; const d = Math.max(6, Math.min(q.d, (TB.len || q.d + 8) - 8)), k = kPoint(d, TB);
+  watchMove(k.x, k.z, k.yaw, 'tabi' + i, window.tabiShukuName(q), kH(d, TB)); return true; };
+window.__watchSeason = s => { const st = S(), m = { 春: 2, 夏: 5, 秋: 8, 冬: 11 }[s]; if (!st || !m) return; const c = calOf(st.day); let d = dayOf(c.y, m, 15); if (d < 1) d = dayOf(c.y + 1, m, 15);
+  st.day = d; window.save(); window.refresh && window.refresh(); logEvent('watch_season', { s, day: d }); const cap = $('watchCap'); if (cap) cap.textContent = `🗓 ${dateTxt(d)}`; WT.capT = performance.now() + 1500; };
+window.__watchTime = ph => { const st = S(), f = { 朝: 0.06, 昼: 0.45, 夕: 0.84 }[ph]; if (!st || (f == null && ph !== '夜')) return; st.clk = f != null ? CLK.day * f : CLK.day + 15;
+  window.save(); window.refresh && window.refresh(); logEvent('watch_time', { ph }); const cap = $('watchCap'); if (cap) cap.textContent = `🕰 ${ph}`; WT.capT = performance.now() + 1500; };
+window.__watchFF = on => { if (on != null) { WT.ff = !!on; logEvent('watch_ff', { on: WT.ff }); } return !!WT.ff; };
 // 📺 なぜ そこへ 行くか（町の 人が もう 持って いる 予定と 行き先を ことばに する。Fable の 案「中身は あるのに 見えて いない」）
 const watchWhy = (m, now) => { const g = m.goal || {}, at = m.t > 0, nm = g.name || '';
   if (now < (m.talkT || 0)) return '立ち話';
@@ -12282,7 +12316,7 @@ function tick(now) {
   if (mapOn && (!$('town').classList.contains('on') || $('sheet').classList.contains('on') || window.edoNight())) mapClose('auto');
   if (!$('town').classList.contains('on') || !S()) { if (silOn) silhouette(); return; }   // 🪞 12/15 町の 画面で なくなったら 金の シルエットを 消す（札から 仕事に 入ると ミニゲームの 上に 残って いた）
   if (S() !== lastS) { lastS = S(); spawn(); }
-  if (active() && !window.edoNight() && window.edoClockTick) window.edoClockTick(Math.min(raw, 0.25));   // 🕰 ⚠ 遅い 画面でも 本当の 時間で（1コマ 0.25秒まで）
+  if (active() && !window.edoNight() && window.edoClockTick) window.edoClockTick(Math.min(raw, 0.25) * (WATCH && WT.ff ? 12 : 1));   // 🕰 ⚠ 遅い 画面でも 本当の 時間で（1コマ 0.25秒まで）
   frames++;
   if (active() && RIDE) rideTick(Math.min(raw, 0.25));   // 🛺🚣 乗っている 間は じぶんで 歩かない
   else if (active()) {
