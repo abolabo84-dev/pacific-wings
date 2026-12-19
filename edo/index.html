@@ -499,7 +499,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1219s';   // ⚠ 版の印
+const BUILD = 'edo-1219t';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -1205,6 +1205,7 @@ function sekiWait() { S.day++; S.hungry++; logEvent('seki_wait', { day: S.day })
 // ⛴ 渡し：舟（六郷・相模川・富士川・天竜川・今切・宮川）／人足の 肩車（酒匂川・興津川・安倍川・大井川）／七里の渡し（宮〜桑名・海）＝edo-ise.md 表3
 //   大井川は 水が 深い 日は 川留め（⚠ 日の 決め方は こちらの 決め：5日に 1日。理由や 基準の 深さは 辞典で 割れる＝書かない）
 const kawadome = () => (S.day * 7 + 3) % 5 === 0;
+window.kawadome = kawadome;   // 駕籠・馬で とおる ときも 同じ 日に 止める（module から 見る）
 function wataSheet(i, dir) { const w = window.tabiWater(i); if (!w) return; const how = w.how, mon = TABI_MON[how === 'umi' ? 'umi' : how === 'hito' ? 'hito' : 'fune'], nm = how === 'umi' ? '七里の渡し' : w.sub ? `${w.sub}（${w.n}）` : w.n; logEvent('wata_ask', { n: w.n, dir });
   if (w.n === '大井川' && kawadome()) return sheet(`<h2>🧍 大井川</h2><p class="hint say">川越人足「きょうは 水が 深くて 川留めだ。水が ひくまで 待ちな」</p><p class="hint">近くの 宿場の 旅籠で 泊まって、あした また 来よう。</p><div class="row"><button onclick="closeSheet()">とじる</button></div>`);
   const say = how === 'hito' ? '川越人足「橋も 舟も ねえ。おいらの 肩に 乗りな」' : how === 'umi' ? `船頭「七里の渡しだ。${dir > 0 ? '桑名' : '宮'}まで 海を 行くよ」` : '船頭「さあ、乗った 乗った」';
@@ -1212,10 +1213,15 @@ function wataSheet(i, dir) { const w = window.tabiWater(i); if (!w) return; cons
 function wataGo(i, dir, mon) { if (S.mon < mon) return; S.mon -= mon; const w = window.tabiWater(i); logEvent('wata', { n: w.n, how: w.how, mon, dir, left: S.mon }); save(); refresh(); closeSheet(); window.tabiCross(i, dir); }
 // 🛺 駕籠屋・🐴 馬（監督の 15か所）：七里の渡しの こちらがわの 宿場へ。関所は 通る ときに 手形を 見せる（夜は 門の 前まで）
 function tabiKagoSheet(si) { const L = window.tabiShuku(), q = L[si], side = window.tabiSide(q.d); logEvent('tabi_kago_ask', { at: q.n });
-  const dests = L.map((o, j) => ({ o, j })).filter(({ o, j }) => o.k && j !== si && window.tabiSide(o.d) === side), fare = (j, kind) => TABI_MON[kind] * Math.max(1, Math.abs(j - si));
+  const dests = L.map((o, j) => ({ o, j })).filter(({ o, j }) => o.k && j !== si && window.tabiSide(o.d) === side), rivers = j => window.tabiRiversOn(q.d, L[j].d),
+    // 🌊 12/19 パパ「う」：とちゅうの 川の 渡し賃（舟・人足）も いっしょに 払う ⚠ 値段は こちらの 決め（TABI_MON）
+    wataFee = j => rivers(j).reduce((a, w) => a + TABI_MON[w.how === 'hito' ? 'hito' : 'fune'], 0), fare = (j, kind) => TABI_MON[kind] * Math.max(1, Math.abs(j - si)) + wataFee(j),
+    shut = j => kawadome() && rivers(j).some(w => w.n === '大井川');
   sheet(`<h2>🛺 駕籠と 🐴 馬（${window.tabiShukuName(q)}）</h2><p class="hint say">駕籠かき「旦那、どこまで だい？ 急ぎなら 馬も 出せるぜ」</p>` +
-    dests.map(({ o, j }) => { const kf = fare(j, 'kago'), uf = fare(j, 'uma'), nm = o.n === '品川' ? '品川宿（江戸の 入り口）' : window.tabiShukuName(o); return `<div class="kago-row"><button ${S.mon >= kf ? '' : 'disabled'} onclick="tabiKagoGo(${si},${j},'kago',${kf})">🛺 ${nm}まで　<span class="cost">${kf}文</span></button><button class="uma-b" ${S.mon >= uf ? '' : 'disabled'} onclick="tabiKagoGo(${si},${j},'uma',${uf})">🐴 馬　<span class="cost">${uf}文</span></button></div>`; }).join('') +
-    `<p class="hint"><small>${side ? '宮より 東へは、七里の渡しの 船で。' : '桑名より 西へは、宮から 七里の渡しの 船で。'}</small></p><div class="row"><button onclick="closeSheet()">とじる</button></div>`); }
+    dests.map(({ o, j }) => { const kf = fare(j, 'kago'), uf = fare(j, 'uma'), nm = o.n === '品川' ? '品川宿（江戸の 入り口）' : window.tabiShukuName(o);
+      if (shut(j)) return `<div class="kago-row"><button disabled>🛺 ${nm}まで　<small>大井川が 川留め</small></button></div>`;
+      return `<div class="kago-row"><button ${S.mon >= kf ? '' : 'disabled'} onclick="tabiKagoGo(${si},${j},'kago',${kf})">🛺 ${nm}まで　<span class="cost">${kf}文</span></button><button class="uma-b" ${S.mon >= uf ? '' : 'disabled'} onclick="tabiKagoGo(${si},${j},'uma',${uf})">🐴 馬　<span class="cost">${uf}文</span></button></div>`; }).join('') +
+    `<p class="hint"><small>とちゅうに 川が あれば、川の 所だけ 舟や 人足の 肩に のりかえる（渡し賃も 入って いる）。${side ? '宮より 東へは、七里の渡しの 船で。' : '桑名より 西へは、宮から 七里の渡しの 船で。'}</small></p><div class="row"><button onclick="closeSheet()">とじる</button></div>`); }
 function tabiKagoGo(si, j, kind, mon) { if (S.mon < mon) return; const L = window.tabiShuku(), to = L[j]; S.mon -= mon; save(); refresh(); closeSheet();
   if (!window.tabiRide(kind, to.n === '伊勢神宮内宮' ? to.d - 12 : to.n === '品川' ? 9 : to.d + (to.k ? 0 : 0))) { S.mon += mon; save(); refresh(); return; }
   logEvent(kind, { from: 'tabi:' + L[si].n, to: 'tabi:' + to.n, mon, left: S.mon }); news(kind === 'uma' ? '🐴 ぱっか、ぱっか……' : '🛺 えっさ、ほいさ……', 'k'); }
@@ -10031,9 +10037,9 @@ function rideMesh(kind) { const g = new THREE.Group();
     if (kind === 'umi') { const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 5, 6), mat(0x6a4a2a)); mast.position.set(0, 2.5, -1); g.add(mast); const sail = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.2), new THREE.MeshLambertMaterial({ color: 0xeee6d2, side: THREE.DoubleSide })); sail.position.set(0, 3.1, -1); g.add(sail); } }   // ⛵ 12/19 七里の渡しの 船（帆つき）
   return g; }
 function rideStart(o) { if (inRoom) uchiExit('ride'); roofReset(); const segs = o.segs || [{ path: o.path, d0: o.d0, d1: o.d1 }], s0 = segs[0];
-  RIDE = { ...o, segs, segI: 0, path: s0.path, d0: s0.d0, d1: s0.d1, d: s0.d0, dir: Math.sign(s0.d1 - s0.d0) || 1, t0: performance.now() };
+  RIDE = { ...o, segs, segI: 0, path: s0.path, d0: s0.d0, d1: s0.d1, d: s0.d0, dir: Math.sign(s0.d1 - s0.d0) || 1, t0: performance.now(), baseKind: o.kind, baseV: o.v, kind: s0.kind || o.kind, v: s0.v || o.v };
   const k = kPoint(s0.d0, s0.path); P.set(k.x, 0, k.z); yaw = k.yaw + (RIDE.dir < 0 ? Math.PI : 0); camera.position.set(P.x + Math.sin(yaw) * 6.5, (s0.path.fune ? FUNE_Y : kH(s0.d0, s0.path)) + 5, P.z + Math.cos(yaw) * 6.5);
-  RIDE.m = rideMesh(o.kind); me.add(RIDE.m); const dist = segs.reduce((a, q) => a + Math.abs(q.d1 - q.d0), 0);
+  RIDE.m = rideMesh(RIDE.kind); me.add(RIDE.m); const dist = segs.reduce((a, q) => a + Math.abs(q.d1 - q.d0), 0);
   logEvent('ride_start', { kind: o.kind, w: segs[segs.length - 1].path.id, d0: Math.round(s0.d0), d1: Math.round(segs[segs.length - 1].d1), v: +o.v.toFixed(1), s: Math.round(dist / o.v), segs: segs.length }); }
 function rideEnd(how) { const R = RIDE; if (!R) return; RIDE = null; if (R.m) me.remove(R.m);
   logEvent('ride_end', { kind: R.kind, w: R.path.id, how, d: Math.round(R.d), s: Math.round((performance.now() - R.t0) / 1000) }); if (how !== 'spawn' && R.done) R.done(how); kSave(true); }
@@ -10041,6 +10047,8 @@ function rideTick(dt) { const R = RIDE; R.d += R.dir * R.v * dt; const fin = R.d
   const k = kPoint(R.d, R.path), want = k.yaw + (R.dir < 0 ? Math.PI : 0); let dy = want - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); yaw += dy * Math.min(1, dt * 3);
   moved += Math.hypot(k.x - P.x, k.z - P.z); P.x = k.x; P.z = k.z;
   if (fin) { if (R.segI + 1 < R.segs.length) { const ns = R.segs[++R.segI]; R.path = ns.path; R.d0 = ns.d0; R.d1 = ns.d1; R.d = ns.d0; R.dir = Math.sign(ns.d1 - ns.d0) || 1;
+    // 🌊 12/19 パパ「う」：駕籠・馬の まま 川の 所だけ 肩車や 舟に のりかえる（区間に kind が ある）
+    const nkd = ns.kind || R.baseKind; R.v = ns.v || R.baseV; if (nkd !== R.kind) { me.remove(R.m); R.m = rideMesh(nkd); me.add(R.m); R.kind = nkd; logEvent('ride_swap', { kind: nkd, d: Math.round(ns.d0) }); } if (ns.say) window.news(ns.say, 'k');
     const nk = kPoint(ns.d0, ns.path); if (Math.hypot(nk.x - P.x, nk.z - P.z) > 100) { P.set(nk.x, 0, nk.z); yaw = nk.yaw + (R.dir < 0 ? Math.PI : 0); camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(ns.d0, ns.path) + 5, P.z + Math.cos(yaw) * 6.5); } } else rideEnd('arrive'); } }
 // 道ごとに 歩いた 時間（町の はしから 行き先まで）を もとに 速さを 決める。枝道（両国・千住）や 街道どうしも 区間を つないで 運ぶ（12/13）
 const kagoPt = k => k === 'edojo' ? (ER && { R: ER, d: kEnd(ER) })
@@ -10188,16 +10196,27 @@ function tabiBuild(J) {
 }
 // 入る・出る
 const tabiPut = (d, back) => { const k = kPoint(d, TB); P.set(k.x, 0, k.z); yaw = k.yaw + (back ? Math.PI : 0); camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(d, TB) + 5, P.z + Math.cos(yaw) * 6.5); };
+if (DEV) window.__tabiAt = d => tabiPut(d);   // 🔍 点検用：旅の 道の d に 立つ
 window.tabiGo = async () => { const r = await tabiLoad(); if (!r) { window.news('⚠ 道の 地図が 読みこめなかった。もう 一度 ためしてね', 'bad'); return; } closeSheet(); if (RIDE) rideEnd('spawn'); if (inRoom) uchiExit('tabi'); roofReset();
   tabiPut(6); if (S().tabiDay == null) S().tabiDay = S().day; logEvent('tabi_in', { day: S().day }); kSave(true); };
 window.tabiBack = () => { if (RIDE) rideEnd('spawn'); const k = kPoint(kEnd(TR) - 8, TR); P.set(k.x, 0, k.z); yaw = k.yaw + Math.PI; camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(kEnd(TR) - 8, TR) + 5, P.z + Math.cos(yaw) * 6.5); S().tabiDay = null; S().iseTrip = null; logEvent('tabi_out', {}); kSave(true); };
 window.tabiSekiPass = k => { const g = TB_SEKI.find(q => q.k === k); if (g) g.pass = S().day; };
+// とちゅうで わたる 川（橋と 七里の渡しは のぞく）。進む 順に ならべる
+const tabiRiversOn = (d0, d1) => !TB ? [] : TB.J.water.filter(w => (w.how === 'hito' || w.how === 'fune') && Math.min(d0, d1) < w.d0 && Math.max(d0, d1) > w.d1).sort((a, b) => d1 > d0 ? a.d0 - b.d0 : b.d0 - a.d0);
+window.tabiRiversOn = tabiRiversOn;
 window.tabiCross = (wi, dir) => { const w = TB.J.water[wi], kind = w.how === 'hito' ? 'hito' : w.how === 'umi' ? 'umi' : 'fune', d0 = dir > 0 ? w.d0 - 3 : w.d1 + 3, d1 = dir > 0 ? w.d1 + 3 : w.d0 - 3;
   rideStart({ kind, segs: [{ path: TB, d0, d1 }], v: kind === 'umi' ? 14 : kind === 'hito' ? 2.2 : 3, done: () => { window.news(kind === 'umi' ? `⛵ ${dir > 0 ? '桑名' : '宮'}に 着いた。` : `${kind === 'hito' ? '🧍' : '⛴'} ${w.n}を わたった。`, 'good'); } }); };
 window.tabiRide = (kind, toD) => { const k = tabiNear(P.x, P.z); if (!k) return false; let d0 = k.d, d1 = toD; const g = tabiSekiShut(d0, d1), ck = window.edoClock && window.edoClock(), night = ck && ck.ph === '夜';
   let msg = null; if (g && night) { d1 = g.d - Math.sign(d1 - d0) * 2.6; msg = `🏯 ${g.n}の 関所は 夜は しまって いる。門の 前で 降りた。`; }
   else for (const q of TB_SEKI) if (Math.min(d0, d1) < q.d && Math.max(d0, d1) > q.d) { q.pass = S().day; logEvent('seki', { k: q.k, via: kind }); window.news(`🏯 ${q.n}の 関所で 手形を 見せて 通った。`, 'k'); }
-  rideStart({ kind, segs: [{ path: TB, d0, d1 }], v: SPEED * (kind === 'uma' ? 6 : 4), done: how => { if (how === 'off') { const kk = tabiNear(P.x, P.z); if (kk && tabiWetAt(kk.d)) { let d = kk.d; for (let s = 1; s < 400 && tabiWetAt(d); s++) d = kk.d + (s % 2 ? 1 : -1) * Math.ceil(s / 2) * 2; tabiPut(d); } }
+  // 🌊 12/19 パパ「う」：とちゅうの 川（舟・肩車）は その 所だけ のりかえる。渡し賃は 駕籠屋で いっしょに 払って ある（tabiKagoSheet）。
+  //   川留めの 大井川は 手前で 降りる（駕籠屋で 先の 宿場を 出さないが、夜の 関所で 切った 後なども ここで 守る）
+  const dirT = Math.sign(d1 - d0) || 1, segs = []; let cur = d0;
+  for (const w of tabiRiversOn(d0, d1)) { const a = dirT > 0 ? w.d0 - 3 : w.d1 + 3, b = dirT > 0 ? w.d1 + 3 : w.d0 - 3, wk = w.how === 'hito' ? 'hito' : 'fune';
+    if (w.n === '大井川' && window.kawadome && window.kawadome()) { d1 = a; msg = '🧍 大井川は きょう 川留め。川の 手前で 降りた。'; break; }
+    segs.push({ path: TB, d0: cur, d1: a }, { path: TB, d0: a, d1: b, kind: wk, v: wk === 'hito' ? 2.2 : 3, say: `${wk === 'hito' ? '🧍 川越人足の 肩に のりかえた' : '⛴ 舟に のりかえた'}——${w.sub ? w.sub + '（' + w.n + '）' : w.n}を わたる。` }); cur = b; }
+  segs.push({ path: TB, d0: cur, d1 });
+  rideStart({ kind, segs: segs.filter(q => Math.abs(q.d1 - q.d0) > 0.5 || q.kind), v: SPEED * (kind === 'uma' ? 6 : 4), done: how => { if (how === 'off') { const kk = tabiNear(P.x, P.z); if (kk && tabiWetAt(kk.d)) { let d = kk.d; for (let s = 1; s < 400 && tabiWetAt(d); s++) d = kk.d + (s % 2 ? 1 : -1) * Math.ceil(s / 2) * 2; tabiPut(d); } }
     window.news(msg || (how === 'off' ? (kind === 'uma' ? '🐴 馬を 降りた。' : '🛺 駕籠を 降りた。') : `${kind === 'uma' ? '🐴' : '🛺'} 着いた。`), msg ? 'bad' : 'good'); logEvent('ride_done', { kind, to: how === 'off' ? 'off' : 'tabi' }); refresh(); } }); return true; };
 const tabiPlaceTxt = k => { const SH = TB.J.shuku; let a = SH[0], b = null; for (const q of SH) { if (q.d <= k.d) a = q; else { b = q; break; } }
   const w = TB.J.water.find(w => k.d > w.d0 - 4 && k.d < w.d1 + 4); if (w) return `${w.how === 'hashi' ? '🌉' : w.how === 'umi' ? '⛵' : '🌊'} ${w.how === 'umi' ? '七里の渡し' : w.sub ? `${w.sub}（${w.n}）` : w.n}`;
