@@ -1901,7 +1901,7 @@ let lastT = performance.now(), fireCd = 0, grenCd = 0, skillCd = 0, knifeCd = 0;
 const DEVMODE = new URLSearchParams(location.search).get('dev') === '1';
 // ⚠ 版の印。監督がスマホで試して報告してくるので、**どの版を見ているか**が分からないと
 //    直したはずの物を「まだ直ってない」と言われる（古いキャッシュを見ているだけ、が起きる）
-const BUILD = 'sango-1219a';
+const BUILD = 'sango-1219b';
 { const e = document.getElementById('buildTag'); if (e) e.textContent = '版:' + BUILD; }
 const devPump = (() => {
   if (!DEVMODE) return null;
@@ -2314,7 +2314,8 @@ function tick() {
   // ✅ 監督 9/15「1 C」＝**自分も投げられるようにして 残す**。
   //    それまでは スマホだけボタンを隠していた＝**敵だけが投げてくる**状態だった（9/13に見つけた）。
   //    見た目は 今のまま（監督の 1A/1B の答えは まだ来ていないので 変えない）
-  setDisp('grenBtn', true);
+  //    12/19：パソコンでは ほかの 手もとの ボタン（射る・短刀 など）と 同じく 出さない（B キーで 投げる）。前は パソコンでも 💣 だけ ひとつ 出て いた
+  setDisp('grenBtn', isTouch);
   if ((G.nearMortar || G.nearRam || G.nearMill || G.nearUntei) && G.mortarCd <= 0) $('mortarBtn').classList.add('on');
   else $('mortarBtn').classList.remove('on');
   setDisp('reviveBtn', !!revTarget);
