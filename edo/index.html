@@ -306,15 +306,15 @@
   body.hoshi .ov-b .ov-who, body.night .ov-b .ov-who { color: #e6c97a; }
   body.hoshi .ov-b.rumor, body.night .ov-b.rumor { border-left-color: rgba(224, 108, 72, 0.72); }
   #mapInfo { display: none; margin-top: 18px; font-size: 14px; min-height: 52px; padding: 6px 14px; opacity: .85; }
-  #netB, #mapB, #bgmB, #skyB, #povB { display: none; }
-  body.t3d #netB, body.t3d #mapB, body.t3d #bgmB, body.t3d.hoshi:not(.inroom) #skyB, body.t3d:not(.inroom) #povB, body.t3d.bigroom #povB {
+  #netB, #mapB, #bgmB, #skyB, #povB, #noriB { display: none; }
+  body.t3d #netB, body.t3d #mapB, body.t3d #bgmB, body.t3d.hoshi:not(.inroom) #skyB, body.t3d:not(.inroom) #povB, body.t3d.bigroom #povB, body.t3d.mynori:not(.inroom):not(.tabi):not(.watch) #noriB {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
     position: absolute; right: 8px; z-index: 6; width: 54px; min-width: 54px; height: 54px; min-height: 54px;
     margin: 0; padding: 3px 4px; border-radius: 6px; font-size: 20px; line-height: 1.05;
     background: var(--hudBg, rgba(14,10,8,.86)); border: 1.5px solid var(--hudBd, #c9a24a); color: var(--hudInk, #ffe7a8);
     box-shadow: inset 0 0 0 1px rgba(184,137,46,.38), 0 2px 7px rgba(0,0,0,.32);
   }
-  body.t3d #netB::after, body.t3d #mapB::after, body.t3d #bgmB::after, body.t3d.hoshi:not(.inroom) #skyB::after, body.t3d:not(.inroom) #povB::after, body.t3d.bigroom #povB::after {
+  body.t3d #netB::after, body.t3d #mapB::after, body.t3d #bgmB::after, body.t3d.hoshi:not(.inroom) #skyB::after, body.t3d:not(.inroom) #povB::after, body.t3d.bigroom #povB::after, body.t3d.mynori #noriB::after {
     content: attr(data-lbl); font-size: 10px; line-height: 1; font-weight: bold; letter-spacing: .04em; opacity: .9;
   }
   body.t3d #netB { top: 8px; font-size: 17px; }
@@ -327,7 +327,7 @@
   body.t3d.hudA #compass { width: 19px; height: 19px; line-height: 19px; }
   body.t3d.hudA #place { font-size: 11px; padding: 1px 9px; opacity: .8; }
   body.t3d.hudA #tokei { width: 62px; height: 62px; right: 62px; opacity: .85; }
-  body.t3d.hudA #netB, body.t3d.hudA #mapB, body.t3d.hudA #bgmB, body.t3d.hudA #skyB, body.t3d.hudA #povB { transform: scale(.78); transform-origin: top right; opacity: .85; }
+  body.t3d.hudA #netB, body.t3d.hudA #mapB, body.t3d.hudA #bgmB, body.t3d.hudA #skyB, body.t3d.hudA #povB, body.t3d.hudA #noriB { transform: scale(.78); transform-origin: top right; opacity: .85; }
   body.t3d.hudA #news { margin-top: 56px; }
   body.t3d.hudB #top { pointer-events: auto; cursor: pointer; padding: 4px 9px; }
   body.t3d.hudB:not(.hudOpen) #top > span { display: none; }
@@ -355,6 +355,7 @@
   body.t3d.koshi #kiriB::after, body.t3d.kiri #kiriN::after { content: attr(data-lbl); font-size: 10px; line-height: 1; font-weight: bold; opacity: .9; }
   body.t3d #kiriB { top: 248px; } body.t3d #kiriN { top: 308px; } body.t3d.kiri #kiriB { border-color: #e0574a; }   /* 🗡 腰に 刀が ある 時だけ（夜は 抜けない） */
   body.t3d:not(.inroom) #povB, body.t3d.bigroom #povB { top: 188px; } body.t3d.hoshi:not(.inroom) #povB { top: 248px; }   /* 👁 視点（夜は 🌌 の 下） */
+  body.t3d #noriB { top: 248px; } body.t3d.hoshi #noriB { top: 308px; }   /* 🛺 12/19 自家用の 乗り物（持って いる 時だけ・視点の 下） */
   body.t3d #povB.on { background: linear-gradient(180deg, var(--shu, #b63622), var(--shu2, #872012)); color: #fff8ea; border-color: #f4ebd8; }
   body.t3d.hoshi #skyB.on { background: linear-gradient(180deg, var(--shu, #b63622), var(--shu2, #872012)); color: #fff8ea; border-color: #f4ebd8; }
   #mapV { display: none; position: fixed; inset: 0; z-index: 40; background: #d8ccb0; }
@@ -475,6 +476,7 @@ body.watch.watchpre #bgmB { display: none !important; }
   <button id="bgmB" aria-label="音楽" data-lbl="音">🎵</button>
   <button id="skyB" aria-label="空を 見上げる" data-lbl="空">🌌</button>
   <button id="povB" aria-label="視点を かえる" data-lbl="視点">👁</button>
+  <button id="noriB" aria-label="自家用の 乗り物を 呼ぶ" data-lbl="乗る" onclick="noriSheet()">🛺</button>
   <button id="kiriB" aria-label="刀を 抜く・振る" data-lbl="抜く" onclick="kiriSwing()">⚔</button><button id="kiriN" aria-label="刀を 納める" data-lbl="納める" onclick="kiriDraw(false)">🗡</button>
   <div id="keyHint">W・↑ すすむ／A・D まがる／S・↓ さがる／E 入る・話す／Q 売り声（夜）／M 地図／V 視点／F 刀（腰に 差した 時）</div>
   <div id="cmd">
@@ -512,7 +514,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1219z';   // ⚠ 版の印
+const BUILD = 'edo-1220a';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -861,6 +863,7 @@ $('tutX').onclick = () => tutEnd('x');
 function refresh() {
   if (!S) return;
   if (S.house) homesInit();   // 🏠 前の セーブ（家 1けん）は はじめの 家（h0）に
+  document.body.classList.toggle('mynori', noriHas().length > 0);   // 🛺 自家用の 乗り物を 持って いれば 右に「乗る」
   const left = STARVE_DAYS - S.hungry;
   // ⚠ 1段に おさめる（11/22 の iPhone で 3段に 折れていた）。仕事は 絵だけ（名前は 画面に 出ない 字で 残す＝読み上げ・テスト用）
   // ⚠ 1段に おさめる：仕事が 多い ときは 絵 5つ ＋「+のこり」（20こ 全部 入ると 375px で 2段に なった）
@@ -978,11 +981,37 @@ const isZa = k => String(k).startsWith('za_'), zaList = () => (window.edoZa ? wi
 const KNOW_PAY = ['shi'], kagoShow = k => isZa(k) || knowOk(k) || KNOW_PAY.includes(k), kagoFare = (k, kind) => (kind === 'uma' ? UMA_MON : KAGO_MON) * (isZa(k) || knowOk(k) ? 1 : 2);
 function kagoSheet(at) { const ok = kagoOk(), know = kagoKnow(), all = [...Object.keys(KAGO_TO), ...zaList().map(q => q.k)], dests = (at === 'nb' ? all : ['nb', ...all.filter(k => k !== at)]).filter(kagoShow), nm = kagoNm; logEvent('kago_ask', { at, ok, know });
   sheet(`<h2>🛺 駕籠と 🐴 馬</h2><p class="hint say">${know ? '駕籠かき「おう、お馴染みさんじゃねえか！ 急ぎなら 馬も 出せるぜ——旦那、どこまで だい？」' : '駕籠かき「へい、駕籠 だよ！ 江戸の 街道、どこへでも ひとっ走りさ。急ぎなら 馬子も 呼べるぜ——旦那、どこまで だい？」'}</p><p class="hint">駕籠は 歩きの 半分（${KAGO_MON}文）、馬は 3分の1（${UMA_MON}文）。とちゅうで 降りられる。いま <b>💰 ${S.mon}文</b></p>` +
-    (S.house ? `<div class="kago-row"><button ${S.mon >= KAGO_MON ? '' : 'disabled'} onclick="kagoGo('${at}','home')">🛺 🏠 じぶんの 家まで　<span class="cost">${KAGO_MON}文</span></button><button class="uma-b" ${S.mon >= UMA_MON ? '' : 'disabled'} aria-label="馬で じぶんの 家まで" onclick="kagoGo('${at}','home','uma')">🐴 馬 <span class="cost">${UMA_MON}文</span></button></div>` : '') +
-    dests.map(k => { const kf = kagoFare(k, 'kago'), uf = kagoFare(k, 'uma'), an = isZa(k) || knowOk(k) ? '' : '（道案内つき）'; return `<div class="kago-row"><button ${S.mon >= kf ? '' : 'disabled'} onclick="kagoGo('${at}','${k}')">🛺 ${nm(k)}まで${an}　<span class="cost">${kf}文</span></button><button class="uma-b" ${S.mon >= uf ? '' : 'disabled'} aria-label="馬で ${nm(k)}まで${an}" onclick="kagoGo('${at}','${k}','uma')">🐴 馬 <span class="cost">${uf}文</span></button></div>`; }).join('') + (dests.some(k => !isZa(k) && !knowOk(k)) ? '<p class="hint say">駕籠かき「品川は 道が 長えから、まだ 行った ことが ねえなら 道案内の ぶん 倍 もらうぜ」</p>' : '') + okBtn2, 'shop'); }
-function kagoGo(at, to = at === 'nb' ? 'ns' : 'nb', kind = 'kago') { if (to === 'eko' && window.edoDemizu()) { news('🛺 駕籠かき「本所は 出水で 水の 中だ。きょうは 行けねえよ」', 'bad'); logEvent('dmz_block', { k: 'kago', to }); return; } const mon = to === 'home' ? (kind === 'uma' ? UMA_MON : KAGO_MON) : kagoFare(to, kind); if (!kagoOk() || S.mon < mon || !window.edoRide || (to !== 'home' && !kagoShow(to))) return; closeSheet();
-  if (!window.edoRide(kind, at, to)) { news(kind === 'uma' ? '🐴 馬子「いまは その 道を 行けねえな」' : '🛺 駕籠かき「いまは その 道を 行けねえな」', 'bad'); return; }
-  S.mon -= mon; logEvent(kind, { from: at, to, mon, left: S.mon }); news(`${kind === 'uma' ? '🐴 ぱっか、ぱっか……' : '🛺 えっさ、ほいさ……'}${to === 'home' ? 'じぶんの 家' : to === 'nb' ? '日本橋' : kagoNm(to)}へ（${mon}文）`, 'good'); save(); refresh(); }
+    homeRows(at) +
+    dests.map(k => { const kf = kagoFare(k, 'kago'), uf = kagoFare(k, 'uma'), an = isZa(k) || knowOk(k) ? '' : '（道案内つき）'; return `<div class="kago-row"><button ${S.mon >= kf ? '' : 'disabled'} onclick="kagoGo('${at}','${k}')">🛺 ${nm(k)}まで${an}　<span class="cost">${kf}文</span></button><button class="uma-b" ${S.mon >= uf ? '' : 'disabled'} aria-label="馬で ${nm(k)}まで${an}" onclick="kagoGo('${at}','${k}','uma')">🐴 馬 <span class="cost">${uf}文</span></button></div>`; }).join('') + (dests.some(k => !isZa(k) && !knowOk(k)) ? '<p class="hint say">駕籠かき「品川は 道が 長えから、まだ 行った ことが ねえなら 道案内の ぶん 倍 もらうぜ」</p>' : '') + noriBuyRows() + okBtn2, 'shop'); }
+// 🏠 12/19 監督 21:09「家を二戸買うと籠に乗ったときに家にいく１と家にいくになど」：持って いる 家 ぜんぶを 行き先に（いま 住んで いる 家が 先）。行き先は 'home:h0' の 形
+const homeIds = () => { if (!S || !S.house) return []; const H = homesInit(); return [S.homeId, ...Object.keys(H).filter(id => id !== S.homeId)].filter(id => H[id]); };
+const homeNm = id => { const H = homesInit(), h = H[id]; return !h ? 'じぶんの 家' : Object.keys(H).length > 1 ? `じぶんの 家（${h.place}の ${h.k}）` : 'じぶんの 家'; };
+function homeRows(at) { return homeIds().map(id => { const n = esc(homeNm(id)); return `<div class="kago-row"><button ${S.mon >= KAGO_MON ? '' : 'disabled'} onclick="kagoGo('${at}','home:${id}')">🛺 🏠 ${n}まで　<span class="cost">${KAGO_MON}文</span></button><button class="uma-b" ${S.mon >= UMA_MON ? '' : 'disabled'} aria-label="馬で ${n}まで" onclick="kagoGo('${at}','home:${id}','uma')">🐴 馬 <span class="cost">${UMA_MON}文</span></button></div>`; }).join(''); }
+// 🏠 家を 切りかえて から 家へ 向かう（とちゅうで 降りても その 家が いまの 住まいの まま。⚠ こちらの 決め）。だめなら もとに もどす
+const homePick = to => { if (!String(to).startsWith('home:')) return { to, back: null }; const id = to.slice(5), was = S.homeId; if (!homesInit()[id]) return null; if (id !== was) homeSwitch(id); return { to: 'home', back: id !== was ? was : null }; };
+// 🛺🐴 12/19 監督 21:09「詰め籠所にいくと自家用籠と自家用馬が買える／買って乗るとマップが出てきてどこに行くか決められる自家用だからお金払わなくていい」・21:10「いつでもどこでも使える❗」
+//   詰め籠所＝町の 駕籠屋（⚠ 読みは こちらの 決め）。⚠ 値段は こちらの 決め（駕籠 40文・馬 60文。屋敷が 100文）。右の「乗る」ボタンで どこからでも 呼べる・乗るのは ただ
+//   ⚠ 旅の 道（東海道）で 使えるかは 監督への 質問3（返信_1219h）の 答え待ち → いまは 江戸の 町だけ。夜は 呼べない（町の 駕籠屋と 同じく 夜は 地図も 出ない）
+const MY_NORI = { kago: { n: '自家用の 駕籠', e: '🛺', mon: 40 }, uma: { n: '自家用の 馬', e: '🐴', mon: 60 } };
+const noriHas = () => Object.keys(MY_NORI).filter(k => S && S.nori && S.nori[k]);
+function noriBuyRows() { return '<p class="hint say">駕籠かき「自分の 駕籠や 馬を 持てば、いつでも どこでも 呼べて、乗るのは ただだぜ」</p>' + Object.entries(MY_NORI).map(([k, q]) => (S.nori && S.nori[k]) ? `<div class="row"><button disabled>${q.e} ${q.n}は もう 持って いる（右の「乗る」で 呼べる）</button></div>` : `<div class="row"><button ${S.mon >= q.mon ? '' : 'disabled'} onclick="noriBuy('${k}')">${q.e} ${q.n}を 買う　<span class="cost">${q.mon}文</span></button></div>`).join(''); }
+function noriBuy(k) { const q = MY_NORI[k]; if (!q || (S.nori && S.nori[k]) || S.mon < q.mon) return; S.mon -= q.mon; (S.nori = S.nori || {})[k] = 1; logEvent('nori_buy', { k, mon: q.mon, left: S.mon }); closeSheet(); news(`${q.e} ${q.n}を 買った（${q.mon}文）。右の「乗る」で いつでも 呼べる`, 'good'); save(); refresh(); }
+function noriSheet() { const ks = noriHas(); if (!ks.length) return; logEvent('nori_ask', { ks, tabi: !!document.body.classList.contains('tabi') });
+  if (document.body.classList.contains('tabi')) { news('🛺 旅の 道では、自家用の 駕籠は まだ 呼べない。宿場の 駕籠屋を 使おう', 'bad'); return; }
+  if (window.edoNight && window.edoNight()) { news('🛺 夜は 駕籠かきも 馬も ねて いる。朝を 待とう', 'bad'); return; }
+  const all = [...Object.keys(KAGO_TO).filter(k => knowOk(k)), ...zaList().map(q => q.k)];
+  const row = (lbl, to) => `<div class="kago-row">` + ks.map((k, i) => i ? `<button class="uma-b" aria-label="馬で ${lbl}" onclick="noriGo('${to}','${k}')">🐴 馬</button>` : `<button onclick="noriGo('${to}','${k}')">${MY_NORI[k].e} ${lbl}</button>`).join('') + '</div>';
+  sheet(`<h2>${ks.map(k => MY_NORI[k].e).join('')} 自家用の 乗り物</h2><p class="hint say">駕籠かき「へい、お待ち！ どこへでも お連れしますぜ」</p><p class="hint">じぶんの だから ただ。とちゅうで 降りられる</p>` +
+    row('🗺 地図で 行き先を えらぶ', 'map') + homeIds().map(id => row('🏠 ' + esc(homeNm(id)) + 'まで', 'home:' + id)).join('') + row('日本橋（江戸の 町）まで', 'nb') + all.map(k => row(esc(kagoNm(k)) + 'まで', k)).join('') + okBtn2, 'shop'); }
+function noriGo(to0, kind) { if (!S || !S.nori || !S.nori[kind] || !window.edoRide) return; closeSheet(); const nm = MY_NORI[kind];
+  if (to0 === 'map') { logEvent('nori', { kind, to: 'map' }); if (!window.noriMap || !window.noriMap(kind)) return; news('🗺 行きたい 所を 地図で トンと おしてね', 'k'); return; }
+  if (to0 === 'nb') { logEvent('nori', { kind, to: 'nb' }); window.noriXY && window.noriXY(0, 22, kind, '日本橋'); return; }
+  const hp = homePick(to0); if (!hp) return; const to = hp.to;
+  if (!window.edoRide(kind, 'nb', to)) { if (hp.back) homeSwitch(hp.back); news('🛺 駕籠かき「いまは その 道を 行けねえな」', 'bad'); return; }
+  logEvent('nori', { kind, to: to0 }); news(`${nm.e} ${nm.n}で ${to === 'home' ? homeNm(S.homeId) : kagoNm(to)}へ（ただ）`, 'good'); save(); refresh(); }
+function kagoGo(at, to0 = at === 'nb' ? 'ns' : 'nb', kind = 'kago') { const hp = homePick(to0); if (!hp) return; const to = hp.to; if (to === 'eko' && window.edoDemizu()) { news('🛺 駕籠かき「本所は 出水で 水の 中だ。きょうは 行けねえよ」', 'bad'); logEvent('dmz_block', { k: 'kago', to }); return; } const mon = to === 'home' ? (kind === 'uma' ? UMA_MON : KAGO_MON) : kagoFare(to, kind); if (!kagoOk() || S.mon < mon || !window.edoRide || (to !== 'home' && !kagoShow(to))) { if (hp.back) homeSwitch(hp.back); return; } closeSheet();
+  if (!window.edoRide(kind, at, to)) { if (hp.back) homeSwitch(hp.back); news(kind === 'uma' ? '🐴 馬子「いまは その 道を 行けねえな」' : '🛺 駕籠かき「いまは その 道を 行けねえな」', 'bad'); return; }
+  S.mon -= mon; logEvent(kind, { from: at, to, mon, left: S.mon }); news(`${kind === 'uma' ? '🐴 ぱっか、ぱっか……' : '🛺 えっさ、ほいさ……'}${to === 'home' ? homeNm(S.homeId) : to === 'nb' ? '日本橋' : kagoNm(to)}へ（${mon}文）`, 'good'); save(); refresh(); }
 // 🚣 猪牙舟（監督 12/3「船だと徒歩30分のところ１０分になる」）：日本橋の たもと ↔ 山谷堀（吉原の 手前）。歩く 時間の 3分の1。川の 上では 降りられない
 //   値段：守貞謾稿の 翻刻「柳橋→山谷堀 一艘片路百四十八文」（舟 1そう・片道。三次＝原本の 画像は 見て いない ⚠）
 //   品川へ（監督 12/4「4ほしい」）：日本橋の たもと ↔ 品川の 浜。江戸の 海を 南へ。⚠ 資料に ない 道なので 値段も こちらの 決め（道のりが 長いので 吉原より 高く）
@@ -12392,6 +12421,7 @@ let hudMoveT = 0, hudMv = false;
 { const q = new URLSearchParams(location.search).get('hud'); if (q) localStorage.setItem('edoHud', /^[abc]$/.test(q) ? q : 'off'); const h = localStorage.getItem('edoHud') || 'c'; if (h !== 'off') { document.body.classList.add('hud' + h.toUpperCase()); if (q) logEvent('hud_try', { h }); } }
 $('top').addEventListener('click', () => { if (!document.body.classList.contains('hudB')) return; document.body.classList.toggle('hudOpen'); logEvent('hud_open', { on: document.body.classList.contains('hudOpen') }); });
 const keys = {}; const stick = { active: false, x: 0, y: 0, id: null, cx: 0, cy: 0 };
+let NORI = null;   // 🛺 12/19 自家用の 乗り物で 地図から 行き先を えらんで いる あいだ（'kago'｜'uma'）
 let mapOn = false;   // 🗺 地図が 出ている あいだは 歩かない・話さない（下の 地図の ところ）
 const active = () => !SHOW && document.body.classList.contains('t3d') && $('town').classList.contains('on') && !$('sheet').classList.contains('on') && !mapOn && !!S();
 const ACT_KEYS = ['KeyE', 'Enter', 'Space'], MOVE_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'];
@@ -12557,7 +12587,7 @@ function mapOpen(how) {
   if (!mapBase) mapBase = mapBaseDraw();
   stop(); mapOn = true; mapAll = false; mapOff = { x: 0, z: 0 }; mapT0 = performance.now(); $('mapV').classList.add('on'); mapDraw();
   logEvent('map_open', { how, x: +P.x.toFixed(1), z: +P.z.toFixed(1), friends: (S().friends || []).length, quest: !!S().quest, n: mapLast.length }); }
-function mapClose(how) { document.body.classList.remove('watchmap'); if (!mapOn) return; mapOn = false; $('mapV').classList.remove('on'); logEvent('map_close', { how, ms: Math.round(performance.now() - mapT0), all: mapAll }); }
+function mapClose(how) { document.body.classList.remove('watchmap'); if (how !== 'nori') NORI = null; noriTip(false); if (!mapOn) return; mapOn = false; $('mapV').classList.remove('on'); logEvent('map_close', { how, ms: Math.round(performance.now() - mapT0), all: mapAll }); }
 $('mapB').addEventListener('click', () => mapOpen('btn'));
 $('mapX').addEventListener('click', () => mapClose('btn'));
 $('mapZ').addEventListener('click', () => { mapAll = !mapAll; mapOff = { x: 0, z: 0 }; mapDraw(); logEvent('map_view', { all: mapAll }); });
@@ -12577,6 +12607,7 @@ $('mapZ').addEventListener('click', () => { mapAll = !mapAll; mapOff = { x: 0, z
       if (bi < 0) return; mapClose('watch'); window.__watchTabi(bi); return; }
     const x = mapV.c0x + (e.clientX - W / 2) / mapV.sc, z = mapV.c0z + (e.clientY - H / 2) / mapV.sc;
     if (Math.abs(x) > MAP.half || Math.abs(z) > MAP.half) return;
+    if (NORI) { const k = NORI; NORI = null; mapClose('nori'); window.noriXY(x, z, k); return; }   // 🛺 自家用：押した 所へ
     if (WATCH) { mapClose('watch'); window.__watchGoXY(x, z); return; }   // 📺 眺める：押した 所へ 行く（ピンは 立てない）
     S().pin = { x: +x.toFixed(1), z: +z.toFixed(1) }; window.save(); logEvent('map_pin', { x: S().pin.x, z: S().pin.z, all: mapAll }); window.refresh(); mapDraw(); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { pd = null; }); }
@@ -12615,6 +12646,14 @@ window.__watchGo = k => { let x = 0, z = 22, yw = 0; if (k === 'uo') { x = WATCH
 window.__watchGoXY = (x0, z0) => { let x = x0, z = z0; find: for (let r = 0; r < 40; r += 1.5) for (let a = 0; a < 16; a++) { const tx = x0 + Math.cos(a / 16 * Math.PI * 2) * r, tz = z0 + Math.sin(a / 16 * Math.PI * 2) * r; if (cellAt(tx, tz) === T.STREET && !blocked(tx, tz)) { x = tx; z = tz; break find; } }
   let nm = '地図で えらんだ 所', bd = 45; for (const q of PLACES) { const d = Math.hypot(q[1] - x, q[2] - z); if (d < bd) { bd = d; nm = q[0] + ' あたり'; } }
   watchMove(x, z, 0, 'map', nm); };
+// 🛺 12/19 自家用の 駕籠・馬（監督 21:09「乗るとマップが出てきてどこに行くか決められる」）：地図を 出して、押した 所の いちばん 近い 道へ
+// 地図の 下の 説明は、えらんで いる あいだだけ「行きたい 所を 押す」に かえる（ふだんは ピンの 説明）
+function noriTip(on) { const t = document.querySelector('#mapV .mapTip'); if (!t) return; if (t.dataset.t == null) t.dataset.t = t.textContent; t.textContent = on ? `👆 行きたい 所を トンと おすと、${NORI === 'uma' ? '自家用の 馬' : '自家用の 駕籠'}で そこへ 行く（ゆびで 地図を うごかせる）` : t.dataset.t; }
+window.noriMap = kind => { mapOpen('nori'); if (!mapOn) return false; NORI = kind; noriTip(true); mapAll = true; mapOff = { x: 0, z: 0 }; mapDraw(); return true; };
+window.noriXY = (x0, z0, kind, name) => { let x = x0, z = z0; find: for (let r = 0; r < 40; r += 1.5) for (let a = 0; a < 16; a++) { const tx = x0 + Math.cos(a / 16 * Math.PI * 2) * r, tz = z0 + Math.sin(a / 16 * Math.PI * 2) * r; if (cellAt(tx, tz) === T.STREET && !blocked(tx, tz)) { x = tx; z = tz; break find; } }
+  let nm = name || '地図で えらんだ 所'; if (!name) { let bd = 45; for (const q of PLACES) { const d = Math.hypot(q[1] - x, q[2] - z); if (d < bd) { bd = d; nm = q[0] + 'の あたり'; } } }
+  if (inRoom) uchiExit('ride'); P.set(x, 0, z); camera.position.set(P.x + Math.sin(yaw) * 6.5, 5, P.z + Math.cos(yaw) * 6.5); kSave(true);
+  logEvent('nori_go', { kind, x: +x.toFixed(1), z: +z.toFixed(1), nm }); window.news(`${kind === 'uma' ? '🐴 ぱっか、ぱっか……' : '🛺 えっさ、ほいさ……'}${nm}に 着いた（自家用 だから ただ）`, 'good'); window.refresh && window.refresh(); return true; };
 window.__watchMap = () => { mapOpen('watch'); if (!mapOn) return false; mapAll = true; mapOff = { x: 0, z: 0 }; mapDraw(); document.body.classList.add('watchmap'); return true; };
 window.__watchTabiList = async () => { const r = await tabiLoad(); return r ? TBI.J.shuku.map((q, i) => [i, window.tabiShukuName(q)]).concat(TBK ? TBK.J.shuku.map((q, i) => [i + 1000, window.tabiShukuName(q)]).filter(([i]) => TBK.J.shuku[i - 1000].d > TBK.from) : []) : null; };
 window.__watchTabi = async i => { const r = await tabiLoad(); if (r) { tabiUseR(i >= 1000 ? 'kyo' : 'ise'); i %= 1000; } const q = r && TB.J.shuku[i]; if (!q) return false; const d = Math.max(6, Math.min(q.d, (TB.len || q.d + 8) - 8)), k = kPoint(d, TB);
