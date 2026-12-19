@@ -241,6 +241,9 @@
   /* 🛺 駕籠・馬の1行横並び（行き先＋馬） */
   #sheetBox .kago-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; width: 100%; margin: 5px 0; }
   #sheetBox .kago-row button { flex: none; min-height: 48px; padding: 7px 11px; font-size: 15.5px; text-align: left; }
+  #sheetBox p.nikki { text-align: left; line-height: 1.7; margin: 6px 0; }
+  #sheetBox details summary { cursor: pointer; font-weight: bold; margin: 10px 0 2px; font-size: 16px; }
+  #sheetBox .kago-row .nikki-c { align-self: center; white-space: nowrap; min-width: 64px; text-align: right; }
   #sheetBox .kago-row button.uma-b { text-align: center; white-space: nowrap; min-width: 102px; }
 
   /* ---- 案 3：和紙（生成りの 紙・墨の 字・朱の ボタン） ---- */
@@ -499,7 +502,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1219u';   // ⚠ 版の印
+const BUILD = 'edo-1219v';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -717,7 +720,7 @@ function sheet(html, kind) {
   const box = $('sheetBox'), sh = $('sheet');
   box.innerHTML = html;
   // 🪞 12/15 パパ「ウィンドウに 影が 透けるのは 洒落てるけど、場面によっては 透けてない方が いい」：字を 打つ 札（句会・なぞかけ）と ボタンの 多い 札では 金の シルエットを 出さない。話を 聞く 札では 出す
-  sh.classList.toggle('nosil', !!box.querySelector('input, textarea, select, .ku-tabs, .ku-chips') || box.querySelectorAll('button').length >= 5);
+  sh.classList.toggle('nosil', !!box.querySelector('input, textarea, select, .ku-tabs, .ku-chips, .nikki') || box.querySelectorAll('button').length >= 5);   // 📖 12/19 道中の 日記も 字が 長いので 出さない
   const h2 = box.querySelector(':scope > h2');
   if (h2) {
     const hd = document.createElement('div'); hd.className = 'uk-hd';
@@ -1204,7 +1207,7 @@ function sekiGo(k) { closeSheet(); window.tabiSekiPass(k); logEvent('seki', { k,
 function sekiWait() { S.day++; S.hungry++; logEvent('seki_wait', { day: S.day }); closeSheet(); news(`🌙 門の 前で 夜を 明かした。朝に なった（${dateTxt(S.day)}）。`, 'k'); dayAfter(); }
 // ⛴ 渡し：舟（六郷・相模川・富士川・天竜川・今切・宮川）／人足の 肩車（酒匂川・興津川・安倍川・大井川）／七里の渡し（宮〜桑名・海）＝edo-ise.md 表3
 //   大井川は 水が 深い 日は 川留め（⚠ 日の 決め方は こちらの 決め：5日に 1日。理由や 基準の 深さは 辞典で 割れる＝書かない）
-const kawadome = () => (S.day * 7 + 3) % 5 === 0;
+const kawadomeOn = day => (day * 7 + 3) % 5 === 0, kawadome = () => kawadomeOn(S.day);
 window.kawadome = kawadome;   // 駕籠・馬で とおる ときも 同じ 日に 止める（module から 見る）
 function wataSheet(i, dir) { const w = window.tabiWater(i); if (!w) return; const how = w.how, mon = TABI_MON[how === 'umi' ? 'umi' : how === 'hito' ? 'hito' : 'fune'], nm = how === 'umi' ? '七里の渡し' : w.sub ? `${w.sub}（${w.n}）` : w.n; logEvent('wata_ask', { n: w.n, dir });
   if (w.n === '大井川' && kawadome()) return sheet(`<h2>🧍 大井川</h2><p class="hint say">川越人足「きょうは 水が 深くて 川留めだ。水が ひくまで 待ちな」</p><p class="hint">近くの 宿場の 旅籠で 泊まって、あした また 来よう。</p><div class="row"><button onclick="closeSheet()">とじる</button></div>`);
@@ -1229,7 +1232,45 @@ function tabiKagoGo(si, j, kind, mon) { if (S.mon < mon) return; const L = windo
 function tabiYadoSheet(si) { const q = window.tabiShuku()[si], nm = window.tabiShukuName(q); logEvent('yado_ask', { at: 'tabi:' + q.n });
   sheet(`<h2>🏮 旅籠（${nm}）</h2><p class="hint say">宿の 女中「お泊まりですか。ひと晩 ${YADO_MON}文です」</p><div class="row"><button ${S.mon >= YADO_MON ? '' : 'disabled'} onclick="tabiYadoStay(${si})">🛏 泊まる　<span class="cost">${YADO_MON}文</span></button><button ${S.mon >= TABI_MON.meshi ? '' : 'disabled'} onclick="tabiMeshi(${si})">🍙 ごはんを 食べる　<span class="cost">${TABI_MON.meshi}文</span></button><button onclick="closeSheet()">とじる</button></div>`); }
 function tabiYadoStay(si) { if (S.mon < YADO_MON) return; const q = window.tabiShuku()[si], nm = window.tabiShukuName(q); S.mon -= YADO_MON; S.day++; S.hungry++; logEvent('yado', { at: 'tabi:' + q.n, mon: YADO_MON, day: S.day, hungry: S.hungry });
-  closeSheet(); news(`🏮 ${nm}の 旅籠に 泊まった（${YADO_MON}文）。朝に なった（${dateTxt(S.day)}）。`, 'good'); dayAfter(); }
+  closeSheet(); news(`🏮 ${nm}の 旅籠に 泊まった（${YADO_MON}文）。朝に なった（${dateTxt(S.day)}）。`, 'good'); dayAfter();
+  if (S.hungry >= STARVE_DAYS) return;
+  if ($('sheet').classList.contains('on')) LATER.push(() => tabiAsaSheet(si)); else tabiAsaSheet(si); }
+// 📖 12/19 パパ「4を 逃げ道として 足す」（旅籠に 泊まると、つぎの 朝は 好きな 宿場まで「道中の 絵日記」で 飛べる。どれだけ 歩くかを 自分で 決められる）
+//   ⚠ こちらの 決め：1日に 歩くのは 10里ほど（膝栗毛の 1日め・2日めが 10里あまり＝research/hizakurige-A.md 2-1）＝この 道では 680m。泊まりは 宿場で。
+//   とちゅうの 宿代・毎日の ごはん代・川の 渡し賃を まとめて 払う。七里の渡しは こえない（宮・桑名で 船に 乗る）。大井川が 川留めの 日は 手前の 宿場で 待つ
+const TABI_DAY = 680, KANSU = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+function tabiPlan(si, j) { const L = window.tabiShuku(), a = L[si], b = L[j], dir = Math.sign(b.d - a.d), ahead = (x, y) => dir > 0 ? x < y : x > y;
+  const far = qs => qs.reduce((m, q) => ahead(m.d, q.d) ? q : m), near = qs => qs.reduce((m, q) => ahead(q.d, m.d) ? q : m);
+  const plan = { days: [], mon: 0, seki: [] }; let cur = a.d, day = S.day;
+  for (let g = 0; g < 40 && cur !== b.d; g++) {
+    // その 日の 泊まり＝10里の うちで いちばん 先の 宿場（とどく 所が なければ つぎの 宿場）
+    const list = L.filter(q => ahead(cur, q.d) && !ahead(b.d, q.d)), reach = list.filter(q => Math.abs(q.d - cur) <= TABI_DAY), D = { ev: [], stay: null, wait: false };
+    let to = reach.length ? far(reach) : near(list);
+    const oi = window.tabiRiversOn(cur, to.d).find(w => w.n === '大井川');
+    if (oi && kawadomeOn(day)) { const before = list.filter(q => ahead(q.d, dir > 0 ? oi.d0 : oi.d1)); to = before.length ? far(before) : null; D.wait = true; }
+    if (to) { const seg = [...L.filter(q => ahead(cur, q.d) && !ahead(to.d, q.d)).map(q => ({ d: q.d, t: window.tabiShukuName(q) })),
+        ...window.tabiRiversOn(cur, to.d).map(w => { plan.mon += TABI_MON[w.how === 'hito' ? 'hito' : 'fune']; return { d: (w.d0 + w.d1) / 2, t: `${w.how === 'hito' ? '🧍' : '⛴'} ${w.sub || w.n}を ${w.how === 'hito' ? '肩車' : '舟'}で わたる` }; }),
+        ...window.tabiSekiOn(cur, to.d).map(q => { plan.seki.push(q.k); return { d: q.d, t: `🏯 ${q.n}の 関所で 手形を 見せる` }; })];
+      D.ev = seg.sort((x, y) => dir * (x.d - y.d)).map(e => e.t); cur = to.d; }
+    if (D.wait) D.ev.push('🧍 大井川は 水が 深くて 川留め。宿で 水が ひくのを 待つ');
+    plan.mon += TABI_MON.meshi;
+    if (cur !== b.d) { D.stay = window.tabiShukuName(L.find(q => q.d === cur)); plan.mon += YADO_MON; day++; }
+    plan.days.push(D); }
+  return plan; }
+function tabiAsaSheet(si) { const L = window.tabiShuku(), a = L[si], side = window.tabiSide(a.d), home = S.iseTrip != null && S.iseTrip === S.tabiDay; logEvent('tabi_asa', { at: a.n });
+  const nmOf = o => o.n === '品川' ? '品川宿（江戸の 入り口）' : window.tabiShukuName(o);
+  const row = j => { const pl = tabiPlan(si, j), n = pl.days.length; return `<div class="kago-row"><button ${S.mon >= pl.mon ? '' : 'disabled'} onclick="tabiNikki(${si},${j})">📖 ${nmOf(L[j])}まで　<small>${n === 1 ? 'きょうの 夕方に 着く' : `${KANSU[n - 1] || n}日めの 夕方に 着く`}</small></button><span class="cost nikki-c">${pl.mon}文</span></div>`; };
+  const fw = [], bw = []; L.forEach((o, j) => { if (j === si || window.tabiSide(o.d) !== side) return; (o.d > a.d ? fw : bw).push(j); }); bw.reverse();
+  const grp = (t, js, open) => js.length ? `<details ${open ? 'open' : ''}><summary>${t}</summary>${js.map(row).join('')}</details>` : '';
+  sheet(`<h2>🌅 朝（${window.tabiShukuName(a)}）</h2><p class="hint say">宿の 女中「おはようございます。きょうは どちらまで？」</p><div class="row"><button onclick="closeSheet()">🚶 じぶんの 足で 歩く</button></div>` +
+    `<p class="hint"><small>行き先を えらぶと、そこまでの 道中を 日記で 読んで、着いた 所から はじまる。とちゅうの 宿代・ごはん代・渡し賃も いっしょに 払う。</small></p>` +
+    grp('⛩ 伊勢の 方へ', fw, !home) + grp('🏯 江戸の 方へ', bw, home)); }
+function tabiNikki(si, j) { const L = window.tabiShuku(), a = L[si], b = L[j], pl = tabiPlan(si, j); if (S.mon < pl.mon) return;
+  S.mon -= pl.mon; pl.days.forEach(D => { eatHeal(); if (D.stay) { S.day++; S.hungry++; dayAfter(); } });
+  pl.seki.forEach(k => window.tabiSekiPass(k)); S.clk = CLK.day * 0.84; window.tabiJump(b.d, b.d < a.d);
+  logEvent('tabi_nikki', { from: a.n, to: b.n, days: pl.days.length, mon: pl.mon, left: S.mon, day: S.day }); save(); refresh();
+  sheet(`<h2>📖 道中の 日記</h2>` + pl.days.map((D, i) => `<p class="nikki"><b>${KANSU[i] || i + 1}日め</b>　${D.ev.join(' → ')}${D.stay ? ` → 🏮 ${D.stay}に 泊まる` : ''}</p>`).join('') +
+    `<p class="hint say">夕方、${b.n === '品川' ? '品川宿' : window.tabiShukuName(b)}に 着いた。</p><div class="row"><button onclick="closeSheet()">つづける</button></div>`); }
 function tabiMeshi(si) { if (S.mon < TABI_MON.meshi) return; const q = window.tabiShuku()[si]; S.mon -= TABI_MON.meshi; eatHeal(); logEvent('tabi_meshi', { at: q.n, mon: TABI_MON.meshi, hungry: S.hungry }); save(); refresh(); closeSheet(); news('🍙 にぎりめしと みそ汁で、おなかが いっぱいに なった。', 'good'); }
 // 🚪 戸を たたく（監督 11/5 19:41「伊勢まいりのとちゅう家をノックするとさんぶんのいちでお金が入る」）：3回に 1回、お金を もらえる。1けん 1日 1回。⚠ もらう 額は こちらの 決め
 function knockSheet(si) { const q = window.tabiShuku()[si], nm = window.tabiShukuName(q); S.knock = S.knock && S.knock.day === S.day ? S.knock : { day: S.day, done: [] };
@@ -10312,11 +10353,14 @@ function tabiBuild(J) {
 }
 // 入る・出る
 const tabiPut = (d, back) => { const k = kPoint(d, TB); P.set(k.x, 0, k.z); yaw = k.yaw + (back ? Math.PI : 0); camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(d, TB) + 5, P.z + Math.cos(yaw) * 6.5); };
-if (DEV) window.__tabiAt = d => tabiPut(d);
-if (DEV) window.__iseAt = (u, v, turn = 0) => { const q = iseXZ(u, v); P.set(q.x, 0, q.z); yaw = ISE.th + Math.PI + turn; camera.position.set(P.x + Math.sin(yaw) * 6.5, ISE.y + 5, P.z + Math.cos(yaw) * 6.5); };   // 🔍 点検用：境内の (u, v) に 立つ   // 🔍 点検用：旅の 道の d に 立つ
+if (DEV) window.__tabiAt = d => tabiPut(d);   // 🔍 点検用：旅の 道の d に 立つ
+if (DEV) window.__iseAt = (u, v, turn = 0) => { const q = iseXZ(u, v); P.set(q.x, 0, q.z); yaw = ISE.th + Math.PI + turn; camera.position.set(P.x + Math.sin(yaw) * 6.5, ISE.y + 5, P.z + Math.cos(yaw) * 6.5); };   // 🔍 点検用：境内の (u, v) に 立つ
 window.tabiGo = async () => { const r = await tabiLoad(); if (!r) { window.news('⚠ 道の 地図が 読みこめなかった。もう 一度 ためしてね', 'bad'); return; } closeSheet(); if (RIDE) rideEnd('spawn'); if (inRoom) uchiExit('tabi'); roofReset();
   tabiPut(6); if (S().tabiDay == null) S().tabiDay = S().day; logEvent('tabi_in', { day: S().day }); kSave(true); };
 window.tabiBack = () => { if (RIDE) rideEnd('spawn'); const k = kPoint(kEnd(TR) - 8, TR); P.set(k.x, 0, k.z); yaw = k.yaw + Math.PI; camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(kEnd(TR) - 8, TR) + 5, P.z + Math.cos(yaw) * 6.5); S().tabiDay = null; S().iseTrip = null; logEvent('tabi_out', {}); kSave(true); };
+window.tabiSekiOn = (d0, d1) => TB_SEKI.filter(q => Math.min(d0, d1) < q.d && Math.max(d0, d1) > q.d).map(q => ({ k: q.k, n: q.n, d: q.d }));
+// 📖 日記で 飛んだ 先に 立つ（伊勢は 旅籠の そば・品川は 道の 入り口・ほかは 宿場の 手前）
+window.tabiJump = (d, back) => { if (RIDE) rideEnd('spawn'); tabiPut(d >= TB.len - 1 ? TB.len - 20 : d <= 0 ? 9 : d + (back ? 10 : -10), back); logEvent('tabi_jump', { d: Math.round(d) }); kSave(true); };
 window.tabiSekiPass = k => { const g = TB_SEKI.find(q => q.k === k); if (g) g.pass = S().day; };
 // とちゅうで わたる 川（橋と 七里の渡しは のぞく）。進む 順に ならべる
 const tabiRiversOn = (d0, d1) => !TB ? [] : TB.J.water.filter(w => (w.how === 'hito' || w.how === 'fune') && Math.min(d0, d1) < w.d0 && Math.max(d0, d1) > w.d1).sort((a, b) => d1 > d0 ? a.d0 - b.d0 : b.d0 - a.d0);
