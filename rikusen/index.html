@@ -72,6 +72,15 @@
      390x844→y422〜／375x667→y333〜／360x640→y320〜 */
   #stick { position: absolute; left: 0; bottom: 0; width: 45%; height: 50%; z-index: 12; }
   /* 12/2 見直し：丸は 指の 画面の 位置（clientX/Y）に 置くので fixed。absolute だと #stick（下半分）の 中の 位置に なり、画面の 高さの 半分 下＝画面の 外に 出て 見えなかった */
+  /* 🎬 12/19 パパ「チュートリアルがないものがあったら、つけとこう」→ v6 と 同じ 形（自動で 動いて 字幕で 説明）。見るだけ・練度は たまらない */
+  #btnTut { background: #37474f; font-size: 1rem; padding: 8px 18px; margin: .2em 0 .4em; }
+  #tutCap { display: none; position: fixed; left: 50%; top: 14%; transform: translateX(-50%); width: min(92vw, 560px); z-index: 30;
+            background: rgba(10,14,8,.9); border: 2px solid #ffe066; border-radius: 12px; padding: 10px 12px 8px; text-align: center; }
+  #tutTxt { font-size: clamp(16px, 4.4vw, 22px); font-weight: bold; line-height: 1.45; color: #fff; }
+  #tutX { margin-top: 6px; background: #5d4037; color: #fff; border: 2px solid #fff; border-radius: 8px; font-size: 13px; padding: 3px 12px; min-height: 32px; }
+  body.tut #tutCap { display: block; }
+  body.tut .fbtn, body.tut #stick { pointer-events: none; }   /* 見るだけ（字幕の ✕ だけ 押せる） */
+  .tutHi { outline: 4px solid #ffe066 !important; outline-offset: 3px; box-shadow: 0 0 18px #ffe066 !important; }
   #stickBase { position: fixed; width: calc(110px * var(--ui-scale)); height: calc(110px * var(--ui-scale)); border: 2px solid rgba(255,255,255,0.5); border-radius: 50%; background: rgba(255,255,255,0.08); display: none; }
   #stickKnob { position: fixed; width: calc(50px * var(--ui-scale)); height: calc(50px * var(--ui-scale)); border-radius: 50%; background: rgba(255,255,255,0.45); display: none; }
 
@@ -197,6 +206,7 @@
 <!-- 右上＝メニュー。🎯おわる は 訓練のときだけ（訓練には勝ち負けが無いので 終わる道が要る）。
      ⚠ インラインの style= は 消した。CSSより強いので 残すと クラスが効かない -->
 <div class="fbtn f-menu menuR" id="pauseBtn">⏸<br>一時停止</div>
+<div id="tutCap"><div id="tutTxt"></div><button id="tutX">✕ れんしゅうを やめる</button></div>
 <div class="fbtn f-menu menuR" id="trainEndBtn">🎯<br>おわる</div>
 
 <div class="overlay" id="titleScreen">
@@ -208,6 +218,7 @@
   たおれた なかまには 近づくと <b>ほうたいで 蘇生（そせい）</b>できる（30秒いない！）<br>
   💥 大砲は <b>1人1回</b>だけ。💣 手榴弾は じぶんの要塞で ほきゅうできる<br>
   ❤ HPは うたれても 待ってると じわじわ回復する</p>
+  <button class="btn" id="btnTut">🎬 れんしゅう（見るだけ）</button>
   <!-- 📈 練度（監督9/8「5C＝訓練はタイトル画面のメニュー」） -->
   <div id="rendoBox" style="margin:1em auto 0; max-width:min(92vw,560px); text-align:left;
        background:rgba(0,0,0,.3); border:2px solid #7a8b5a; border-radius:12px; padding:10px 14px">
@@ -1401,7 +1412,7 @@ let lastT = performance.now(), fireCd = 0, grenCd = 0, skillCd = 0, knifeCd = 0;
 const DEVMODE = new URLSearchParams(location.search).get('dev') === '1';
 // ⚠ 版の印。監督がスマホで試して報告してくるので、**どの版を見ているか**が分からないと
 //    直したはずの物を「まだ直ってない」と言われる（古いキャッシュを見ているだけ、が起きる）
-const BUILD = 'riku-1202a';
+const BUILD = 'riku-1219a';
 { const e = document.getElementById('buildTag'); if (e) e.textContent = '版:' + BUILD; }
 const devPump = (() => {
   if (!DEVMODE) return null;
@@ -1628,7 +1639,7 @@ function tick() {
   // 🎯 迫撃砲のボタン：そばにある時だけ。⚠ しゃがみボタンと同じ左側だが 高さをずらしてある
   // ⚠ tick は毎フレーム走る。display を毎回書くと 無駄に レイアウトを触る。
   //   **前と同じなら書かない**を1か所に置いて、出し入れは全部ここを通す
-  setDisp('trainEndBtn', G.training);
+  setDisp('trainEndBtn', G.training && !G.tut);   // 🎬 れんしゅう中は 字幕の ✕ で ぬける
   setDisp('mortarBtn', G.nearMortar);
   // 💥 大砲は 1人1回。0になったら **押しても何も起きないボタン**が残るので消す
   //   （つぎの試合で startGame が G.cannon=1 に戻す）
@@ -2030,6 +2041,67 @@ function startTraining() {
 $('btnTrain').onclick = startTraining;
 paintRendo();   // ⚠ 起動したときにも 出す（呼ばないと レベルが1のまま止まって見える）
 $('btnGo').onclick = () => { G.training = false; startGame(); };
+
+// ============ 🎬 れんしゅう（12/19 パパ「Yu's Gamesのラインナップで まだチュートリアルがないものがあったら、つけとこう」）============
+// 形は v6 の れんしゅうと 同じ（監督の 設計 8/18「自動的に うごいて、文字で 説明が でる」「パソコンの人もスマホの人もわかるように」「小学生でもわかることば」）。
+// 訓練と 同じ 戦場（敵は うってこない）で、本物の キー入力を 順に 入れて 字幕を かぶせる。字幕は スマホと パソコンで 言い方を かえる。
+// ⚠ 練度は たまらない（endCommon を 通らない）・みんなで には つながない（G.training）
+let TUT = null;
+const tutSec = t => Math.min(8, Math.max(3.2, 1.6 + String(t).length * 0.24));   // v6 の「はやすぎる」（8/30）と 同じ 考え
+const tutWait = ms => new Promise(r => setTimeout(r, ms));
+const tutLive = me => TUT === me && !me.stop;   // ⚠ やめて すぐ もう一度 はじめても、前の 回の 続きが まざらない
+const tutHi = id => { document.querySelectorAll('.tutHi').forEach(e => e.classList.remove('tutHi')); if (id && $(id)) $(id).classList.add('tutHi'); };
+// スマホでは 左下に スティックの 絵を 出して、たおす むきを 見せる（本物の 指は 使わない）
+function tutStick(x, y) {
+  if (!isTouch) return;
+  if (x === null) { stickBase.style.display = stickKnob.style.display = 'none'; return; }
+  const cx = innerWidth * 0.2, cy = innerHeight * 0.72;
+  stickBase.style.display = stickKnob.style.display = 'block';
+  stickBase.style.left = (cx - stickR()) + 'px'; stickBase.style.top = (cy - stickR()) + 'px';
+  stickKnob.style.left = (cx + x * stickR() - knobR()) + 'px'; stickKnob.style.top = (cy + y * stickR() - knobR()) + 'px';
+}
+async function tutSay(me, touchT, pcT, hi) { if (!tutLive(me)) throw 'stop'; const t = isTouch || !pcT ? touchT : pcT;
+  $('tutTxt').textContent = t; tutHi(isTouch ? hi : null); logEvent('tut_line', { t: t.slice(0, 30) });
+  await tutWait(tutSec(t) * 1000); if (!tutLive(me)) throw 'stop'; }
+// キーを ms だけ おす（stick は スマホの 絵）
+async function tutHold(me, codes, ms, st) { if (!tutLive(me)) throw 'stop'; if (st) tutStick(st[0], st[1]); for (const c of codes) keys[c] = true;
+  await tutWait(ms); for (const c of codes) keys[c] = false; tutStick(null); if (!tutLive(me)) throw 'stop'; }
+function tutEnd(how) { if (!TUT) return; TUT = null; document.body.classList.remove('tut'); tutHi(null); tutStick(null); $('tutTxt').textContent = '';
+  for (const k of Object.keys(keys)) keys[k] = false;
+  G.running = false; G.tut = false; G.training = false;
+  for (const id of ['fireBtn', 'grenBtn', 'skillBtn', 'cannonBtn', 'crouchBtn', 'mortarBtn', 'trainEndBtn', 'pauseBtn', 'knifeBtn', 'reviveBtn']) $(id).style.display = 'none';
+  $('capBarWrap').style.display = 'none'; $('titleScreen').style.display = 'flex'; paintRendo(); logEvent('tut_end', { how }); }
+async function tutRun() { if (TUT) return; const me = TUT = { stop: false }; document.body.classList.add('tut');
+  const keepCls = pickCls; pickCls = 0;   // ライフル兵で 見せる（サーベル隊だと「うつ」が「きる」に なる）
+  G.training = true; G.tut = true; startGame(); pickCls = keepCls; G.crouch = false;
+  for (const s2 of soldiers) if (s2.faction === 'foe') { s2.training = true; s2.cd = 1e9; }
+  // ⚠ 要塞の 中から 出ると 前へ 走った 所で 柵（さわると いたい）に 当たる → 要塞の 外の 原っぱから はじめる
+  { const x = FORT_ALLY.x + 45, z = 0; player.group.position.set(x, H(x, z), z); player.yaw = -Math.PI / 2; }
+  logEvent('tut_start', { touch: isTouch });
+  try {
+    await tutSay(me, '🎬 太平洋の鋼の れんしゅう。見て いるだけで いいよ', '🎬 太平洋の鋼の れんしゅう。見て いるだけで いいよ');
+    await tutSay(me, '画面の 左を さわって 上へ たおすと、前へ あるく', 'W か ↑ で 前へ あるく');
+    await tutHold(me, ['KeyW'], 1400, [0, -0.6]);
+    await tutSay(me, '左右に たおすと、むきが かわる', 'A・D か ←・→ で むきが かわる');
+    await tutHold(me, ['KeyA'], 700, [-0.6, 0]); await tutHold(me, ['KeyD'], 700, [0.6, 0]);
+    await tutSay(me, '大きく たおすと 走る', 'Shift を いっしょに おすと 走る');
+    await tutHold(me, ['KeyW', 'ShiftLeft'], 1500, [0, -1]);
+    await tutSay(me, '🔫「うつ」で うつ。おして いる あいだ うちつづける', 'スペースで うつ。おして いる あいだ うちつづける', 'fireBtn');
+    await tutHold(me, ['Space'], 1500);
+    await tutSay(me, '🧎「しゃがむ」で 小さく なる。もう一回 おすと 立つ', 'X で しゃがむ。もう一回 おすと 立つ', 'crouchBtn');
+    await tutHold(me, ['KeyX'], 120); await tutWait(1600); await tutHold(me, ['KeyX'], 120);
+    await tutSay(me, '💣「手榴弾」を なげる。なくなったら じぶんの 要塞で ほきゅう', 'B で 手榴弾を なげる。なくなったら じぶんの 要塞で ほきゅう', 'grenBtn');
+    await tutHold(me, ['KeyB'], 150); await tutWait(1800);
+    await tutSay(me, '🔪「さす」は すぐ 近くの 敵に。💥「大砲」は 1人 1回だけ', 'Q で さす（すぐ 近くの 敵）。C で 大砲（1人 1回だけ）', 'cannonBtn');
+    await tutSay(me, 'たおれた なかまに 近づくと 🩹「そせい」が 出る。30秒 いないに', 'たおれた なかまに 近づいて E で そせい。30秒 いないに');
+    await tutSay(me, '❤ HPは うたれても 待つと じわじわ もどる');
+    await tutSay(me, '敵の 要塞の 旗の 下に 立って、のっとったら 勝ち！ じぶんの 要塞を のっとられたら 負け', '敵の 要塞の 旗の 下に 立って、のっとったら 勝ち！ じぶんの 要塞を のっとられたら 負け');
+    await tutSay(me, '「🎯 訓練」や 本番で 練度が 上がると、技を おぼえる', '「🎯 訓練」や 本番で 練度が 上がると、技を おぼえる');
+    await tutSay(me, 'さあ、兵科を えらんで「🪖 しゅつげき！」', 'さあ、兵科を えらんで「🪖 しゅつげき！」');
+    tutEnd('done');
+  } catch (e) { if (TUT !== me) return; if (e !== 'stop') logEvent('tut_err', { e: String(e).slice(0, 80) }); tutEnd(e === 'stop' ? 'skip' : 'err'); } }
+$('btnTut').onclick = () => tutRun();
+$('tutX').onclick = () => { if (TUT) TUT.stop = true; tutEnd('skip'); };
 // ?dev=1 のときだけ、テスト用にコンソールから中を触れる（v6と同じ流儀）
 if (DEVMODE) {
   window.dbg = () => ({ G, player, soldiers, projs, sandbags, fortresses, startGame, keys, H, standH, LADDERS, PLATFORMS, houses, rocks, hitPlayer, hitSoldier, THREE, camera, scene,
