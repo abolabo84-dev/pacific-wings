@@ -514,7 +514,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1220a';   // ⚠ 版の印
+const BUILD = 'edo-1220b';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -12198,6 +12198,7 @@ const cellPos = (i, j, k) => { const { W, D } = roomDim(), [fw, fd] = k ? (FURN.
 //   ⚠ ほかと 共有の 形・絵を 手ばなしても、つぎに 使う ときに three が 作り直す（こわれない）
 const roomDispose = g => g.traverse(o => { if (o.geometry) o.geometry.dispose(); for (const m of o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []) { if (m.map) m.map.dispose(); m.dispose(); }
   if (o.isSprite) { const i = LABELS.indexOf(o); if (i >= 0) LABELS.splice(i, 1); } });
+const YARD_GD = 7, YARD_GAP = 0.8;   // 🌳 屋敷の 庭の おく行き・縁側の 手すりの あき（半分）。roomBuild と yardBlocked で 使う
 function roomBuild() {
   if (roomG) { scene.remove(roomG); roomDispose(roomG); }
   if (roomShop) return shopBuild();
@@ -12210,10 +12211,13 @@ function roomBuild() {
   const wallM = rmat(0xece5d3);
   const yashiki = S().house === '屋敷' && R === 0;   // 🌳 庭は 一の間の おく
   if (!yashiki) add(new THREE.Mesh(new THREE.BoxGeometry(W + 0.3, 2.6, 0.15), wallM), 0, 1.3, -D / 2 - 0.075);
-  else {   // 🌳 屋敷の 庭（監督 11/28「買ったら庭」）：おくは 縁側（低い 手すり）で、その 向こうが 庭。⚠ 庭の 形は こちらの 作り・見る だけ（歩いて 出られない）
-    const wood = rmat(0x4a3220), Z0 = -D / 2, GD = 7;
+  else {   // 🌳 屋敷の 庭（監督 11/28「買ったら庭」）：おくは 縁側（低い 手すり）で、その 向こうが 庭。⚠ 庭の 形は こちらの 作り
+    // 🌳 12/19 監督 21:04「庭に行けるようにして」→ 手すりの まん中を あけて 沓脱石（くつぬぎいし）。そこから 庭に おりて 歩ける（歩けない 所は yardBlocked）
+    const wood = rmat(0x4a3220), Z0 = -D / 2, GD = YARD_GD;
     add(new THREE.Mesh(new THREE.BoxGeometry(W + 0.3, 0.12, 0.9), rmat(0x8a6a44)), 0, 0.0, Z0 - 0.45);   // 縁側
-    add(new THREE.Mesh(new THREE.BoxGeometry(W + 0.3, 0.06, 0.06), wood), 0, 0.55, Z0 - 0.88);   // 手すり
+    for (const sd of [-1, 1]) { const a = YARD_GAP, b = W / 2 + 0.15, m = add(new THREE.Mesh(new THREE.BoxGeometry(b - a, 0.06, 0.06), wood), sd * (a + b) / 2, 0.55, Z0 - 0.88);   // 手すり（まん中は あいて いる）
+      add(new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.6, 0.08), wood), sd * a, 0.27, Z0 - 0.88); }   // 手すりの はしの 柱
+    add(new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.16, 0.55), rmat(0x8c8880)), 0, -0.12, Z0 - 1.2);   // 沓脱石
     add(new THREE.Mesh(new THREE.BoxGeometry(W + 8, 0.06, GD), rmat(0x5f7d3a)), 0, -0.2, Z0 - 0.9 - GD / 2);   // 庭の 土と 草
     const pond = add(new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 0.05, 24), rmat(0x3a6a8a)), W * 0.15, -0.14, Z0 - 4.2); pond.scale.z = 0.6;   // 池
     for (const [px, pz, h] of [[-W * 0.3, -4.6, 3.2], [W * 0.38, -3.0, 2.6], [-W * 0.05, -6.6, 3.6]]) {   // 松
@@ -12303,8 +12307,33 @@ function roomLight() {   // 灯籠（監督「明るくなる」）：ついて 
   const lit = (S().items || []).some(it => it.k === 'toro' && it.on && it.i != null && (it.r || 0) === window.uchiRoom());
   sun.intensity = lit ? 1.3 : 0.55; amb.intensity = lit ? 1.0 : 0.35; hemi.intensity = lit ? 0.6 : 0.25; amb.color.setHex(lit ? 0xffd8a0 : 0xb8a888);
   return lit; }
+// 🌳 12/19 監督 21:04「庭に行けるようにして」：屋敷の 一の間の おくの 庭を 歩ける。家具を 持って いる ときは おりない（置く ますが ない）
+//   ⚠ 当たりの 形は 庭の 絵（roomBuild）に 合わせた こちらの 決め。池・松・石灯籠・庭園の 岩や 建物には 入れない
+const yardOn = () => inRoom && !roomShop && !!S() && S().house === '屋敷' && window.uchiRoom() === 0;
+const yardIn = () => yardOn() && P.z < RM.z - roomDim().D / 2 - 0.2;
+function yardBlocked(lx, lz, r, W, D) { const Z0 = -D / 2, t = S().teien, tn = (t && t.n) || 0;
+  if (carry >= 0) return true;
+  if (lz > Z0 - 0.8) return Math.abs(lx) > W / 2 - r;   // 縁側
+  if (lz > Z0 - 0.95 - r && Math.abs(lx) > YARD_GAP - r) return true;   // 手すり（まん中だけ おりられる）
+  if (lz < Z0 - 0.9 - YARD_GD + 0.12 + r || Math.abs(lx) > W / 2 + 4 - 0.12 - r) return true;   // へい
+  const c = (x, z, rr) => Math.hypot(lx - x, lz - z) < rr + r, b = (x, z, w, d) => Math.abs(lx - x) < w / 2 + r && Math.abs(lz - z) < d / 2 + r;
+  if (((lx - W * 0.15) / (1.6 + r)) ** 2 + ((lz - (Z0 - 4.2)) / (0.96 + r)) ** 2 < 1) return true;   // 池
+  if (c(-W * 0.3, Z0 - 4.6, 0.3) || c(W * 0.38, Z0 - 3.0, 0.3) || c(-W * 0.05, Z0 - 6.6, 0.3) || c(W * 0.32, Z0 - 5.6, 0.4)) return true;   // 松・石灯籠
+  if (tn) { const px = W * 0.15, pz = Z0 - 5.0;
+    if (b(px + 0.45, pz, 1.4, 0.9) || c(px - 1.2, pz + 0.6, 0.35) || c(px + 1.5, pz + 0.9, 0.35) || c(px - 0.4, pz + 1.9, 0.35)) return true;   // 岩と 滝
+    if (c(-W * 0.45, Z0 - 2.4, 0.25) || c(W * 0.46, Z0 - 6.1, 0.25) || c(W * 0.05, Z0 - 2.6, 0.25) || b(-W * 0.42, Z0 - 6.4, 1.8, 1.2)) return true;   // 木・東屋
+    if (tn >= 3 && (c(px + 2.6, Z0 - 1.8, 0.3) || c(px + 2.6, Z0 - 6.8, 0.3))) return true;   // 石灯籠
+    if (tn >= 4 && (c(W / 2 + 2.6, Z0 - 2.6, 0.25) || c(W / 2 + 2.6, Z0 - 5.6, 0.25))) return true;   // 桜
+    if (tn >= 5 && (b(-(W / 2 + 2.4), Z0 - 3.6, 2.0, 1.8) || b(-(W / 2 + 2.4) + 1.3, Z0 - 3.6, 0.15, 3.6))) return true; }   // 茶室・竹垣
+  return false; }
+let yardWas = false, yardKeep = null;
+// 🌳 庭に いる あいだ：場所の 札を「屋敷の 庭」・昼なら 空の 色（部屋の 中の 暗い 色の ままだと 夜に 見えた）。もどったら 前の とおり
+function yardLook(on) { if (on) { const ck = window.edoClock && window.edoClock(); yardKeep = { pl: $('place').textContent, bg: scene.background.getHex(), fg: scene.fog.color.getHex() }; $('place').textContent = '🌳 屋敷の 庭';
+    if (!(ck && ck.night)) { scene.background.set(0x9cbfd8); scene.fog.color.set(0x9cbfd8); } }
+  else if (yardKeep) { $('place').textContent = yardKeep.pl; scene.background.setHex(yardKeep.bg); scene.fog.color.setHex(yardKeep.fg); yardKeep = null; } }
 function roomBlocked(x, z, r) {
   const { g, W, D } = roomDim(), lx = x - RM.x, lz = z - RM.z, dx = -W / 2 + (g.door[0] + 0.5) * RM.c;
+  if (lz < -D / 2 + r && yardOn()) return yardBlocked(lx, lz, r, W, D);
   if (Math.abs(lx) > W / 2 - r || lz < -D / 2 + r) return true;
   if (lz > D / 2 - r && (Math.abs(lx - dx) > RM.c / 2 - 0.1 || lz > D / 2 + 0.6)) return true;   // 手前は 入口だけ 出られる
   if (roomShop === 'yuya') { const kz = KONYOKU ? YU_KZ - r : -1e9;   // ♨ 混浴：仕切りと「反対の 板の間へ 入れない」は 洗い場より 手前だけ
@@ -12377,6 +12406,7 @@ window.uchiEnter = () => {
   const its = S().items || []; logEvent('uchi_in', { house: S().house, n: its.length, placed: its.filter(it => it.i != null).length, water: S().water || 0, oke: S().oke || 0 });
 };
 function uchiExit(how) {
+  yardWas = false; yardKeep = null;   // 🌳 庭から そのまま 出た ときも 次に 入る ときに 前の 色や 札を もどさない
   if (!inRoom) return; if (SHOW) showEnd('exit'); inRoom = false; carry = -1; setCarryMesh(); const was = roomShop; roomShop = null; window.nudeMe(false); yuClothes = null;
   if (roomG) { scene.remove(roomG); roomDispose(roomG); roomG = null; }
   if (roomLit0) { scene.background.set(roomLit0.bg); scene.fog.color.set(roomLit0.bg); sun.intensity = roomLit0.sun; amb.intensity = roomLit0.amb; hemi.intensity = roomLit0.hemi; amb.color.setHex(roomLit0.ac); }
@@ -12396,17 +12426,21 @@ if (DEV) window.__nabeAt = () => nabeAt;
 //   ⚠ じぶんの 家と 小さな 店は 上から 全体（家具を 置く ときに 部屋 ぜんぶが 見えて いる ほうが いい）
 const bigRoom = () => !!(inRoom && roomShop && SHOPS[roomShop] && SHOPS[roomShop].g);
 // 🏠 12/19 パパ「１」：大きい 部屋の カメラは 向きと いっしょに 回さない（部屋の 奥を 向いたまま うしろから ついていく）＝倒した 方へ 歩くのと 画面が 合う。自分の 目の ときだけ 向きに ついていく
-function roomFollow(snap) { const { W, D } = roomDim(), fp = POV && !!me, fx = fp ? -Math.sin(yaw) : 0, fz = fp ? -Math.cos(yaw) : -1;
+function roomFollow(snap) { const { W, D } = roomDim(), fp = POV && !!me, fx = fp ? -Math.sin(yaw) : 0, fz = fp ? -Math.cos(yaw) : -1, yo = yardOn();
   if (me && me.visible === fp) me.visible = !fp;
   if (fp) { const ey = 1.66 * me.scale.y; camera.position.set(P.x + fx * 0.15, ey, P.z + fz * 0.15); camera.lookAt(P.x + fx * 10, ey - 0.5, P.z + fz * 10); return; }
-  const x0 = RM.x - W / 2 + 0.35, x1 = RM.x + W / 2 - 0.35, z0 = RM.z - D / 2 + 0.35; let k = 1;
+  // 🌳 庭では 柱と なげし（高さ 2.6 まで）の 上から 見おろす。低い うしろからだと 柱と なげしが 前を ふさいで 暗かった（12/20 スマホの 絵で 見た）
+  if (yo && yardIn()) { tmp.set(P.x, 4.6, P.z + 3.4); const nw = performance.now(), dt2 = Math.min(0.25, (nw - (roomFollow.t || nw)) / 1000); roomFollow.t = nw;
+    if (snap) camera.position.copy(tmp); else camera.position.lerp(tmp, 1 - Math.pow(0.002, dt2)); camera.lookAt(P.x, 0.5, P.z - 1.6); return; }
+  const x0 = RM.x - W / 2 - (yo ? 4 : 0) + 0.35, x1 = RM.x + W / 2 + (yo ? 4 : 0) - 0.35, z0 = RM.z - D / 2 - (yo ? 0.9 + YARD_GD : 0) + 0.35; let k = 1;   // 🌳 庭の ある 部屋は 庭の へいまで
   for (let i = 10; i >= 0; i--) { k = i / 10; const cx = P.x - fx * 3 * k, cz = P.z - fz * 3 * k; if (cx > x0 && cx < x1 && cz > z0) break; }   // 壁の 外に 出ない ところまで 寄せて、そのぶん 上げる
   tmp.set(P.x - fx * 3 * k, 2.4 + (1 - k) * 1.8, P.z - fz * 3 * k);
   const nw = performance.now(), dt2 = Math.min(0.25, (nw - (roomFollow.t || nw)) / 1000); roomFollow.t = nw;   // おそい 電話でも おくれない（町の カメラと 同じ 考え）
   if (snap) camera.position.copy(tmp); else camera.position.lerp(tmp, 1 - Math.pow(0.002, dt2));
   camera.lookAt(P.x + fx * (1 + 3 * k), 0.9, P.z + fz * (1 + 3 * k)); }
 function roomCam(snap) {   // 部屋が ぜんぶ 入る 高さ（画面の 横はばで 決まる）から、少し 手前に かたむけて 見る
-  if (bigRoom()) return roomFollow(snap);
+  const yi = yardIn(); if (yi !== yardWas) { yardWas = yi; logEvent('yard', { on: yi, teien: (S().teien && S().teien.n) || 0 }); if (yi) window.news('🌳 縁側から 庭に おりた', 'k'); yardLook(yi); }
+  if (bigRoom() || yi) return roomFollow(snap);   // 🌳 庭に いる あいだは うしろから ついていく（部屋 ぜんたいの 絵では 庭の おくが 画面の 外）
   const { W, D } = roomDim(), vf = camera.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * camera.aspect);
   const dist = Math.max((W / 2 + 0.5) / Math.tan(hf), (D / 2 + 0.8) / Math.tan(vf)) + D / 2, el = 0.98;
   tmp.set(RM.x, 0.4 + Math.sin(el) * dist, RM.z + Math.cos(el) * dist + D * 0.1);
