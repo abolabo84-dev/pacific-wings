@@ -476,7 +476,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1219l';   // ⚠ 版の印
+const BUILD = 'edo-1219m';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -2265,7 +2265,20 @@ const shibaiChu = now => !!now && now.t === '忠臣蔵';
 function shibaiSheet(i) { i = i || 0; const done = S.shibaiDay === S.day, yaku = !i && hasJob('歌舞伎役者'), now = shibaiNow(i), here = (S.shibaiAt || 0) === i, chu = shibaiChu(now);
   sheet(`<h2>🎭 芝居小屋（${shibaiAt(i)}）</h2><p class="hint say">木戸芸者「${done ? (here ? 'きょうの 芝居は はねたよ（おわったよ）。また おいで' : 'きょうは もう よそで 見て きたね。芝居は 一日に ひとつ。また あした おいで') : `さあさあ、評判の 芝居だよ！${now ? ` きょうは「${now.t}」。` : ''}${chu ? ' ……おっと、いまは 四段目の 最中だ。通さん場だから、幕が 引くまで 客席には 入れねえよ。' : ''} 木戸銭 ${SHIBAI_MON}文。鼠木戸は せまいから、頭に 気を つけて！`}」</p><div class="row">` +
     `<button ${done || S.mon < SHIBAI_MON ? 'disabled' : ''} onclick="shibaiGo(${i})">${chu && !done ? '⏳ 四段目が おわるまで 待って、芝居を 見る' : '🎭 芝居を 見る'}　<span class="cost">${SHIBAI_MON}文</span></button>` + (yaku ? `<button onclick="closeSheet(); workGo('歌舞伎役者')">💄 楽屋で 顔を つくる（役者の 仕事）</button>` : '') + `</div>${okBtn2}`); }
+// 🎭 12/19 監督 10:29〜10:30「なかにはいって（歌舞伎小屋の）見るようにして／話だけだとつまらないから／何段目とかわかるようにして弁当を売ってたりして」
+//   舞台で 見る ときの 中身：場（段・幕）の 名と ひとこと・役者の 動き（mv）は kawara.js の 演目ごとの ba。弁当売りと 値段は SHIBAI_URI
+//   弁当（調べた：~/.claude/research/edo-kabuki-bantsuke.md 12/19）：守貞漫稿「江戸は幕の内と号て円扁平の握り飯十顆を僅に焼…焼鶏卵蒲鉾こんにやく焼豆腐干瓢…観席に持運ぶ」。客席を 売り歩く「中売」は 1763‐69 の 用例あり（精選版）
+//   ⚠ こちらの 決め：値段（20文・資料なし）・売り歩く 人を 出す こと（江戸三座の 客席を 売り歩いた 記録は 未確認。茶屋が 運んだ 記録は ある）
+const SHIBAI_URI = { mon: 20 };
+const shibaiShowOf = (i, now, chu) => { const ba = (now && now.ba) || [];
+  return { t: now ? now.t : '芝居', za: i, chu, ba, maku: window.KAWARA && window.KAWARA.makuOf ? window.KAWARA.makuOf(i) : null, uri: SHIBAI_URI }; };
+window.shibaiBento = mon => { if (S.mon < mon) return false; S.mon -= mon; S.shibaiBento = (S.shibaiBento || 0) + 1; save(); refresh(); return true; };
+window.shibaiAfter = (o, why) => { refresh();
+  sheet(`<h2>🎭 ${why === 'leave' ? '席を 立った' : '芝居が はねた'}</h2><p class="hint say">${why === 'leave' ? 'まだ 芝居の とちゅう。うしろ髪を ひかれながら、そっと 桝を 出た。' : '「チョン、チョン、チョン……」 柝が 鳴って、きょうの 芝居は おしまい（はねた）。'}${o.bento ? '<br>弁当も おいしかった。' : ''}</p><p class="hint">外へ 出る 人の 波が、木戸の ほうへ ゆっくり 動いて いく。</p>${okBtn2}`); };
+window.shibaiKi = () => { try { const c = BGM.ctx; if (!c) return; for (const dt of [0, 0.32]) { const n = c.sampleRate * 0.06, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let k = 0; k < n; k++) d[k] = (Math.random() * 2 - 1) * Math.exp(-k / (n * 0.08));
+    const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); src.buffer = b; f.type = 'bandpass'; f.frequency.value = 2300; f.Q.value = 6; g.gain.value = 0.9; src.connect(f); f.connect(g); g.connect(c.destination); src.start(c.currentTime + dt); } } catch (e) {} };   // 柝（拍子木）の「チョン、チョン」
 function shibaiGo(i) { i = i || 0; if (S.shibaiDay === S.day || S.mon < SHIBAI_MON) return; S.mon -= SHIBAI_MON; S.shibaiDay = S.day; S.shibaiAt = i; const now = shibaiNow(i), chu = shibaiChu(now); logEvent('shibai', { mon: SHIBAI_MON, left: S.mon, play: now && now.t, at: shibaiAt(i), tosan: chu }); save(); refresh();
+  if (window.shibaiShowStart && window.shibaiShowStart(shibaiShowOf(i, now, chu))) return;   // 🎭 12/19 小屋の 中に いれば、舞台で 見る（町の 外や 3D が ない ときは 前の 文）
   sheet(`<h2>🎭 芝居${now ? `「${now.t}」` : ''}</h2>${chu ? '<p class="hint say">四段目の あいだ、客席の 出入りは 止められて いた。場内は しーんと して いる。幕が 引いて、やっと 中へ 入れた。</p>' : ''}<p class="hint say">「チョン、チョン」と 拍子木（柝）が 鳴って、幕が あいた。</p><p class="hint say">花道から 役者が あらわれて、ぴたりと 見得を きった！<br>二階の 桟敷から「待ってました！」と 声が とぶ。</p><p class="hint">平土間の 客も 桟敷の 客も、みんな 夢中で 舞台を 見て いる。</p>${okBtn2}`); }
 // 🎪 軽業小屋（監督 12/18 21:24「かるわざ屋敷をつくって（遊園地）」・調べた：~/.claude/research/edo-karuwaza.md）
 //   史実：見世物の 小屋は 両国・上野山下・浅草奥山（ニッポニカ・世界大百科）。嘉永の 江戸で 確かなのは 西両国の 竹沢藤治の 高小屋だけ（曲独楽・水芸）。
@@ -9589,7 +9602,7 @@ const SPOTS = [
   { k: 'yuya', free: true, x: YUYA.x, z: YUYA.z, hw: 2.6, hz: 1.2, txt: () => '♨ 風呂屋に 入る', go: () => shopEnter('yuya') },   // ♨ 12/12
   { k: 'yose', free: true, x: YOSE.x, z: YOSE.z, hw: 2.6, hz: 1.2, txt: () => '🎙 寄席に 入る', go: () => shopEnter('yose') },   // 🎙 12/12
   { k: 'sumo', free: true, get x() { return window.EKO_P ? window.EKO_P.x : 1e9; }, get z() { return window.EKO_P ? window.EKO_P.z : 1e9; }, hw: 4, hz: 4, txt: () => '🤼 回向院の 相撲小屋に 入る', go: () => shopEnter('sumo') },   // 🤼 12/13 本所 回向院
-  { k: 'shibai', free: true, get x() { return window.SHIBAI_P ? window.SHIBAI_P.x : 1e9; }, get z() { return window.SHIBAI_P ? window.SHIBAI_P.z : 1e9; }, hw: 3.5, hz: 3.5, txt: () => '🎭 芝居小屋に 入る', go: () => shopEnter('shibai') },   // 🎭 12/12 猿若町
+  { k: 'shibai', free: true, get x() { return window.SHIBAI_P ? window.SHIBAI_P.x : 1e9; }, get z() { return window.SHIBAI_P ? window.SHIBAI_P.z : 1e9; }, hw: 3.5, hz: 3.5, txt: () => '🎭 芝居小屋に 入る', go: () => { shibaiIn = 0; shopEnter('shibai'); } },   // 🎭 12/12 猿若町
   { k: 'terako', free: true, x: TERAKO.x, z: TERAKO.z, hw: 2.6, hz: 1.2, txt: () => '✍ 手習所に 入る', go: () => shopEnter('terako') },   // ✍ 12/12   // 🍲 12/12
   { k: 'saka', free: true, x: SAKA.x, z: SAKA.z, hw: 2.6, hz: 1.2, txt: () => '🍶 酒屋に 入る', go: () => shopEnter('saka') },   // 🍶 12/2
   { k: 'honya', free: true, x: HONYA.x, z: HONYA.z, hw: 2.6, hz: 1.2, txt: () => '📚 本屋に 入る', go: () => shopEnter('honya') },   // 📚 12/17
@@ -9704,7 +9717,7 @@ const SHIBAI_YA = G ? [[1, 'gofuku', '呉服町二丁目', -68.2, 157.6], [2, 'y
   for (let r = 0; r < 80; r += 1.5) for (let a = 0; a < 24; a++) { const x = x0 + Math.cos(a / 24 * Math.PI * 2) * r, z = z0 + Math.sin(a / 24 * Math.PI * 2) * r;   // 区画が 見つからない ときは 前の とおり 入口だけ
     if (walk(cellAt(x, z)) && walk(cellAt(x + 2, z)) && walk(cellAt(x - 2, z)) && walk(cellAt(x, z + 2)) && walk(cellAt(x, z - 2)) && SPOTS.every(q => Math.hypot(q.x - x, q.z - z) > 6)) return { i, k, n, x, z }; }
   return null; }).filter(Boolean) : [];
-for (const q of SHIBAI_YA) SPOTS.push({ k: 'shibai_' + q.k, free: true, x: q.x, z: q.z, hw: 2.5, hz: 2.5, txt: () => `🎭 芝居小屋（${q.n}）`, go: () => window.shibaiSheet(q.i) });
+for (const q of SHIBAI_YA) SPOTS.push({ k: 'shibai_' + q.k, free: true, x: q.x, z: q.z, hw: 2.5, hz: 2.5, txt: () => `🎭 芝居小屋（${q.n}）に 入る`, go: () => { shibaiIn = q.i; shopEnter('shibai'); } });   // 🎭 12/19 監督 10:29：町の 小屋も 中に 入れる（前は 札だけ）
 if (DEV) window.__shibaiYa = SHIBAI_YA;
 window.edoZa = () => SHIBAI_YA.map(q => ({ k: 'za_' + q.k, n: `${q.n}（芝居小屋）`, x: q.x, z: q.z }));   // 🛺 駕籠の 行き先（12/19）
 if (FUNE) { const k = kPoint(FUNE.land, YR);
@@ -11246,7 +11259,8 @@ const SHOPS = { kagu: { n: '家具屋', e: '🪑', c: 0x6a4a2a, open: () => wind
   yuya: { n: '風呂屋', e: '♨', c: 0x1e2a5a, g: { w: 13, d: 8, door: [6, 7], oshi: [-9, -9], cnt: 0 }, build: o => yuyaBuild(o), open: () => window.yuyaSheet() },
   yose: { n: '寄席', e: '🎙', c: 0x5a3a1e, g: { w: 12, d: 9, door: [6, 8], oshi: [-9, -9], cnt: 0 }, build: o => yoseBuild(o), open: () => window.yoseSheet() },
   sumo: { n: '相撲小屋', e: '🤼', c: 0x8a3a20, g: { w: 12, d: 10, door: [6, 9], oshi: [-9, -9], cnt: 0 }, build: o => sumoBuild(o), open: () => window.sumoSheet() },
-  shibai: { n: '芝居小屋', e: '🎭', c: 0x2a2a5a, g: { w: 12, d: 10, door: [9, 9], oshi: [-9, -9], cnt: 0 }, build: o => shibaiBuild(o), open: () => window.shibaiSheet() } };
+  shibai: { n: '芝居小屋', e: '🎭', c: 0x2a2a5a, g: { w: 12, d: 10, door: [9, 9], oshi: [-9, -9], cnt: 0 }, build: o => shibaiBuild(o), open: () => window.shibaiSheet(shibaiIn) } };
+let shibaiIn = 0;   // 🎭 12/19 監督 10:29「なかにはいって（歌舞伎小屋の）」：いま 入って いる 小屋（kawara.js の K.ZA の 番号。0 猿若町・1〜5 町の 小屋）。中の 作りは どの 小屋も 同じ
 const SHOP_G = { w: 6, d: 4, door: [3, 3], oshi: [-9, -9], cnt: 1 };
 const TEDAI_SHOP = ['saka', 'honya', 'aramono', 'kodogu', 'kagu'], TEDAI_P = { x: -2.12, z: -0.15 };   // 👔 12/19 手代が 立つ 店（小僧と 同じ）と 土間の 場所（店の 中の 座標。帳場の 左はし の 前）
 // 🏮 町ごとの 店（監督 12/15 15:54「いまのような店が並んでいるのをほかのところにもつくる」・12/18 21:21「店を通一丁にあるように、一つの町に一つその商店街をつくって」）
@@ -11393,15 +11407,103 @@ function shibaiBuild({ add, bx, W, D, c }) {
   for (const x of [-2.4, 0, 2.4]) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.5, 6), rmat(0x2a4a22)); add(t, x, 2.9, -D / 2 + 0.12); }
   add(bx(1.1, 0.9, D - 2.7, 0x9a7a52), -W / 2 + 1.95, 0.45, 1.35);   // 本花道（下手寄り）
   add(bx(0.75, 0.9, D - 2.7, 0x94744c), W / 2 - 1.8, 0.45, 1.35);   // 仮花道（東の歩み・上手寄り）
-  for (const [x, cc] of [[-0.6, 0xb5452a], [1.1, 0x26262e]]) { const a = person(cc, 0x1a1a1a); add(a, x, 0.94, -D / 2 + 1.4); }   // 役者（廻り舞台の 上）
-  const ak = person(0xe8b030, 0x1a1a1a); ak.rotation.y = Math.PI / 2; add(ak, -W / 2 + 1.95, 0.9, 0.6);   // 花道で 見得を きる 役者
+  const R = SHIBAI_R = { act: [], kyaku: [], W, D, add };   // 🎭 12/19 芝居を 見る ときに 動かす 役者・客
+  for (const [x, cc] of [[-0.6, 0xb5452a], [1.1, 0x26262e]]) { const a = person(cc, 0x1a1a1a); add(a, x, 0.94, -D / 2 + 1.4); R.act.push(a); }   // 役者（廻り舞台の 上）
+  const ak = person(0xe8b030, 0x1a1a1a); ak.rotation.y = Math.PI / 2; add(ak, -W / 2 + 1.95, 0.9, 0.6); R.hana = ak;   // 花道で 見得を きる 役者
   for (let r2 = 0; r2 < 4; r2++) for (let k2 = 0; k2 < 4; k2++) { const x = -2.1 + k2 * 1.4, z = -D / 2 + 3.4 + r2 * 1.4; add(bx(1.35, 0.12, 0.05, 0x5a3a22), x, 0.06, z - 0.7); add(bx(0.05, 0.12, 1.35, 0x5a3a22), x - 0.68, 0.06, z);   // 桝の しきり
-    if ((r2 + k2) % 4 !== 3) { const p = person([0x2e4a7a, 0xb5452a, 0x4a5262, 0x8a6a44][(r2 * 2 + k2) % 4], 0x1a1a1a); p.scale.set(0.88, 0.62, 0.88); p.rotation.y = Math.PI; add(p, x, 0, z); } }
+    if ((r2 + k2) % 4 !== 3) { const p = person([0x2e4a7a, 0xb5452a, 0x4a5262, 0x8a6a44][(r2 * 2 + k2) % 4], 0x1a1a1a); p.scale.set(0.88, 0.62, 0.88); p.rotation.y = Math.PI; add(p, x, 0, z); R.kyaku.push(p); }
+    else if (r2 === 1) R.seat = { x, z }; }   // 🎭 あいた 桝（2列目）＝見る ときに すわる 所
   // 東西 両側の 桟敷（上下 2階）と 赤い 毛氈（巻24 #41 準拠）
   for (const sd of [-1, 1]) for (const [y, h] of [[0, 1.0], [1.0, 1.1]]) {
     add(bx(1.25, 0.15, D - 2.6, 0x6a4a2a), sd * (W / 2 - 0.65), y + h, 1.0);
     add(bx(0.08, 0.45, D - 2.6, 0xb02a22), sd * (W / 2 - 1.28), y + h + 0.2, 1.0);
     for (let k2 = 0; k2 < 4; k2++) { const p = person([0x6a2a5a, 0x2a5a6a][k2 % 2], 0x1a1a1a); p.scale.set(0.82, 0.62, 0.82); p.rotation.y = -sd * Math.PI / 2; add(p, sd * (W / 2 - 0.58), y + h + 0.07, -0.6 + k2 * 1.4); } } }
+// 🎭 芝居を 小屋の 中で 見る（12/19 監督 10:29〜10:30「なかにはいって（歌舞伎小屋の）↓大事／見る／ようにして／話だけだとつまらないから／何段目とかわかるようにして弁当を売ってたりして」）
+//   桝に すわって 舞台を 見る：柝が 鳴る → 幕が あく → 役者が 動く → 幕 → つぎの 場。上の 札に「題と 段（場）」。弁当売りが 客席を 回る（買える）
+//   ⚠ こちらの 決め：場の 数（3つ）・1場の 長さ・役者の 動き（形だけの 動き）・すわる 桝・札の 出し方（今の 画面の 字幕。当時の 小屋に 段の 札が あったかは 資料なし）
+let SHOW = null, SHIBAI_R = null;
+const SHOW_T = { open: 2.2, act: 11, close: 1.8 };   // 秒
+function showCap(on) { let el = $('showCap');
+  if (!el) { el = document.createElement('div'); el.id = 'showCap'; el.style.cssText = 'position:fixed;left:50%;bottom:58px;transform:translateX(-50%);z-index:40;max-width:94vw;width:620px;background:rgba(24,14,8,.84);color:#f3e6c4;border:2px solid #c8a050;border-radius:12px;padding:8px 12px;font-size:17px;line-height:1.45;display:none;text-align:center';   // 下に 出す（上は 舞台）
+    el.innerHTML = '<div class="st" style="font-size:20px;font-weight:bold;letter-spacing:.06em"></div><div class="sd" style="margin-top:4px"></div><div class="sb" style="margin-top:8px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"></div>'; document.body.appendChild(el);
+    const st = document.createElement('style'); st.textContent = '@media (max-height:520px){#showCap{bottom:30px!important;width:auto!important;max-width:64vw!important;font-size:14px!important;padding:4px 10px!important}#showCap .st{font-size:16px!important}#showCap .sb{margin-top:4px!important}#showCap button{min-height:40px!important;font-size:15px!important}}'; document.head.appendChild(st); }   // 横の 画面（低い）は 小さく 下へ
+  el.style.display = on ? 'block' : 'none'; return el; }
+function showBtns() { const el = showCap(true), b = el.querySelector('.sb'), can = SHOW.uri && !SHOW.bento && SHOW.uriNear, fresh = SHOW.bento && performance.now() - SHOW.bento < 7000, key = (can ? 'u' : '') + (SHOW.bento ? (fresh ? 'B' : 'b') : '');
+  if (b.dataset.k === key) return; b.dataset.k = key;
+  b.innerHTML = (can ? `<button style="font-size:19px;min-height:52px" onclick="window.shibaiBentoBuy()">🍱 弁当（幕の内）を 買う <span class="cost">${SHOW.uri.mon}文</span></button>` : '') + (SHOW.bento ? `<span style="align-self:center">${fresh ? '🍱 焼いた 平たい おにぎりに、玉子焼き・かまぼこ・こんにゃく・焼き豆腐・かんぴょう' : '🍱 食べながら 見て いる'}</span>` : '') +   // 弁当の 中身は 7秒 だけ（舞台に かぶらない よう）
+    '<button style="font-size:19px;min-height:52px" onclick="window.shibaiShowLeave()">🚶 席を 立つ</button>'; }
+function showScene(i) { const ba = SHOW.ba[i], el = showCap(true); SHOW.i = i; SHOW.t0 = performance.now();
+  el.querySelector('.st').textContent = `「${SHOW.t}」　${ba.lab}`; el.querySelector('.sd').textContent = ba.txt || '';
+  showReset(); if (window.shibaiKi) window.shibaiKi(); logEvent('shibai_ba', { t: SHOW.t, i, lab: ba.lab, mv: ba.mv }); }
+function showReset() { const R = SHIBAI_R; for (const a of R.act.concat([R.hana])) { const h = a.userData.h0; a.position.copy(h.p); a.rotation.set(h.r.x, h.r.y, h.r.z); a.scale.copy(h.s); a.visible = true; }
+  for (const a of SHOW.tmp) { a.parent && a.parent.remove(a); } SHOW.tmp = [];
+  for (const a of R.act) a.rotation.y = Math.PI;   // 客の ほうを 向く（前は -z）
+  R.hana.rotation.y = Math.PI; }
+function showTmp(n, cols) { const R = SHIBAI_R, out = []; for (let k = 0; k < n; k++) { const a = person(cols[k % cols.length], 0x1a1a1a); a.rotation.y = Math.PI; R.add(a, 0, 0.94, 0); SHOW.tmp.push(a); out.push(a); } return out; }
+// 役者の 動き（u＝その 場の 0〜1・t＝秒）
+const SHOW_MV = {
+  hana(u, t, R) { const H = R.hana, z0 = R.D / 2 - 0.9, z1 = -R.D / 2 + 2.7 + (R.D - 2.7) * 0.3, k = Math.min(1, u / 0.45);   // 揚幕の ほうから 七三へ
+    H.position.z = R.ox.z + z0 + (z1 - z0) * k; H.position.y = 0.9 + (k < 1 ? Math.abs(Math.sin(t * 6)) * 0.05 : 0); H.rotation.y = k < 1 ? 0 : -Math.PI / 2;   // 歩く ときは 舞台へ、見得は 客席へ
+    if (k >= 1) { const m = Math.min(1, (u - 0.45) / 0.1); H.position.y = 0.9 + Math.sin(m * Math.PI) * 0.35; H.rotation.z = Math.sin(m * Math.PI) * 0.25; H.scale.setScalar(1 + Math.sin(m * Math.PI) * 0.12); } },
+  roppo(u, t, R) { const H = R.hana, z0 = -R.D / 2 + 2.7 + (R.D - 2.7) * 0.3, z1 = R.D / 2 - 0.4; H.rotation.y = Math.PI;   // 七三から 揚幕へ、大きく はずんで 引っこむ
+    H.position.z = R.ox.z + z0 + (z1 - z0) * u; H.position.y = 0.9 + Math.abs(Math.sin(t * 3.4)) * 0.45; H.rotation.z = Math.sin(t * 3.4) * 0.3; H.visible = u < 0.97; },
+  tachi(u, t, R) { const [a, b] = R.act, cx = R.ox.x + 0.25, cz = R.ox.z - R.D / 2 + 1.4, an = t * 1.3, r = 0.9 + Math.sin(t * 3) * 0.25;   // 立廻り（ぐるぐる まわって せまる）
+    a.position.set(cx + Math.cos(an) * r, 0.94 + Math.abs(Math.sin(t * 5)) * 0.08, cz + Math.sin(an) * r * 0.5); b.position.set(cx - Math.cos(an) * r, 0.94, cz - Math.sin(an) * r * 0.5);
+    a.lookAt(b.position.x, a.position.y, b.position.z); b.lookAt(a.position.x, b.position.y, a.position.z); a.rotateY(Math.PI); b.rotateY(Math.PI);
+    if (u > 0.8) { const m = (u - 0.8) / 0.2; b.position.y = 0.94 + Math.sin(m * Math.PI) * 0.9; b.rotation.x = m * Math.PI * 2; } },   // さいごに とんぼ（宙返り）
+  shizuka(u, t, R) { const [a, b] = R.act; a.scale.y = a.userData.h0.s.y * (1 - 0.3 * Math.min(1, u * 3)); a.rotation.x = -0.15 * Math.min(1, u * 2);   // しずかな 場：すわって 頭を さげる
+    b.rotation.x = -0.25 * Math.max(0, Math.sin(u * Math.PI)); },
+  odori(u, t, R) { const [a, b] = R.act; b.visible = false; a.position.x = R.ox.x + Math.sin(t * 0.9) * 1.2; a.rotation.y = Math.PI + Math.sin(t * 1.7) * 1.1; a.rotation.z = Math.sin(t * 2.3) * 0.12; a.position.y = 0.94 + Math.abs(Math.sin(t * 2.3)) * 0.06; },   // 踊り
+  yurei(u, t, R) { const [a, b] = R.act, k = u < 0.3 ? u / 0.3 : u > 0.8 ? (1 - u) / 0.2 : 1; a.position.y = 0.94 - 1.9 * (1 - k) + Math.sin(t * 2) * 0.08 * k; a.rotation.z = Math.sin(t * 1.4) * 0.1;   // 床から すーっと 出て、また 消える
+    b.rotation.x = -0.35 * k; b.position.x = R.ox.x + 1.1 + 0.6 * k; },   // 見た 人は のけぞって あとずさり
+  soroi(u, t, R) { if (!SHOW.tmp.length) { R.act.forEach(a => { a.visible = false; }); SHOW.line = showTmp(5, [0x26262e, 0x3a5a8a, 0x8a2a2a, 0x4a6a3a, 0x6a4a7a]); }   // 舞台に ずらりと ならぶ（下手から ひとりずつ 出て きて きまる）
+    SHOW.line.forEach((a, k) => { const s = Math.min(1, Math.max(0, u * 5 - k * 0.55)), x = -3.4 + k * 1.7, x0 = -R.W / 2 + 1.2; a.position.set(R.ox.x + x0 + (x - x0) * Math.min(1, s * 1.4), 0.94 + (s >= 0.72 ? Math.sin((s - 0.72) / 0.28 * Math.PI) * 0.3 : 0), R.ox.z - R.D / 2 + 1.5); a.rotation.y = s < 0.7 ? -Math.PI / 2 : Math.PI; a.visible = s > 0; }); },
+  mie(u, t, R) { const [a, b] = R.act, k = Math.min(1, u / 0.35), m = Math.min(1, Math.max(0, (u - 0.35) / 0.12));   // まん中へ ずいっと 出て、見得を きる。相手は 下がる
+    a.position.x = R.ox.x - 0.6 + 0.6 * k; a.position.z = a.userData.h0.p.z + 0.5 * k; a.position.y = 0.94 + Math.sin(m * Math.PI) * 0.3; a.rotation.z = 0.22 * m; a.scale.setScalar(1 + 0.1 * m);
+    b.position.x = b.userData.h0.p.x + 0.5 * k; b.rotation.x = 0.2 * k; },
+};
+window.shibaiShowStart = o => { const R = SHIBAI_R; if (!inRoom || roomShop !== 'shibai' || !R || SHOW || !o || !o.ba || !o.ba.length) return false;
+  for (const a of R.act.concat([R.hana])) a.userData.h0 = { p: a.position.clone(), r: a.rotation.clone(), s: a.scale.clone() };
+  R.ox = { x: RM.x, z: RM.z };
+  for (const p of R.kyaku) p.rotation.y = 0;   // 客は 舞台を 向く
+  // 幕（定式幕）：o.maku の 3色の たてじま。舞台の 前に はって、横へ 引いて あける
+  const mc = document.createElement('canvas'); mc.width = 384; mc.height = 64; const g2 = mc.getContext('2d'), cols = o.maku || ['#1a1a1a', '#8a5a2a', '#2a5a3a'];
+  for (let k = 0; k < 12; k++) { g2.fillStyle = cols[k % 3]; g2.fillRect(k * 32, 0, 32, 64); }
+  const mt = new THREE.CanvasTexture(mc); mt.colorSpace = THREE.SRGBColorSpace; const mw = R.W - 2.4;
+  const maku = new THREE.Mesh(new THREE.PlaneGeometry(1, 2.7), new THREE.MeshBasicMaterial({ map: mt, side: THREE.DoubleSide })); R.add(maku, 0, 0.9 + 1.35, -R.D / 2 + 2.72);
+  // 弁当売り（o.uri があれば）：桝の しきりの 上を 行ったり 来たり
+  let uri = null; if (o.uri) { uri = person(0x5a4a2a, 0x1a1a1a); const box = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.18, 0.45), mat(0x7a2a1a)); box.position.set(0, 1.25, -0.45); uri.add(box); R.add(uri, 0, 0.12, R.seat.z - 0.7); }
+  SHOW = { ...o, R, maku, mw, uriM: uri, tmp: [], i: 0, t0: performance.now(), bento: false, uriNear: false, start: performance.now() };
+  $('act').classList.remove('on'); me.visible = false; if (window.closeSheet) window.closeSheet();
+  logEvent('shibai_show', { t: o.t, za: o.za, n: o.ba.length, uri: !!o.uri });
+  showScene(0); return true; };
+function showTick(now, dt) { const S2 = SHOW, R = S2.R, ba = S2.ba[S2.i], el = (now - S2.t0) / 1000, T = SHOW_T, all = T.open + T.act + T.close;
+  // 幕：あく（0→1）・しまる（1→0）。あいた ぶんだけ 上手（右）へ よせる
+  const op = ba.soto ? 0 : el < T.open ? el / T.open : el < T.open + T.act ? 1 : Math.max(0, 1 - (el - T.open - T.act) / T.close), w = Math.max(0.05, S2.mw * (1 - op));   // 幕外は 幕を しめた まま
+  S2.maku.scale.x = w; S2.maku.position.x = R.ox.x + S2.mw / 2 - w / 2; S2.maku.visible = op < 0.995;
+  const u = Math.min(1, Math.max(0, (el - T.open * 0.6) / T.act)), f = SHOW_MV[ba.mv]; if (f && (op > 0.05 || ba.soto)) f(u, el, R);
+  // 弁当売り
+  if (S2.uriM) { const x = Math.sin((now - S2.start) / 1000 * 0.32) * 2.9; S2.uriM.position.x = R.ox.x + x; S2.uriM.rotation.y = Math.cos((now - S2.start) / 1000 * 0.32) > 0 ? -Math.PI / 2 : Math.PI / 2; S2.uriM.position.y = 0.12 + Math.abs(Math.sin(now / 180)) * 0.04;
+    S2.uriNear = Math.abs(x - R.seat.x) < 1.9; }   // 近くに いる あいだ（約 6秒）買える。指で 押す 間を とる
+  showBtns();
+  // カメラ：桝に すわった 目の 高さ。花道の 場は 花道の ほうを 向く
+  const hana = ba.mv === 'hana' || ba.mv === 'roppo' || ba.mv === 'soroi', tx = R.ox.x + (hana ? -2.4 : 0.1), tz = R.ox.z + (hana ? -1.2 : -R.D / 2 + 1.5);
+  S2.lk = S2.lk || { x: tx, z: tz }; S2.lk.x += (tx - S2.lk.x) * Math.min(1, dt * 2.5); S2.lk.z += (tz - S2.lk.z) * Math.min(1, dt * 2.5);
+  // 縦の 画面でも 舞台が 入るように、はばが 足りない ぶん うしろへ さがる（横の 画面は 桝の 目の 高さの まま）
+  //   桝の うしろ・2階の 桟敷くらいの 高さから 見下ろす（目の 高さだと 前の 客の 頭で 舞台が かくれた）。うしろの かべより 下がれない ぶんは 高く する
+  const hf = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect), need = (hana ? 2.4 : 2.9) / Math.tan(hf), d = Math.max(5.2, Math.min(need, 11)), zMax = R.ox.z + R.D / 2 - 0.4;
+  let cz = S2.lk.z + d, cy = 2.9; if (cz > zMax) { cy += (cz - zMax) * 0.8; cz = zMax; }
+  camera.position.set(R.ox.x + R.seat.x * 0.4, cy, cz); camera.lookAt(S2.lk.x, 1.3, S2.lk.z);
+  if (el >= all) { if (S2.i + 1 < S2.ba.length) showScene(S2.i + 1); else showEnd('end'); } }
+function showEnd(why) { const S2 = SHOW; if (!S2) return; SHOW = null; const R = S2.R;
+  try { showReset(); } catch (e) {} for (const a of S2.tmp) a.parent && a.parent.remove(a);
+  for (const p of R.kyaku) p.rotation.y = Math.PI;
+  for (const m of [S2.maku, S2.uriM]) if (m && m.parent) m.parent.remove(m);
+  showCap(false); me.visible = true; if (inRoom) roomCam(1);
+  logEvent('shibai_show_end', { why, t: S2.t, i: S2.i, bento: !!S2.bento, s: Math.round((performance.now() - S2.start) / 1000) });
+  if (why !== 'exit' && window.shibaiAfter) window.shibaiAfter(S2, why); }
+window.shibaiShowLeave = () => showEnd('leave');
+window.shibaiBentoBuy = () => { if (!SHOW || SHOW.bento || !SHOW.uri || !window.shibaiBento || !window.shibaiBento(SHOW.uri.mon)) return; SHOW.bento = performance.now(); logEvent('shibai_bento', { mon: SHOW.uri.mon, t: SHOW.t, i: SHOW.i }); };
 // 🤼 相撲小屋の 中：まん中に 土俵（江戸は まるい 二重土俵・13尺）、四本柱は 赤（1858年までの 錦絵）、柱の 上に 屋形（妻が 南北）、土俵の まわりに 土間の 客、それを よしず張りの 桟敷（3階）が かこむ。⚠ 広さ・人数は こちらの 決め
 function sumoBuild({ add, bx, W, D, c }) { const cz = -0.6;
   add(bx(5.2, 0.6, 5.2, 0xb8a070), 0, 0.3, cz);   // 土俵の 土台
@@ -11446,7 +11548,7 @@ function shopEnter(k) {
   roomLit0 = { bg: scene.background.getHex(), sun: sun.intensity, amb: amb.intensity, hemi: hemi.intensity, ac: amb.color.getHex() };
   scene.background.set(0x1a120c); scene.fog.color.set(0x1a120c);
   roomBuild(); const { g, W, D } = roomDim(); P.set(RM.x - W / 2 + (g.door[0] + 0.5) * RM.c, 0, RM.z + D / 2 - RM.c / 2); yaw = 0; roomCam(1);
-  document.body.classList.add('inroom'); document.body.classList.toggle('bigroom', bigRoom()); $('place').textContent = `${SHOPS[k].e} ${SHOPS[k].n}の 中`;
+  document.body.classList.add('inroom'); document.body.classList.toggle('bigroom', bigRoom()); $('place').textContent = k === 'shibai' ? `🎭 芝居小屋（${(window.KAWARA && window.KAWARA.ZA[shibaiIn] || {}).n || '猿若町'}）の 中` : `${SHOPS[k].e} ${SHOPS[k].n}の 中`;
   logEvent('shop_in', { k: k === '_visit' ? SHOPS._visit.n : k }); SHOPS[k].open();
 }
 const cellPos = (i, j, k) => { const { W, D } = roomDim(), [fw, fd] = k ? (FURN.find(f => f.k === k).fp || [1, 1]) : [1, 1]; return { x: RM.x - W / 2 + (i + fw / 2) * RM.c, z: RM.z - D / 2 + (j + fd / 2) * RM.c }; };
@@ -11633,7 +11735,7 @@ window.uchiEnter = () => {
   const its = S().items || []; logEvent('uchi_in', { house: S().house, n: its.length, placed: its.filter(it => it.i != null).length, water: S().water || 0, oke: S().oke || 0 });
 };
 function uchiExit(how) {
-  if (!inRoom) return; inRoom = false; carry = -1; setCarryMesh(); const was = roomShop; roomShop = null; window.nudeMe(false); yuClothes = null;
+  if (!inRoom) return; if (SHOW) showEnd('exit'); inRoom = false; carry = -1; setCarryMesh(); const was = roomShop; roomShop = null; window.nudeMe(false); yuClothes = null;
   if (roomG) { scene.remove(roomG); roomDispose(roomG); roomG = null; }
   if (roomLit0) { scene.background.set(roomLit0.bg); scene.fog.color.set(roomLit0.bg); sun.intensity = roomLit0.sun; amb.intensity = roomLit0.amb; hemi.intensity = roomLit0.hemi; amb.color.setHex(roomLit0.ac); }
   document.body.classList.remove('inroom', 'bigroom'); placeName = ''; wasPh = null;   // 🕰 家に いる あいだに 夜に なって いたら 空を かえる
@@ -11672,7 +11774,7 @@ function roomCam(snap) {   // 部屋が ぜんぶ 入る 高さ（画面の 横�
 // ---- 入力（三国志合戦と 同じ 流儀：左右で 向き・前後で 歩く） ----
 const keys = {}; const stick = { active: false, x: 0, y: 0, id: null, cx: 0, cy: 0 };
 let mapOn = false;   // 🗺 地図が 出ている あいだは 歩かない・話さない（下の 地図の ところ）
-const active = () => document.body.classList.contains('t3d') && $('town').classList.contains('on') && !$('sheet').classList.contains('on') && !mapOn && !!S();
+const active = () => !SHOW && document.body.classList.contains('t3d') && $('town').classList.contains('on') && !$('sheet').classList.contains('on') && !mapOn && !!S();
 const ACT_KEYS = ['KeyE', 'Enter', 'Space'], MOVE_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'];
 addEventListener('keydown', e => {
   if (!active() || /INPUT|TEXTAREA/.test(e.target.tagName)) return;      // ⚠ 名前を 打っている あいだ・札が 出ている あいだは 何も しない
@@ -11967,7 +12069,8 @@ function tick(now) {
   kiriTick(now, dt);   // 🗡 抜く・役人
   if (inRoom) {   // 🏠 家の 中：町の 戸口・町の 人・地名・つぎの 印は 見ない
     if (P.z > RM.z + roomDim().D / 2 + 0.1) uchiExit('walk');
-    else { const s = S(); if (s.oke === 2 && !roomShop) { const its = s.items || [], mi = its.findIndex(it => it.k === 'mizugame' && it.i != null); if (mi >= 0) { const q = cellPos(its[mi].i, its[mi].j, 'mizugame'); if (Math.hypot(P.x - q.x, P.z - q.z) < 1.4) window.mizuIre(); } }
+    // 🎭 芝居を 見て いる あいだは 舞台だけ（silhouette：札を とじた あとの 金の ふちを 消す）
+    else { if (SHOW) { showTick(now, dt); skyTick(now); drawScene(); silhouette(); return; } const s = S(); if (s.oke === 2 && !roomShop) { const its = s.items || [], mi = its.findIndex(it => it.k === 'mizugame' && it.i != null); if (mi >= 0) { const q = cellPos(its[mi].i, its[mi].j, 'mizugame'); if (Math.hypot(P.x - q.x, P.z - q.z) < 1.4) window.mizuIre(); } }
       if (window.__mobTick) window.__mobTick(dt, now, false); netTick(now, dt);
       cur = roomSpot(); { const key = cur ? cur.k + (cur.idx ?? '') : ''; if (key !== roomKey) { roomKey = key; if (cur) logEvent('near', { k: cur.k, room: 1, it: cur.idx }); } }
       const a = $('act'), on = !!cur && active(); if (on) { const t = cur.txt(); if (a.textContent !== t) a.textContent = t; } if (a.classList.contains('on') !== on) a.classList.toggle('on', on);
