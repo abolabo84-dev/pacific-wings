@@ -496,7 +496,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1219p';   // ⚠ 版の印
+const BUILD = 'edo-1219q';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -11993,7 +11993,8 @@ if (DEV) window.__nabeAt = () => nabeAt;
 // 🎥 12/15 パパ「寄席とか 風呂屋とか せせこましい」：広い 小屋（寄席・湯屋・鍛冶屋・相撲・芝居）の 中は 背中の うしろ 3m から ついて いく／👁 で じぶんの 目。
 //   ⚠ じぶんの 家と 小さな 店は 上から 全体（家具を 置く ときに 部屋 ぜんぶが 見えて いる ほうが いい）
 const bigRoom = () => !!(inRoom && roomShop && SHOPS[roomShop] && SHOPS[roomShop].g);
-function roomFollow(snap) { const { W, D } = roomDim(), fx = -Math.sin(yaw), fz = -Math.cos(yaw), fp = POV && !!me;
+// 🏠 12/19 パパ「１」：大きい 部屋の カメラは 向きと いっしょに 回さない（部屋の 奥を 向いたまま うしろから ついていく）＝倒した 方へ 歩くのと 画面が 合う。自分の 目の ときだけ 向きに ついていく
+function roomFollow(snap) { const { W, D } = roomDim(), fp = POV && !!me, fx = fp ? -Math.sin(yaw) : 0, fz = fp ? -Math.cos(yaw) : -1;
   if (me && me.visible === fp) me.visible = !fp;
   if (fp) { const ey = 1.66 * me.scale.y; camera.position.set(P.x + fx * 0.15, ey, P.z + fz * 0.15); camera.lookAt(P.x + fx * 10, ey - 0.5, P.z + fz * 10); return; }
   const x0 = RM.x - W / 2 + 0.35, x1 = RM.x + W / 2 - 0.35, z0 = RM.z - D / 2 + 0.35; let k = 1;
@@ -12271,6 +12272,7 @@ function watchCam(now, dt, gy) { const m = WT.m, night = !!(window.edoClock && w
   const el = (now - WT.cut) / 1000, want = night ? 0.6 : el % 60 > 38 ? 1 : 0; WT.c += (want - WT.c) * (1 - Math.pow(0.35, dt)); WT.a += dt * 0.05;
   if (WT.c > 0.01) { const R = 10 + 14 * WT.c, H = 5 + 20 * WT.c; const cx0 = night ? P.x : m.x, cz0 = night ? P.z : m.z; watchBlend(cx0 + Math.sin(WT.a) * R, gy + H, cz0 + Math.cos(WT.a) * R, cx0, gy + 1.2, cz0); } else WT.fp = null; }
 if (DEV) { window.__watch = WT; window.__watchArrow = () => navArrow.visible || mark.visible; window.__navArrow = () => navArrow.visible; window.__mobs = () => mobs; window.__mobLine = mobLiveLine; }
+let roomWalkK = '';   // 🏠 部屋の 中の 歩き方の 記録（入るたびに 1回）
 let walked = false, last = performance.now(), moved = 0, sampT = 0, frN = 0, frSum = 0, frT = 0, frGap = 0, frGapMax = 0, frC = 0, frHid = false;
 document.addEventListener('visibilitychange', () => { if (document.hidden) frHid = true; });   // ⏸ 裏に 回った 印（戻った 最初の 1コマを 平均に 入れない）
 const tmp = new THREE.Vector3();
@@ -12288,8 +12290,12 @@ function tick(now) {
     if (keys.ArrowLeft || keys.KeyA) sx = -1; if (keys.ArrowRight || keys.KeyD) sx = 1;
     if (keys.ArrowUp || keys.KeyW) sy = -1; if (keys.ArrowDown || keys.KeyS) sy = 1;
     if (stick.active) { sx = stick.x; sy = stick.y; }
-    yaw -= sx * TURN * dt;
-    const step = -sy * SPEED * dt, nx = P.x - Math.sin(yaw) * step, nz = P.z - Math.cos(yaw) * step, ox = P.x, oz = P.z;
+    // 🏠 12/19 パパ「建物（自宅とか風呂とか）はいるとちょっと操作がしづらくなる」→「１」：部屋の 中は 倒した 方へ そのまま 歩く（画面の 上＝奥）。体の 向きは 歩く 方へ 回る
+    //   ⚠ 大きい 部屋で 自分の 目（POV）の ときだけ 町と 同じ（左右で 向き・前後で 歩く）
+    const ox = P.x, oz = P.z, scr = inRoom && !(POV && bigRoom()); let nx = P.x, nz = P.z;
+    if (scr) { const mg = Math.hypot(sx, sy); if (mg > 0.12) { const ux = sx / mg, uz = sy / mg, st = SPEED * Math.min(1, mg) * dt, d0 = Math.atan2(-ux, -uz) - yaw; yaw += Math.atan2(Math.sin(d0), Math.cos(d0)) * (1 - Math.pow(0.0005, dt)); nx = P.x + ux * st; nz = P.z + uz * st; } }
+    else { yaw -= sx * TURN * dt; const step = -sy * SPEED * dt; nx = P.x - Math.sin(yaw) * step; nz = P.z - Math.cos(yaw) * step; }
+    { const rk = inRoom ? (roomShop || 'uchi') + (scr ? ':scr' : ':pov') : ''; if (rk !== roomWalkK) { roomWalkK = rk; if (rk) logEvent('room_walk', { k: rk }); } }
     if (!blocked(nx, P.z)) P.x = nx;                 // x と z を 別々に＝壁に そって すべる
     if (!blocked(P.x, nz)) P.z = nz;                 // ⚠ 町の 人では 止めない（止めると 前の 人と にらみ合いに なって 進めなかった 11/23 本番テスト）→ 町の 人の ほうが よける・押される
     moved += Math.hypot(P.x - ox, P.z - oz);
