@@ -14,6 +14,16 @@
   #msg { position: absolute; left: 0; right: 0; top: 34%; text-align: center; color: #ffeb3b;
          font-size: clamp(15px, 4vw, 24px); font-weight: bold; text-shadow: 2px 2px 4px #000;
          opacity: 0; transition: opacity .35s; pointer-events: none; z-index: 45; }   /* 12/2：タイトルの 上でも お知らせが 見える（「消した」「読めなかった」） */
+  /* 🎬 12/19 パパ「チュートリアルがないものがあったら、つけとこう」→ v6 と 同じ 形（自動で 動いて 字幕で 説明）。見るだけ・ほぞんは しない */
+  #btnTut { background: #37474f; font-size: clamp(15px, 4vw, 19px); padding: 8px 22px; margin-top: 8px; }
+  #tutCap { display: none; position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(94vw, 560px); z-index: 60;
+            background: rgba(10,16,24,.93); border: 2px solid #ffe066; border-radius: 12px; padding: 12px 14px; font-size: clamp(16px, 4.4vw, 21px);
+            font-weight: bold; line-height: 1.45; text-align: center; color: #fff; pointer-events: none; }
+  #tutX { display: none; position: fixed; right: 8px; top: 30px; z-index: 61; background: rgba(93,64,55,.92); font-size: 13px; padding: 4px 10px; min-height: 34px; }   /* ⚠ 上の はしだと 💰 お金の 数字に かぶった（字幕が「お金が へって」と 言う 所） */
+  body.tut #tutCap, body.tut #tutX { display: block; }
+  body.tut #panel { padding-bottom: 130px; }   /* 字幕の 下に かくれないように */
+  .tutHi { outline: 3px solid #ffe066 !important; outline-offset: 2px; box-shadow: 0 0 14px #ffe066 !important; animation: tutP .9s ease-in-out infinite alternate; }
+  @keyframes tutP { from { outline-color: #ffe066; } to { outline-color: #ff9800; } }
   #panel { flex: 1; overflow-y: auto; padding: 6px 10px 18px; background: #101820; }
   h2 { font-size: 16px; margin: .1em 0 .2em; color: #ffe082; }
   .sub { font-size: 12px; color: #90a4ae; }
@@ -77,6 +87,7 @@
        よこに ならべて 折り返す＝あいてる枠は 小さくてよい -->
   <div id="slotRow" style="display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:min(94vw,560px)"></div>
   <button id="go" class="ic"><span class="em">🧳</span><span>出発！</span></button>
+  <br><button id="btnTut" class="ic"><span class="em">🎬</span><span>れんしゅう（見るだけ）</span></button>
   <!-- 📖 教材への入口（パパ9/9「最初のメニュー画面から飛べるように」）。字のリンクでは
        小さくて見つからないので ボタンにする -->
   <p style="margin-top:.6em"><a href="1887.html" style="display:inline-block;padding:9px 20px;
@@ -85,6 +96,7 @@
   <p class="tiny">きろくの番号：<b id="titleWord">-</b>　／　<span id="buildTag"></span></p>
 </div>
 
+<div id="tutCap"></div><button id="tutX">✕ れんしゅうを やめる</button>
 <div id="wrap">
   <div id="mapBox">
     <canvas id="map"></canvas>
@@ -98,7 +110,7 @@
 <script src="../common/store.js"></script>
 <script src="../common/loading.js" data-title="交易物語" data-sub="🗺 地図を ひろげ中…"></script>
 <script>
-const BUILD = 'koeki-1202a';   // ⚠ 版の印
+const BUILD = 'koeki-1219a';   // ⚠ 版の印
 document.getElementById('buildTag').textContent = BUILD;
 const Q = new URLSearchParams(location.search);
 
@@ -445,11 +457,13 @@ function drawMap() {
     ctx.fillText(L.c.name, put[0], put[1]);
   }
   ctx.textAlign = 'center';
+  // 🎬 れんしゅうで いま 話して いる 街に 黄色い 輪
+  if (TUT && TUT.ring) { const rc = cityById(TUT.ring); if (rc) { ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(X(rc), Y(rc), 15, 0, Math.PI * 2); ctx.stroke(); } }
   // タップ判定用に保存
   drawMap._geo = { s, ox, oy };
 }
 cv.addEventListener('pointerdown', e => {
-  if (!G.started || !drawMap._geo) return;
+  if (!G.started || !drawMap._geo || TUT) return;   // 🎬 れんしゅう中は 見るだけ
   const r = cv.getBoundingClientRect();
   const { s, ox, oy } = drawMap._geo;
   const mx = (e.clientX - r.left - ox) / s, my = (e.clientY - r.top - oy) / s;
@@ -691,7 +705,7 @@ const SLOTS = 6;
 const slotKey = i => 'koekiSave1_' + i;
 let curSlot = 0;                      // いま遊んでいる ほぞんの場所
 function saveGame() {
-  if (!G.started) return;
+  if (!G.started || TUT) return;   // 🎬 れんしゅう中は ほぞんしない（だれかの つづきを 上書きしない）
   const r = YuStore.set(slotKey(curSlot), JSON.stringify({
       v: 1, build: BUILD, slot: curSlot,
       nation: G.nation.id, at: G.at, day: G.day, money: G.money,
@@ -806,6 +820,44 @@ $('go').onclick = () => {
   render();
 };
 addEventListener('resize', () => { if (G.started) drawMap(); });
+
+// ============ 🎬 れんしゅう（12/19 パパ「Yu's Gamesのラインナップで まだチュートリアルがないものがあったら、つけとこう」）============
+// 形は v6 の れんしゅうと 同じ（監督の 設計 8/18「自動的に うごいて、文字で 説明が でる」「小学生でも わかる ことばで」）。
+// 中身は 新しく 作らず、本物の 買う・売る・旅を 順に 動かして 字幕を かぶせる。⚠ ほぞんは しない・見るだけ（地図も 店も 押せない）
+let TUT = null;
+const tutSec = t => Math.min(8, Math.max(3.2, 1.6 + String(t).length * 0.24));   // v6 の「はやすぎる」（8/30）と 同じ 考え：長い 行ほど 長く 出す
+const tutWait = ms => new Promise(r => setTimeout(r, ms));
+const tutHi = el => { document.querySelectorAll('.tutHi').forEach(e => e.classList.remove('tutHi')); if (el) { el.classList.add('tutHi'); el.scrollIntoView && el.scrollIntoView({ block: 'nearest' }); } };
+const tutLive = me => TUT === me && !me.stop;   // ⚠ やめて すぐ もう一度 はじめても、前の 回の 続きが まざらない
+async function tutSay(me, t, pick) { if (!tutLive(me)) throw 'stop'; $('tutCap').textContent = t; tutHi(pick ? pick() : null); logEvent('tut_line', { t: t.slice(0, 30) }); await tutWait(tutSec(t) * 1000); if (!tutLive(me)) throw 'stop'; }
+async function tutPress(me, sel, n) { for (let i = 0; i < n; i++) { const b = $('panel').querySelector(sel); if (!b || b.disabled) break; tutHi(b); b.click(); tutHi($('panel').querySelector(sel)); await tutWait(650); if (!tutLive(me)) throw 'stop'; } }
+function tutEnd(how) { if (!TUT) return; TUT = null; document.body.classList.remove('tut'); tutHi(null); $('tutCap').textContent = '';
+  G.started = false; G.choose = null; $('overlay').style.display = ''; paintSlots(); logEvent('tut_end', { how }); }
+async function tutRun() { if (TUT) return; const me = TUT = { stop: false, ring: null }; document.body.classList.add('tut'); logEvent('tut_start', {});
+  G.day = 0; G.money = START_MONEY; G.own = {}; G.choose = null; GOODS.forEach(g => G.cargo[g.id] = 0);
+  G.nation = NATIONS.find(n => n.id === 'jp'); G.at = 'tokyo'; G.started = true; G.own.tokyo = { land: true, farm: 1, factory: 1, market: 0, stock: {} };
+  $('overlay').style.display = 'none'; render();
+  try {
+    await tutSay(me, '🎬 交易物語の れんしゅう。見て いるだけで いいよ');
+    TUT.ring = 'tokyo'; drawMap(); await tutSay(me, '上は 世界の 地図。いまは 東京に いる', () => $('mapBox'));
+    await tutSay(me, '下の 表は、この 街の 品物の 値段', () => $('panel').querySelector('table'));
+    await tutSay(me, '東京は 🎀絹が 安い。「買う」を おすと 1つ 買える', () => $('panel').querySelector('[data-buy="silk"]'));
+    await tutPress(me, '[data-buy="silk"]', 4);
+    await tutSay(me, 'お金が へって、絹が 4つ 手に 入った', () => $('hudMoney'));
+    TUT.ring = 'sf'; drawMap(); await tutSay(me, '地図の 街の 名前を おすと、そこへ 行ける。サンフランシスコへ 行こう', () => $('mapBox'));
+    travel(cityById('sf'), roadOf('tokyo', 'sf')); await tutSay(me, '🚢 船は 2日。🚂 鉄道は 1日。🐫 ラクダは 3日', () => $('hudDate'));
+    await tutSay(me, 'サンフランシスコでは 絹が 高い。「売る」を おそう', () => $('panel').querySelector('[data-sell="silk"]'));
+    await tutPress(me, '[data-sell="silk"]', 4);
+    await tutSay(me, 'お金が ふえた！ 安い 所で 買って、高い 所で 売る。これが 交易', () => $('hudMoney'));
+    TUT.ring = null; drawMap();
+    await tutSay(me, 'もうけた お金で 土地を 買い、茶畑や 工場を 大きく できる。工場は 毎日 品物を つくる', () => $('panel').querySelector('.build'));
+    await tutSay(me, '🚉 線路が 来て いる 街に 駅を 建てると、毎日 お金が 入る');
+    await tutSay(me, 'いろんな 国に じぶんの 会社を 作ろう');
+    await tutSay(me, 'さあ、じぶんの 国を えらんで「出発！」');
+    tutEnd('done');
+  } catch (e) { if (TUT !== me) return; if (e !== 'stop') logEvent('tut_err', { e: String(e).slice(0, 80) }); tutEnd(e === 'stop' ? 'skip' : 'err'); } }
+$('btnTut').onclick = () => tutRun();
+$('tutX').onclick = () => { if (TUT) TUT.stop = true; tutEnd('skip'); };
 
 // ?dev=1：外から数字を見る口（⚠ 目で「動いてる」と 数字が正しいは別）
 if (Q.get('dev') === '1') {
