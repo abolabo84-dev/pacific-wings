@@ -499,7 +499,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1219t';   // ⚠ 版の印
+const BUILD = 'edo-1219u';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -1238,7 +1238,15 @@ function knockSheet(si) { const q = window.tabiShuku()[si], nm = window.tabiShuk
   sheet(`<h2>🚪 ${nm}の 家</h2><p class="hint say">${ok ? `家の 人「おや、お伊勢参りかい。道中 気を つけて おいき」——${mon}文 もらった。` : ['家の 人「いま いそがしいんだ。ごめんよ」', '……だれも 出て こない。', '家の 人「うちも 楽じゃ ないんでね」'][Math.floor(Math.random() * 3)]}</p><div class="row"><button onclick="closeSheet()">とじる</button></div>`); }
 // ⛩ 伊勢に 着いた（⚠ 伊勢神宮の 中は 監督の 返事 待ち＝12/19 返信_1219f 質問1「伊勢神宮は、地図をみて」）
 function iseSheet() { const n = S.tabiDay != null ? S.day - S.tabiDay + 1 : null; logEvent('ise_ask', { days: n });
-  sheet(`<h2>⛩ 伊勢神宮（内宮）</h2><p class="hint say">とうとう 伊勢に 着いた！${n ? `江戸を 出て ${n}日め。` : ''}</p><div class="row"><button onclick="iseMairi()">🙏 お参りする</button><button onclick="closeSheet()">とじる</button></div>`); }
+  sheet(`<h2>⛩ 伊勢神宮（内宮）</h2><p class="hint say">とうとう 伊勢に 着いた！${n ? `江戸を 出て ${n}日め。` : ''}</p><p class="hint">白い 砂利の 広場から、垣の 奥の 萱葺きの 屋根を 拝む。</p><div class="row"><button onclick="iseMairi()">🙏 お参りする</button><button onclick="closeSheet()">とじる</button></div>`); }
+// ⛩ 12/19 境内の 札（edo-ise-naiku.md）。⚠ 値段（投げ銭 1文・末社の お賽銭 4文）は こちらの 決め
+function iseZeni() { if (S.mon < 1) return news('🪙 銭が ない。', 'bad'); S.mon -= 1; logEvent('ise_zeni', { left: S.mon }); save(); refresh();
+  news(['🪙 銭を 投げると、川の 子どもが 長い 竿の 網で ひょいと 受けた。', '🪙 網が すっと のびて、銭は 川に 落ちる 前に 消えた。', '🪙 「もう ひとつ！」と 下から 声が かかった。'][Math.floor(Math.random() * 3)], 'k'); }
+function iseTemizu() { S.iseTemizu = S.day; logEvent('ise_temizu', {}); save(); news('🤲 五十鈴川の 水で 手と 口を 清めた。水が すんで いて つめたい。', 'good'); }
+function iseMassha() { logEvent('ise_massha_ask', {});
+  sheet(`<h2>🙏 八十末社の 遥拝所</h2><p class="hint say">神主「ようこそ。ここから、遠くの お社も 拝めますよ。お賽銭は こちらへ」</p><div class="row"><button ${S.mon >= 4 ? '' : 'disabled'} onclick="iseMasshaGo()">🪙 お賽銭を あげて 拝む　<span class="cost">4文</span></button><button onclick="closeSheet()">とじる</button></div>`); }
+function iseMasshaGo() { if (S.mon < 4) return; S.mon -= 4; logEvent('ise_massha', { left: S.mon }); save(); refresh(); closeSheet(); news('🙏 小さな お社の 前を ひとつずつ 拝んで まわった。', 'good'); }
+function iseYashiro(k) { logEvent('ise_yashiro', { k }); news(k === 'ara' ? '🙏 坂の 上の 荒祭宮に 手を あわせた。' : '🙏 橋を わたった 先の 風宮に 手を あわせた。', 'good'); }
 function iseMairi() { S.ise = (S.ise || 0) + 1; S.iseTrip = S.tabiDay; logEvent('ise_mairi', { n: S.ise, days: S.tabiDay != null ? S.day - S.tabiDay + 1 : null }); save(); closeSheet(); news('🙏 手を あわせて、家の みんなの ことを おねがいした。', 'good'); }
 
 // ============ 🎍 暦（監督 11/5 18:50「ゲームに時間は、本当の日本時分日使わせてもらう それでお正月になると新しい年になる 四月一日に富くじの発表」）============
@@ -8830,14 +8838,29 @@ let TB = null, TBON = false, TBL = null, TBG = null, TB_PEND = null; const TB_SE
 async function tabiLoad() { if (TB) return TB; if (TBL) return TBL;
   TBL = (async () => { const J = await fetchJ('kaido_tabi.json'); if (!J) { TBL = null; return null; }
     try { tabiBuild(J); } catch (e) { logEvent('build_err', { at: 'tabi', msg: String(e && e.message || e).slice(0, 160) }); TBL = null; return null; } return TB; })(); return TBL; }
-const tabiNear = (x, z) => { const R = TB; if (!R || x < R.x0 || x > R.x1 || z < R.z0 || z > R.z1) return null; const p = R.p, C = R.C, cx = Math.floor(x / C), cz = Math.floor(z / C); let best = null, bd = 1e9;
+// ⛩ 12/19 伊勢神宮（内宮）の 境内：道の 終わりの 先に 置く（edo-ise-naiku.md。順は 伊勢参宮名所図会 1797 の 本文＝参詣の 順）。
+//   u＝道の 終わりから 前へ・v＝右へ（m）。⚠ 大きさ・間の 長さは こちらの 決め（宇治橋から 正宮までの 道のりは 資料で 見つからない）
+let ISE = null;
+const iseUV = (x, z) => { const dx = x - ISE.x, dz = z - ISE.z; return { u: dx * ISE.fx + dz * ISE.fz, v: dx * ISE.rx + dz * ISE.rz }; };
+const iseXZ = (u, v) => ({ x: ISE.x + ISE.fx * u + ISE.rx * v, z: ISE.z + ISE.fz * u + ISE.rz * v });
+const iseIn = (x, z) => { if (!ISE) return null; const q = iseUV(x, z); return q.u > -2 && q.u < 245 && Math.abs(q.v) < 75 ? q : null; };
+// 歩ける 所 [u0, u1, v0, v1]：宇治橋・館の 町・一の鳥居〜二の鳥居（手水場へ おりる 道）・参道・風宮への 道と 橋・中重（玉串御門の 前まで）・荒祭宮への 坂・八十末社
+const ISE_WALK = [[-2.5, 2, -4, 4], [0, 30, -2.9, 2.9], [30, 64, -5, 5], [64, 96, -6, 6], [66, 78, 0, 23], [96, 160, -7, 7], [115, 121, 0, 24], [116, 120, 24, 36], [108, 128, 36, 48],
+  [160, 190, -16, 16], [174, 182, -46, -16], [168, 188, -50, -44], [162, 186, 16, 28]];
+const iseWalk = q => ISE_WALK.some(([a, b, c, d]) => q.u >= a && q.u <= b && q.v >= c && q.v <= d);
+// 高さ：宇治橋は 反って いる・風宮の 橋も 少し・荒祭宮は 坂の 上（「本宮の北の坂の上にあり」）
+const iseLift = q => q.u >= 0 && q.u <= 30 && Math.abs(q.v) < 3.2 ? 1.8 * Math.sin(Math.PI * q.u / 30)
+  : q.v > 24 && q.v < 36 && q.u > 115 && q.u < 121 ? 0.7 * Math.sin(Math.PI * (q.v - 24) / 12)
+  : q.v < -18 && q.u > 166 && q.u < 190 ? Math.min(2.4, (-18 - q.v) * 0.1) : 0;
+window.iseHere = () => { if (!TBON || !ISE) return null; return iseIn(P.x, P.z); };
+const tabiNear = (x, z) => { const R = TB; if (R && ISE) { const iq = iseIn(x, z); if (iq) return { i: R.p.length - 1, t: 1, off: 0, d: R.len - 0.5, ise: iq }; } if (!R || x < R.x0 || x > R.x1 || z < R.z0 || z > R.z1) return null; const p = R.p, C = R.C, cx = Math.floor(x / C), cz = Math.floor(z / C); let best = null, bd = 1e9;
   for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = R.cell.get((cx + a) * 100003 + cz + b); if (!L) continue;
     for (const i of L) { const ax = p[i - 1][0], az = p[i - 1][1], dx = p[i][0] - ax, dz = p[i][1] - az, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)), ex = ax + t * dx - x, ez = az + t * dz - z, d2 = ex * ex + ez * ez;
       if (d2 < bd) { bd = d2; best = { i, t, off: Math.sqrt(d2), d: (i - 1 + t) * R.step }; } } }
   return best; };
 const tabiWetAt = d => !!TB && !!TB.wet[Math.max(0, Math.min(TB.wet.length - 1, Math.round(d / TB.step)))];
 const tabiSekiShut = (d0, d1) => TB_SEKI.find(g => g.pass !== S().day && Math.min(d0, d1) < g.d && Math.max(d0, d1) > g.d);
-const tabiWalk = (x, z) => { const k = tabiNear(x, z); if (!k || k.off >= KW || tabiWetAt(k.d)) return false; return !TB_SEKI.some(g => g.pass !== S().day && Math.abs(k.d - g.d) < 1.2); };   // 関所は 手形を 見せる まで 通れない
+const tabiWalk = (x, z) => { const k = tabiNear(x, z); if (k && k.ise) return iseWalk(k.ise); if (!k || k.off >= KW || tabiWetAt(k.d)) return false; return !TB_SEKI.some(g => g.pass !== S().day && Math.abs(k.d - g.d) < 1.2); };   // 関所は 手形を 見せる まで 通れない
 let kSaveT = 0; function kSave(force) { const s = S(); if (!s || !KDS.length || TB_PEND) return; const tk = TBON && tabiNear(P.x, P.z), k = tk ? null : kNear(P.x, P.z), far = Math.hypot(P.x, P.z) > KTOWN, want = tk ? { w: 'tabi', d: Math.round(tk.d) } : far && k && k.off < KW + 1 ? { w: k.R.id, d: Math.round(k.d) } : null;   // 🧳 12/19 旅の 道の とちゅうも
   if (JSON.stringify(want) !== JSON.stringify(s.loc || null) && (force || performance.now() - kSaveT > 2000)) { kSaveT = performance.now(); s.loc = want; window.edoSave && window.edoSave(); } }
 const homeB = building('売り家', -8.5, 10, 9, 9, 3.2, 0xc9b28a, 0x4a4a52, 0x35507a);
@@ -10109,10 +10132,101 @@ const tabiShukuName = q => q.n === '伊勢神宮内宮' ? '伊勢神宮（内宮
 window.tabiShuku = () => TB ? TB.J.shuku : []; window.tabiWater = i => TB && TB.J.water[i]; window.tabiShukuName = tabiShukuName;
 window.tabiSide = d => !TB ? 0 : d < TB.umi.d0 ? 0 : 1;   // 七里の渡しの こちら（0）か むこう（1）か
 window.tabiHere = () => { if (!TBON) return null; const k = tabiNear(P.x, P.z); return k && { d: k.d }; };
+// ⛩ 12/19 伊勢神宮（内宮）の 境内を 建てる。⚠ 言い切らない 所（edo-ise-naiku.md「未確認」）：1849年の 遷宮の 東西・古い 正殿が 残って いたか・神楽殿 → 作らない／名前を 出さない
+//   1797 に あって 1850 は ⚠ の もの（宇治橋の 両鳥居・二の鳥居・荒祭宮・風宮・八十末社の 遥拝所）は 名所図会の とおり 置く。外玉垣・板垣は 江戸には 無かった（せんぐう館）＝作らない
+function iseBuild(G2) { const Y = ISE.y, TH = ISE.th, WD = 0xd9c9a8, KAYA = 0x8a6e44, GRAV = mat(0xd8d2c4);
+  const put = (o, u, v, y = 0, rot = 0) => { const q = iseXZ(u, v); o.position.set(q.x, Y + y, q.z); o.rotation.y = TH + rot; G2.add(o); return o; };
+  const box = (wv, hh, du, m, u, v, y, rot) => put(new THREE.Mesh(new THREE.BoxGeometry(wv, hh, du), typeof m === 'number' ? mat(m) : m), u, v, y, rot);
+  const cyl = (r, hh, m, u, v, y) => put(new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.08, hh, 10), typeof m === 'number' ? mat(m) : m), u, v, y);
+  const lab = (t, w, u, v, y) => { const l = label(t, w); const q = iseXZ(u, v); l.position.set(q.x, Y + y, q.z); G2.add(l); };
+  // 神明鳥居（白木）。along＝'u'：道が u の 向き／'v'：道が v の 向き
+  const torii = (u, v, span, hh, along = 'u') => { const sv = along === 'u' ? 1 : 0, su = 1 - sv;
+    for (const sd of [-1, 1]) cyl(0.3, hh, WD, u + su * sd * span / 2, v + sv * sd * span / 2, hh / 2);
+    box(sv ? span + 2.2 : 0.5, 0.42, sv ? 0.5 : span + 2.2, WD, u, v, hh + 0.1); box(sv ? span + 0.3 : 0.3, 0.3, sv ? 0.3 : span + 0.3, WD, u, v, hh - 1.2); };
+  // 地面：歩ける 所に 白い 砂利（町の 道の 所は 土の 色）
+  // ⚠ 橋の 上（宇治橋・風の宮の 橋）と 荒祭宮の 坂は べつに 作る（平らな 板を しくと 川や 坂に かぶる）
+  for (const [a, b, c, d] of ISE_WALK) { if ((b <= 30 && a >= 0) || (c >= 24 && d <= 36) || c < -16) continue; box(d - c, 0.06, b - a, a < 64 ? mat(0xb8a27a) : GRAV, (a + b) / 2, (c + d) / 2, 0); }
+  // 荒祭宮の 坂（石段の かわり）
+  for (let v = -16; v > -44; v -= 2) box(2.2, 0.2 + Math.min(2.4, (-17 - v) * 0.1), 8, 0xb0a898, 178, v - 1, Math.min(2.4, (-17 - v) * 0.1) / 2);
+  box(6, 2.4, 20, 0x8a8a70, 178, -47, 1.2); box(14, 2.4, 14, 0x6a7a4a, 178, -57, 1.2);   // 坂の 上の 台（土もり）
+  // 五十鈴川：宇治橋の 下を 横切り、右がわを 前へ 流れて 右へ 曲がる（⚠ 形は こちらの 決め。手水場は 一の鳥居の 右の 川べり＝名所図会）
+  const riv = (u0, u1, v0, v1) => { const w = v1 - v0, d = u1 - u0, m = new THREE.Mesh(waterUV(new THREE.PlaneGeometry(w, d), w, d), waterMat()); m.rotation.x = -Math.PI / 2; const g = new THREE.Group(); g.add(m); put(g, (u0 + u1) / 2, (v0 + v1) / 2, 0.03); };
+  riv(3, 27, -75, 36); riv(27, 150, 24, 36); riv(138, 150, 36, 75);
+  lab('五十鈴川', 8, 15, -22, 5);
+  // 宇治橋（反り橋・擬宝珠・前後に 鳥居＝「前後に鳥居あり…俗に兩鳥居といふ」）⚠ 長さは ゲームの 大きさ
+  for (let u = 0; u < 30; u += 1) { const y = 1.8 * Math.sin(Math.PI * (u + 0.5) / 30); box(6, 0.3, 1.06, 0x9a7a52, u + 0.5, 0, y - 0.1);
+    for (const sd of [-1, 1]) box(0.16, 0.8, 1.06, 0x7a5a3a, u + 0.5, sd * 3.05, y + 0.45); }
+  for (const u of [0, 7.5, 15, 22.5, 30]) for (const sd of [-1, 1]) { const y = 1.8 * Math.sin(Math.PI * u / 30); cyl(0.12, 1.1, 0x7a5a3a, u, sd * 3.05, y + 0.55); const gb = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), mat(0x8c7c4a)); put(gb, u, sd * 3.05, y + 1.2); }
+  for (const u of [6, 12, 18, 24]) for (const sd of [-1, 1]) cyl(0.25, 2.4, 0x6a4a2e, u, sd * 2.4, -0.6);
+  torii(-1, 0, 6.6, 6.6); torii(31, 0, 6.6, 6.6); lab('宇治橋', 8, 15, 0, 7.5);
+  // 網受け：橋の 下で 長い 竿の 網を 上に 向けて 投げ銭を 受ける（名所図会の 宇治橋の 絵・膝栗毛）
+  for (const [u, v, c] of [[7, -7, 0x5a6a7a], [11, 6, 0x7a5a4a], [19, -9, 0x6a7a5a], [23, 8, 0x4a5a6a]]) { const pp = person(c, 0x1a1a1a); put(pp, u, v, -0.55, Math.PI);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 5.2, 6), mat(0x8a7a52)); pole.rotation.z = (v > 0 ? -1 : 1) * 0.45; const g = new THREE.Group(); g.add(pole); pole.position.set(0, 2.3, 0);
+    const net = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.6, 10, 1, true), new THREE.MeshLambertMaterial({ color: 0xd8d0b8, side: THREE.DoubleSide })); net.rotation.x = Math.PI; net.position.set((v > 0 ? 1 : -1) * 1.2, 4.6, 0); g.add(net); put(g, u, v, -0.3, 0); }
+  // 館（宇治橋の 内の 家並み＝「館 橋の下の町なり」）
+  for (let u = 36; u <= 60; u += 7) for (const sd of [-1, 1]) { box(6, 3.2, 5.6, 0xb8a079, u, sd * 9.5, 1.6); const r = new THREE.Mesh(new THREE.ConeGeometry(4.6, 2.2, 4), mat(0x4a4a52)); put(r, u, sd * 9.5, 4.3, Math.PI / 4); }
+  // 一の鳥居（ここから 宮の 中）・手水場・二の鳥居
+  torii(64, 0, 7.4, 7); lab('一の鳥居', 6, 64, 0, 9.6);
+  for (let k = 0; k < 5; k++) box(8, 0.25, 3, 0xa8a49a, 72, 16 + k * 2, -0.1 * k);   // 川べりへ おりる 石だたみ
+  lab('手水場', 6, 72, 20, 4.5);
+  torii(96, 0, 8, 7.4); lab('二の鳥居', 6, 96, 0, 10);
+  // 参道の 松・まわりの 杉（山の 木）
+  { const tr = mat(0x5a4030), pn = mat(0x355a30), sg = mat(0x24402a);
+    for (let u = 100; u < 158; u += 8) for (const sd of [-1, 1]) { cyl(0.3, 4, tr, u, sd * 10.5, 2); const c = new THREE.Mesh(new THREE.ConeGeometry(2.6, 4.4, 8), pn); put(c, u, sd * 10.5, 5.6); }
+    let sd0 = 7; const rnd = () => (sd0 = (sd0 * 9301 + 49297) % 233280) / 233280;
+    for (let k = 0; k < 170; k++) { const u = -4 + rnd() * 244, v = (rnd() < 0.5 ? -1 : 1) * (40 + rnd() * 32), q = { u, v }; if (iseWalk(q) || (v > 20 && v < 40 && u < 152) || (u > 136 && u < 152 && v > 20)) continue;
+      const hh = 9 + rnd() * 8; cyl(0.35, hh * 0.5, tr, u, v, hh * 0.25); const c = new THREE.Mesh(new THREE.ConeGeometry(2.2, hh * 0.8, 8), sg); put(c, u, v, hh * 0.5 + hh * 0.3); } }
+  // 神明造の お宮（萱葺き・千木・鰹木・高い 床）。ridge＝棟の 向き（v＝道を 横切る）
+  const miya = (u, v, s, y0 = 0, rot = 0) => { const W = 9 * s, D = 5.5 * s, H = 3.6 * s, F = 1.6 * s, g = new THREE.Group();
+    // グループの 中：x＝棟の 向き（−v）・z＝前後（u）。rot＝0 は 前（石段）が 道の 来る 方（−u）。+π/2 で 右（+v）、−π/2 で 左（−v）を 向く（計算と Chrome の 石段で 確かめた）
+    const lb = (wx, hh, dz, c, z, x, y) => { const o = new THREE.Mesh(new THREE.BoxGeometry(wx, hh, dz), mat(c)); o.position.set(x, y, z); g.add(o); return o; };
+    const lc = (r, hh, c, z, x, y) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, hh, 8), mat(c)); o.position.set(x, y, z); g.add(o); return o; };
+    for (const a of [-1, 1]) for (const b of [-1, 1]) lc(0.18 * s, F, WD, b * D * 0.42, a * W * 0.45, F / 2);
+    lb(W * 1.04, 0.25 * s, D * 1.1, WD, 0, 0, F); lb(W, H, D, WD, 0, 0, F + H / 2);
+    for (const sd of [-1, 1]) lb(W * 1.18, 0.5 * s, D * 0.78, KAYA, sd * D * 0.3, 0, F + H + 1.0 * s).rotation.x = sd * 0.62;   // 萱葺きの 屋根
+    lb(W * 1.18, 0.4 * s, 0.6 * s, KAYA, 0, 0, F + H + 1.75 * s);
+    for (let k = 0; k < 8; k++) lc(0.16 * s, 1.2 * s, 0xc8b080, 0, -W * 0.45 + k * W * 0.9 / 7, F + H + 2.05 * s).rotation.x = Math.PI / 2;   // 鰹木
+    for (const sd of [-1, 1]) for (const tw of [-1, 1]) lb(0.12 * s, 2.6 * s, 0.35 * s, WD, tw * 0.5 * s, sd * W * 0.56, F + H + 1.9 * s).rotation.x = tw * 0.5;   // 千木
+    for (let k = 0; k < 5; k++) lb(2.2 * s, 0.18 * s, 0.7 * s, WD, -D * 0.6 - k * 0.32 * s, 0, F - k * 0.32 * s);   // 石段の かわりの 木の 段
+    put(g, u, v, y0, rot); };
+  // 正宮：中重（白い 砂利の 広場）→ 玉串御門 → 蕃垣 → 瑞垣 → 正殿。⚠ 人は 玉串御門の 前まで（「諸國の參宮人は此御門の前にて拜す」）
+  { const fence = (u0, u1, v0, v1, hh, c, gap) => { const m = mat(c), seg = (a, b, fixed, alongU) => { if (b - a < 0.2) return; alongU ? box(0.3, hh, b - a, m, (a + b) / 2, fixed, hh / 2) : box(b - a, hh, 0.3, m, fixed, (a + b) / 2, hh / 2); };
+      seg(v0, gap ? -gap : v1, u0, false); if (gap) seg(gap, v1, u0, false); seg(v0, v1, u1, false); seg(u0, u1, v0, true); seg(u0, u1, v1, true); };
+    fence(192, 234, -24, 24, 2.6, 0xc8b48a, 2.6);   // 内玉垣（玉串御門の ある 垣）
+    for (const sd of [-1, 1]) cyl(0.25, 3.6, WD, 192, sd * 2.6, 1.8);
+    box(7, 0.5, 3, KAYA, 192, 0, 3.9);   // 玉串御門の 屋根
+    box(9, 3, 0.3, 0xc0aa80, 197, 0, 1.5);   // 蕃垣
+    fence(201, 229, -15, 15, 3.2, 0xbca478, 2.2);   // 瑞垣
+    miya(215, 0, 1.2);   // 正殿
+    for (const sd of [-1, 1]) { box(3.2, 2.6, 3, WD, 224, sd * 9.5, 2.3); for (const a of [-1, 1]) for (const b of [-1, 1]) cyl(0.12, 1, WD, 224 + b * 1.2, sd * 9.5 + a * 1.3, 0.5); box(3.8, 0.4, 3.6, KAYA, 224, sd * 9.5, 3.8); }   // 正殿の 両わきの 宝殿（名前は 出さない）
+    torii(160, 0, 9, 6.6); lab('⛩ 正宮', 8, 215, 0, 15); }
+  // 荒祭宮（坂の 上・第一の 別宮）・風宮（五十鈴川の 橋を わたって 右）・八十末社の 遥拝所（本宮の 東南の 角）
+  miya(178, -57, 0.6, 2.4, Math.PI / 2); lab('荒祭宮', 7, 178, -57, 10);
+  for (let v = 24; v < 36; v += 1) { const y = 0.7 * Math.sin(Math.PI * (v + 0.5 - 24) / 12); box(1.06, 0.3, 5, 0x9a7a52, 118, v + 0.5, y - 0.1); for (const sd of [-1, 1]) box(1.06, 0.7, 0.14, 0x7a5a3a, 118 + sd * 2.4, v + 0.5, y + 0.4); }
+  torii(118, 23.5, 5, 5.4, 'v'); torii(118, 36.5, 5, 5.4, 'v'); lab('風の宮の 橋', 7, 118, 30, 6);
+  miya(118, 53, 0.55, 0, -Math.PI / 2); lab('風宮', 6, 118, 53, 7.4);
+  for (let k = 0; k < 7; k++) { const u = 164 + k * 3.3; box(2.2, 1.6, 1.8, WD, u, 30.5, 0.8); box(2.8, 0.3, 2.4, KAYA, u, 30.5, 1.8); }
+  lab('八十末社', 7, 174, 30, 4.4);
+  // 人：参拝の 人・神主（末社）・館の 町の 人
+  { const C = [0x5a6a7a, 0x7a4a3a, 0x4a5a3a, 0x6a5a7a, 0x8a7a5a, 0x3a4a5a, 0x7a6a4a];
+    const ppl = [[40, 2.5], [52, -3], [74, 3], [88, -3], [108, 4], [126, -4], [142, 3], [166, -8], [170, 6], [176, -2], [182, 9], [184, -12], [186, 3], [168, 13], [178, 18]];
+    ppl.forEach(([u, v], i) => put(person(C[i % C.length], 0x1a1a1a), u, v, 0, (i % 3) * 0.7));
+    for (const u of [167.3, 177.2]) put(person(0xe8e4d8, 0x1a1a1a, 0x5a6a8a), u, 28.6, 0, Math.PI); }
+  // 札（押す 所）
+  const spot = (k, u, v, txt, go) => { const q = iseXZ(u, v); SPOTS.push({ k, free: true, x: q.x, z: q.z, hw: 2.2, hz: 2.2, txt, go }); };
+  spot('tabi_ise_zeni', 15, 0, () => '🪙 橋の 下へ 銭を 投げる', () => window.iseZeni());
+  spot('tabi_ise_temizu', 72, 21, () => '🤲 五十鈴川で 手を 清める', () => window.iseTemizu());
+  spot('tabi_ise', 187, 0, () => '🙏 玉串御門の 前で お参りする', () => window.iseSheet());
+  spot('tabi_ise_massha', 174, 26, () => '🙏 八十末社の 遥拝所を めぐる', () => window.iseMassha());
+  spot('tabi_ise_ara', 178, -47, () => '🙏 荒祭宮に お参りする', () => window.iseYashiro('ara'));
+  spot('tabi_ise_kaze', 118, 45, () => '🙏 風宮に お参りする', () => window.iseYashiro('kaze'));
+  logEvent('ise_build', { y: +Y.toFixed(2) }); }
 function tabiBuild(J) {
   const p = J.p, n = p.length, step = J.step, h = Float32Array.from(J.h);
   const R = { id: 'tabi', name: J.name, end: J.end, p, h, r: p.map(() => 1e6), step, ready: true, len: (n - 1) * step, J, wet: new Uint8Array(n), C: 50, cell: new Map(), x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 };   // r＝日本橋から 遠い（kH が 高さを そのまま 使う）
   for (const q of p) { R.x0 = Math.min(R.x0, q[0]); R.x1 = Math.max(R.x1, q[0]); R.z0 = Math.min(R.z0, q[1]); R.z1 = Math.max(R.z1, q[1]); } R.x0 -= 60; R.x1 += 60; R.z0 -= 60; R.z1 += 60;
+  { const a = p[n - 6], b = p[n - 1], fx = b[0] - a[0], fz = b[1] - a[1], L = Math.hypot(fx, fz) || 1;   // ⛩ 境内の 向き＝道の 終わりの 向き
+    ISE = { x: b[0], z: b[1], fx: fx / L, fz: fz / L, rx: -fz / L, rz: fx / L, th: Math.atan2(fx / L, fz / L), y: h[n - 1] + 0.06 }; }
   J.water.forEach((w, wi) => { w.i = wi; if (w.how !== 'hashi') for (let i = 0; i < n; i++) if (i * step >= w.d0 && i * step <= w.d1) R.wet[i] = 1; });
   R.umi = J.water.find(w => w.how === 'umi');
   for (let i = 1; i < n; i++) { const xa = Math.floor((Math.min(p[i - 1][0], p[i][0]) - 8) / R.C), xb = Math.floor((Math.max(p[i - 1][0], p[i][0]) + 8) / R.C), za = Math.floor((Math.min(p[i - 1][1], p[i][1]) - 8) / R.C), zb = Math.floor((Math.max(p[i - 1][1], p[i][1]) + 8) / R.C);
@@ -10128,7 +10242,10 @@ function tabiBuild(J) {
     const W = (nx - 1) * g.c, H = (nz - 1) * g.c, geo = new THREE.PlaneGeometry(W, H, nx - 1, nz - 1); geo.rotateX(-Math.PI / 2); geo.translate(g.x0 + W / 2, 0, g.z0 + H / 2);
     const pos = geo.attributes.position, col = new Float32Array(nx * nz * 3), c3 = new THREE.Color(), c4 = new THREE.Color();
     const STOP = [[-9, 0x7c8a6a], [0.6, 0x8aa258], [4, 0x6e8c48], [14, 0x4f6c3a], [45, 0x4a5e38], [90, 0x6f6a5c], [125, 0x8f8b86], [150, 0xeeeef0], [999, 0xffffff]];
-    for (let k = 0; k < nx * nz; k++) { const y = hh[k] / 10; pos.setY(k, y);
+    for (let k = 0; k < nx * nz; k++) { let y = hh[k] / 10;
+      // ⛩ 境内は 地面を ならす（まわりは 山の まま＝谷の 中の お宮）
+      { const q = iseUV(g.x0 + (k % nx) * g.c, g.z0 + Math.floor(k / nx) * g.c), e = Math.max(-2 - q.u, q.u - 240, Math.abs(q.v) - 62); if (e < 18) { const t = Math.max(0, e) / 18; y = ISE.y - 0.12 + (Math.max(y, ISE.y - 0.12) - (ISE.y - 0.12)) * t; } }
+      pos.setY(k, y);
       if (kind[k] === 2 && y > 0.3) c3.setHex(0x4f7fb0); else { let s = 1; while (s < STOP.length - 1 && STOP[s][0] < y) s++; const [ya, ca] = STOP[s - 1], [yb, cb] = STOP[s]; c3.setHex(ca).lerp(c4.setHex(cb), Math.max(0, Math.min(1, (y - ya) / (yb - ya)))); }
       col[k * 3] = c3.r; col[k * 3 + 1] = c3.g; col[k * 3 + 2] = c3.b; }
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
@@ -10180,13 +10297,12 @@ function tabiBuild(J) {
       for (let t = 1; t < 16 && (tabiWetAt(b.d = d) || SPOTS.some(o => o.k.startsWith('tabi') && Math.abs(o.x - b.x) < o.hw + 2 && Math.abs(o.z - b.z) < o.hz + 2)); t++) { const dd = Math.max(1, Math.min(R.len - 1, d + (t % 2 ? 1 : -1) * Math.ceil(t / 2) * 2)); b = at(dd); b.d = dd; }
       SPOTS.push({ k, free: true, x: b.x, z: b.z, hw: 2, hz: 2, txt, go }); };
     if (q.n === '品川') { sp(2, 'tabi_edo', () => '🏯 江戸へ もどる（品川宿）', () => window.tabiBack()); sp(9, 'tabi_kago_0', () => '🛺 駕籠屋（品川宿）', () => window.tabiKagoSheet(0)); sp(16, 'tabi_yado_0', () => '🏮 旅籠（品川宿）', () => window.tabiYadoSheet(0)); return; }
-    if (q.n === '伊勢神宮内宮') { sp(R.len - 3, 'tabi_ise', () => '⛩ 伊勢神宮（内宮）に お参りする', () => window.iseSheet()); sp(R.len - 12, `tabi_kago_${si}`, () => '🛺 駕籠屋（伊勢）', () => window.tabiKagoSheet(si)); sp(R.len - 20, `tabi_yado_${si}`, () => '🏮 旅籠（伊勢）', () => window.tabiYadoSheet(si)); return; }
+    if (q.n === '伊勢神宮内宮') { sp(R.len - 12, `tabi_kago_${si}`, () => '🛺 駕籠屋（伊勢）', () => window.tabiKagoSheet(si)); sp(R.len - 20, `tabi_yado_${si}`, () => '🏮 旅籠（伊勢）', () => window.tabiYadoSheet(si)); return; }
     if (q.k) { sp(q.d + 6, `tabi_kago_${si}`, () => `🛺 駕籠屋（${nm}）`, () => window.tabiKagoSheet(si)); sp(q.d - 6, `tabi_yado_${si}`, () => `🏮 旅籠（${nm}）`, () => window.tabiYadoSheet(si)); }
     else if (!nearWater(q.d - 8)) sp(q.d - 8, `tabi_knock_${si}`, () => `🚪 ${nm}の 家の 戸を たたく`, () => window.knockSheet(si)); });
   hb.count = hr2.count = nh; G2.add(hb, hr2);
-  // ⛩ 伊勢：鳥居（⚠ 伊勢神宮の 中は 監督の 返事 待ち＝12/19 返信_1219f 質問1）
-  { const q = at(R.len - 1), tm = mat(0xd9c9a8); for (const sd of [-1, 1]) { const b = at(R.len - 1, sd * 3.4), po = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 6, 10), tm); po.position.set(b.x, q.y + 3, b.z); G2.add(po); }
-    for (const [y, w] of [[6.1, 9.6], [5.2, 7.6]]) { const bm = new THREE.Mesh(new THREE.BoxGeometry(w, 0.4, 0.45), tm); bm.position.set(q.x, q.y + y, q.z); bm.rotation.y = q.yaw; G2.add(bm); } }
+  // ⛩ 伊勢神宮（内宮）の 境内（12/19 監督「本当の昔の地図を見て、そのとおりに作る」→ 1797 名所図会の 順）
+  iseBuild(G2);
   // 松並木（20m ごと・左右 7m）
   { const NT = 1600, tr = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.25, 0.32, 2.4, 6), mat(0x5a3e26), NT), tp = new THREE.InstancedMesh(new THREE.ConeGeometry(2.0, 4.2, 7), mat(0x2f5a2a), NT); let nt = 0;
     for (let i = 3; i < n - 3; i += 2) { const d = i * step; if (R.wet[i] || nearWater(d) || SH.some(q => Math.abs(q.d - d) < 32)) continue;
@@ -10196,7 +10312,8 @@ function tabiBuild(J) {
 }
 // 入る・出る
 const tabiPut = (d, back) => { const k = kPoint(d, TB); P.set(k.x, 0, k.z); yaw = k.yaw + (back ? Math.PI : 0); camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(d, TB) + 5, P.z + Math.cos(yaw) * 6.5); };
-if (DEV) window.__tabiAt = d => tabiPut(d);   // 🔍 点検用：旅の 道の d に 立つ
+if (DEV) window.__tabiAt = d => tabiPut(d);
+if (DEV) window.__iseAt = (u, v, turn = 0) => { const q = iseXZ(u, v); P.set(q.x, 0, q.z); yaw = ISE.th + Math.PI + turn; camera.position.set(P.x + Math.sin(yaw) * 6.5, ISE.y + 5, P.z + Math.cos(yaw) * 6.5); };   // 🔍 点検用：境内の (u, v) に 立つ   // 🔍 点検用：旅の 道の d に 立つ
 window.tabiGo = async () => { const r = await tabiLoad(); if (!r) { window.news('⚠ 道の 地図が 読みこめなかった。もう 一度 ためしてね', 'bad'); return; } closeSheet(); if (RIDE) rideEnd('spawn'); if (inRoom) uchiExit('tabi'); roofReset();
   tabiPut(6); if (S().tabiDay == null) S().tabiDay = S().day; logEvent('tabi_in', { day: S().day }); kSave(true); };
 window.tabiBack = () => { if (RIDE) rideEnd('spawn'); const k = kPoint(kEnd(TR) - 8, TR); P.set(k.x, 0, k.z); yaw = k.yaw + Math.PI; camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(kEnd(TR) - 8, TR) + 5, P.z + Math.cos(yaw) * 6.5); S().tabiDay = null; S().iseTrip = null; logEvent('tabi_out', {}); kSave(true); };
@@ -10218,7 +10335,8 @@ window.tabiRide = (kind, toD) => { const k = tabiNear(P.x, P.z); if (!k) return 
   segs.push({ path: TB, d0: cur, d1 });
   rideStart({ kind, segs: segs.filter(q => Math.abs(q.d1 - q.d0) > 0.5 || q.kind), v: SPEED * (kind === 'uma' ? 6 : 4), done: how => { if (how === 'off') { const kk = tabiNear(P.x, P.z); if (kk && tabiWetAt(kk.d)) { let d = kk.d; for (let s = 1; s < 400 && tabiWetAt(d); s++) d = kk.d + (s % 2 ? 1 : -1) * Math.ceil(s / 2) * 2; tabiPut(d); } }
     window.news(msg || (how === 'off' ? (kind === 'uma' ? '🐴 馬を 降りた。' : '🛺 駕籠を 降りた。') : `${kind === 'uma' ? '🐴' : '🛺'} 着いた。`), msg ? 'bad' : 'good'); logEvent('ride_done', { kind, to: how === 'off' ? 'off' : 'tabi' }); refresh(); } }); return true; };
-const tabiPlaceTxt = k => { const SH = TB.J.shuku; let a = SH[0], b = null; for (const q of SH) { if (q.d <= k.d) a = q; else { b = q; break; } }
+const isePlace = q => q.u < 0 ? '⛩ 宇治' : q.u <= 30 ? (Math.abs(q.v) < 3.2 ? '⛩ 宇治橋' : '⛩ 五十鈴川') : q.u < 64 ? '⛩ 宇治橋の 内（館）' : q.v > 8 && q.u < 80 ? '⛩ 手水場（五十鈴川）' : q.u < 96 ? '⛩ 一の鳥居の 内' : q.v > 7 && q.u < 130 ? '⛩ 風宮' : q.u < 160 ? '⛩ 二の鳥居の 内' : q.v < -16 ? '⛩ 荒祭宮' : q.v > 16 ? '⛩ 八十末社の 遥拝所' : '⛩ 正宮（玉串御門の 前）';
+const tabiPlaceTxt = k => { if (k.ise) return isePlace(k.ise); const SH = TB.J.shuku; let a = SH[0], b = null; for (const q of SH) { if (q.d <= k.d) a = q; else { b = q; break; } }
   const w = TB.J.water.find(w => k.d > w.d0 - 4 && k.d < w.d1 + 4); if (w) return `${w.how === 'hashi' ? '🌉' : w.how === 'umi' ? '⛵' : '🌊'} ${w.how === 'umi' ? '七里の渡し' : w.sub ? `${w.sub}（${w.n}）` : w.n}`;
   const road = k.d > (SH.find(q => q.n === '日永の追分') || { d: 1e9 }).d ? '伊勢街道' : '東海道';
   return Math.abs(k.d - a.d) < 30 ? `🧳 ${road}・${tabiShukuName(a)}` : b && Math.abs(b.d - k.d) < 30 ? `🧳 ${road}・${tabiShukuName(b)}` : `🧳 ${road}（${tabiShukuName(a)}と ${b ? tabiShukuName(b) : '伊勢'}の 間）`; };
@@ -12361,7 +12479,7 @@ function tick(now) {
   if (WATCH) { watchSheet(now); if (active() && !RIDE) watchTick(now, dt); }   // 📺 眺める
   me.position.copy(P); me.rotation.y = yaw;
   if (onRoof) { const rh = roofHAt(P.x, P.z); if (rh > 0) onRoof.y += (rh - onRoof.y) * Math.min(1, dt * 8); }
-  const kOnNow = !inRoom && !onRoof && KDS.length && Math.hypot(P.x, P.z) > KTOWN - 120 ? kNear(P.x, P.z) : null, kGy = kOnNow && (kOnNow.off < 60 || Math.hypot(P.x, P.z) > MAP.half) ? kOnNow : null, tbk = TBON && !RIDE ? tabiNear(P.x, P.z) : null, gy = onRoof ? onRoof.y : RIDE && RIDE.path.fune ? FUNE_Y + 0.1 : RIDE && RIDE.path === TB ? kH(RIDE.d, TB) : tbk ? kH(tbk.d, TB) : TBON ? 0 : kGy ? kH(kGy.d, kGy.R) : 0;   // 🛤 街道・🪜 屋根の 高さ　⚠ 12/15 町の 東の はし（坂本町）で 1.5km 先の 両国の 道の 高さ（−1.2）を 拾って 地面に 沈んで いた → 道から 60m 以内 だけ
+  const kOnNow = !inRoom && !onRoof && KDS.length && Math.hypot(P.x, P.z) > KTOWN - 120 ? kNear(P.x, P.z) : null, kGy = kOnNow && (kOnNow.off < 60 || Math.hypot(P.x, P.z) > MAP.half) ? kOnNow : null, tbk = TBON && !RIDE ? tabiNear(P.x, P.z) : null, gy = onRoof ? onRoof.y : RIDE && RIDE.path.fune ? FUNE_Y + 0.1 : RIDE && RIDE.path === TB ? kH(RIDE.d, TB) : tbk ? kH(tbk.d, TB) + (tbk.ise ? iseLift(tbk.ise) : 0) : TBON ? 0 : kGy ? kH(kGy.d, kGy.R) : 0;   // 🛤 街道・🪜 屋根の 高さ　⚠ 12/15 町の 東の はし（坂本町）で 1.5km 先の 両国の 道の 高さ（−1.2）を 拾って 地面に 沈んで いた → 道から 60m 以内 だけ
   if (backLadder.parent !== me) me.add(backLadder); backLadder.visible = !!(S() && S().hashigo) && !inRoom && !RIDE && !onRoof;
   { const jt = S() && S().jt, onF = !inRoom && jt && jt.k === '火消し'; fireFX.visible = !!onF;
     if (onF) { const fy = roofHAt(jt.x, jt.z) || 3.4, t = now / 1000; fireFX.position.set(jt.x, fy, jt.z);
