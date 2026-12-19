@@ -51,6 +51,16 @@
   #tapHint { position: absolute; left: 0; right: 0; top: 52px; text-align: center; font-weight: bold; color: #ffe066; text-shadow: 1px 1px 3px #000; pointer-events: none; display: none; }
 
   /* ---- 下から出る ふだ（つくる・家臣・部隊） ---- */
+  /* 🎬 12/19 パパ「チュートリアルがないものがあったら、つけとこう」→ v6 と 同じ 形（自動で 動いて 字幕で 説明）。見るだけ・セーブは しない */
+  #btnTut { background: #37474f; font-size: 16px; padding: 7px 18px; margin-top: 8px; }
+  #tutCap { display: none; position: fixed; left: 50%; transform: translateX(-50%); width: min(94vw, 560px); z-index: 60; bottom: 140px;
+            background: rgba(10,8,4,.94); border: 2px solid #ffe066; border-radius: 12px; padding: 10px 12px 8px; text-align: center; }
+  #tutTxt { font-size: clamp(16px, 4.4vw, 21px); font-weight: bold; line-height: 1.45; color: #fff; }
+  #tutX { margin-top: 6px; background: #5d4037; font-size: 13px; padding: 3px 12px; min-height: 32px; }
+  body.tut #tutCap { display: block; }
+  body.tut #game, body.tut #sheet { pointer-events: none; }   /* 見るだけ（字幕の ✕ だけ 押せる） */
+  .tutHi { outline: 3px solid #ffe066 !important; outline-offset: 2px; box-shadow: 0 0 14px #ffe066 !important; animation: tutP .9s ease-in-out infinite alternate; }
+  @keyframes tutP { from { outline-color: #ffe066; } to { outline-color: #ff9800; } }
   #sheet { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: none; z-index: 30; }
   #sheet.on { display: flex; align-items: flex-end; justify-content: center; }
   #sheetBox { width: min(100%, 620px); max-height: 88%; overflow-y: auto; background: #3a2b14; border: 3px solid #c9a86a; border-bottom: 0;
@@ -80,6 +90,8 @@
 <div class="screen on" id="start">
   <h1>🏯 群雄合戦</h1>
   <p class="sub">ゆうじん監督の 新しいゲーム・試作1<br>いまは ひとりで あそぶ形（ほかの国は コンピュータ）</p>
+  <!-- ⚠ 下に はりつく「はじめる」の 行に 入れると「何ヵ国」が かくれた → 上に おく -->
+  <button id="btnTut">🎬 れんしゅう（見るだけ）</button>
 
   <h2>あなたの 国の なまえ</h2>
   <input type="text" id="myName" maxlength="10" value="わたしの国">
@@ -139,6 +151,7 @@
 </div>
 
 <div id="sheet"><div id="sheetBox"></div></div>
+<div id="tutCap"><div id="tutTxt"></div><button id="tutX">✕ れんしゅうを やめる</button></div>
 
 <div id="duel">
   <div id="duelTitle"></div>
@@ -154,7 +167,7 @@
 const $ = id => document.getElementById(id);
 const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
-const BUILD = 'kuni-1202a';   // ⚠ 版の印。古い版で測ったデータを 新しい版と読み違えないために出す
+const BUILD = 'kuni-1219a';   // ⚠ 版の印。古い版で測ったデータを 新しい版と読み違えないために出す
 
 // ============ ゲームログ（v6・三国志と同じ・常時ON。テストプレイは全部データ） ============
 const LOG_TAG = URLQ.get('tag') || 'kuni';
@@ -367,6 +380,7 @@ const SAVE_KEY = 'kuniSave1';
 const readSave = () => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return null; } };
 const saveLabel = d => `${esc(d.name)}・${1 + Math.floor(d.month / 12)}年目 ${1 + d.month % 12}月`;
 function saveGame() {
+  if (TUT) return;   // 🎬 れんしゅう中は セーブしない（だれかの つづきを 上書きしない）
   if (S.over) { warn('おわった ゲームは セーブ しない'); return; }
   const d = { v: 1, build: BUILD, at: new Date().toISOString(), name: me().name, month: S.month,
     S: { ...S, timer: null, mode: null, warOpen: false }, news: [...$('news').children].slice(0, 30).map(x => [x.textContent, x.className]) };
@@ -1083,6 +1097,68 @@ $('cLook').onclick = () => {
 };
 
 $('btnSave').onclick = saveGame;
+
+// ============ 🎬 れんしゅう（12/19 パパ「Yu's Gamesのラインナップで まだチュートリアルがないものがあったら、つけとこう」）============
+// 形は v6 の れんしゅうと 同じ（監督の 設計 8/18「自動的に うごいて、文字で 説明が でる」「小学生でも わかる ことばで」）。
+// 本物の 日本・世界大戦型・4ヵ国で はじめて、月は すすめない（敵は 来ない）。本物の ボタンを 順に 押して 字幕を かぶせる。⚠ セーブは しない・見るだけ
+var TUT = null;
+const tutSec = t => Math.min(8, Math.max(3.2, 1.6 + String(t).length * 0.24));   // v6 の「はやすぎる」（8/30）と 同じ 考え：長い 行ほど 長く 出す
+const tutWait = ms => new Promise(r => setTimeout(r, ms));
+const tutLive = me => TUT === me && !me.stop;   // ⚠ やめて すぐ もう一度 はじめても、前の 回の 続きが まざらない
+const tutHi = el => { document.querySelectorAll('.tutHi').forEach(e => e.classList.remove('tutHi')); if (el) { el.classList.add('tutHi'); el.scrollIntoView && el.scrollIntoView({ block: 'nearest' }); } };
+function tutPlace() {   // 字幕は 下の ボタンの すぐ上。下から 画面が 出て いる ときは いちばん 上
+  const cap = $('tutCap');
+  const up = () => { cap.style.top = '6px'; cap.style.bottom = 'auto'; };
+  if (sheetOpen()) return up();
+  cap.style.top = 'auto'; cap.style.bottom = ($('cmd').offsetHeight + 8) + 'px';
+  // ⚠ 光らせて いる 所に かぶったら 上へ（「下に できごとが 出る」の 字幕が できごとを かくして いた）
+  const hi = document.querySelector('.tutHi'); if (!hi) return;
+  const a = hi.getBoundingClientRect(), c = cap.getBoundingClientRect();
+  if (a.top < c.bottom && c.top < a.bottom && a.height < innerHeight * 0.5) up();
+}
+async function tutSay(me, t, pick) { if (!tutLive(me)) throw 'stop'; $('tutTxt').textContent = t; tutHi(pick ? pick() : null); tutPlace(); logEvent('tut_line', { t: t.slice(0, 30) });
+  await tutWait(tutSec(t) * 1000); if (!tutLive(me)) throw 'stop'; }
+async function tutPress(me, el) { if (!tutLive(me)) throw 'stop'; if (!el) throw 'nobtn'; tutHi(el); await tutWait(700); if (!tutLive(me)) throw 'stop'; el.click(); tutPlace(); await tutWait(500); }
+const sheetBtn = txt => [...$('sheetBox').querySelectorAll('button')].find(b => b.textContent.includes(txt));
+function tutEnd(how) { if (!TUT) return; TUT = null; document.body.classList.remove('tut'); tutHi(null); $('tutTxt').textContent = '';
+  if (S) clearInterval(S.timer); $('sheet').classList.remove('on'); $('tapHint').style.display = 'none'; $('news').innerHTML = '';
+  S = null; show('start'); logEvent('tut_end', { how }); }
+async function tutRun() { if (TUT) return; const me = TUT = { stop: false }; document.body.classList.add('tut'); logEvent('tut_start', {});
+  const keep = { ...setup }; setup.shape = 'japan'; setup.kind = 'war'; setup.n = 4;
+  const m = MAPS.japan; startGame(m.rows[0].length, m.rows.length, m.rows.join('').split('').map(c => c === '#' ? 1 : 0));
+  Object.assign(setup, keep); clearInterval(S.timer);   // 月を すすめない＝敵も 事件も 来ない
+  try {
+    await tutSay(me, '🎬 群雄合戦の れんしゅう。見て いるだけで いいよ');
+    await tutSay(me, 'まんなかは 地図。赤い 陸が あなたの 国。ほかの 色は コンピュータの 国', () => $('mapWrap'));
+    await tutSay(me, '上は 💰お金・🪖兵士・❤民衆の心。月が すすむと ふえたり へったり する', () => $('top'));
+    await tutSay(me, '「🔨 つくる」で 国を 育てる', () => $('cBuild'));
+    await tutPress(me, $('cBuild'));
+    await tutSay(me, '村・町・畑・城・船・部隊…。名前も 設定も 自分で 書ける', () => sheetBtn('村'));
+    await tutPress(me, sheetBtn('村'));
+    await tutSay(me, '村は 毎月 お金と 兵士を ふやす。「つくる」を おそう', () => sheetBtn('つくる'));
+    await tutPress(me, sheetBtn('つくる'));
+    await tutSay(me, '地図に 🏠 村が できた', () => $('mapWrap'));
+    await tutSay(me, 'つぎは 部隊。兵士を あつめて 戦う 部隊を 作る', () => $('cBuild'));
+    await tutPress(me, $('cBuild')); await tutPress(me, sheetBtn('部隊'));
+    await tutSay(me, '兵士の 数と そうびを えらぶ。小兵器や 兵器を 作って おくと 強く なる', () => $('uN'));
+    await tutPress(me, sheetBtn('つくる'));
+    await tutSay(me, '「🪖 部隊」から 部隊に 命令する', () => $('cUnit'));
+    await tutPress(me, $('cUnit'));
+    await tutSay(me, '「⚔ 突撃」で 敵の 陸を 攻める', () => sheetBtn('突撃'));
+    await tutPress(me, sheetBtn('突撃'));
+    if (!S.mode) throw 'nomode';
+    await tutSay(me, '白い わくの 陸を さわると、そこへ 攻める', () => $('mapWrap'));
+    const md = S.mode, before = tilesOf(0).length; S.mode = null; $('tapHint').style.display = 'none'; battle(md.unit, md.cand[0]);
+    await tutSay(me, tilesOf(0).length > before ? '⚔ 勝った！ 陸が 1つ ふえた。下に できごとが 出る' : '⚔ 負けた…。兵士が へった。部隊を 強く して また 行こう', () => $('news'));
+    await tutSay(me, '敵が 攻めて くる ことも ある。部隊で 戦うか、船で 戦うか、えらぶ');
+    await tutSay(me, '👤 家臣・✉ 手紙・⛵ 交易 も ある。手紙で 仲間に できる 国も ある', () => $('cmd'));
+    await tutSay(me, '⏸ で 止められる。💾 セーブは 自分で おす', () => $('btnSave'));
+    await tutSay(me, '⚔ 世界大戦型は ぜんぶの 陸を とったら 勝ち。🏛 政治型は お金か 民衆の心で 勝ち');
+    await tutSay(me, 'さあ、国の 名前を 決めて「▶ はじめる」');
+    tutEnd('done');
+  } catch (e) { if (TUT !== me) return; if (e !== 'stop') logEvent('tut_err', { e: String(e).slice(0, 80) }); tutEnd(e === 'stop' ? 'skip' : 'err'); } }
+$('btnTut').onclick = () => tutRun();
+$('tutX').onclick = () => { if (TUT) TUT.stop = true; tutEnd('skip'); };
 $('cont').onclick = loadGame;
 { const d = readSave(); if (d && d.S) { $('cont').style.display = ''; $('cont').innerHTML = `📂 つづきから<br><small>${saveLabel(d)}</small>`; } }   // esc が できてから
 
