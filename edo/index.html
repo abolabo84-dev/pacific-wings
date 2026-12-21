@@ -515,7 +515,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1220e';   // ⚠ 版の印
+const BUILD = 'edo-1220f';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -8964,8 +8964,9 @@ function chochin(col, r, h, o = {}) { const g = new THREE.Group(), body = new TH
   const u = { g, ph: Math.random() * 9, r, halo: null, pool: null, k: o.k ?? 1 };
   if (CHO_V !== 'a') { const hm = new THREE.SpriteMaterial({ map: choGlow(), color: o.glow ?? 0xffc070, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
     u.halo = new THREE.Sprite(hm); u.halo.scale.set(r * 9, r * 9, 1); g.add(u.halo); }
-  if (CHO_V === 'c' && o.pool) { const pm = new THREE.MeshBasicMaterial({ map: choGlow(), color: 0xffa040, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  if (CHO_V === 'c' && o.pool) { const pm = new THREE.MeshBasicMaterial({ map: choGlow(), color: o.poolCol ?? 0xffa040, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
     u.pool = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), pm); u.pool.rotation.x = -Math.PI / 2; u.pool.position.y = -o.pool + 0.04; g.add(u.pool); }
+  if (o.yoshi) u.yoshi = true;
   CHO.push(u); return g; }
 // 🏮 四角い 行灯（名代行燈・燭台）も 同じ 考え：紙の むら＋木の 枠＋光の 輪
 const andTex = (() => { let t = null; return () => { if (t) return t; const cv = document.createElement('canvas'); cv.width = 64; cv.height = 96; const c = cv.getContext('2d'), g = c.createRadialGradient(32, 50, 4, 32, 50, 52);
@@ -8975,13 +8976,16 @@ const andTex = (() => { let t = null; return () => { if (t) return t; const cv =
 function andonLit(w, h, d, o = {}) { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({ map: andTex() }), body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); g.add(body);
   const u = { g, ph: Math.random() * 9, r: Math.max(w, h) * 0.5, halo: null, pool: null, k: o.k ?? 1 };
   if (CHO_V !== 'a') { u.halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: choGlow(), color: 0xffd080, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); g.add(u.halo); }
-  if (CHO_V === 'c' && o.pool) { const pm = new THREE.MeshBasicMaterial({ map: choGlow(), color: 0xffa040, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  if (CHO_V === 'c' && o.pool) { const pm = new THREE.MeshBasicMaterial({ map: choGlow(), color: o.poolCol ?? 0xffa040, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
     u.pool = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), pm); u.pool.rotation.x = -Math.PI / 2; u.pool.position.y = -o.pool + 0.04; g.add(u.pool); }
+  if (o.yoshi) u.yoshi = true;
   CHO.push(u); return g; }
 function choTick(now, h) { const n = h >= 16.6 && h < 29.2 ? Math.min(1, (h - 16.6) / 1.4, (29.2 - h) / 0.8) : 0, t = now / 1000;
+  const yn = Math.max(n, 0.35);
   for (const u of CHO) { if (!u.halo) continue; const fl = CHO_V === 'c' ? 0.86 + 0.1 * Math.sin(t * 5.3 + u.ph) + 0.04 * Math.sin(t * 13.1 + u.ph * 2) : 1;
-    u.halo.material.opacity = (0.12 + 0.78 * n) * fl * u.k; const sc = u.r * (6 + 5 * n) * (CHO_V === 'c' ? 0.96 + 0.04 * fl : 1); u.halo.scale.set(sc, sc, 1);
-    if (u.pool) u.pool.material.opacity = 0.5 * n * fl * u.k; } }
+    const nn = u.yoshi ? yn : n;
+    u.halo.material.opacity = (0.12 + 0.78 * nn) * fl * u.k; const sc = u.r * (6 + 5 * nn) * (CHO_V === 'c' ? 0.96 + 0.04 * fl : 1); u.halo.scale.set(sc, sc, 1);
+    if (u.pool) u.pool.material.opacity = (u.yoshi ? 0.78 : 0.5) * nn * fl * u.k; } }
 function label(text, w = 7) {
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const c = cv.getContext('2d');
   const r = (x, y, ww, hh, rr) => { c.beginPath(); c.moveTo(x + rr, y); c.arcTo(x + ww, y, x + ww, y + hh, rr); c.arcTo(x + ww, y + hh, x, y + hh, rr); c.arcTo(x, y + hh, x, y, rr); c.arcTo(x, y, x + ww, y, rr); c.closePath(); };
@@ -11161,6 +11165,40 @@ window.edoRoadPlace = k => { if (k.R.id === 'ryogoku') { const w = k.R.wet, i = 
   if (k.R.id === 'senju') { const b = k.R.bridge, i = Math.round(k.d / k.R.step); if (b && i >= b[0] - 1 && i <= b[1] + 1) return '🌉 千住大橋（六十六間）'; if (k.d > k.R.len - 380) return '🏮 千住宿（本宿・旅籠と芸者）'; if (b && i > b[1] + 1) return '🥬 千住（掃部宿・やっちゃ場）'; if (b && i > b[0] - 16) return '🏘 千住 小塚原（下宿）'; return '🛤 日光道中（浅草山谷）'; }
   if (k.R === YR) { if (Math.abs(k.d - 4260) < 45) return '🎭 浅草 猿若町（芝居町）'; if (k.d > YD.daimon - 6) return '🏮 吉原（仲の町）'; if (k.d > YD.tsutsumi) return '🛤 日本堤（吉原へ）'; }
   if (k.R === TR) { if (k.d > TR.len - 300) return '🏮 品川宿'; if (k.d > 6200 && k.d < 7600) return '🛤 高輪（東海道）'; } return null; };
+// 🌸 12/21 吉原・極彩ビジュアル＆映画照明リグ（案4ベース・玉ボケなし：陰翳の黒の締まり＋打ち水濡れ路面反射＋漆/金箔スペキュラ＋移動3灯実灯＋光芒カーテン）
+const YOSHI_LIGHTS = [];
+const YC_SUN = new THREE.Color(0xff98b0), YC_AMB = new THREE.Color(0x4a1034), YC_FOG_N = new THREE.Color(0x260822), YC_FOG_D = new THREE.Color(0x6a1c42);
+const Y_SAVED = { sp: new THREE.Vector3(), sc: new THREE.Color(), si: 0, ac: new THREE.Color(), ai: 0, hc: new THREE.Color(), hg: new THREE.Color(), hi: 0, fd: 0 };
+let YK_POS = null;
+const yoshiWetTex = (() => { let t = null; return () => t || (t = ctex(256, 512, (c, w, h) => {
+  // 打ち水で濡れた仲之町の路面：深い紅黒の濡れ艶に、朱・紅梅・金・紫の提灯の縦映り込み
+  const bg = c.createLinearGradient(0, 0, w, 0);
+  bg.addColorStop(0, 'rgba(30,6,18,0.72)'); bg.addColorStop(0.22, 'rgba(18,6,14,0.48)');
+  bg.addColorStop(0.5, 'rgba(14,8,18,0.34)'); bg.addColorStop(0.78, 'rgba(18,6,14,0.48)'); bg.addColorStop(1, 'rgba(30,6,18,0.72)');
+  c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  const streaks = [
+    [34, 48, 22, 160, 'rgba(255,34,76,0.58)'], [42, 230, 18, 130, 'rgba(255,52,158,0.52)'], [30, 380, 24, 120, 'rgba(255,186,44,0.55)'],
+    [220, 72, 22, 150, 'rgba(255,56,160,0.54)'], [212, 250, 20, 140, 'rgba(196,60,255,0.48)'], [224, 395, 22, 110, 'rgba(255,38,68,0.56)'],
+    [128, 120, 34, 190, 'rgba(255,196,68,0.38)'], [128, 350, 38, 160, 'rgba(255,56,136,0.36)'],
+    [82, 190, 16, 120, 'rgba(255,40,110,0.34)'], [174, 300, 16, 120, 'rgba(255,204,70,0.32)']
+  ];
+  for (const [x, y, rw, rh, col] of streaks) {
+    const g = c.createRadialGradient(x, y, 2, x, y, Math.max(rw, rh) * 0.55);
+    g.addColorStop(0, col); g.addColorStop(0.5, col.replace(/[\d.]+\)$/, '0.18)')); g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.save(); c.translate(x, y); c.scale(rw / 60, rh / 60); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 60, 0, 7); c.fill(); c.restore();
+  }
+  for (let i = 0; i < 65; i++) { const x = (i * 41 + 13) % w, y = (i * 83 + 19) % h;
+    c.fillStyle = i % 2 ? 'rgba(255,220,240,0.14)' : 'rgba(255,196,120,0.12)'; c.fillRect(x, y, 10 + (i % 16), 2); }
+}, true)); })();
+const yoshiShaftTex = (() => { let t = null; return () => t || (t = ctex(128, 256, (c, w, h) => {
+  const g = c.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, 'rgba(255,220,150,0.62)'); g.addColorStop(0.35, 'rgba(255,90,150,0.28)'); g.addColorStop(1, 'rgba(255,40,90,0)');
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  const sideFade = c.createLinearGradient(0, 0, w, 0);
+  sideFade.addColorStop(0, 'rgba(0,0,0,1)'); sideFade.addColorStop(0.25, 'rgba(0,0,0,0)'); sideFade.addColorStop(0.75, 'rgba(0,0,0,0)'); sideFade.addColorStop(1, 'rgba(0,0,0,1)');
+  c.globalCompositeOperation = 'destination-out'; c.fillStyle = sideFade; c.fillRect(0, 0, w, h);
+}, false)); })();
+const yoshiMat = (c, o = {}) => new THREE.MeshPhongMaterial({ color: c, specular: new THREE.Color(o.specHi ?? 0xffa8c8), shininess: o.shineHi ?? 85, emissive: new THREE.Color(o.emHi ?? 0x000000), emissiveIntensity: o.emIHi ?? 0 });
 // 🌸 12/21 吉原・極彩ビジュアル（蜷川実花『さくらん』調：金箔牡丹屏風・極彩花柄布団・花びら絨毯・金簪・金魚鉢）
 const yoshiByobuTex = (() => { let t = null; return () => t || (t = ctex(512, 256, (c, w, h) => {
   const g = c.createLinearGradient(0, 0, w, h); g.addColorStop(0, '#d89618'); g.addColorStop(0.5, '#ffe066'); g.addColorStop(1, '#e6a624');
@@ -11295,55 +11333,73 @@ window.edoRoadExtra = G2 => {
     const l = label('🎭 芝居小屋（猿若町）', 9); l.position.set(q.x, q.y + 13.5, q.z); G2.add(l);
     window.SHIBAI_P = side(R, d, sd * 3.2); if (DEV) window.__shibaiF = { x: q.x, z: q.z }; }
   if (YR) { const R = YR;
-    // 🏮 吉原 仲之町：蜷川実花『さくらん』調の極彩ビジュアル（朱塗り高欄・多色提灯・満開の濃紅桜並木・散り花びら絨毯・頭上提灯アーチ）
+    // 🏮 吉原 仲之町：蜷川実花『さくらん』調の極彩ビジュアル＋映画照明＆濡れ路面反射リグ（案4ベース・玉ボケなし）
+    if (!YOSHI_LIGHTS.length) {
+      for (const [col, dist] of [[0xff2448, 30], [0xff3cb0, 28], [0xffc444, 30]]) {
+        const pl = new THREE.PointLight(col, 0, dist, 1.35); scene.add(pl); YOSHI_LIGHTS.push(pl); } }
     const ndGeoP = new THREE.BoxGeometry(0.14, 2.4, 0.14), ndGeoR = new THREE.ConeGeometry(0.62, 0.42, 4);
-    const ndMatP = mat(0x3a1814), ndMatR = mat(0x281c28);
+    const ndMatP = yoshiMat(0x3a1814, { specHi: 0xff8098, shineHi: 65 }), ndMatR = yoshiMat(0x281c28, { specHi: 0xc090ff, shineHi: 70 });
+    const wallM1 = yoshiMat(0x7c1226, { specHi: 0xff7090, shineHi: 92 }), wallM2 = yoshiMat(0x42143e, { specHi: 0xe080ff, shineHi: 92 });
+    const roofM = yoshiMat(0x241824, { specHi: 0xff98c8, shineHi: 110 });
     const cm = calOf(S() ? S().day : 1).m, isAut = cm >= 9 && cm <= 11;
     const petalCols = isAut ? [0xe61420, 0xff4818, 0xffb800] : [0xff2480, 0xff5eb0, 0xd81458];
-    const petalMats = petalCols.map(c => mat(c));
-    const railM = mat(0xe0162e), goldM = new THREE.MeshBasicMaterial({ color: 0xf5c842 });
+    const petalMats = petalCols.map(c => yoshiMat(c, { specHi: 0xffd0e8, shineHi: 55, emHi: c, emIHi: 0.16 }));
+    const railM = yoshiMat(0xe0162e, { specHi: 0xffc090, shineHi: 115, emHi: 0x6a0814, emIHi: 0.18 }), goldM = yoshiMat(0xf5c842, { specHi: 0xfff8c0, shineHi: 140, emHi: 0xd09818, emIHi: 0.45 });
     const shojiM1 = new THREE.MeshBasicMaterial({ color: 0xffc668 }), shojiM2 = new THREE.MeshBasicMaterial({ color: 0xff82b4 });
+    const ybox = (w, h, dd, m2, x, y, z, ry = 0) => { const bm = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), m2); bm.position.set(x, y, z); bm.rotation.y = ry; G2.add(bm); return bm; };
     const yoshiChaya = (d, sd) => {
-      const c = sd > 0 ? 0x7c1226 : 0x42143e;
+      const wm = sd > 0 ? wallM1 : wallM2;
       const q = side(R, d, sd * 9.5), ry = q.yaw;
-      box(6, 3.2, 8, c, q.x, q.y + 1.6, q.z, ry);
-      box(6.6, 0.3, 8.6, 0x241824, q.x, q.y + 3.3, q.z, ry);
-      box(5.4, 2.4, 7.4, c, q.x, q.y + 4.6, q.z, ry);
-      box(6, 0.4, 8, 0x241824, q.x, q.y + 6, q.z, ry);
+      ybox(6, 3.2, 8, wm, q.x, q.y + 1.6, q.z, ry);
+      ybox(6.6, 0.3, 8.6, roofM, q.x, q.y + 3.3, q.z, ry);
+      ybox(5.4, 2.4, 7.4, wm, q.x, q.y + 4.6, q.z, ry);
+      ybox(6, 0.4, 8, roofM, q.x, q.y + 6, q.z, ry);
       // 二階の紅金明かり障子＋朱塗り高欄（欄干）＋金帯
       const f2 = side(R, d, sd * 6.72);
       const sw = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.5, 6.2), sd > 0 ? shojiM1 : shojiM2); sw.position.set(f2.x, f2.y + 4.55, f2.z); sw.rotation.y = ry; G2.add(sw);
       const fr = side(R, d, sd * 6.32);
       const rl = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.72, 7.6), railM); rl.position.set(fr.x, fr.y + 3.72, fr.z); rl.rotation.y = ry; G2.add(rl);
       const gd = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.11, 7.7), goldM); gd.position.set(fr.x, fr.y + 4.08, fr.z); gd.rotation.y = ry; G2.add(gd);
-      // 軒下の多色提灯連（朱・紅梅マゼンタ・金黄・紫。張り見世の 格子前は 除く・床の 光は 中央のみ）
+      // 軒下の多色提灯連（朱・紅梅マゼンタ・金黄・紫。張り見世の 格子前は 除く・床の 光は 中央のみ＋色別プール）
       if (!(d === YD.daimon + 78 && sd > 0)) {
         const f = side(R, d, sd * 6.22), lCols = sd > 0 ? [[0xff1e38, 0xff6080], [0xff2e98, 0xff70c0], [0xffb820, 0xffd860]] : [[0xff2e98, 0xff70c0], [0xb830ff, 0xd870ff], [0xff1e38, 0xff6080]];
-        [-2.5, 0, 2.5].forEach((o, idx) => { const [lc, gl] = lCols[idx]; const l = chochin(lc, 0.34, 0.86, { pool: idx === 1 ? 2.6 : 0, glow: gl }); l.position.set(f.x + Math.sin(ry) * o, f.y + 2.68, f.z + Math.cos(ry) * o); G2.add(l); }); }
+        [-2.5, 0, 2.5].forEach((o, idx) => { const [lc, gl] = lCols[idx]; const l = chochin(lc, 0.34, 0.86, { pool: idx === 1 ? 2.6 : 0, poolCol: lc, glow: gl, yoshi: true }); l.position.set(f.x + Math.sin(ry) * o, f.y + 2.68, f.z + Math.cos(ry) * o); G2.add(l); }); }
     };
-    const petStripM = new THREE.MeshBasicMaterial({ map: yoshiPetalTex(), transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
+    // 🌊 打ち水で濡れた仲之町路面の映り込みリフレクション帯（大門直後の屈曲 +20m 以降の直線区間全域）
+    { const d0 = YD.daimon + 20, d1 = R.len - 4, kMid = kPoint((d0 + d1) / 2, R), Lwet = d1 - d0;
+      YK_POS = kPoint(YD.daimon + 78, R);
+      const wt = yoshiWetTex().clone(); wt.needsUpdate = true; wt.repeat.set(1, Math.max(4, Math.round(Lwet / 18)));
+      const wm = new THREE.MeshPhongMaterial({ map: wt, specular: new THREE.Color(0xffb8d8), shininess: 120, transparent: true, opacity: 0.78, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
+      const wMesh = new THREE.Mesh(new THREE.PlaneGeometry(9.6, Lwet), wm);
+      wMesh.rotation.order = 'YXZ'; wMesh.rotation.y = kMid.yaw; wMesh.rotation.x = -Math.PI / 2;
+      wMesh.position.set(kMid.x, kH((d0 + d1) / 2, R) + 0.048, kMid.z);
+      G2.add(wMesh); }
+    // ✨ 柔らかい光芒カーテン（Light Shafts・玉ボケは無し）
+    const shMat = new THREE.MeshBasicMaterial({ map: yoshiShaftTex(), transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const petStripM = new THREE.MeshBasicMaterial({ map: yoshiPetalTex(), transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
     for (let d = YD.daimon + 14; d < R.len - 6; d += 16) {
       for (const sd of [-1, 1]) {
         yoshiChaya(d, sd);
         // 名代行燈（張り見世の 格子前は あける）
         if (!(d === YD.daimon + 78 && sd > 0)) { const nl = side(R, d, sd * 5.6);
           const po = new THREE.Mesh(ndGeoP, ndMatP); po.position.set(nl.x, nl.y + 1.2, nl.z); G2.add(po);
-          const bx = andonLit(0.55, 0.72, 0.55, { pool: 2.15 }); bx.position.set(nl.x, nl.y + 2.15, nl.z); bx.rotation.y = nl.yaw; G2.add(bx);
+          const bx = andonLit(0.55, 0.72, 0.55, { pool: 2.15, poolCol: 0xffb848, yoshi: true }); bx.position.set(nl.x, nl.y + 2.15, nl.z); bx.rotation.y = nl.yaw; G2.add(bx);
           const rf = new THREE.Mesh(ndGeoR, ndMatR); rf.position.set(nl.x, nl.y + 2.7, nl.z); rf.rotation.y = nl.yaw + Math.PI / 4; G2.add(rf); }
         // 仲之町の 極彩桜並木（多層満開）＋足元の 散り花びら絨毯
         if ((d - YD.daimon - 14) % 32 === (sd > 0 ? 0 : 16)) { const tr = side(R, d + 8, sd * 4.85);
           const tk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.19, 2.3, 6), ndMatP); tk.position.set(tr.x, tr.y + 1.15, tr.z); G2.add(tk);
           for (const [ox, oy, oz, r2, mi] of [[0, 2.9, 0, 1.35, 0], [0.75, 2.6, 0.5, 0.95, 1], [-0.7, 2.7, -0.45, 0.98, 2]]) {
             const cr = new THREE.Mesh(new THREE.SphereGeometry(r2, 8, 7), petalMats[mi]); cr.position.set(tr.x + ox, tr.y + oy, tr.z + oz); cr.scale.y = 0.78; G2.add(cr); }
-          const pc = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 7.2), petStripM); pc.rotation.order = 'YXZ'; pc.rotation.y = tr.yaw; pc.rotation.x = -Math.PI / 2; pc.position.set(tr.x, tr.y + 0.05, tr.z); G2.add(pc); } }
-      // 32m ごとに 仲之町の 頭上を わたす 祝祭提灯アーチ（5連）
+          const pc = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 7.2), petStripM); pc.rotation.order = 'YXZ'; pc.rotation.y = tr.yaw; pc.rotation.x = -Math.PI / 2; pc.position.set(tr.x, tr.y + 0.055, tr.z); G2.add(pc); } }
+      // 32m ごとに 仲之町の 頭上を わたす 祝祭提灯アーチ（5連）＋光芒カーテン
       if ((d - YD.daimon - 14) % 32 === 0) { const q0 = side(R, d + 8, 0);
         const crd = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.06, 0.06), goldM); crd.position.set(q0.x, q0.y + 5.5, q0.z); crd.rotation.y = q0.yaw; G2.add(crd);
         const archC = [[0xff1e38, 0xff5070], [0xff2e98, 0xff70c0], [0xffc022, 0xffe060], [0xff2e98, 0xff70c0], [0xff1e38, 0xff5070]];
         [-3.6, -1.8, 0, 1.8, 3.6].forEach((w2, idx) => { const p3 = side(R, d + 8, w2), [lc, gl] = archC[idx];
-          const lt = chochin(lc, 0.28, 0.72, { glow: gl }); lt.position.set(p3.x, p3.y + 5.05 - Math.abs(w2) * 0.08, p3.z); G2.add(lt); }); } }
+          const lt = chochin(lc, 0.28, 0.72, { glow: gl, yoshi: true }); lt.position.set(p3.x, p3.y + 5.05 - Math.abs(w2) * 0.08, p3.z); G2.add(lt); });
+        const sh = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 5.4), shMat); sh.position.set(q0.x, q0.y + 2.7, q0.z); sh.rotation.y = q0.yaw; sh.rotation.x = 0.16; G2.add(sh); } }
     { const q = side(R, YD.daimon, 0); for (const sd of [-1, 1]) { const p2 = side(R, YD.daimon, sd * 5); box(0.6, 5, 0.6, 0x1e1418, p2.x, p2.y + 2.5, p2.z, q.yaw);
-        const dl = chochin(0xff1838, 0.52, 1.28, { glow: 0xff5090 }); dl.position.set(p2.x, p2.y + 3.8, p2.z); G2.add(dl); }   // 大門（黒い 冠木門＋朱金大提灯＋紫金幕）
+        const dl = chochin(0xff1838, 0.52, 1.28, { glow: 0xff5090, yoshi: true }); dl.position.set(p2.x, p2.y + 3.8, p2.z); G2.add(dl); }   // 大門（黒い 冠木門＋朱金大提灯＋紫金幕）
       box(11, 0.7, 0.9, 0x1e1418, q.x, q.y + 5, q.z, q.yaw); box(12, 0.5, 2.2, 0x2a202e, q.x, q.y + 5.6, q.z, q.yaw);
       box(9.4, 0.75, 0.16, 0x8e125a, q.x, q.y + 4.35, q.z, q.yaw);
       const gm = new THREE.Mesh(new THREE.BoxGeometry(9.4, 0.1, 0.2), goldM); gm.position.set(q.x, q.y + 3.98, q.z); gm.rotation.y = q.yaw; G2.add(gm);
@@ -11352,19 +11408,22 @@ window.edoRoadExtra = G2 => {
       for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(new THREE.ConeGeometry(0.9, 3.6, 6), mat(0x8aa860)); b.position.set(q.x + Math.sin(i) * 1.1, q.y + 3.2, q.z + Math.cos(i) * 1.1); b.rotation.x = Math.PI; G2.add(b); }
       const l = label('見返り柳', 7); l.position.set(q.x, q.y + 6.2, q.z); G2.add(l); }
     { const k = kPoint(YD.daimon + 110, R); const l = label('🏮 引手茶屋', 8); l.position.set(k.x, kH(YD.daimon + 110, R) + 8.2, k.z); G2.add(l); }
-    // 🏮 12/20-21 張り見世（極彩・朱塗り格子＋金箔牡丹屏風＋花魁かんざしの3人＋赤い大提灯＋丸い金魚鉢）
+    // 🏮 12/20-21 張り見世（極彩・朱塗り光沢格子＋金箔牡丹屏風＋花魁かんざしの3人＋赤い大提灯＋丸い金魚鉢＋漏れる光幕）
     { const dk = YD.daimon + 78, q = side(R, dk, 6.1), kg = new THREE.Group(); kg.position.set(q.x, q.y, q.z); kg.rotation.y = q.yaw - Math.PI / 2;
       const bg = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.6, 0.2), new THREE.MeshBasicMaterial({ map: yoshiByobuTex() })); bg.position.set(0, 1.55, -0.35); kg.add(bg);
-      const base = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.38, 0.9), mat(0x8e1024)); base.position.set(0, 0.19, 0.05); kg.add(base);
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.06, 0.72), mat(0xd81634)); seat.position.set(0, 0.4, 0.02); kg.add(seat);   // 緋毛氈の 座り台
+      const base = new THREE.Mesh(new THREE.BoxGeometry(7.0, 0.38, 0.9), yoshiMat(0x8e1024, { specHi: 0xffa0b8, shineHi: 100 })); base.position.set(0, 0.19, 0.05); kg.add(base);
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.06, 0.72), yoshiMat(0xd81634, { specHi: 0xffb8a0, shineHi: 70 })); seat.position.set(0, 0.4, 0.02); kg.add(seat);
       for (const [ox, cl, ob] of [[-1.8, 0x0096a6, 0xff2244], [0, 0xe01668, 0xffd242], [1.8, 0xe61c28, 0xc840ff]]) {
         const w2 = person(cl, 0x1a1a1a, ob); addKanzashi(w2); w2.scale.set(0.9, 0.72, 0.9); w2.rotation.y = Math.PI; w2.position.set(ox, 0.42, -0.05); kg.add(w2); }
-      const bm = mat(0xc81426);
+      const bm = yoshiMat(0xc81426, { specHi: 0xffc888, shineHi: 120, emHi: 0x4a0610, emIHi: 0.14 });
       for (let bx = -3.2; bx <= 3.21; bx += 0.38) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 2.48, 0.08), bm); bar.position.set(bx, 1.6, 0.35); kg.add(bar); }
       for (const by of [0.38, 2.82]) { const rail = new THREE.Mesh(new THREE.BoxGeometry(6.9, 0.14, 0.14), goldM); rail.position.set(0, by, 0.35); kg.add(rail); }
       for (const sx of [-3.65, 3.65]) {
-        const gl = chochin(sx < 0 ? 0xff1e44 : 0xff2e98, 0.4, 0.96, { glow: 0xff5098 }); gl.position.set(sx, 2.55, 0.48); kg.add(gl);
+        const gl = chochin(sx < 0 ? 0xff1e44 : 0xff2e98, 0.4, 0.96, { pool: 2.55, poolCol: sx < 0 ? 0xff2448 : 0xff38a8, glow: 0xff5098, yoshi: true }); gl.position.set(sx, 2.55, 0.48); kg.add(gl);
         const gb = goldfishBowl(1.05); gb.position.set(sx, 0, 0.55); kg.add(gb); }
+      // 張り見世から通りへ斜めにこぼれる金紅の光幕
+      const ksh = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 4.2), shMat);
+      ksh.position.set(q.x - Math.cos(q.yaw) * 1.8, q.y + 1.15, q.z + Math.sin(q.yaw) * 1.8); ksh.rotation.order = 'YXZ'; ksh.rotation.y = q.yaw - Math.PI / 2; ksh.rotation.x = -0.82; G2.add(ksh);
       G2.add(kg); const lk = label('🏮 張り見世（格子）', 8); lk.position.set(q.x, q.y + 7.4, q.z); G2.add(lk); }
     (YD.ha || []).forEach((d2, n2) => { const k = kPoint(d2, R), l = label(`🏮 ${YUK.yoshiwara.houses[n2 + 1].replace('吉原の 引手茶屋 ', '')}`, 8); l.position.set(k.x, kH(d2, R) + 8.2, k.z); G2.add(l); }); }
   if (TR) { const R = TR, d = R.len - 120; chaya(R, d, 1, 0x6a2a22); const k = kPoint(d, R); const l = label('🏮 品川の 旅籠', 8); l.position.set(k.x, kH(d, R) + 8.2, k.z); G2.add(l);
@@ -12607,8 +12666,9 @@ function kagoyaBuild({ add, bx, W, D }) {
 function yukRoomBuild({ add, bx, W, D, tt }) {
   tt.repeat.set(W / 0.9, D / 1.8);
   const fl = new THREE.Mesh(new THREE.BoxGeometry(W, 0.04, D), rmat(0xffffff, { map: tt })); add(fl, 0, 0.02, 0);   // 畳じき
-  // 艶紅の内壁＋金の長押帯＋奥いっぱいの 金箔極彩牡丹屏風
-  const beni = rmat(0x9e122e), goldB = new THREE.MeshBasicMaterial({ color: 0xf5c842 });
+  // 艶紅の内壁＋金の長押帯＋奥いっぱいの 金箔極彩牡丹屏風（漆光沢＋3点映画照明）
+  const beni = new THREE.MeshPhongMaterial({ color: 0x8e0e28, specular: new THREE.Color(0xff80a0), shininess: 90 });
+  const goldB = new THREE.MeshPhongMaterial({ color: 0xf5c842, specular: new THREE.Color(0xfff8c8), shininess: 140, emissive: new THREE.Color(0xa07010), emissiveIntensity: 0.45 });
   add(new THREE.Mesh(new THREE.BoxGeometry(W - 0.04, 2.55, 0.04), beni), 0, 1.28, -D / 2 + 0.02);
   for (const sx of [-1, 1]) {
     add(new THREE.Mesh(new THREE.BoxGeometry(0.04, 2.55, D - 0.04), beni), sx * (W / 2 - 0.02), 1.28, 0);
@@ -12619,22 +12679,28 @@ function yukRoomBuild({ add, bx, W, D, tt }) {
     const mf = new THREE.Mesh(new THREE.RingGeometry(0.41, 0.47, 18), goldB);
     mf.rotation.y = mw.rotation.y; add(mf, sx * (W / 2 - 0.055), 1.42, -0.15); }
   const byoT = yoshiByobuTex().clone(); byoT.needsUpdate = true;
-  const byo = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.24, 2.08), new THREE.MeshBasicMaterial({ map: byoT }));
+  const byoM = new THREE.MeshPhongMaterial({ map: byoT, specular: new THREE.Color(0xffe890), shininess: 110, emissive: new THREE.Color(0x885810), emissiveMap: byoT, emissiveIntensity: 0.55 });
+  const byo = new THREE.Mesh(new THREE.PlaneGeometry(W - 0.24, 2.08), byoM);
   add(byo, 0, 1.12, -D / 2 + 0.085);
   add(new THREE.Mesh(new THREE.BoxGeometry(W - 0.16, 0.08, 0.05), goldB), 0, 2.2, -D / 2 + 0.095);
   // 朱色の 緋毛氈＋極彩花柄の 布団（ターコイズ敷布・紅金花柄掛け布団・朱塗り枕）
   add(bx(1.82, 0.02, 1.28, 0xc81228), -0.4, 0.05, -D / 2 + 0.85);
   add(bx(1.48, 0.09, 0.94, 0x0e9aa7), -0.42, 0.1, -D / 2 + 0.85);
   const fuT = yoshiFutonTex().clone(); fuT.needsUpdate = true;
-  const kake = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.11, 0.88), new THREE.MeshLambertMaterial({ map: fuT }));
+  const kakeM = new THREE.MeshPhongMaterial({ map: fuT, specular: new THREE.Color(0xffc0b0), shininess: 75 });
+  const kake = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.11, 0.88), kakeM);
   add(kake, -0.28, 0.17, -D / 2 + 0.85);
   add(bx(0.24, 0.1, 0.42, 0xf21848), -1.0, 0.18, -D / 2 + 0.85);
-  // 左おく：黒塗り台の 丸い 金魚鉢（透き通る 水色に 赤い 金魚）
+  // 左おく：黒塗り台の 丸い 金魚鉢（透き通る 水色に 赤い 金魚＋小さな 青緑の 照り返し灯）
   const gb = goldfishBowl(0.95); add(gb, -W / 2 + 0.44, 0.04, -D / 2 + 0.38);
-  // 右おく：ぼんぼり行燈＋暖紅と 金の ふたつの 光
+  const gpl = new THREE.PointLight(0x28f0ff, 1.35, 3.8, 1.6); add(gpl, -W / 2 + 0.44, 0.52, -D / 2 + 0.45);
+  // 右おく：ぼんぼり行燈＋暖紅と 金の 映画3点照明＋丸窓からの 柔らかい 光幕
   const ad = furnMesh('toro', { on: true }); add(ad, W / 2 - 0.46, 0.04, -D / 2 + 0.42);
-  const pl = new THREE.PointLight(0xffb858, 2.2, 7, 1.1); add(pl, W / 2 - 0.46, 1.05, -D / 2 + 0.55);
-  const pl2 = new THREE.PointLight(0xff3888, 1.15, 6, 1.2); add(pl2, -W / 2 + 0.6, 1.3, -D / 2 + 0.6);
+  const pl = new THREE.PointLight(0xffb858, 3.8, 7.5, 1.15); add(pl, W / 2 - 0.46, 1.15, -D / 2 + 0.58);
+  const pl2 = new THREE.PointLight(0xff2888, 2.4, 6.5, 1.25); add(pl2, -W / 2 + 0.55, 1.45, -D / 2 + 0.65);
+  const shT = yoshiShaftTex().clone(); shT.needsUpdate = true;
+  const rsh = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.2), new THREE.MeshBasicMaterial({ map: shT, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+  rsh.rotation.y = Math.PI / 2; rsh.rotation.z = 0.32; add(rsh, -W / 2 + 0.55, 1.15, -0.05);
   // 選んだ 相手に 合わせた 極彩着物＋金の かんざし
   const pal = [[0xe01668, 0xffd242], [0x8c1fa8, 0xff4888], [0x0096a6, 0xff2244], [0xe61c2c, 0xffd84a]];
   const [cl, ob] = pal[((SHOPS.yuk_room.pid || 1) - 1) % pal.length];
@@ -12842,7 +12908,11 @@ function shopBuild() {
   for (const s of [-1, 1]) add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 2.6, D), wallM), s * (W / 2 + 0.075), 1.3, 0);
   for (let x = -W / 2; x <= W / 2 + 0.01; x += c * 2) add(bx(0.1, 2.6, 0.1, 0x4a3220), x, 1.3, -D / 2 + 0.02);
   for (const s of [-1, 1]) add(bx(0.12, 2.6, 0.12, 0x4a3220), s * W / 2, 1.3, D / 2);
-  if (sh.build) { shopKeeper = null; sh.build({ add, bx, W, D, c, tt }); sun.intensity = 1.2; amb.intensity = 0.95; hemi.intensity = 0.55; amb.color.setHex(0xffd8a0); return; }
+  if (sh.build) { shopKeeper = null; sh.build({ add, bx, W, D, c, tt });
+    if (roomShop === 'yuk_room') {
+      sun.intensity = 0.32; amb.intensity = 0.24; hemi.intensity = 0.22; amb.color.setHex(0x5c183c);
+    } else { sun.intensity = 1.2; amb.intensity = 0.95; hemi.intensity = 0.55; amb.color.setHex(0xffd8a0); }
+    return; }
   const cz = -D / 2 + c * SHOP_G.cnt + 0.15; if (!sh.talk) add(bx(W * 0.7, 0.75, 0.4, 0x5a3a1e), 0, 0.375, cz); if (!sh.talk) add(bx(W * 0.72, 0.05, 0.46, 0x3a2414), 0, 0.77, cz);   // 帳場
   if (sh.talk) { add(bx(0.8, 1.25, 0.44, 0x8a5a32), -W / 2 + 0.7, 0.62, -D / 2 + 0.3); add(bx(0.55, 1.3, 0.04, 0xf2ecdc), W / 2 - 0.8, 1.2, -D / 2 + 0.03);   // 家：タンスと 掛け軸
     if (sh.desks) for (let r2 = 0; r2 < 2; r2++) for (let k2 = 0; k2 < 3; k2++) { const x2 = -W / 2 + 1.1 + k2 * (W - 2.2) / 2, z2 = -D / 2 + 1.7 + r2 * 1.1; add(bx(0.8, 0.32, 0.4, 0x6a4a2a), x2, 0.16, z2); add(bx(0.5, 0.01, 0.3, 0xf2ecdc), x2, 0.33, z2);   // ✍ 天神机と 手本
@@ -13688,7 +13758,43 @@ function tick(now) {
   else if (KDS.length && !inRoom) { kSave(false); if (kOnNow && Math.hypot(P.x, P.z) > KTOWN) { const t = window.edoRoadPlace && window.edoRoadPlace(kOnNow) || `🛤 ${kOnNow.R.name}（日本橋から ${((kOnNow.d + kOnNow.R.nb) / 3927).toFixed(1)}里）`; if (placeName !== t) { placeName = t; $('place').textContent = t; } } }   // 寄ったときは 足もとを 見る＝じぶんが 画面から 消えない
   if (WATCH) watchCam(now, dt, gy);   // 📺 自分の 体を 消す・ときどき 空から
   fadeLabels(); placeTick(now); skyTick(now);
-  { const fd = scene.fog.density; if (TBON) scene.fog.density = fd * 0.2; drawScene(); scene.fog.density = fd; }   // 🧳 旅の 道は 遠くの 山（富士山）まで 見せる
+  { const fd = scene.fog.density, fc = scene.fog.color.getHex();
+    const inYoshi = !inRoom && YR && YD && (
+      (kOnNow && kOnNow.R === YR && kOnNow.d > YD.daimon - 25) ||
+      (WATCH && YK_POS && Math.hypot(camera.position.x - YK_POS.x, camera.position.z - YK_POS.z) < 220)
+    );
+    if (inYoshi) {
+      Y_SAVED.sp.copy(sun.position); Y_SAVED.sc.copy(sun.color); Y_SAVED.si = sun.intensity;
+      Y_SAVED.ac.copy(amb.color); Y_SAVED.ai = amb.intensity;
+      Y_SAVED.hc.copy(hemi.color); Y_SAVED.hg.copy(hemi.groundColor); Y_SAVED.hi = hemi.intensity; Y_SAVED.fd = fd;
+      const t0 = now * 0.001;
+      let fx = -Math.sin(yaw), fz = -Math.cos(yaw);
+      if (WATCH) { camera.getWorldDirection(tmp); const l2 = Math.hypot(tmp.x, tmp.z) || 1; fx = tmp.x / l2; fz = tmp.z / l2; }
+      const rx = -fz, rz = fx;
+      const base = WATCH ? camera.position : P;
+      if (YOSHI_LIGHTS.length === 3) {
+        YOSHI_LIGHTS[0].position.set(base.x + fx * 3.5 + rx * 4.8, gy + (WATCH ? 3.2 : 2.8), base.z + fz * 3.5 + rz * 4.8);
+        YOSHI_LIGHTS[1].position.set(base.x + fx * 5.0 - rx * 4.8, gy + (WATCH ? 3.4 : 3.0), base.z + fz * 5.0 - rz * 4.8);
+        YOSHI_LIGHTS[2].position.set(base.x + fx * 11.5, gy + (WATCH ? 4.4 : 4.2), base.z + fz * 11.5);
+        YOSHI_LIGHTS[0].intensity = 9.5 * (0.93 + 0.07 * Math.sin(t0 * 4.1));
+        YOSHI_LIGHTS[1].intensity = 8.2 * (0.93 + 0.07 * Math.sin(t0 * 3.3 + 1.4));
+        YOSHI_LIGHTS[2].intensity = 10.5 * (0.94 + 0.06 * Math.sin(t0 * 5.2 + 2.6));
+      }
+      // 引き算の映画照明（案4）：影の黒を締めて実灯・濡れ路面反射・紅紫霞で浮かび上がらせる
+      const dark = sun.intensity < 1.0 ? 1 : sun.intensity < 1.6 ? 0.55 : 0.25;
+      sun.position.set(base.x + fx * 55, 22, base.z + fz * 55);
+      sun.color.lerp(YC_SUN, 0.45);
+      sun.intensity *= (dark > 0.6 ? 0.65 : 0.82);
+      amb.intensity *= (dark > 0.6 ? 0.34 : 0.52);
+      hemi.intensity *= (dark > 0.6 ? 0.30 : 0.48);
+      amb.color.lerp(YC_AMB, 0.65);
+      scene.fog.color.lerp(dark > 0.6 ? YC_FOG_N : YC_FOG_D, 0.42);
+      scene.fog.density = 0.0125;
+    } else if (YOSHI_LIGHTS.length) { for (const pl of YOSHI_LIGHTS) pl.intensity = 0; }
+    if (TBON) scene.fog.density = fd * 0.2;
+    drawScene();
+    scene.fog.density = fd; scene.fog.color.setHex(fc);
+    if (inYoshi) { ltSet(Y_SAVED); for (const pl of YOSHI_LIGHTS) pl.intensity = 0; } }   // 🧳 旅の 道は 遠くの 山（富士山）まで 見せる・吉原照明は描画後すぐ復帰
   silhouette();
   // ログ：場所（動いた ときだけ 1.5秒ごと）・コマの 重さ（10秒ごと）
   if (now - sampT > 1500 && moved > 0.5) { sampT = now; moved = 0; logEvent('pos', { x: +P.x.toFixed(1), z: +P.z.toFixed(1), yaw: +yaw.toFixed(2) }); }
