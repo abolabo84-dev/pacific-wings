@@ -1,0 +1,77 @@
+// 🔔 まわりの 音（12/20 パパ「きみのおすすめで」→ 6 まわりの 音・耳確認で 調整）
+//   鳴らすもの：雨（外＝ざあざあ・家の 中＝屋根ごしに こもる）／大風（外・強弱が ゆれる）／虫の 声（旧暦 6〜9月の 夜・外＝実音 bgm/mushi.m4a：Wikimedia Commons Public Domain「Musi.ogg」を ループ加工）／
+//   風鈴（じぶんが 蕎麦の 屋台を かついで いる 夜だけ＝舌の 衝撃音＋うなり倍音の 物理合成）／水の 音（舟に 乗って いる あいだ＝波打ち＋低域）。雪の 日は 何も 足さない（静けさ）
+//   調べた：「江戸夜蕎麦ウリノ屋体ニハ必ズ一ツ風鈴ヲ釣ル」守貞謾稿 巻6 #40（~/.claude/research/edo-kanban.md）→ 風鈴は 蕎麦の 屋台だけ
+//   ⚠ こちらの 決め：音の 大きさ・虫の 時期と 時刻・風鈴の 間・音色。寄席と 芝居小屋の 中は 何も 鳴らさない（噺と 芝居の じゃまを しない）
+//   ⚠ 夜回りの 拍子木は 資料が「と 言われる」どまり（edo-shoku.md）→ 入れない
+//   音の 大きさは BGM の つまみ（BGM.vol）と「音楽を けす」に したがう（同じ 出口に つなぐ）
+(() => {
+  const O = { ctx: null, out: null, noise: null, L: {}, mushiG: null, mushiV: 0, mushiLoading: false, mushiFail: 0, mushiRetryAt: 0, last: '', bellT: 0 };
+  const has = n => { try { return typeof eval(n) !== 'undefined'; } catch (e) { return false; } };   // ⚠ ほかの script の const（S・BGM・N）は window に 出ない → 名前で 見る
+  const G = n => { try { return eval(n); } catch (e) { return undefined; } };
+  const log = (t, d) => { try { logEvent(t, d); } catch (e) {} };
+  function noiseBuf(c) { const n = c.sampleRate * 3, b = c.createBuffer(1, n, c.sampleRate), a = b.getChannelData(0), xf = Math.min(Math.floor(c.sampleRate * 0.05), n >> 2); let p = 0;
+    for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; p = 0.97 * p + 0.03 * w; a[i] = w * 0.5 + p * 3; }   // 白と 茶色の まぜ（ざらつきを へらす）
+    for (let i = 0; i < xf; i++) { const t = i / xf; a[n - xf + i] = a[n - xf + i] * (1 - t) + a[i] * t; }   // つなぎ目の ぷつ音を ふせぐ
+    return b; }
+  // 音の 層：ノイズ → フィルタ → 大きさ。g の 目標へ ゆっくり 寄せる
+  function layer(k, f1, f2, q) { const c = O.ctx, s = c.createBufferSource(), a = c.createBiquadFilter(), b = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = O.noise; s.loop = true; a.type = 'highpass'; a.frequency.value = f1; b.type = q ? 'bandpass' : 'lowpass'; b.frequency.value = f2; if (q) b.Q.value = q;
+    g.gain.value = 0; s.connect(a); a.connect(b); b.connect(g); g.connect(O.out); s.start(0, Math.random() * 2); return (O.L[k] = { s, a, b, g, v: 0 }); }
+  function want(k, v, t = 2) { const l = O.L[k]; if (!l) return; if (Math.abs(l.v - v) < 1e-4) return; l.v = v; l.g.gain.setTargetAtTime(v, O.ctx.currentTime, t / 3); }
+  // 🦗 虫の 声（実音・Public Domain）：bgm/mushi.m4a を 1度だけ 読みこんで ループ再生し、ゲインで なめらかに 出し入れする
+  function loadMushi() { if (O.mushiG || O.mushiLoading || !O.ctx || O.mushiFail >= 3 || performance.now() < O.mushiRetryAt) return; O.mushiLoading = true;
+    const base = window.__otoBase || '';
+    fetch(base + 'bgm/mushi.m4a').then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
+      .then(ab => new Promise((ok, ng) => O.ctx.decodeAudioData(ab, ok, ng)))
+      .then(buf => { if (!O.ctx) return; const s = O.ctx.createBufferSource(), g = O.ctx.createGain(); s.buffer = buf; s.loop = true; g.gain.value = 0;
+        s.connect(g); g.connect(O.out); s.start(0, Math.random() * Math.max(1, buf.duration - 1)); O.mushiG = g;
+        if (O.mushiV > 0) g.gain.setTargetAtTime(O.mushiV, O.ctx.currentTime, 0.8); log('oto_mushi_ok', { dur: +buf.duration.toFixed(1) }); })
+      .catch(e => { O.mushiLoading = false; O.mushiFail++; O.mushiRetryAt = performance.now() + 15000; log('oto_err', { at: 'mushi', n: O.mushiFail, msg: String(e && e.message || e) }); }); }
+  function wantMushi(v, t = 2.4) { if (v > 0 && !O.mushiG) loadMushi(); if (Math.abs(O.mushiV - v) < 1e-4) return; O.mushiV = v; if (O.mushiG) O.mushiG.gain.setTargetAtTime(v, O.ctx.currentTime, t / 3); }
+  // 🎐 風鈴（物理モデル改良）：舌の 衝撃クリック（8ms）＋ 実際の 鋳鉄・真鍮・びいどろ風鈴の ように わずかに ずれた ペア倍音（うなり）＋ 強弱の ゆれ
+  function ringOne(t0, vel) { const c = O.ctx, base = 2280 + (Math.random() - 0.5) * 260;
+    // 1) 舌が ふちに 当たる 短い 衝撃音（金属／ガラスの コツッ）
+    const cl = c.createBufferSource(), cf = c.createBiquadFilter(), cg = c.createGain();
+    cl.buffer = O.noise; cf.type = 'bandpass'; cf.frequency.value = 5200 + Math.random() * 1400; cf.Q.value = 3.2;
+    cg.gain.setValueAtTime(0.0001, t0); cg.gain.linearRampToValueAtTime(0.11 * vel, t0 + 0.0015); cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.014);
+    cl.connect(cf); cf.connect(cg); cg.connect(O.out); cl.start(t0, Math.random() * 2, 0.02);
+    // 2) うなりを 持つ 二重モード倍音（[比率, 音量, 減衰秒, うなりHz]）
+    const modes = [[1.0, 0.042, 2.7, 2.1], [2.01, 0.022, 1.5, 3.4], [2.756, 0.018, 1.05, 4.7], [4.07, 0.009, 0.52, 6.2], [5.43, 0.005, 0.24, 8.1]];
+    const pan = c.createStereoPanner ? c.createStereoPanner() : null;
+    const bus = c.createGain(); bus.gain.value = 1;
+    if (pan) { pan.pan.value = (Math.random() - 0.5) * 0.5; bus.connect(pan); pan.connect(O.out); } else bus.connect(O.out);
+    for (const [m, a, d, beat] of modes) {
+      for (const sd of [-0.5, 0.5]) { const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine'; o.frequency.value = base * m + sd * beat;
+        const amp = Math.max(0.0002, a * 0.6 * vel);
+        g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(amp, t0 + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+        o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + d + 0.06); } } }
+  function bell() { const t = O.ctx.currentTime, v = 0.65 + Math.random() * 0.4; ringOne(t, v);
+    if (Math.random() < 0.45) ringOne(t + 0.16 + Math.random() * 0.14, v * 0.55); }   // 風で 2回 つづけて 揺れる ことも ある
+  function init() { const B = G('BGM'); if (!B || !B.ctx || !B.vol) return false; O.ctx = B.ctx; O.out = O.ctx.createGain(); O.out.gain.value = 1; O.out.connect(B.vol); O.noise = noiseBuf(O.ctx);
+    layer('rain', 300, 5200); layer('rainIn', 60, 700); layer('wind', 80, 420, 0.9);
+    layer('mizu', 65, 580); layer('mizuLap', 520, 1450, 1.1);   // 水の 音：低い 流れ ＋ 舟ばたの ちゃぷちゃぷ帯域
+    log('oto_init', { sr: O.ctx.sampleRate }); return true; }
+  function tick() { try {
+    const B = G('BGM'), St = G('S');
+    if (!B || !B.on || !B.ctx || B.ctx.state !== 'running') return;
+    if (!St || !St.day) { if (O.ctx) { for (const k of ['rain', 'rainIn', 'wind', 'mizu', 'mizuLap']) want(k, 0, 0.8); wantMushi(0, 0.8); O.last = ''; } return; }   // タイトルへ もどったら 音を しずめる
+    if (!O.ctx && !init()) return;
+    const w = (window.edoWhere && window.edoWhere()) || {}, ck = (window.edoClock && window.edoClock()) || {}, wx = has('weatherOf') ? G('weatherOf')(St.day) : 'sun', c = has('calOf') ? G('calOf')(St.day) : { m: 4 };
+    const title = document.getElementById('start') && document.getElementById('start').classList.contains('on'), work = document.getElementById('work') && document.getElementById('work').classList.contains('on');
+    const quiet = title || work || w.room === 'yose' || w.room === 'shibai', inside = !!w.room && !document.body.classList.contains('inyard'), Nn = G('N'), soba = !!(Nn && Nn.k === '蕎麦屋'), night = !!ck.night || !!Nn;
+    const rain = !quiet && wx === 'rain', wind = !quiet && !inside && wx === 'wind', mizu = !quiet && (w.ride === 'fune' || w.ride === 'umi'), bugs = !quiet && !inside && night && wx !== 'rain' && wx !== 'snow' && c.m >= 6 && c.m <= 9 && !w.ride;
+    const now = performance.now();
+    want('rain', rain && !inside ? 0.032 : 0); want('rainIn', rain && inside ? 0.028 : 0);
+    want('wind', wind ? 0.042 + 0.022 * Math.sin(now / 2300) * Math.sin(now / 5100) : 0, 1.2);
+    want('mizu', mizu ? 0.055 + 0.022 * Math.sin(now / 1400) : 0, 0.8);
+    want('mizuLap', mizu ? 0.028 + 0.018 * Math.max(0, Math.sin(now / 950 + 1.1)) : 0, 0.5);
+    wantMushi(bugs ? 0.24 : 0);
+    if (soba && !quiet && !inside && now > O.bellT) { bell(); O.bellT = now + 2600 + Math.random() * 4400; }
+    const sig = [rain && (inside ? 'rainIn' : 'rain'), wind && 'wind', mizu && 'mizu', bugs && 'mushi', soba && !inside && 'furin'].filter(Boolean).join(',');
+    if (sig !== O.last) { log('oto', { on: sig || null, from: O.last || null, wx, m: c.m, night }); O.last = sig; }
+  } catch (e) { if (!O.err) { O.err = 1; log('oto_err', { msg: String(e && e.message || e) }); } } }
+  setInterval(tick, 250);
+  window.__oto = O;
+})();
