@@ -515,7 +515,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1222c';   // ⚠ 版の印
+const BUILD = 'edo-1222d';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -813,7 +813,6 @@ function newGame() {
   save(); show('town'); refresh();
 }
 $('cont').onclick = () => { S = readSave(); if (!S) return;
-  if (S.doc && S.shiniK == null) S.shiniK = 1;   // 💀 12/19 前からの 医者は もう「わしは 死神だよ」を 読んで いる
   if (!S.know) { S.know = Object.fromEntries(KNOW_GATE.map(k => [k, 1])); logEvent('know_old', {}); }   // 🗺 12/15 前からの セーブは 今まで どおり ぜんぶ 行ける（監督が 名指しで 頼んだ 行き先を 消さない）
   // ⚠ 12/19 上の 2つの メモ書きが 同じ 行の うしろの 文まで 飲みこんで いた（12/15 edo-1215i から roomsFix・お知らせの 掃除・continue の 記録が 動いて いなかった）→ 行を 分けた
   if (S.house) roomsFix(); $('news').innerHTML = ''; logEvent('continue', { day: S.day, mon: S.mon });
@@ -4138,6 +4137,16 @@ const UDON = [
     '客は 食べ終わって、お金を 置いて 言った。<br><b>「うどん屋さん、あんたも かぜを ひいたのかい」</b><br><br>🎭 落語「うどん屋」の おち。客は ないしょ話 ではなくて、かぜで 声が 出なかった だけ。',
     'うどん屋が こっちを 見た。<br>「見てたのかい。……じつは おれ、ずっと 先の 時代から 来たんだ。鍋焼きうどんの 屋台は、この 町には まだ ないんだよ。ないしょに しておくれ」'] },
 ];
+// 🍜 12/22d 黄色い 麺（パパ「おｋ」）：ひみつを 聞いた 人に、べつの 晩 1回だけ（S.udonKi）。食べ物の 今の 名前は 出さない＝読む 人が 自分で 気づく
+//   ⚠ 場面と せりふは こちらの 作り（史実では ない）。調べ：~/.claude/research/edo-kiiroi-men.md（江戸の 町で 売られた 記録は 見つかって いない → まだ ない 時代の 食べ物と して 出す）
+const UDON_KI = { t: '🌙 知らない におい', end: 'ごちそうさま', pages: [
+  '夜の 通りに、かいだ ことの ない においが 流れて きた。<br>そばでも ない。うどんでも ない。……おなかが ぐうと 鳴った。',
+  'うどん屋が なべの 前で、しいっと 指を 口に あてた。<br>「おまえさんは、ひみつを 守って くれたからね。今夜だけ、とくべつだ」',
+  'どんぶりの 中で、ちぢれた 麺（めん）が 湯気を 上げて いる。<br>「……黄色い！」<br>うどん屋「粉に、ないしょの 水を まぜるんだ」',
+  'ひと口 すすった。つるつる、しこしこ。麺が 歯を はじき かえして くる。<br>あつい 汁が、おなかの 底まで しみて いく。',
+  'がらり。となりの 戸が あいた。がらり。むかいの 戸も あいた。<br>「なんだい、この においは」「ねむれや しないよ」',
+  'しかりに 出て きた 人たちが、どんぶりを のぞいて、だまった。<br>「……ひと口、くれないか」<br>どんぶりは みんなの 手を ぐるりと 回って、汁の 一てきも のこらなかった。',
+  '「これは なんて 食べ物だい？」<br>うどん屋は 空を 見上げて、わらった。<br>「名前は、まだ この 町には ないんだよ。……でも、おまえさんは 知って いるんじゃ ないかい？」'] };
 window.edoBeat = () => (S ? S.udonBeat || 0 : 0);
 let story = null;   // { u: { t, pages }, i, done }＝「つづき ▶」で めくる 札。さいごまで 読むと done() が 走る（とちゅうで 札の 外を 押したら 読んだ ことに ならない）
 function tell(u, done) { story = { u, i: 0, done }; storySheet(); }
@@ -4154,10 +4163,12 @@ function storyNext() {
 function udonSee() {
   if (!N || story) return;
   const b = S.udonBeat || 0;
-  if (b >= UDON.length) return sheet(`<h2>🍜 うどん屋</h2><p class="hint say">うどん屋「未来の 話は ないしょだよ。そばも うどんも、夜は あったかいのが 一番だ」</p>${okBtn}`);
+  if (b >= UDON.length && !S.udonKi && !N.udonEnd) { logEvent('udon_ki', { day: S.day }); return tell(UDON_KI, () => { S.udonKi = S.day; S.hungry = Math.max(0, S.hungry - 2); refresh(); logEvent('udon_ki_end', {}); news('🍜 うどん屋に、見た ことの ない 黄色い 麺を ごちそうに なった。', 'k'); }); }
+  if (b >= UDON.length) return sheet(`<h2>🍜 うどん屋</h2><p class="hint say">うどん屋「${S.udonKi ? 'あの 黄色い のは、今夜は ないよ。町じゅうが 起きちまう からね。' : ''}未来の 話は ないしょだよ。そばも うどんも、夜は あったかいのが 一番だ」</p>${okBtn}`);
   logEvent('udon_see', { b, s: Math.round((performance.now() - N.t0) / 1000) });
   tell(UDON[b], () => {
     S.udonBeat = b + 1; if (N) N.seen++; logEvent('udon_beat', { b, done: S.udonBeat >= UDON.length });
+    if (S.udonBeat >= UDON.length) N.udonEnd = true;   // 黄色い 麺は べつの 晩に
     if (S.udonBeat >= UDON.length) news('🎭 落語「うどん屋」を さいごまで 見た。うどん屋の ひみつも 聞いた。', 'k');
     else news('🍜 うどん屋は 屋台を かついで、通りの 北へ 歩いて 行った。', '');
   });
@@ -4180,8 +4191,9 @@ function udonSee() {
 const SG = { fee: 5, trick: 30, lose: 'restart', life: 12000, miss: 1500, period: 1600, z0: 33, z1: 67 };
 const SPELL = ['アジャラカモクレン', 'テケレッツのパア'], SPELL_NEED = [0, 1, 'clap', 'clap'];
 // 💀 12/19 パパ「死神が「わしは死神じゃよ」っていきなり名乗らないほうが　おもしろくできるのでは？」→ 案2：名乗らない・病人の そばの「やせた 影」・物知りな じいさんの うわさで 匂わせる。
-//   正体を 言うのは 寝床を 回して だました とき（candleIntro）。shiniK＝正体を 知って いる（前からの 医者の セーブは 1）
-const shiniKnown = () => !!(S && (S.shiniK || S.tricked)); window.shiniKnown = shiniKnown;
+//   正体を 言うのは 寝床を 回して だました とき（candleIntro）。
+//   12/22d パパ「地図にも 死神と でる」：正体を 知って いるのは だました 人（S.tricked）だけ。12/19 より 前からの 医者も「影」に もどす。地図・名札・近くの ボタンは ずっと「つえの じいさん」
+const shiniKnown = () => !!(S && S.tricked); window.shiniKnown = shiniKnown;
 const SHINI = { t: '🧓 つえを ついた じいさん', end: 'やってみる', pages: [
   'やせた、つえを ついた じいさんが 立っている。<br>「……おまえさん、ふところが さびしい 顔を して いるね」',
   '「医者を やらないか。病人の そばには、やせた 影が 立って いる ことが ある。おまえにも 見えるように してあげよう」',
@@ -4190,7 +4202,7 @@ const SHINI = { t: '🧓 つえを ついた じいさん', end: 'やってみ�
 let SP = null, C = null;
 function shiniSheet() {
   if (!S.doc) { logEvent('shini_meet', { day: S.day, mon: S.mon });
-    return tell(SHINI, () => { S.doc = true; S.docN = 0; S.shiniK = 0; logEvent('shini_doc', {}); news('🩺 医者に なった。通りの 北の 母屋に 病人が いる。', 'k'); }); }
+    return tell(SHINI, () => { S.doc = true; S.docN = 0; logEvent('shini_doc', {}); news('🩺 医者に なった。通りの 北の 母屋に 病人が いる。', 'k'); }); }
   const t = S.tricked ? '「二度目は ないぞ」' : `「足元なら 呪文。枕元なら 寿命だ。呪文は『${SPELL[0]}、${SPELL[1]}』、手を 2つ」${shiniKnown() ? '' : '<br>じいさんは にやりと わらった。'}`;
   sheet(`<h2>${shiniKnown() ? '💀 死神' : '🧓 つえの じいさん'}</h2><p class="hint say">${t}</p>${okBtn}`);
 }
@@ -4227,22 +4239,21 @@ function spellTap(k) {
   patEnd('cure');
 }
 function patEnd(r) {
-  const turned = S.pat.turned, pay = r === 'cure' ? (turned ? SG.trick : SG.fee) : 0;
+  const turned = S.pat.turned, w = shiniW(), pay = r === 'cure' ? (turned ? SG.trick : SG.fee) : 0;   // w＝だます 前の 呼び名（名乗る 場面より 先に「死神」と 出て いた）
   S.mon += pay; S.patDay = S.day; S.docN = (S.docN || 0) + 1; if (turned && r === 'cure') S.tricked = true;
   logEvent('pat_end', { r, pay, turned, mon: S.mon }); save();
   if (r === 'giveup') { news('🩺 「寿命です」と 言って 帰った（0文）。', ''); return closeSheet(); }
-  news(`🩺 ${shiniW()}が 消えて、病人が 治った。お礼に ${pay}文 もらった。`, 'good');
+  news(`🩺 ${w}が 消えて、病人が 治った。お礼に ${pay}文 もらった。`, 'good');
   if (turned) return candleIntro();
   sheet(`<h2>✨ 治った</h2>${bed('none')}<p class="hint say c">手を 2つ 打つと、${shiniW()}が すっと 消えた。病人は 起き上がった。<br>お礼に <b>${pay}文</b> もらった。</p>${okBtn}`);
 }
 // ---- 🕯 命の ろうそく ----
 function candleIntro() {
   sheetLock = true; refresh();
-  const known = !!S.shiniK; S.shiniK = 1; logEvent('shini_reveal', { known });
+  logEvent('shini_reveal', { old: S.shiniK });
   tell({ t: '🌑 帰り道', end: '🕯 ろうそくの 前へ', pages: [
-    known ? `病人は 治って、お礼に <b>${SG.trick}文</b> もらった。<br>帰り道、死神が 腕を つかんだ。「約束を やぶったな。来い」`
-      : `病人は 治って、お礼に <b>${SG.trick}文</b> もらった。<br>帰り道、だれかが 腕を つかんだ。あの つえの じいさんだ。「約束を やぶったな」`,
-    ...(known ? [] : ['じいさんの 手は、氷の ように つめたい。<br>「わしが 何者か、まだ わからんか。……わしは <b>死神</b>だよ。来い」']),
+    `病人は 治って、お礼に <b>${SG.trick}文</b> もらった。<br>帰り道、だれかが 腕を つかんだ。あの つえの じいさんだ。「約束を やぶったな」`,
+    'じいさんの 手は、氷の ように つめたい。<br>「わしが 何者か、まだ わからんか。……わしは <b>死神</b>だよ。来い」',
     'ろうそくが たくさん 並んでいる。<br>「これは みんな 人の 命だ。この 消えそうなのが、おまえの ろうそくだ」',
     '「新しい ろうそくに 火を うつせたら、助かる。うつせなければ、消える」'] }, () => { candleStart(); return 'keep'; });
 }
@@ -8503,7 +8514,7 @@ function starSheet(k) {
   if (q && q.who === k) return rqRun();                                              // 頼みごとの とちゅう（つづきを 読む）
   const nx = rqNext(k), busy = S.rq || S.jt || S.quest;
   const done = RQ.filter(q => q.who === k && rqDone()[q.id]).length, all = RQ.filter(q => q.who === k).length;
-  sheet(`<h2>${st.e} ${st.n}</h2><p class="hint">${esc(st.sub)}</p><p class="hint say">「${nx ? (busy ? 'いまは いそがしそうだね。手が あいたら また おいで' : 'ちょいと、たのみが あるんだがね') : all && done === all ? 'このあいだは ありがとうよ' : 'よう、元気かい'}」</p><div class="row">` +
+  sheet(`<h2>${st.e} ${st.n}</h2><p class="hint">${esc(st.sub)}</p><p class="hint say">「${nx ? (busy ? 'いまは いそがしそうだね。手が あいたら また おいで' : 'ちょいと、たのみが あるんだがね') : all && done === all ? 'このあいだは ありがとうよ' : 'よう、元気かい'}」</p>${k === 'inkyo' && rqDone().g10_ganburo && !S.udonKi ? '<p class="hint say">「そうそう、あの 光圀公はな、ご自分で 粉を こねて、うどんの ような 妙な ものを こしらえた という うわさじゃ。ほんとうか どうかは わからんがな」</p>' : ''}<div class="row">` +
     (nx && !busy ? `<button onclick="rqStart('${nx.id}')">🙏 たのみを 聞く</button>` : '') + (k === 'ooya' && S.house === '長屋' ? `<button onclick="ooyaHomeEnter()">🏠 大家さんの 家に 入る</button>` : '') + `<button onclick="hanashiSheet()">📜 噺帳を 見る</button></div>${okBtn2}`);
 }
 function rqStart(id) {
@@ -9773,7 +9784,7 @@ const NPC_X = 3.45, NPC_L = 2.2, faceSt = x => (x < 0 ? -Math.PI / 2 : Math.PI /
 const jii = person(0x7a7a6a, 0xeeeeee); jii.position.set(-NPC_X, 0, -6); jii.rotation.y = faceSt(-1); scene.add(jii);
 const shini = person(0x2a2a2e, 0xeeeeee); shini.scale.set(0.8, 1.05, 0.8); shini.position.set(NPC_X, 0, 18); shini.rotation.y = faceSt(1);
 { const st = box(0.08, 1.9, 0.08, 0x5a3a1e); st.position.set(0.55, 0.95, -0.3); shini.add(st); } shini.visible = false; scene.add(shini);
-const shL1 = label('つえの じいさん', 5); const shL2 = label('死神', 3); for (const l of [shL1, shL2]) { l.position.set(NPC_L, 3.3, 18); l.visible = false; scene.add(l); }
+const shL1 = label('つえの じいさん', 5); for (const l of [shL1]) { l.position.set(NPC_L, 3.3, 18); l.visible = false; scene.add(l); }
 // 🧒 小僧の 体（person() は hemShade の 準備の あと＝ここより 下で 作る。12/19 上で 作って 3Dが 立ち上がらなかった）
 const KOZO_G = KOZO_AT.map(q => { const g = person([0x3a4a6a, 0x4a5a3a, 0x5a4a3a][q.x & 1 ? 0 : 1], 0x1a1a1a); g.scale.setScalar(0.66); g.position.set(q.x, 0, q.z);
   const br = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.0, 0.04), mat(0xb89a5a)); br.position.set(0.32, 0.55, -0.25); br.rotation.x = -0.35; g.add(br);
@@ -10509,7 +10520,7 @@ const SPOTS = [
   { k: 'sakana', x: 3.2,  z: -14, txt: () => shopTxt('sakana', '🐟 魚屋に 入る'), go: () => shopEnter('sakana') },
   { k: 'meshi',  x: 3.2,  z: -24, hz: 2.3, txt: () => shopTxt('meshi', '🍚 飯屋に 入る'), go: () => shopEnter('meshi') },
   // 🎭 死神：家を 買ってから 出る（はじめての 人が 家より 先に 死神に 会わない）。病人の 家は 医者に なってから
-  { k: 'shini',  x: 3.0,  z: 18, when: () => !!S().house, txt: () => (window.shiniKnown() ? '💀 死神と 話す' : S().doc ? '🧓 つえの じいさんと 話す' : '🧓 つえの じいさん'), go: () => window.shiniSheet() },
+  { k: 'shini',  x: 3.0,  z: 18, when: () => !!S().house, txt: () => (S().doc ? '🧓 つえの じいさんと 話す' : '🧓 つえの じいさん'), go: () => window.shiniSheet() },
   { k: 'byo',    x: -3.2, z: -19.2, hz: 2.4, when: () => !!S().doc, txt: () => '🩺 病人の 家に 入る', go: () => window.byoSheet() },
   { k: 'chiri',  x: 2.2,  z: 29, hz: 2.4, when: () => !!S().house, txt: () => ((S().chiri || 0) >= 2 ? '🎂 旦那と 話す' : '🎂 旦那の 誕生日'), go: () => window.chiriSheet() },   // ⚠ はじめの 場所（z=22）は 帯の 外
   { k: 'unagi',  x: 0,    z: -29.1, hz: 2.3, hw: 6.6, txt: () => shopTxt('unagi', '🍱 ウナギ屋に 入る'), go: () => shopEnter('unagi') },
@@ -13819,7 +13830,7 @@ function mapBaseDraw() {                              // 町の 絵（1回だけ
   for (const R of KDS) { g.strokeStyle = '#d9b860'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); let on = false; R.p.forEach(q => { if (Math.hypot(q[0], q[1]) > MAP.half + 10 || !kIn(R, q[0], q[1])) return; const x = q[0] + MAP.half, z = q[1] + MAP.half; on ? g.lineTo(x, z) : g.moveTo(x, z); on = true; }); g.stroke(); }
   return cv; }
 const SPOT_NAME = { home: () => (S().house ? '🏠 じぶんの 家' : '🏷 売り家'), yatai: () => '🍜 屋台', jii: () => '👴 じいさん', sakana: () => '🐟 魚屋', meshi: () => '🍚 飯屋',
-  unagi: () => (S().job ? '🍱 ウナギ屋（仕事場）' : '🍱 ウナギ屋'), shini: () => (window.shiniKnown() ? '💀 死神' : '🧓 つえの じいさん'), byo: () => '🩺 病人の 家', chiri: () => '🎂 旦那', kagu: () => '🪑 家具屋', kimono: () => '👘 着物屋', ido: () => '🪣 井戸', jinja: () => '⛩ 杉森神社', saka: () => '🍶 酒屋', honya: () => '📚 本屋', kodogu: () => '🏮 小道具屋', aramono: () => '🧺 荒物屋', eki: () => '☯ 易者', anma: () => '🪈 あんまの 弥市', kagoya: () => '🧺 籠屋', yoshi_koshi: () => '🏮 吉原の 張り見世（格子）', fune_nb: () => '🚣 船宿', baku_buke: () => '🎲 中間部屋（ばくち）', baku_tera: () => '🎲 荒れ寺（ばくち）', baku_shuku: () => '🎲 品川の 賭場（ばくち）', kashi: () => '🍡 菓子屋', nabeya: () => '🍲 鍋屋', kajiya: () => '🔨 鍛冶屋', terako: () => '✍ 手習所', yuya: () => '♨ 風呂屋', yose: () => '🎙 寄席', shibai: () => '🎭 芝居小屋（猿若町）', sumo: () => '🤼 相撲小屋（回向院）', yoshi_cha: () => '🏮 吉原の 引手茶屋', shina_cha: () => '🏮 品川宿の 旅籠', senju_cha: () => '🏮 千住宿の 旅籠（芸者）', senju_cha1: () => '🏮 ' + YUK.senju.houses[1], senju_cha2: () => '🏮 ' + YUK.senju.houses[2], yado_sj: () => '🛏 千住宿の 旅籠', kago_sj: () => '🛺 駕籠屋（千住宿）', kago_eko: () => '🛺 駕籠屋（回向院）', kago_saru: () => '🛺 駕籠屋（猿若町）', edojo_mon: () => '🏯 江戸城 大手門', kago_edojo: () => '🛺 駕籠屋（大手前）', yoshi_cha1: () => '🏮 ' + YUK.yoshiwara.houses[1], kago_yo2: () => '🛺 駕籠屋（吉原）', tsuri_shi: () => '🎣 品川の 釣り場', haze: () => '🎣 ハゼ釣り（日本橋の 川）', nori: () => '🟫 品川の 海苔干し', yoshi_cha2: () => '🏮 ' + YUK.yoshiwara.houses[2], shina_cha1: () => '🏮 ' + YUK.shinagawa.houses[1], shina_cha2: () => '🏮 ' + YUK.shinagawa.houses[2] };
+  unagi: () => (S().job ? '🍱 ウナギ屋（仕事場）' : '🍱 ウナギ屋'), shini: () => '🧓 つえの じいさん', byo: () => '🩺 病人の 家', chiri: () => '🎂 旦那', kagu: () => '🪑 家具屋', kimono: () => '👘 着物屋', ido: () => '🪣 井戸', jinja: () => '⛩ 杉森神社', saka: () => '🍶 酒屋', honya: () => '📚 本屋', kodogu: () => '🏮 小道具屋', aramono: () => '🧺 荒物屋', eki: () => '☯ 易者', anma: () => '🪈 あんまの 弥市', kagoya: () => '🧺 籠屋', yoshi_koshi: () => '🏮 吉原の 張り見世（格子）', fune_nb: () => '🚣 船宿', baku_buke: () => '🎲 中間部屋（ばくち）', baku_tera: () => '🎲 荒れ寺（ばくち）', baku_shuku: () => '🎲 品川の 賭場（ばくち）', kashi: () => '🍡 菓子屋', nabeya: () => '🍲 鍋屋', kajiya: () => '🔨 鍛冶屋', terako: () => '✍ 手習所', yuya: () => '♨ 風呂屋', yose: () => '🎙 寄席', shibai: () => '🎭 芝居小屋（猿若町）', sumo: () => '🤼 相撲小屋（回向院）', yoshi_cha: () => '🏮 吉原の 引手茶屋', shina_cha: () => '🏮 品川宿の 旅籠', senju_cha: () => '🏮 千住宿の 旅籠（芸者）', senju_cha1: () => '🏮 ' + YUK.senju.houses[1], senju_cha2: () => '🏮 ' + YUK.senju.houses[2], yado_sj: () => '🛏 千住宿の 旅籠', kago_sj: () => '🛺 駕籠屋（千住宿）', kago_eko: () => '🛺 駕籠屋（回向院）', kago_saru: () => '🛺 駕籠屋（猿若町）', edojo_mon: () => '🏯 江戸城 大手門', kago_edojo: () => '🛺 駕籠屋（大手前）', yoshi_cha1: () => '🏮 ' + YUK.yoshiwara.houses[1], kago_yo2: () => '🛺 駕籠屋（吉原）', tsuri_shi: () => '🎣 品川の 釣り場', haze: () => '🎣 ハゼ釣り（日本橋の 川）', nori: () => '🟫 品川の 海苔干し', yoshi_cha2: () => '🏮 ' + YUK.yoshiwara.houses[2], shina_cha1: () => '🏮 ' + YUK.shinagawa.houses[1], shina_cha2: () => '🏮 ' + YUK.shinagawa.houses[2] };
 for (const q of KAGO_YA) SPOT_NAME['kago_' + q.k] = () => `🛺 駕籠屋（${q.n}）`;
 for (const q of SHIBAI_YA) SPOT_NAME['shibai_' + q.k] = () => `🎭 芝居小屋（${q.n}）`;   // 🎭 12/18   // 🛺 12/7
 function mapDraw() {
@@ -14115,7 +14126,7 @@ function tick(now) {
       $('call').classList.remove('on'); mark.visible = false; if (me && !me.visible && !(POV && bigRoom())) me.visible = true; roomCam(0); skyTick(now); drawScene(); silhouette();
       if (now - sampT > 1500 && moved > 0.5) { sampT = now; moved = 0; logEvent('pos', { room: 1, x: +(P.x - RM.x).toFixed(1), z: +(P.z - RM.z).toFixed(1), yaw: +yaw.toFixed(2) }); }
       return; } }
-  { const sv = !!S().house && !window.edoNight(); shini.visible = sv; shL1.visible = sv && !window.shiniKnown(); shL2.visible = sv && window.shiniKnown(); byoL.visible = !!S().doc; danna.visible = dnL.visible = sv; }
+  { const sv = !!S().house && !window.edoNight(); shini.visible = sv; shL1.visible = sv; byoL.visible = !!S().doc; danna.visible = dnL.visible = sv; }
   tsujiTick();   // 🏮👤 夜の 提灯と 辻斬り
   tabiTick();   // 🧳 旅の 道に いるか（見える 遠さ）
   kbTick();   // 🪧 夜は 看板を しまう
