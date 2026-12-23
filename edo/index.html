@@ -515,7 +515,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261223f';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261223g';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -1627,12 +1627,12 @@ function giveSheet() { const f = visitF; if (!f) return closeSheet(); const L = 
 function giveTo(n) { const f = visitF, it = items()[n]; if (!f || !it || !giveOk(it, n)) return; items().splice(n, 1); const nm = FK(it.k).n;
   logEvent('give', { id: f.id, k: it.k }); npcTell('give', `${S.name}が ${f.name}に ${nm}を あげた`); news(`🎁 ${f.name}に ${nm}を あげた。`, 'good'); save(); uchiRedraw();
   sheet(`<h2>🎁 ${esc(f.name)}</h2><p class="hint say">「${esc(nm)}を くれるのかい！ ありがとう。大事に するよ」</p>${okBtn2}`); }
-// 大家の 家：長屋に 住む 人だけ（大家さんの 話の 中の ボタンから）
+// 大家の 家：大家さんの 話の 中の ボタンから。11/28 は 長屋の 人だけ → 12/23 監督 16:05「長屋では、なく家全部」＝どの 家に 住んで いても 入れて 手形を もらえる（お金を 借りる のも 同じ）
 function ooyaHomeEnter() { if (window.visitEnter) window.visitEnter({ n: '大家さんの 家', e: '🏠', c: 0x3a3a44, talk: '大家さん', open: () => ooyaHomeSheet() }); else ooyaHomeSheet(); }
 // 💰 監督 12/15 18:54「大家には、一万両借りられる（一万両は、百文）」。⚠ こちらの 決め：借りるのは 一度に 一回・利子なし・返す 日の 決まりなし・返したら また 借りられる
 const OOYA_LOAN = 100;
 function ooyaHomeSheet() { logEvent('ooya_home', {}); const owe = S.ooyaLoan || 0;
-  sheet(`<h2>🏠 大家さんの 家</h2><p class="hint say">大家さん「おや、長屋の ${esc(S.name)}かい。こまった ことが あったら、なんでも 言いなさい。旅に 出る ときの 手形（通行の ゆるし）も、ここで 書いて やるからね。${S.tegata ? '気を つけて 行って おいで' : 'お礼は 少しで いいよ'}」</p>` + (S.tegata ? '' : `<div class="row"><button ${S.mon >= TEGATA_MON ? '' : 'disabled'} onclick="tabiTegata()">📜 ${tegataN()}を 書いて もらう　<span class="cost">${TEGATA_MON}文</span></button></div>`) +
+  sheet(`<h2>🏠 大家さんの 家</h2><p class="hint say">大家さん「おや、${S.house === '長屋' ? `長屋の ${esc(S.name)}` : `${esc(S.name)}さん`}かい。こまった ことが あったら、なんでも 言いなさい。旅に 出る ときの 手形（通行の ゆるし）も、ここで 書いて やるからね。${S.tegata ? '気を つけて 行って おいで' : 'お礼は 少しで いいよ'}」</p>` + (S.tegata ? '' : `<div class="row"><button ${S.mon >= TEGATA_MON ? '' : 'disabled'} onclick="tabiTegata()">📜 ${tegataN()}を 書いて もらう　<span class="cost">${TEGATA_MON}文</span></button></div>`) +
     (owe ? `<p class="hint">💰 大家さんに 一万両（${owe}文） 借りて いる。いま 💰 ${S.mon}文</p><div class="row"><button ${S.mon >= owe ? '' : 'disabled'} onclick="ooyaRepay()">💰 返す　<span class="cost">一万両（${owe}文）</span></button></div>`
       : `<div class="row"><button onclick="ooyaBorrow()">💰 お金を 借りる　<span class="cost">一万両（${OOYA_LOAN}文）</span></button></div>`) + okBtn2); }
 function ooyaBorrow() { if (!S || S.ooyaLoan) return closeSheet(); S.ooyaLoan = OOYA_LOAN; S.mon += OOYA_LOAN; logEvent('ooya_loan', { mon: OOYA_LOAN, now: S.mon }); save(); refresh();
@@ -8578,7 +8578,7 @@ function starSheet(k) {
   const nx = rqNext(k), busy = S.rq || S.jt || S.quest;
   const done = RQ.filter(q => q.who === k && rqDone()[q.id]).length, all = RQ.filter(q => q.who === k).length;
   sheet(`<h2>${st.e} ${st.n}</h2><p class="hint">${esc(st.sub)}</p><p class="hint say">「${nx ? (busy ? 'いまは いそがしそうだね。手が あいたら また おいで' : 'ちょいと、たのみが あるんだがね') : all && done === all ? 'このあいだは ありがとうよ' : 'よう、元気かい'}」</p>${k === 'inkyo' && rqDone().g10_ganburo && !S.udonKi ? '<p class="hint say">「そうそう、あの 光圀公はな、ご自分で 粉を こねて、うどんの ような 妙な ものを こしらえた という うわさじゃ。ほんとうか どうかは わからんがな」</p>' : ''}<div class="row">` +
-    (nx && !busy ? `<button onclick="rqStart('${nx.id}')">🙏 たのみを 聞く</button>` : '') + (k === 'ooya' && S.house === '長屋' ? `<button onclick="ooyaHomeEnter()">🏠 大家さんの 家に 入る</button>` : '') + `<button onclick="hanashiSheet()">📜 噺帳を 見る</button></div>${okBtn2}`);
+    (nx && !busy ? `<button onclick="rqStart('${nx.id}')">🙏 たのみを 聞く</button>` : '') + (k === 'ooya' && S.house ? `<button onclick="ooyaHomeEnter()">🏠 大家さんの 家に 入る</button>` : '') + `<button onclick="hanashiSheet()">📜 噺帳を 見る</button></div>${okBtn2}`);
 }
 function rqStart(id) {
   const q = rqOf(id); if (!q || S.rq || S.jt || S.quest || rqDone()[id]) return;
