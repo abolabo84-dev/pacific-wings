@@ -515,7 +515,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261223g';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261223h';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -1655,7 +1655,7 @@ const WED_SEE = 7, WED_YES = 10, frN = id => (S.fr || {})[id] || 0, wedYes = id 
 const wedHint = id => { const f = friendOf(id); if (!wedOk(f)) return ''; const w = f.sex === '女', n = frN(id); return `<p class="hint say">${esc(f.name)}「${wedYes(id) ? (w ? 'あんたと いると、日が 暮れるのが 早いね' : 'おまえさんと いると、日が 暮れるのが 早えな') : n >= WED_SEE ? (w ? 'あんたと いると 楽しいよ' : 'おまえさんと いると 楽しいや') : (w ? 'また 誘ってね' : 'また 誘って くれよ')}」</p>`; };
 // 町の 人・友だちの 家の 札に 足す ボタン（結婚・仲人）
 const famBtns = id => (wedOk(friendOf(id)) && wedSee(id) ? `<button onclick="wedAsk(${id})">💍 結婚する</button>` : '') + (S.nakodo && S.nakodo.from === id ? `<button onclick="nakoSheet()">🎎 仲人の 話を 聞く</button>` : '') +
-  (inviteOk(id) ? `<button onclick="inviteGo(${id})">🏠 家に 招く</button>` : '') + `<button onclick="tsureAsk(${id})">🚶 誘って 出かける</button>` + (giftN() ? `<button onclick="giftSheet('f', ${id})">🎁 贈り物を する</button>` : '') + kumiBtn(id);   // 🏠 招く（下の かたまり）・🚶 誘う・🤝 組（12/21）
+  (inviteOk(id) ? `<button onclick="inviteGo(${id})">🏠 家に 招く</button>` : '') + `<button onclick="tsureAsk(${id})">🚶 誘って 出かける</button><button onclick="nedaSheet(${id})">🙏 ちょうだいと たのむ</button>` + (giftN() ? `<button onclick="giftSheet('f', ${id})">🎁 贈り物を する</button>` : '') + kumiBtn(id);   // 🏠 招く（下の かたまり）・🚶 誘う・🤝 組（12/21）
 // 🤝 12/21 〇〇組（監督 12/20 20:03「友達が五人以上いると…名前は、つけられる友達の家に行き話しかけ自分の家にいれるを押すと入ってくる命令できる。あとお金を押すとお金をもらえる普通四十文多かったら六十文少なかったら三十文」
 //   → 返信_1220b しつもん1 → 12/21 06:52「1ア」＝ 江戸の 町に あった「〇〇組（〇〇仲間）」：職人や 商人の 仲間が 集まって 仕事を し、分け前を 分ける（極道の 一家では ない）
 //   ⚠ こちらの 決め：組を 作れるのは 友だちが 5人 以上で 家が ある とき・名前は 6字まで＋「組」・「じぶんの 家に 入れる」で 組に 入り、その 日は 家に 来て いる（日が 進むと 仕事へ もどる）
@@ -1720,16 +1720,32 @@ function kidMeet() { const f = visitF, q = f && (S.kidsEx || []).find(x => x.id 
   sheet(`<h2>👶 ${esc(c.name)}</h2><p class="hint say">${esc(c.name)}「${[`${oya}だ！ 来て くれたの？ また 来てね`, `${oya}、きのうね、ひとりで 井戸まで 行けたよ`, `${oya}、こんど いっしょに 屋台へ 行こう`][S.day % 3]}」</p><div class="row">${giftN() ? `<button onclick="giftSheet('ex', ${f.id})">🎁 贈り物を する</button>` : ''}</div>${okBtn2}`); }
 // ============ 🎁 贈り物（監督 12/22 15:57「あと嫁と子供にプレゼント出来る」）============
 // 調べた：でんでん太鼓＝江戸の 玩具絵本『江都二色』に「振りつづみ」の 名で 出る（二次・12/23）。⚠ こちらの 決め：小道具屋で 売る こと・値段・仲よしの 上がり方（1人 1日 1回まで 上がる）・反物は 着物に 仕立てる 布
-const GIFT = [{ k: 'kanzashi', n: 'かんざし', e: '🌸', mon: 30 }, { k: 'tanmono', n: '反物', e: '🧵', mon: 40 }, { k: 'denden', n: 'でんでん太鼓', e: '🥁', mon: 12 }], giftN = () => Object.values((S && S.gift) || {}).reduce((a, b) => a + b, 0);
+const GIFT = [{ k: 'kanzashi', n: 'かんざし', e: '🌸', mon: 30 }, { k: 'tanmono', n: '反物', e: '🧵', mon: 40 }, { k: 'denden', n: 'でんでん太鼓', e: '🥁', mon: 12 }], giftN = () => (S ? Object.values(S.gift || {}).reduce((a, b) => a + b, 0) + kashiN() : 0);   // 🍡 12/23 監督 16:43「2お菓子」：菓子屋の お菓子も 贈れる
+const giftBox = k => (KASHI.some(q => q.k === k) ? (S.kashi = S.kashi || {}) : (S.gift = S.gift || {})), giftQ = k => GIFT.find(x => x.k === k) || KASHI.find(x => x.k === k);
 function giftBuy(k) { const q = GIFT.find(x => x.k === k); if (!q || S.mon < q.mon) return; S.mon -= q.mon; (S.gift = S.gift || {})[k] = (S.gift[k] || 0) + 1; logEvent('gift_buy', { k, mon: q.mon, left: S.mon }); news(`${q.e} ${q.n}を 買った（${q.mon}文）。つれあいや 子ども、友だちに 贈れる`, 'good'); save(); refresh(); kodoguSheet(); }
+// 🙏 12/23 監督 16:43「友達と奥さんに要求出来る」・12/20 21:25「友達とおかみさん顔見知りに要求出来る」：じぶんから「ちょうだい」と たのむ
+//   ⚠ こちらの 決め：たのめる 物は お菓子と 贈り物・くれるかは 仲よしの 深さ（数は 出さない）・1人 1日 1回・贈り物は 十日に 1回・顔見知りは お菓子だけ・同じ 日に 何度も たのむと いやがられる
+const nedaFr = id => Math.max((S.fr || {})[id] || 0, S.spouse && S.spouse.id === id ? 10 : 0), nedaF = id => (S.spouse && S.spouse.id === id ? S.spouse : friendOf(id) || (talkO && talkO.id === id ? talkO : null));
+function nedaSheet(id) { const f = nedaF(id); if (!f) return closeSheet(); const tomo = !!friendOf(id) || (S.spouse && S.spouse.id === id);
+  sheet(`<h2>🙏 ${esc(f.name)}に たのむ</h2><p class="hint say">${esc(f.name)}「${f.sex === '女' ? 'なあに？ あらたまって' : 'なんだい、あらたまって'}」</p><div class="row"><button onclick="nedaGo(${id}, 'kashi')">🍡 お菓子が ほしい</button>${tomo ? GIFT.map(q => `<button onclick="nedaGo(${id}, '${q.k}')">${q.e} ${q.n}が ほしい</button>`).join('') : ''}</div>${okBtn2}`); }
+function nedaGo(id, k) { const f = nedaF(id); if (!f) return closeSheet(); const w = f.sex === '女', N = (S.neda = S.neda || {}), h = N[id] || (N[id] = { d: -99, g: -99 }), n = nedaFr(id), kashi = k === 'kashi', q = kashi ? KASHI[(S.day + id) % KASHI.length] : GIFT.find(x => x.k === k); if (!q) return closeSheet(); let r, say;
+  if (h.d === S.day) { r = 'shitsukoi'; if (!h.iya) { h.iya = 1; S.fr = S.fr || {}; S.fr[id] = Math.max(0, (S.fr[id] || 0) - 1); } say = w ? 'さっきも 言ったじゃないの。ほしがって ばかりは いけないよ' : 'おいおい、さっきも 言ったろう。ほしがって ばかりじゃ いけねえよ'; }
+  else { h.d = S.day; h.iya = 0;
+    if (kashi ? n >= 2 : n >= 8 && S.day - h.g >= 10) { r = 'kureta'; if (!kashi) h.g = S.day; const B = giftBox(q.k); B[q.k] = (B[q.k] || 0) + 1; say = kashi ? (w ? `しょうがないねえ。はい、${q.n}。内緒だよ` : `しょうがねえな。ほらよ、${q.n}だ`) : w ? `${q.n}かい？ ……いいよ、あんたになら。大事に してね` : `${q.n}か。よし、おまえさんの たのみだ。持って いきな`; }
+    else if (!kashi && n >= 8) { r = 'mada'; say = w ? 'このあいだ あげた ばかりじゃないの。また こんどね' : 'このあいだ やった ばかりだろう。また こんどな'; }
+    else { r = 'dame'; say = w ? 'そういう ものは、もう 少し 仲よく なってからね' : 'そいつは、もう 少し 仲よく なってからだな'; } }
+  logEvent('neda', { id, k: q.k, r, sp: !!(S.spouse && S.spouse.id === id) }); if (r === 'kureta') news(`🙏 ${f.name}から ${q.e} ${q.n}を もらった。`, 'good'); save(); refresh();
+  sheet(`<h2>🙏 ${esc(f.name)}</h2><p class="hint say">${esc(f.name)}「${esc(say)}」</p>${r === 'kureta' ? `<p class="hint">${q.e} ${q.n}を もらった。${kashi ? '食べたり、だれかに あげたり できる' : 'だれかに 贈る ことも できる'}</p>` : ''}${okBtn2}`); }
+// 🏯 12/23 監督 16:43「1ア」＝大名行列の 前を 横ぎると 先頭の 人に しかられる。⚠ こちらの 決め：わきへ どかされる だけ（評判は 下げない）・ことば・列の とちゅうに 入った 時は 供の 侍
+window.sankinShikaru = mae => { logEvent('sankin_shikarareta', { mae }); sheet(`<h2>🏯 大名行列</h2><p class="hint say">${mae ? '先頭の 人「こら、待て！ お行列の 前を 横ぎるとは 何ごとだ！ わきへ よけて おれ！」' : '供の 侍「こら！ お行列に わって 入るとは 何ごとだ！ わきへ よけて おれ！」'}</p><p class="hint">道の わきへ どかされた。</p><div class="row"><button onclick="closeSheet()">🙇 あやまる</button></div>`); };
 let giftTo = null;
-function giftSheet(w, id) { giftTo = { w, id }; const L = GIFT.filter(q => (S.gift || {})[q.k]);
-  sheet(`<h2>🎁 贈り物</h2><div class="row">${L.map(q => `<button onclick="giftGo('${q.k}')">${q.e} ${q.n}（${S.gift[q.k]}こ）</button>`).join('') || '<button disabled>贈る 物が ない（小道具屋で 買える）</button>'}</div>${okBtn2}`); }
-function giftGo(k) { const q = GIFT.find(x => x.k === k), t = giftTo; if (!q || !t || !(S.gift || {})[k]) return closeSheet(); const ex = t.w === 'ex' && (S.kidsEx || []).find(x => x.id === t.id), f = t.w === 'fam' ? window.edoFam()[t.id] : ex ? { k: 'kid', ...ex.kids[S.day % ex.kids.length] } : friendOf(t.id); if (!f) return closeSheet();
-  S.gift[k]--; const kid = f.k === 'kid', id = f.k === 'spouse' ? S.spouse.id : f.id, w = f.sex === '女', oya = S.sex === '女' ? 'かあちゃん' : 'とうちゃん'; let up = false;
-  if (!kid && id != null && (S.giftDay = S.giftDay || {})[id] !== S.day) { S.giftDay[id] = S.day; S.fr = S.fr || {}; S.fr[id] = (S.fr[id] || 0) + 3; up = true; }
-  const say = kid ? (k === 'denden' ? `でんでん、でんでん……わあ、鳴った！ ${oya}、ありがとう！` : k === 'tanmono' ? `これで 着物を つくるの？ わあい！ ${oya}、ありがとう！` : `きれい！ ${oya}、ありがとう。だいじに するね`) : k === 'denden' ? (w ? 'あら、子どもの おもちゃ？ ふふ、かわいい 音だこと' : 'はは、でんでん太鼓かい。なつかしいや') : k === 'tanmono' ? (w ? 'まあ、いい 柄……。さっそく 仕立てるよ。ありがとう' : 'こいつは いい 布だ。仕立てて 大事に 着るよ') : (w ? 'わたしに？ ……うれしい。大事に するね' : 'かんざしかい。おふくろに やったら よろこぶよ。ありがとよ');
-  logEvent('gift', { k, w: t.w, id: id ?? null, up, left: S.gift[k] }); npcTell('give', `${S.name}が ${f.name}に ${q.n}を 贈った`); news(`🎁 ${f.name}に ${q.n}を 贈った。`, 'good'); save(); refresh();
+function giftSheet(w, id) { giftTo = { w, id }; const L = [...GIFT, ...KASHI].filter(q => giftBox(q.k)[q.k]);
+  sheet(`<h2>🎁 贈り物</h2><div class="row">${L.map(q => `<button onclick="giftGo('${q.k}')">${q.e} ${q.n}（${giftBox(q.k)[q.k]}こ）</button>`).join('') || '<button disabled>贈る 物が ない（小道具屋・菓子屋で 買える）</button>'}</div>${okBtn2}`); }
+function giftGo(k) { const q = giftQ(k), t = giftTo, amai = KASHI.includes(q); if (!q || !t || !giftBox(k)[k]) return closeSheet(); const ex = t.w === 'ex' && (S.kidsEx || []).find(x => x.id === t.id), f = t.w === 'fam' ? window.edoFam()[t.id] : ex ? { k: 'kid', ...ex.kids[S.day % ex.kids.length] } : friendOf(t.id); if (!f) return closeSheet();
+  giftBox(k)[k]--; const kid = f.k === 'kid', id = f.k === 'spouse' ? S.spouse.id : f.id, w = f.sex === '女', oya = S.sex === '女' ? 'かあちゃん' : 'とうちゃん'; let up = false;
+  if (!kid && id != null && (S.giftDay = S.giftDay || {})[id] !== S.day) { S.giftDay[id] = S.day; S.fr = S.fr || {}; S.fr[id] = (S.fr[id] || 0) + (amai ? 1 : 3); up = true; }
+  const say = amai ? (kid ? `わあい！ ${q.n}だ！ ${oya}、ありがとう！` : w ? `まあ、${q.n}！ 甘い ものには 目が ないの。いっしょに 食べましょ` : `おっ、${q.n}かい。ありがてえ、いっしょに 食おうじゃねえか`) : kid ? (k === 'denden' ? `でんでん、でんでん……わあ、鳴った！ ${oya}、ありがとう！` : k === 'tanmono' ? `これで 着物を つくるの？ わあい！ ${oya}、ありがとう！` : `きれい！ ${oya}、ありがとう。だいじに するね`) : k === 'denden' ? (w ? 'あら、子どもの おもちゃ？ ふふ、かわいい 音だこと' : 'はは、でんでん太鼓かい。なつかしいや') : k === 'tanmono' ? (w ? 'まあ、いい 柄……。さっそく 仕立てるよ。ありがとう' : 'こいつは いい 布だ。仕立てて 大事に 着るよ') : (w ? 'わたしに？ ……うれしい。大事に するね' : 'かんざしかい。おふくろに やったら よろこぶよ。ありがとよ');
+  logEvent('gift', { k, w: t.w, id: id ?? null, up, left: giftBox(k)[k] }); npcTell('give', `${S.name}が ${f.name}に ${q.n}を 贈った`); news(`🎁 ${f.name}に ${q.n}を 贈った。`, 'good'); save(); refresh();
   sheet(`<h2>🎁 ${esc(f.name)}</h2><p class="hint say">${esc(f.name)}「${esc(say)}」</p>${okBtn2}`); }
 // 👶 生まれる（dayAfter から）
 function babySheet() { sheetLock = true; const sp = S.spouse; logEvent('baby_born_ask', { n: (S.kids || []).length });
@@ -1771,7 +1787,7 @@ function famSheet(n) { const f = window.edoFam()[n]; if (!f) return closeSheet()
   else { say = 'おじゃま して います。いい 家だね。まねいて くれて ありがとう'; if (!S.guest.talked) { S.guest.talked = 1; S.fr = S.fr || {}; S.fr[f.id] = (S.fr[f.id] || 0) + 1; save(); } }
   logEvent('fam_talk', { k: f.k, n });
   sheet(`<h2>💬 ${esc(f.name)}${f.k === 'spouse' ? '（つれあい）' : f.k === 'kid' ? '（子ども）' : '（お客）'}</h2><p class="hint say">「${esc(say)}」</p>` +
-    `<div class="row">${f.k === 'spouse' ? '<button onclick="rienAsk()">📜 離縁の 話を する</button>' : ''}${f.k !== 'kid' && ageOk('sake') && window.sakeHave() ? `<button onclick="drinkN = ${n}; sakeSheet('drink')">🍶 お酒を 飲む</button>` : ''}${kashiN() ? `<button onclick="kashiSheet(${n})">🍡 お菓子を あげる</button>` : ''}${giftN() ? `<button onclick="giftSheet('fam', ${n})">🎁 贈り物を する</button>` : ''}</div>` + okBtn2); }
+    `<div class="row">${f.k === 'spouse' ? `<button onclick="nedaSheet(${S.spouse.id})">🙏 ちょうだいと たのむ</button><button onclick="rienAsk()">📜 離縁の 話を する</button>` : ''}${f.k !== 'kid' && ageOk('sake') && window.sakeHave() ? `<button onclick="drinkN = ${n}; sakeSheet('drink')">🍶 お酒を 飲む</button>` : ''}${kashiN() ? `<button onclick="kashiSheet(${n})">🍡 お菓子を あげる</button>` : ''}${giftN() ? `<button onclick="giftSheet('fam', ${n})">🎁 贈り物を する</button>` : ''}</div>` + okBtn2); }
 
 // ============ 🏮 遊郭（吉原・品川）（監督 11/5「吉原も作りたい」「つくるじゃなくて最初からある」・12/2 19:53「遊郭は、吉原だけじゃなくて品川も品川の方が安い」・20:31「品川は、二部」）============
 // 11/22 パパと 決めた：落語くらいの 見せ方。通う → なじみ → 身請け＝自由に して あげる 人助け。性的な 場面と「買う」と いう 言い方は 入れない
@@ -4501,6 +4517,7 @@ function mobSheet(o) {
   const btns = [`<button onclick="mobTalkMenu()">🗣 じぶんも 話す</button>`], opened = jobMeet(o, btns);
   if (S.fr[o.id]) btns.push(`<button onclick="kuSheetForMob(talkO)">🖌 ${esc(o.name)}の 名前で 折句を 詠んで 贈る</button>`);
   if (isFriend(o.id)) btns.push(famBtns(o.id));   // 💍🎎 12/2
+  else if (isKnown(o.id)) btns.push(`<button onclick="nedaSheet(${o.id})">🙏 ちょうだいと たのむ</button>`);   // 🙏 12/20 監督「顔見知りに」
   if (S.saifuQ) btns.push(`<button onclick="saifuAsk()">👛 財布の 持ち主を 聞く</button>`); else if (q && q.kind === 'saifu') btns.push(`<button onclick="saifuKeep()">💰 財布は やっぱり もらって おく</button>`);
   if (mine) btns.push(`<button onclick="questDrop()">🙅 頼みごとを やめる</button>`);
   else if (isKnown(o.id) && !isFriend(o.id)) btns.push(q ? `<button disabled>🙏 いまは ${esc(q.name)}の 頼みごとの とちゅう</button>` : `<button onclick="questAsk()">🙏 頼みごとを 聞く</button>`);
@@ -10759,12 +10776,15 @@ if (TR) {   // 🎣 12/12 釣り場：品川の 道の つきあたりの 先は
       for (const [z, sx] of [[-2.3, 0.34], [-1.45, -0.34], [1.45, 0.34], [2.3, -0.34]]) { const m = new THREE.Mesh(mergedGeo(0x2a3a5a, 0x1a1a1a), vm); m.position.set(sx, 0, z); kg.add(m); } }   // 駕籠と 陸尺
     for (const s of [-1, 1]) for (const r of [7.9, 9.3]) swords(man(r, s * 1.35, 0x3a3a44));   // 駕籠の わき
     for (let r = 0; r < 4; r++) for (const s of [-1, 1]) { const g = man(11.4 + r * 1.1, s, r < 2 ? 0x4a4a52 : 0x3a4a6a); if (r < 2) swords(g); else put(g, new THREE.BoxGeometry(0.6, 0.5, 0.4), wood, 0, 1.35, 0.45); }   // 徒士と 荷
-    G.visible = false; scene.add(G); let hd = null, far = 0, told = 0, last = performance.now(); const LEN = 14.7 * 1.9;
+    G.visible = false; scene.add(G); let hd = null, far = 0, told = 0, shik = 0, last = performance.now(); const LEN = 14.7 * 1.9;
     const on = () => !!(window.sankinOk && window.sankinOk()) && !inRoom;
     if (DEV) window.__trP = d => kPoint(d, TR); if (DEV) window.__gyoretsu = { G, M, hd: v => { if (v !== undefined) hd = v; return hd; }, near: () => kNear(P.x, P.z) };
     const step = () => { requestAnimationFrame(step); const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; SANKIN_M = null; if (!on()) { G.visible = false; hd = null; return; }
       if (now - far > 500) { far = now; const k = kNear(P.x, P.z), here = k && k.R === TR && k.off < 60; if (here && (hd === null || hd < k.d - 150 || hd > k.d + 260)) { const h = Math.min(TR.len - 12, k.d + 95); hd = h - k.d >= 70 ? h : null; } if (!here && hd !== null && (!k || k.off > 200)) hd = null; if (here && hd !== null && told !== S().day) { told = S().day; window.news('🏯 参勤交代の 大名行列が 来た。わきへ よけて 見よう', 'k'); logEvent('sankin_mita', { d: Math.round(k.d) }); } }
       if (hd === null) { G.visible = false; return; } SANKIN_M = M; hd -= dt * 1.15; G.visible = true;
+      if (active() && !RIDE && !WATCH && now > shik) { const k = kNear(P.x, P.z);   // 🏯 横ぎる → しかられて わきへ
+        if (k && k.R === TR && k.d > hd - 3.5 && k.d < hd + LEN + 1) { const q = kPoint(k.d, TR), nx = Math.cos(q.yaw), nz = -Math.sin(q.yaw), lat = (P.x - q.x) * nx + (P.z - q.z) * nz;
+          if (Math.abs(lat) < 1.7) { shik = now + 2500; for (const [sg, w] of [[1, 3], [1, 2.6], [1, 2.2], [-1, 3], [-1, 2.6], [-1, 2.2]].map(([a, b]) => [a * (Math.sign(lat) || 1), b])) { const x = q.x + nx * sg * w, z = q.z + nz * sg * w; if (!blocked(x, z)) { P.x = x; P.z = z; break; } } window.sankinShikaru(k.d < hd + 4); } } }
       for (const m of M) { const d = hd + m.row * 1.9; if (d < 6 || d > TR.len - 8) { m.g.visible = false; continue; } const q = kPoint(d, TR), nx = Math.cos(q.yaw), nz = -Math.sin(q.yaw), x = q.x + nx * m.side * 0.95, z = q.z + nz * m.side * 0.95; m.g.visible = Math.hypot(x - P.x, z - P.z) < 120; m.at = { x: q.x, z: q.z, nx, nz }; m.y = kH(d, TR); m.g.position.set(x, kH(d, TR) + 0.03 + Math.abs(Math.sin(now * 0.005 + m.ph)) * 0.04, z); m.g.rotation.y = q.yaw + Math.PI; } }; step(); });
   { const q = kPoint(TR.len - 15, TR); SPOTS.push({ k: 'umi', free: true, x: q.x, z: q.z, hw: 3, hz: 2.5, when: () => !!window.umiOk && window.umiOk(), txt: () => '🌊 海で あそぶ', go: () => window.umiSheet() }); }   // 🌊 12/23
   whenReady(TR, () => { const y = kH(TR.len - 1, TR), U = new THREE.Group(), A = [], vm = new THREE.MeshLambertMaterial({ vertexColors: true });   // 🌊 海で あそぶ 人：肩から 上だけ 水の 上（12/18 混浴と 同じ 決まり）。⚠ 人数・場所は こちらの 決め
