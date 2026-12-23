@@ -515,7 +515,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-1223c';   // ⚠ 版の印
+const BUILD = 'edo-1223e';   // ⚠ 版の印
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -2592,7 +2592,7 @@ function yomiseEat(w, ogori) { const q = YOMISE[w], mon = FOODS[0].mon * (ogori 
   sheet(`<h2>${q[0]} ${q[1]}</h2><p class="hint say">${ogori ? `${esc(t.name)}と ならんで、ふうふう 言いながら 食べた。<br>${esc(t.name)}「${t.sex === '女' ? 'ごちそうさま。おいしかった！' : 'ごちそうさん！ 夜の 屋台は うめえなあ'}」` : 'あつあつを ずずっと すすった。夜風に、湯気が しろく のぼって いく。'}</p><p class="hint">${S.hungry === 0 ? 'おなか いっぱい。' : `まだ ${S.hungry}日ぶん すいている。`}</p>${okBtn2}`); }
 window.yomiseSheet = yomiseSheet;
 // 🏮 12/21 杉森稲荷の 祭礼＝四月十六日（research/edo-sugimori.md）。一日じゅう（12/22 夜も）
-window.edoMatsuri = () => { if (!S) return false; const c = calOf(S.day); return c.m === 4 && c.d === 16; };   // 12/22 夜も（縁日に 夜店は つきもの＝世界大百科）
+window.edoMatsuri = () => { if (!S) return false; const c = calOf(S.day); return c.m === 4 && c.d === 4; };   // 12/23 監督 12/22 15:45「４イ」＝4月4日（資料の 祭礼は 四月十六日・監督の 決め）。12/22 夜も（縁日に 夜店は つきもの＝世界大百科）
 function eat(i) {
   const f = FOODS[i]; if (S.mon < f.mon) return;
   S.mon -= f.mon; logEvent('eat', { k: f.k, mon: f.mon, hungry: S.hungry, left: S.mon }); eatHeal();
@@ -2700,14 +2700,41 @@ function shiohiDig() { if (!window.shiohiOk()) return closeSheet(); if (!S.shioh
   const T = { hamaguri: 'ざくっ。砂の 中から 大きな ハマグリが 出て きた！', kaki: '岩の かげに、カキが くっついて いた。', hirame: 'あっ、足の 下で 何か 動いた！ 砂に もぐって いた ヒラメを つかまえた！', '': 'ざくざく……。何も 出て こなかった。' };
   sheet(`<h2>${f ? f.e + ' ' + f.n : '🐚 からっぽ'}</h2><p class="hint say">${T[k || '']}</p><p class="hint">${f ? '持って 帰って 鍋に 入れたり、飯屋に 売ったり できる。' : ''}</p><div class="row">${S.shiohi.n < SHIOHI_N ? '<button onclick="shiohiDig()">🐚 もう 一度 掘る</button>' : ''}<button onclick="closeSheet()">やめる</button></div>`); }
 window.shiohiSheet = shiohiSheet;
+// 🌊 12/23 海水浴（監督 12/21 19:59「江戸湾で潮干狩りと海水浴が四月〜９月にある」・12/22「2イ」＝ゲームだけの 遊びとして 作る）
+//   調べた（research/edo-umi-kujira.md B）：江戸の 町の 人が 品川の 海で あそんだ 記録は 見つからない → ⚠ ゲームだけの 遊び。月は 監督の「四月〜九月」・昼だけ・波は 5つ・ことばは こちらの 決め
+window.umiOk = () => { if (!S) return false; const m = calOf(S.day).m, ck = window.edoClock(); return m >= 4 && m <= 9 && !!ck && !ck.night; };
+let UMI = null;
+function umiSheet() { if (!window.umiOk()) return; UMI = null; const t = S.tsure; logEvent('umi_in', { tsure: !!t });
+  sheet(`<h2>🌊 品川の 海</h2><p class="hint say">${window.shiohiOk() ? '潮の 引いた 干潟を 沖の ほうまで 歩いて いくと、やっと 波の 来る ところに 出た。<br>' : ''}ざざーん、ざざーん。足の 下の 砂が、波と いっしょに さらさら 流れて いく。つめたくて いい 気もち。${t ? `<br>${esc(t.name)}「${t.sex === '女' ? 'きゃっ、つめたい！ ふふ、早く おいでよ' : 'ひゃあ、つめてえ！ 早く 来いよ'}」` : ''}</p><div class="row"><button onclick="umiNami()">🌊 波を とびこえる</button><button onclick="umiUku()">☁ あおむけに うかぶ</button>${t ? '<button onclick="umiKake()">💦 水を かけあう</button>' : ''}<button onclick="closeSheet()">やめる</button></div>`); }
+function umiNami() { UMI = { n: 0, ok: 0, t0: 0, hit: 0 }; logEvent('umi_nami', {});
+  sheet(`<h2>🌊 波を とびこえる</h2><p class="hint">波が 足もとに 来たら「とぶ」！</p><p class="hint say c" id="umiSay" style="font-size:22px"></p><div class="row two"><button onclick="umiTobu()">⬆ とぶ</button><button onclick="umiSheet()">やめる</button></div>`); umiNext(); }
+function umiNext() { if (!UMI) return; UMI.t0 = performance.now(); UMI.hit = 1400 + Math.random() * 1800; UMI.done = false; const me = UMI, k = me.n;
+  const tick = () => { if (UMI !== me || me.n !== k || me.done) return; const e = $('umiSay'); if (!e || !$('sheet').classList.contains('on')) { UMI = null; return; } const t = performance.now() - me.t0;
+    if (t > me.hit + 1000) return umiEnd1(false, '', t - me.hit); e.textContent = t >= me.hit ? '❗ ざばーん！ いまだ！' : t >= me.hit - 700 ? '🌊🌊 波が ちかづいて くる……' : '🌊 沖で 波が もりあがった'; setTimeout(tick, 40); }; tick(); }
+function umiTobu() { if (!UMI || UMI.done) return; const d = performance.now() - UMI.t0 - UMI.hit; umiEnd1(d >= 0, d < 0 ? 'はやすぎた！ ' : '', d); }
+function umiEnd1(ok, why, d) { const me = UMI; me.done = true; if (ok) me.ok++; logEvent('umi_tobu', { n: me.n, ok, ms: Math.round(d) }); const e = $('umiSay'); if (e) e.textContent = ok ? 'ぴょーん！ とびこえた！' : `${why}ばしゃーん！ 頭から ずぶぬれ`; me.n++;
+  setTimeout(() => { if (UMI !== me) return; if (!$('umiSay') || !$('sheet').classList.contains('on')) { UMI = null; return; } if (me.n < 5) return umiNext(); UMI = null; umiAto('umi_nami_end', { ok: me.ok }, me.ok >= 5 ? 'ひとつも かぶらなかった！ 浜の 漁師「こりゃあ たいした 身の かるさだ」' : me.ok >= 3 ? '半分は とんで、半分は ずぶぬれ。おなかの 底から わらった。' : '頭の 先まで ずぶぬれ。浜の 漁師「はっはっは、波の 勝ちだな」'); }, 1100); }
+function umiAto(ev, data, txt) { const t = S.tsure; let up = false; if (t && S.umiDay !== S.day) { S.umiDay = S.day; S.fr = S.fr || {}; S.fr[t.id] = (S.fr[t.id] || 0) + 1; up = true; } logEvent(ev, { ...data, up }); save();
+  sheet(`<h2>🌊 品川の 海</h2><p class="hint say">${txt}${t ? `<br>${esc(t.name)}「${t.sex === '女' ? 'ああ、楽しかった。また 来ようね' : 'ああ、おもしれえ。また 来ようぜ'}」` : ''}</p><div class="row"><button onclick="umiSheet()">🌊 もう 少し あそぶ</button><button onclick="closeSheet()">浜に あがる</button></div>`); }
+function umiUku() { umiAto('umi_uku', {}, ['ぷかり。耳の 中が しんと して、青い 空だけが 見える。白い 帆の 船が、ゆっくり 通って いった。', 'ぷかり。かもめが 一羽、まうえを くるりと まわった。', 'ぷかり。波に ゆられて いるうちに、うとうと しそうに なった。'][S.day % 3]); }
+function umiKake() { if (!S.tsure) return umiSheet(); umiAto('umi_kake', {}, `ばしゃっ！ ${esc(S.tsure.name)}の 顔に まともに かかった。すぐに 倍に なって かえって きた。`); }
+window.umiSheet = umiSheet;
 // 🐋 12/21 鯨（監督 20:03「江戸に八月の第二第三の週九時にクジラがいる。ほんらいら、四十一両三部だけどゲームだと一両にしておこう（70文）」）
 //   調べた（research/edo-umi-kujira.md・磯野 2005 の 年表）：寛政10年（1798）5月 品川沖で 鯨を 突きとめ、浜御殿に 引きよせて 将軍 家斉が ご覧に なり、つづいて 人々が 見物。嘉永4年（1851）4月 大井村の 浜に 鯨が 上がり、浅草奥山で 見世物
 //   ⚠ 江戸の 鯨で 8月の 記録は 見つからない・「41両3分」は 三次の 記事だけ → 日は 監督の 決め（8月 8日〜21日・朝から 昼）。「一両」で 何を するかは 監督に 聞く（いまは 見物だけ）
-window.kujiraOk = () => { if (!S) return false; const c = calOf(S.day), ck = window.edoClock(); return c.m === 8 && c.d >= 8 && c.d <= 21 && !!ck && !ck.night; };
+window.kujiraOk = () => { if (!S) return false; const c = calOf(S.day), ck = window.edoClock(); return ((c.m === 4 && c.d >= 11) || (c.m === 5 && c.d <= 10)) && !!ck && !ck.night; };   // 12/23 監督「3イ」＝本の とおり 4月か 5月（1851年 4月11日 大井村・1798年 5月1日 品川沖）。⚠ 終わりの 日は こちらの 決め
 function kujiraSheet() { if (!window.kujiraOk()) return; const first = S.kujiraDay !== S.day; S.kujiraDay = S.day; logEvent('kujira', { first }); save();
   sheet(`<h2>🐋 品川の 沖に 鯨！</h2><p class="hint say">浜は 見物の 人で いっぱい。沖の ほうで、黒くて 大きな 背中が ゆっくり 浮かんだり しずんだり して いる。ときどき、しおを 高く ふきあげる。</p>` +
-    `<p class="hint say">漁師「むかし、寛政の ころにも 品川の 沖に 鯨が 来てな。浜御殿まで 引いて いって、公方さまが ご覧に なったんだと」</p>${okBtn2}`); }
+    `<p class="hint say">漁師「むかし、寛政の ころにも 品川の 沖に 鯨が 来てな。浜御殿まで 引いて いって、公方さまが ご覧に なったんだと」</p>` +
+    `<div class="row">${KUJIRA.filter(q => q.k !== 'abura' || S.house).map(q => `<button ${S.mon >= KUJIRA_MON ? '' : 'disabled'} onclick="kujiraBuy('${q.k}')">${q.e} ${q.n}を 買う　<span class="cost">一両（${KUJIRA_MON}文）</span></button>`).join('')}</div>${okBtn2}`); }
+// 🐋 12/23 監督 12/22 15:44「４エ」＝一両で 鯨の 肉や 油を 買う（一両＝200文・監督の 決め）。江戸の 人は 鯨を 食べ、油なども くらしに 使った（国立国会図書館「鯨との お付き合い」）。⚠ こちらの 決め：肉は その場で 鯨汁に して くれる（おなか いっぱい）・油は 灯りの 油として 家へ
+const KUJIRA_MON = 200, KUJIRA = [{ k: 'niku', n: '鯨の 肉', e: '🍲' }, { k: 'abura', n: '鯨の 油', e: '🏮' }];
+function kujiraBuy(k) { const q = KUJIRA.find(x => x.k === k); if (!q || !window.kujiraOk() || S.mon < KUJIRA_MON) return; S.mon -= KUJIRA_MON; if (k === 'niku') S.hungry = 0; else S.kujiraYu = Math.max(S.day, S.kujiraYu || 0) + 30;
+  logEvent('kujira_buy', { k, mon: KUJIRA_MON, left: S.mon }); news(`🐋 ${q.n}を 買った（一両＝${KUJIRA_MON}文）。`, 'good'); save(); refresh();
+  sheet(`<h2>🐋 ${q.n}</h2><p class="hint say">${k === 'niku' ? '漁師「まえに 上がった 鯨の 肉だ。ほれ、ねぎと いっしょに 熱い 汁に して やったぞ。食え 食え」<br>あぶらが のって いて、体が ぽかぽか して きた。おなか いっぱい。' : '漁師「鯨の 油は 明るいぞ。行灯に 入れて みな。ひと月は もつ」<br>油の 入った つぼを もらった。夜、家の 行灯が 明るく なる。'}</p>${okBtn2}`); }
 window.kujiraSheet = kujiraSheet;
+// 🏯 12/23 参勤交代の 日（4月10日の 昼）
+window.sankinOk = () => { if (!S) return false; const c = calOf(S.day), ck = window.edoClock(); return c.m === 4 && c.d === 10 && !!ck && !ck.night; };
 const FISH_ODD = [...FISH, { k: 'zori', w: 5 }, { k: 'saifu', w: 3 }], fishN = () => Object.values(S.fish || {}).reduce((a, b) => a + b, 0);
 let FI = null, fishMode = 'umi';
 // 🎣 ハゼ釣り（パパ 12/12「ハゼ釣りもできるようにしよう」）：川では ほとんど ハゼ。さかりは 夏〜秋（6〜11月）、ほかの 月は あまり かからない。⚠ 月の さかい目と 出やすさは こちらの 決め
@@ -9895,6 +9922,10 @@ const BLOB = gfx('2') ? (() => { const CAP = 400, tex = ctex(64, 64, (c, w) => {
       B.c = -p.x / hz; B.s = p.z / hz; B.L = Math.min(2.2, Math.max(1, 1.6 / tn)); },
     put: (x, z, y = 0) => { if (B.n >= CAP) return; const o = B.n * 16; a[o] = B.c * B.L; a[o + 2] = -B.s * B.L; a[o + 8] = B.s; a[o + 10] = B.c; a[o + 12] = x; a[o + 13] = y + 0.035; a[o + 14] = z; B.n++; },
     done: () => { m.count = B.n; m.instanceMatrix.needsUpdate = true; } }; return B; })() : null;
+// 🏯 12/23 大名行列が 通る あいだ、町の 人は 道の わきへ よける（絵の 位置だけ ずらす。歩く 計算は さわらない）。2.8m は こちらの 決め
+let SANKIN_M = null;
+function sankinYoke(m) { let bw = 0, bl = 0, B = null; for (const q of SANKIN_M) { const a = q.at; if (!a || !q.g.visible) continue; const dx = m.x - a.x, dz = m.z - a.z; if (Math.abs(dx) > 6 || Math.abs(dz) > 6) continue; const lat = dx * a.nx + dz * a.nz, al = Math.abs(dx * a.nz - dz * a.nx), w = Math.max(0, Math.min(1, (5 - al) / 3)); if (w > bw) { bw = w; bl = lat; B = a; } }
+  if (!B) { m.yk = 0; return; } const sg = m.yk = m.yk || (Math.abs(bl) < 0.4 ? (m.id % 2 ? 1 : -1) : Math.sign(bl)); if (bl * sg >= 2.8) return; const k = (sg * 2.8 - bl) * bw; m.mesh.position.x += B.nx * k; m.mesh.position.z += B.nz * k; }
 const geoC = {}, mergedGeo = (cloth, hair, obi = 0x2a1a0e) => geoC[cloth + '|' + hair + '|' + obi] || (geoC[cloth + '|' + hair + '|' + obi] = (() => {   // ⚠ 1人 1つの 形に まとめる（person() の まま だと 1人 17こ＝100人で 電話が もたない）
   const g = person(cloth, hair, obi); g.updateMatrixWorld(true); const P2 = [], N2 = [], C2 = [];
   g.traverse(o => { if (!o.isMesh) return; const ge = o.geometry.clone().applyMatrix4(o.matrixWorld).toNonIndexed(), p = ge.attributes.position.array, nn = ge.attributes.normal.array, cl = o.material.color, vc = ge.attributes.color;
@@ -10379,7 +10410,7 @@ window.saifuTarget = id => { const cand = doors.filter(d => { const dd = Math.hy
     const sv0 = window.edoS && window.edoS(), fr0 = (sv0 && sv0.fr) || null, frSet = (sv0 && sv0.friends) || null;
     for (const m of mobs) { if (night) { if (m.nameLbl) m.nameLbl.visible = false; continue; }
       const ex = m.x - P.x, ez = m.z - P.z, d2 = ex * ex + ez * ez, cx2 = (m.x - camera.position.x) ** 2 + (m.z - camera.position.z) ** 2, vis = !m.inside && !(sv0 && sv0.tsure && sv0.tsure.id === m.id) && cx2 < MOB.see * MOB.see && !(WATCH && cx2 < 0.5 && camera.position.y < 3); /* 見える きょりは カメラから（霧に 溶かす きょりと そろえる） */ m.mesh.visible = vis;   // 🎥 眺めるで カメラが 体に 入った 時だけ 隠す（よけ・下がるの 最後の 守り）
-      if (vis) { mobVis++; if (BLOB) BLOB.put(m.x, m.z); m.mesh.position.set(m.x, m.moving && (m.slow ?? 1) > 0 ? Math.abs(Math.sin(m.ph)) * 0.07 : 0, m.z); }
+      if (vis) { mobVis++; m.mesh.position.set(m.x, m.moving && (m.slow ?? 1) > 0 ? Math.abs(Math.sin(m.ph)) * 0.07 : 0, m.z); if (SANKIN_M) sankinYoke(m); if (BLOB) BLOB.put(m.mesh.position.x, m.mesh.position.z); }
       if (m.bub && m.bub.visible && now > (m.bubT || 0)) { m.bub.visible = false; m.faceTo = null; }
       // 🏷 名前を 名乗って くれた 人だけ、すれちがいざま（16m以内）に 頭上へ そっと 名札を 浮かべる（吹き出し中は 重なり防止で 一時非表示）
       const metN = fr0 ? (fr0[m.id] || 0) : 0;
@@ -10397,11 +10428,12 @@ window.saifuTarget = id => { const cand = doors.filter(d => { const dd = Math.hy
       } else if (m.nameLbl) m.nameLbl.visible = false;
     }
     rjTick(dt, now, night); kjTick(dt, now, night); tvTick(dt, night);
+    if (BLOB && SANKIN_M) for (const q of SANKIN_M) if (q.g.visible && q.side) BLOB.put(q.g.position.x, q.g.position.z, q.y);
     if (BLOB) BLOB.done();
   };
 }
 // 💬 話しかけられる 人（いちばん 近い・見えている・家の 中に いない）
-const mobNear = () => { let best = null, bd = MOB.talk; for (const m of mobs) { if (!m.mesh.visible) continue; const d = Math.hypot(m.x - P.x, m.z - P.z); if (d < bd) { bd = d; best = m; } } return best; };
+const mobNear = () => { let best = null, bd = MOB.talk; for (const m of mobs) { if (!m.mesh.visible) continue; const q = m.mesh.position, d = Math.hypot(q.x - P.x, q.z - P.z); if (d < bd) { bd = d; best = m; } } return best; };   // 12/23 絵の 位置で 数える（行列を よけて いる とき ずれる）
 let talkM = null;
 // 💬 監督 11/25「相手からも話しかけられる」：40〜70秒に 1回、4m より 近くを 歩いて いる 人が 立ち止まり、こちらを 向いて 声を かける（9秒 待って くれる）
 let callT = performance.now() + 20000, callM = null;
@@ -10702,15 +10734,42 @@ if (TR) {   // 🎣 12/12 釣り場：品川の 道の つきあたりの 先は
     // 12/22 2回目 S2：硬い 円錐で 白い 棒に 見えた → やわらかい 粒の むれ（上ほど 大きく うすく 広がる）
     { const pt = ctex(64, 64, (c, w, h) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(0.5, 'rgba(240,246,250,0.45)'); g.addColorStop(1, 'rgba(240,246,250,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }, false);
       for (let n = 0; n < 26; n++) { const k = n / 25, sm2 = new THREE.SpriteMaterial({ map: pt, transparent: true, depthWrite: false, opacity: 0.85 - k * 0.45 }), sp2 = new THREE.Sprite(sm2), r = 0.15 + k * 1.3, a = n * 2.4; sp2.position.set(Math.cos(a) * r * 0.8, 0.2 + k * 4.6, Math.sin(a) * r * 0.8); sp2.scale.setScalar(0.5 + k * 1.8); SP.add(sp2); } }
-    W.position.set(e.x + ux * 38 + uz * 10, y - 0.06, e.z + uz * 38 - ux * 10); W.rotation.y = e.yaw + 1.1; W.visible = false; scene.add(W); if (DEV) window.__kujira = { W, B, F, T, sp: SP };
+    W.position.set(e.x + ux * 100 + uz * 14, y - 0.06, e.z + uz * 100 - ux * 14);   // 12/23 沖 38m → 100m：4月は 干潟（沖 82m まで）が 出て いるので 砂から 生えて 見えた
+    const okiK = () => { const far = window.shiohiOk(), a = far ? 100 : 38, b = far ? 14 : 10; W.position.set(e.x + ux * a + uz * b, y - 0.06, e.z + uz * a - ux * b); W.scale.setScalar(far ? 1.35 : 1); };   // 干潟の ない 5月は 前と 同じ 近さ
+    W.rotation.y = e.yaw + 1.1; W.visible = false; scene.add(W); if (DEV) window.__kujira = { W, B, F, T, sp: SP };
     const VG = new THREE.Group(); for (let n = 0; n < 8; n++) { const m = person([0x2e4a7a, 0xb5452a, 0x4a5262, 0x8a6a44, 0x6a4a5a, 0x5c6068][n % 6], 0x1a1a1a), off = (n < 4 ? -1 : 1) * (3.2 + (n % 4) * 1.6); m.position.set(e.x + uz * off + ux * (1.5 + (n % 3) * 0.8), y, e.z - ux * off + uz * (1.5 + (n % 3) * 0.8)); m.rotation.y = Math.atan2(-ux, -uz) + (n % 3 - 1) * 0.2; if (n % 4 === 1) m.scale.setScalar(0.7); VG.add(m); boxes.push({ x: m.position.x, z: m.position.z, w: 0.6, d: 0.6, when: () => !!(window.kujiraOk && window.kujiraOk()) && !inRoom }); }   // 浜の 見物人（沖を 向く）
     VG.visible = false; scene.add(VG);
     const sm = (a, b, t) => { const k = Math.max(0, Math.min(1, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
     let t0 = 0, hold = -1; if (DEV) window.__kujiraT = v => { hold = v; };
-    setInterval(() => { const on = !!(window.kujiraOk && window.kujiraOk()) && !inRoom; W.visible = VG.visible = on; if (!on) return; t0 = hold >= 0 ? hold : (t0 + 0.1) % 20;
+    setInterval(() => { const on = !!(window.kujiraOk && window.kujiraOk()) && !inRoom; W.visible = VG.visible = on; if (!on) return; okiK(); t0 = hold >= 0 ? hold : (t0 + 0.1) % 20;
       const up = sm(0, 3, t0), arch = sm(6, 9, t0), down = sm(9.5, 12.8, t0);   // 12/22 3回目 S1：尾が 水の 上で 止まって 消えた → 消える 前に 沈みきる   // 浮く・まるめる・もぐる
       B.position.y = -2.8 + up * 1.9 - arch * 1.55 - down * 9; B.rotation.x = arch * 0.4 * (1 - down * 0.8) + down * 0.1; T.rotation.x = arch * 0.55 * (1 - down * 0.6);   // +x 回りで 尾が 上がる。尾びれの 高さ＝水の 上 約 4m
       B.position.z = t0 * 0.12; B.visible = t0 < 13; SP.visible = t0 > 2.2 && t0 < 5; SP.scale.set(0.6 + sm(2.2, 3.2, t0) * 0.5, sm(2.2, 3.0, t0) * (1 - sm(4.2, 5, t0)) + 0.01, 0.6 + sm(2.2, 3.2, t0) * 0.5); }, 100); });
+  // 🏯 12/23 参勤交代の 行列（監督 12/22「五イ」＝4月10日）。調べた：武家諸法度（寛永12年）「毎歳夏四月中参勤」・日にちは 無い → 10日は 監督の 決め（research/edo-sugimori.md C）。並びは 先払い・挟箱・鳥毛の 槍・徒士・駕籠（中央大の 論文などの 検索要約・原文は 見て いない）
+  //   ⚠ こちらの 決め：人数 26・着物の 色・歩く 速さ・東海道の 品川 → 日本橋の 向き・道に いると 向こうから やって くる
+  whenReady(TR, () => { const G = new THREE.Group(), vm = new THREE.MeshLambertMaterial({ vertexColors: true }), M = [], wood = mat(0x5a3a22), blk = mat(0x1c1c22), hair0 = mat(0x241a16), gold = mat(0xc8a03a);
+    const man = (row, side, cloth, sc = 1) => { const g = new THREE.Group(); g.add(new THREE.Mesh(mergedGeo(cloth, 0x1a1a1a), vm)); g.scale.setScalar(sc); G.add(g); M.push({ g, row, side, ph: M.length * 1.7 }); return g; };
+    const put = (g, geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; };
+    const swords = g => { for (const [y, l] of [[0.98, 0.95], [1.06, 0.6]]) { const o = put(g, new THREE.CylinderGeometry(0.03, 0.03, l, 6), blk, -0.42, y, 0.12); o.rotation.x = Math.PI / 2 - 0.25; } };
+    for (const s of [-1, 1]) { const g = man(0, s, 0x3a4a6a); put(g, new THREE.CylinderGeometry(0.03, 0.03, 1.9, 6), wood, 0.5, 0.95, -0.15); }   // 先払い（棒）
+    for (const s of [-1, 1]) { const g = man(1.3, s, 0x2a3a5a); put(g, new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6), wood, 0.36, 1.53, 0.15).rotation.x = Math.PI / 2 - 0.2; for (const [w, h, l, c] of [[0.46, 0.4, 0.62, blk], [0.2, 0.2, 0.64, gold]]) put(g, new THREE.BoxGeometry(w, h, l), c, 0.36, 1.835, 0.504).rotation.x = -0.2; }   // 挟箱
+    for (const s of [-1, 1]) { const g = man(2.6, s, 0x2a3a5a); put(g, new THREE.CylinderGeometry(0.035, 0.035, 3.9, 6), wood, 0.5, 2.0, -0.12); const k = put(g, new THREE.SphereGeometry(0.3, 10, 8), hair0, 0.5, 4.05, -0.12); k.scale.set(1, 1.35, 1); put(g, new THREE.ConeGeometry(0.36, 0.5, 10), hair0, 0.5, 3.7, -0.12); }   // 鳥毛の 槍
+    for (let r = 0; r < 3; r++) for (const s of [-1, 1]) swords(man(3.9 + r * 1.1, s, 0x4a4a52));   // 徒士
+    { const kg = new THREE.Group(); G.add(kg); M.push({ g: kg, row: 8.6, side: 0, ph: 0 }); put(kg, new THREE.BoxGeometry(1.0, 0.92, 1.5), blk, 0, 0.88, 0); put(kg, new THREE.BoxGeometry(1.16, 0.1, 1.7), blk, 0, 1.39, 0); put(kg, new THREE.BoxGeometry(0.12, 0.14, 5.2), blk, 0, 1.51, 0); for (const s of [-1, 1]) { put(kg, new THREE.BoxGeometry(0.03, 0.5, 0.8), mat(0xd8c8a0), s * 0.505, 0.98, 0); put(kg, new THREE.BoxGeometry(1.02, 0.06, 0.03), gold, 0, 1.22, s * 0.76); }
+      for (const [z, sx] of [[-2.3, 0.34], [-1.45, -0.34], [1.45, 0.34], [2.3, -0.34]]) { const m = new THREE.Mesh(mergedGeo(0x2a3a5a, 0x1a1a1a), vm); m.position.set(sx, 0, z); kg.add(m); } }   // 駕籠と 陸尺
+    for (const s of [-1, 1]) for (const r of [7.9, 9.3]) swords(man(r, s * 1.35, 0x3a3a44));   // 駕籠の わき
+    for (let r = 0; r < 4; r++) for (const s of [-1, 1]) { const g = man(11.4 + r * 1.1, s, r < 2 ? 0x4a4a52 : 0x3a4a6a); if (r < 2) swords(g); else put(g, new THREE.BoxGeometry(0.6, 0.5, 0.4), wood, 0, 1.35, 0.45); }   // 徒士と 荷
+    G.visible = false; scene.add(G); let hd = null, far = 0, told = 0, last = performance.now(); const LEN = 14.7 * 1.9;
+    const on = () => !!(window.sankinOk && window.sankinOk()) && !inRoom;
+    if (DEV) window.__trP = d => kPoint(d, TR); if (DEV) window.__gyoretsu = { G, M, hd: v => { if (v !== undefined) hd = v; return hd; }, near: () => kNear(P.x, P.z) };
+    const step = () => { requestAnimationFrame(step); const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; SANKIN_M = null; if (!on()) { G.visible = false; hd = null; return; }
+      if (now - far > 500) { far = now; const k = kNear(P.x, P.z), here = k && k.R === TR && k.off < 60; if (here && (hd === null || hd < k.d - 150 || hd > k.d + 260)) { const h = Math.min(TR.len - 12, k.d + 95); hd = h - k.d >= 70 ? h : null; } if (!here && hd !== null && (!k || k.off > 200)) hd = null; if (here && hd !== null && told !== S().day) { told = S().day; window.news('🏯 参勤交代の 大名行列が 来た。わきへ よけて 見よう', 'k'); logEvent('sankin_mita', { d: Math.round(k.d) }); } }
+      if (hd === null) { G.visible = false; return; } SANKIN_M = M; hd -= dt * 1.15; G.visible = true;
+      for (const m of M) { const d = hd + m.row * 1.9; if (d < 6 || d > TR.len - 8) { m.g.visible = false; continue; } const q = kPoint(d, TR), nx = Math.cos(q.yaw), nz = -Math.sin(q.yaw), x = q.x + nx * m.side * 0.95, z = q.z + nz * m.side * 0.95; m.g.visible = Math.hypot(x - P.x, z - P.z) < 120; m.at = { x: q.x, z: q.z, nx, nz }; m.y = kH(d, TR); m.g.position.set(x, kH(d, TR) + 0.03 + Math.abs(Math.sin(now * 0.005 + m.ph)) * 0.04, z); m.g.rotation.y = q.yaw + Math.PI; } }; step(); });
+  { const q = kPoint(TR.len - 15, TR); SPOTS.push({ k: 'umi', free: true, x: q.x, z: q.z, hw: 3, hz: 2.5, when: () => !!window.umiOk && window.umiOk(), txt: () => '🌊 海で あそぶ', go: () => window.umiSheet() }); }   // 🌊 12/23
+  whenReady(TR, () => { const y = kH(TR.len - 1, TR), U = new THREE.Group(), A = [], vm = new THREE.MeshLambertMaterial({ vertexColors: true });   // 🌊 海で あそぶ 人：肩から 上だけ 水の 上（12/18 混浴と 同じ 決まり）。⚠ 人数・場所は こちらの 決め
+    for (let n = 0; n < 7; n++) { const g = new THREE.Mesh(mergedGeo([0x2e4a7a, 0xb5452a, 0x4a5262, 0x6a4a5a][n % 4], 0x1a1a1a), vm), sd = (n % 2 ? 1 : -1) * (8 + n * 2.3), f = 7 + (n * 5) % 9; g.position.set(e.x + ux * f + uz * sd, y - 1.35, e.z + uz * f - ux * sd); g.rotation.y = n * 1.9; if (n % 3 === 1) g.scale.setScalar(0.8); g.userData.y = g.position.y + (n % 3 === 1 ? 0.27 : 0); U.add(g); A.push(g); }
+    U.visible = false; scene.add(U); if (DEV) window.__umi = { U, A, e, ux, uz, y }; let u0 = 0; setInterval(() => { const on = !!(window.umiOk && window.umiOk()) && !window.shiohiOk() && !inRoom; U.visible = on; if (!on) return; u0 += 0.05; A.forEach((g, n) => { g.position.y = g.userData.y + Math.sin(u0 * 1.6 + n * 1.3) * 0.09; g.rotation.z = Math.sin(u0 * 1.1 + n) * 0.06; }); }, 50); });
   { const q = kPoint(TR.len - 9, TR); SPOTS.push({ k: 'shiohi', free: true, x: q.x, z: q.z, hw: 3, hz: 2.5, when: () => !!window.shiohiOk && window.shiohiOk(), txt: () => '🐚 潮干狩りを する', go: () => window.shiohiSheet() }); }   // 🐚 12/21
   whenReady(TR, () => { const y = kH(TR.len - 1, TR), G3 = new THREE.Group(), fl = new THREE.Mesh(new THREE.PlaneGeometry(130, 86), new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false, map: ctex(256, 160, (c, w, h) => { let r = 7; const R = () => (r = (r * 16807) % 2147483647) / 2147483647;
       for (let j = 0; j < h; j++) for (let i = 0; i < w; i += 4) { const ns = 0.7 + 0.2 * Math.sin(i * 0.037) + 0.1 * Math.sin(i * 0.083 + 1.3), nz = 0.7 + 0.2 * Math.sin(j * 0.05 + 2) + 0.1 * Math.sin(j * 0.11), ex = Math.min(i, w - i) / (w * 0.18 * nz), ez = j / (h * 0.3 * ns) + Math.max(0, (j - h * 0.85) / (h * 0.05)), al = Math.max(0, Math.min(1, Math.min(ex, ez))); c.fillStyle = `rgba(179,162,122,${(al * al * (3 - 2 * al)).toFixed(3)})`; c.fillRect(i, j, 4, 1); }
@@ -13602,7 +13661,8 @@ function roomBuild() {
 function roomLight() {   // 灯籠（監督「明るくなる」）：ついて いる 灯籠が あると 部屋が 明るい
   if (roomShop || inHall || inKura >= 0) return true;
   const lit = (S().items || []).some(it => it.k === 'toro' && it.on && it.i != null && (it.r || 0) === window.uchiRoom());
-  sun.intensity = lit ? 1.3 : 0.55; amb.intensity = lit ? 1.0 : 0.35; hemi.intensity = lit ? 0.6 : 0.25; amb.color.setHex(lit ? 0xffd8a0 : 0xb8a888);
+  const yu = (S().kujiraYu || 0) >= S().day;   // 🐋 12/23 鯨の 油の 行灯：灯籠が なくても 少し 明るい
+  sun.intensity = lit ? 1.3 : yu ? 0.95 : 0.55; amb.intensity = lit ? 1.0 : yu ? 0.75 : 0.35; hemi.intensity = lit ? 0.6 : yu ? 0.45 : 0.25; amb.color.setHex(lit || yu ? 0xffd8a0 : 0xb8a888);
   return lit; }
 // 🌳 12/19 監督 21:04「庭に行けるようにして」：屋敷の 一の間の おくの 庭を 歩ける。家具を 持って 倉と 部屋を 行き来 できる（庭には 置けない）
 //   ⚠ 当たりの 形は 庭の 絵（roomBuild）に 合わせた こちらの 決め。池・松・石灯籠・倉・庭園の 岩や 建物には 入れない
