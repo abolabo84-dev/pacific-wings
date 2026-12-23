@@ -515,7 +515,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261223h';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261224a';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -9403,11 +9403,13 @@ const FACADE_G = (W, H, D, axis) => { const P = [], N = [], U = [], I = []; let 
   for (const sx of [-1, 1]) { const cx = sx * (0.5 - 0.17) * W; add(ww + 0.1, 0.07, 0.09, cx, wT, 0.045); add(ww + 0.14, 0.07, 0.14, cx, wB, 0.07); for (const e of [-1, 1]) add(0.07, wT - wB, 0.09, cx + e * ww / 2, (wT + wB) / 2, 0.045); for (let k = 1; k < 5; k++) add(0.035, wT - wB, 0.05, cx - ww / 2 + k * ww / 5, (wT + wB) / 2, 0.03); }   // 窓の 枠と 格子
   add(W + 0.3, 0.06, 0.62, 0, H / 2 - 0.07 * H, 0.31);   // 庇
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g; };
-const KSC = { tree: new THREE.InstancedMesh(new THREE.ConeGeometry(2.2, 6, 7), mat(0x3f6b32), KTREE), trunk: new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.35, 2, 6), mat(0x5a3a1e), KTREE), house: new THREE.InstancedMesh(new THREE.BoxGeometry(7, 4, 6), HOUSE_M('z'), KHOUSE), face: new THREE.InstancedMesh(FACADE_G(7, 4, 6, 'z'), mat(0x4a3420), KHOUSE), roof: new THREE.InstancedMesh(new THREE.ConeGeometry(5.6, 2.2, 4), mat(0x4a4c54), KHOUSE) };
+const KSC = { tree: new THREE.InstancedMesh(new THREE.ConeGeometry(2.2, 6, 7), mat(0x3f6b32), KTREE), trunk: new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.35, 2, 6), mat(0x5a3a1e), KTREE), house: new THREE.InstancedMesh(new THREE.BoxGeometry(7, 4, 6), HOUSE_M('z'), KHOUSE), face: new THREE.InstancedMesh(FACADE_G(7, 4, 6, 'z'), mat(0x4a3420), KHOUSE), roof: new THREE.InstancedMesh(new THREE.ConeGeometry(5.6, 2.2, 4), mat(0x4a4c54), KHOUSE), dodai: new THREE.InstancedMesh(new THREE.BoxGeometry(6.9, 0.7, 5.9), mat(0x7d776c), KHOUSE) };
 for (const k in KSC) { KSC[k].count = 0; KSC[k].frustumCulled = false; scene.add(KSC[k]); }   // ⚠ 数が 0 の ときの 球で 消されない ように
 function kaidoBuild() {
   if (!KDS.length) return; if (kaidoG) { scene.remove(kaidoG); kaidoG.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
   kaidoG = new THREE.Group(); scene.add(kaidoG); let nt = 0, nh = 0;
+  // 🌱 12/23 吉原への 道の 折りかえしで、となりの 区間の 草（はば 40m）が 道より 高く、道が 70m ほど かくれた → 道の 点を ますに 入れて おき、草の 帯は よその 道の 近くで 道より 低くする
+  KRC = new Map(); for (const R of KDS) for (let d = R.i0 * R.step; d < R.len; d += 3) { if (R.wet && R.wet[Math.round(d / R.step)]) continue; const q = kPoint(d, R), k = Math.floor(q.x / 14) + ',' + Math.floor(q.z / 14); if (!KRC.has(k)) KRC.set(k, []); KRC.get(k).push([q.x, q.z, kH(d, R), R, d, Math.cos(q.yaw) * 3.4, -Math.sin(q.yaw) * 3.4]); }
   for (const R of KDS) [nt, nh] = kaidoBuild1(R, nt, nh);
   // 12/22 3回目 S1：分かれ道を ふさぐ 家（甲州道）・家の 中の 木（浅草の 分かれ道）→ 全部の 道を 組んだ あとで まとめて 調べる。どの 道（KDS）の 中心からも 5m より 近い 家は 消す・残った 家の 箱に 入る 木は 消す
   { const M = new THREE.Matrix4(), Z = new THREE.Matrix4().makeScale(0, 0, 0), HS = [], near = (x, z, r) => KDS.some(R2 => { const pp = R2.p; for (let j = 1; j < pp.length; j++) { const ax = pp[j - 1][0], az = pp[j - 1][1]; if (Math.abs(ax - x) > 200 + r || Math.abs(az - z) > 200 + r) continue; const bx = pp[j][0] - ax, bz = pp[j][1] - az, L2 = bx * bx + bz * bz || 1, t = Math.max(0, Math.min(1, ((x - ax) * bx + (z - az) * bz) / L2)); if (Math.hypot(x - ax - bx * t, z - az - bz * t) < r) return true; } return false; });
@@ -9416,12 +9418,17 @@ function kaidoBuild() {
       const np = nearP(e[12], e[14], 20); if (np && (-Math.sin(a) * (np[1] - e[12]) - Math.cos(a) * (np[2] - e[14])) < 0) { M.decompose(V0, QY, S0); QY.setFromAxisAngle(UPY, a + Math.PI); M.compose(V0, QY, S0); KSC.house.setMatrixAt(i, M); KSC.face.setMatrixAt(i, M); }   // 表（−z）が いちばん 近い 道に 背を 向けて いたら 回す
       HS.push([e[12], e[14], a]); }   // 12/22 6回目 S1：浅草の 曲がり角で 屋根が 重なった → 屋根の 四角（半はば 3.96）で 先の 家と 重なれば 消す／S2：日本堤の 分かれ道で 道に 背を 向けた 家
     for (let i = 0; i < nt; i++) { KSC.trunk.getMatrixAt(i, M); const x = M.elements[12], z = M.elements[14]; if (near(x, z, 5.5) || HS.some(([hx, hz, a]) => { const dx = x - hx, dz = z - hz; if (Math.abs(dx) > 8 || Math.abs(dz) > 8) return false; const lx = dx * Math.cos(a) - dz * Math.sin(a), lz = dx * Math.sin(a) + dz * Math.cos(a); return Math.abs(lx) < 5.2 && Math.abs(lz) < 4.8; })) { KSC.trunk.setMatrixAt(i, Z); KSC.tree.setMatrixAt(i, Z); } } }   // 6回目 S1：日本堤の 入口で 道の 上に 立つ 木（中心から 5.5m 以内）も 消す
-  KSC.tree.count = KSC.trunk.count = nt; KSC.house.count = KSC.face.count = KSC.roof.count = nh; for (const k in KSC) KSC[k].instanceMatrix.needsUpdate = true;
+  for (let i = 0, M = new THREE.Matrix4(); i < nh; i++) { KSC.house.getMatrixAt(i, M); const e = M.elements; if (e[5]) e[13] -= 2.35; KSC.dodai.setMatrixAt(i, M); }   // 12/23 草を 低く した 所で 家の うしろの 角が 浮いた → 低い 土台（ふだんは 地面の 中）
+  KSC.tree.count = KSC.trunk.count = nt; KSC.house.count = KSC.face.count = KSC.roof.count = KSC.dodai.count = nh; for (const k in KSC) KSC[k].instanceMatrix.needsUpdate = true;
   { const c3 = new THREE.Color(); for (let i = 0; i < nh; i++) { const h = ((i * 2654435761) >>> 0) / 4294967296, h2 = ((i * 40503 + 7) % 97) / 97; c3.setRGB(0.72 + h * 0.32, 0.7 + h * 0.28 - h2 * 0.08, 0.64 + h * 0.26 - h2 * 0.14); KSC.house.setColorAt(i, c3); c3.setScalar(0.6 + h2 * 0.7); KSC.roof.setColorAt(i, c3); }
     if (KSC.house.instanceColor) KSC.house.instanceColor.needsUpdate = true; if (KSC.roof.instanceColor) KSC.roof.instanceColor.needsUpdate = true; }   // 12/22 2回目 S2：同じ 家が 10m おきに 続く → 家ごとに かべと 屋根の 色を 少し かえる
   try { if (window.edoRoadExtra) window.edoRoadExtra(kaidoG); } catch (e) { logEvent('build_err', { at: 'roadExtra', msg: String(e && e.message || e).slice(0, 120) }); }   // 🏮 吉原・品川の 町（あとから 足す）。⚠ 1か所 こけても ほかは 作る
   try { if (window.edoBakuBuild) window.edoBakuBuild(kaidoG); } catch (e) { logEvent('build_err', { at: 'baku', msg: String(e && e.message || e).slice(0, 120) }); }   // 🎲 ばくちの 小屋
 }
+let KRC = new Map();
+// 草の 点（道 R の 地点 d・高さ y）を、14m 以内の よその 道（同じ 道でも、道のりより ずっと 近い ＝折れて もどって きた 所）の 上に 出ない 高さに する
+const kGrassY = (R, d, x, z, y) => { const cx = Math.floor(x / 14), cz = Math.floor(z / 14), B = new Map(); for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (const q of KRC.get((cx + a) + ',' + (cz + c)) || []) { const w = Math.hypot(q[0] - x, q[1] - z), dd = Math.abs(q[4] - d); if (w > 14 || q[3] === R && (dd < 8 || w > dd * 0.8)) continue; const k = q[3].id + Math.floor(q[4] / 15), b = B.get(k); if (!b || w < b[0]) B.set(k, [w, q[2]]); }
+  for (const [, h] of B.values()) if (y > h - 0.05) y = h - 0.12; return y; };
 function kaidoBuild1(R, nt, nh) {
   const KD = R, KNB = R.nb, kH2 = d => kH(d, R), kPoint2 = d => kPoint(d, R);
   const p = KD.p, n = p.length, i0 = R.i0;
@@ -9433,7 +9440,16 @@ function kaidoBuild1(R, nt, nh) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide })); kaidoG.add(m); };
   // 12/23 パパ「橋などの オブジェクトが 綺麗に 地面に つながっていない」：① 草の ふちを 道の 下へ 0.5m 入れる（9cm 低い 草との すき間から 川や 空が 見えた）② 道は 橋板の 所で 切る（先細りの 三角が 橋板に かぶった）
-  strip(-KW - 0.2, KW + 0.2, TX.ground, 0.04, 6); strip(KW - 0.3, 40, grassTex, -0.05, 10); strip(-40, 0.3 - KW, grassTex, -0.05, 10);
+  strip(-KW - 0.2, KW + 0.2, TX.ground, 0.04, 6);
+  { const GW = [KW - 0.3, 9, 15, 21, 27, 33, 40];   // 草：よこに 6つに 分ける（よその 道の 近くだけ 低くする ため）。ほかの 所の 高さは 前と 同じ
+    for (const sd of [1, -1]) { const pos = [], idx = [], uv = [], m = GW.length;
+      for (let i = i0; i < n; i++) { const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], tx = b[0] - a[0], tz = b[1] - a[1], L = Math.hypot(tx, tz) || 1, nx = -tz / L, nz = tx / L, y = kH2(i * KD.step) - 0.05, wet = R.wet && R.wet[i], far = Math.sin(i * 0.7 + sd * 40) * 0.4;
+        for (const w0 of GW) { const w = wet ? 0 : w0 * sd, x = p[i][0] + nx * w, z = p[i][1] + nz * w, y1 = y + (wet ? 0 : far * (w0 - GW[0]) / (40 - GW[0])); pos.push(x, wet ? y1 : kGrassY(R, i * KD.step, x, z, y1), z); uv.push(w / 10, i * KD.step / 10); } }
+      const tri = (a, b, c) => { const ux = pos[b * 3] - pos[a * 3], uz = pos[b * 3 + 2] - pos[a * 3 + 2], vx = pos[c * 3] - pos[a * 3], vz = pos[c * 3 + 2] - pos[a * 3 + 2]; if (uz * vx - ux * vz < 0) idx.push(a, c, b); else idx.push(a, b, c); };
+      const over = (a, b, c, far) => { const X = i => pos[i * 3], Y = i => pos[i * 3 + 1], Z = i => pos[i * 3 + 2], D = (Z(b) - Z(c)) * (X(a) - X(c)) + (X(c) - X(b)) * (Z(a) - Z(c)); if (Math.abs(D) < 1e-6) return false; const mn = f => Math.floor(Math.min(f(a), f(b), f(c)) / 14), mx = f => Math.floor(Math.max(f(a), f(b), f(c)) / 14);
+        for (let e = mn(X); e <= mx(X); e++) for (let f = mn(Z); f <= mx(Z); f++) for (const q of KRC.get(e + ',' + f) || []) for (const l of far ? [0, -1, 1, -0.5, 0.5] : [0]) { const qx = q[0] + q[5] * l, qz = q[1] + q[6] * l, u = ((Z(b) - Z(c)) * (qx - X(c)) + (X(c) - X(b)) * (qz - Z(c))) / D, v = ((Z(c) - Z(a)) * (qx - X(c)) + (X(a) - X(c)) * (qz - Z(c))) / D; if (u > 0 && v > 0 && u + v < 1 && u * Y(a) + v * Y(b) + (1 - u - v) * Y(c) > q[2] + 0.03) return true; } return false; };   // 折れた 所で 草の 面が ねじれて 道を またぐ 三角は 作らない
+      for (let k = 0; k < n - i0 - 1; k++) for (let j = 0; j < m - 1; j++) { const a = k * m + j; if (!over(a, a + m, a + 1, j > 1)) tri(a, a + m, a + 1); if (!over(a + 1, a + m, a + m + 1, j > 1)) tri(a + 1, a + m, a + m + 1); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); kaidoG.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: grassTex, side: THREE.DoubleSide }))); } }
   // 木・家：30m ごと、左右に。内藤新宿（さいごの 250m）は 家が 両がわに ならぶ
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1), v = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   const endN = R.id === 'yoshiwara' ? 0 : 260;   // 宿場は さいごの 260m に 家（吉原は 町を べつに 作る）
@@ -10780,12 +10796,14 @@ if (TR) {   // 🎣 12/12 釣り場：品川の 道の つきあたりの 先は
     const on = () => !!(window.sankinOk && window.sankinOk()) && !inRoom;
     if (DEV) window.__trP = d => kPoint(d, TR); if (DEV) window.__gyoretsu = { G, M, hd: v => { if (v !== undefined) hd = v; return hd; }, near: () => kNear(P.x, P.z) };
     const step = () => { requestAnimationFrame(step); const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; SANKIN_M = null; if (!on()) { G.visible = false; hd = null; return; }
-      if (now - far > 500) { far = now; const k = kNear(P.x, P.z), here = k && k.R === TR && k.off < 60; if (here && (hd === null || hd < k.d - 150 || hd > k.d + 260)) { const h = Math.min(TR.len - 12, k.d + 95); hd = h - k.d >= 70 ? h : null; } if (!here && hd !== null && (!k || k.off > 200)) hd = null; if (here && hd !== null && told !== S().day) { told = S().day; window.news('🏯 参勤交代の 大名行列が 来た。わきへ よけて 見よう', 'k'); logEvent('sankin_mita', { d: Math.round(k.d) }); } }
-      if (hd === null) { G.visible = false; return; } SANKIN_M = M; hd -= dt * 1.15; G.visible = true;
+      if (now - far > 500) { far = now; const k = kNear(P.x, P.z), here = k && k.R === TR && k.off < 60; if (here && (hd === null || hd < k.d - 150 || hd > k.d + 260)) { const h = Math.min(TR.len - 8, k.d + 170); hd = h - k.d >= 70 ? h : null; }   // 12/24 95m 先に 全員 いちどに 出た → かすみで ほとんど 見えない 170m 先から（道の はしに 近い 時は、はしから 一列ずつ）
+         if (!here && hd !== null && (!k || k.off > 200)) hd = null; if (here && hd !== null && Math.abs(hd - k.d) < 120 && told !== S().day) { told = S().day; window.news('🏯 参勤交代の 大名行列が 来た。わきへ よけて 見よう', 'k'); logEvent('sankin_mita', { d: Math.round(k.d) }); } }
+      if (hd === null) { G.visible = false; return; } SANKIN_M = M; { const k = kNear(P.x, P.z); hd -= dt * (k && k.R === TR && hd - k.d > 80 ? 2.4 : 1.15); } G.visible = true;   // 遠くに いる 間だけ 早足（待つ 時間を 前と そろえる）
+     
       if (active() && !RIDE && !WATCH && now > shik) { const k = kNear(P.x, P.z);   // 🏯 横ぎる → しかられて わきへ
         if (k && k.R === TR && k.d > hd - 3.5 && k.d < hd + LEN + 1) { const q = kPoint(k.d, TR), nx = Math.cos(q.yaw), nz = -Math.sin(q.yaw), lat = (P.x - q.x) * nx + (P.z - q.z) * nz;
           if (Math.abs(lat) < 1.7) { shik = now + 2500; for (const [sg, w] of [[1, 3], [1, 2.6], [1, 2.2], [-1, 3], [-1, 2.6], [-1, 2.2]].map(([a, b]) => [a * (Math.sign(lat) || 1), b])) { const x = q.x + nx * sg * w, z = q.z + nz * sg * w; if (!blocked(x, z)) { P.x = x; P.z = z; break; } } window.sankinShikaru(k.d < hd + 4); } } }
-      for (const m of M) { const d = hd + m.row * 1.9; if (d < 6 || d > TR.len - 8) { m.g.visible = false; continue; } const q = kPoint(d, TR), nx = Math.cos(q.yaw), nz = -Math.sin(q.yaw), x = q.x + nx * m.side * 0.95, z = q.z + nz * m.side * 0.95; m.g.visible = Math.hypot(x - P.x, z - P.z) < 120; m.at = { x: q.x, z: q.z, nx, nz }; m.y = kH(d, TR); m.g.position.set(x, kH(d, TR) + 0.03 + Math.abs(Math.sin(now * 0.005 + m.ph)) * 0.04, z); m.g.rotation.y = q.yaw + Math.PI; } }; step(); });
+      for (const m of M) { const d = hd + m.row * 1.9; if (d < 6 || d > TR.len - 8) { m.g.visible = false; continue; } const q = kPoint(d, TR), nx = Math.cos(q.yaw), nz = -Math.sin(q.yaw), x = q.x + nx * m.side * 0.95, z = q.z + nz * m.side * 0.95; m.g.visible = Math.hypot(x - P.x, z - P.z) < 175; m.at = { x: q.x, z: q.z, nx, nz }; m.y = kH(d, TR); m.g.position.set(x, kH(d, TR) + 0.03 + Math.abs(Math.sin(now * 0.005 + m.ph)) * 0.04, z); m.g.rotation.y = q.yaw + Math.PI; } }; step(); });
   { const q = kPoint(TR.len - 15, TR); SPOTS.push({ k: 'umi', free: true, x: q.x, z: q.z, hw: 3, hz: 2.5, when: () => !!window.umiOk && window.umiOk(), txt: () => '🌊 海で あそぶ', go: () => window.umiSheet() }); }   // 🌊 12/23
   whenReady(TR, () => { const y = kH(TR.len - 1, TR), U = new THREE.Group(), A = [], vm = new THREE.MeshLambertMaterial({ vertexColors: true });   // 🌊 海で あそぶ 人：肩から 上だけ 水の 上（12/18 混浴と 同じ 決まり）。⚠ 人数・場所は こちらの 決め
     for (let n = 0; n < 7; n++) { const g = new THREE.Mesh(mergedGeo([0x2e4a7a, 0xb5452a, 0x4a5262, 0x6a4a5a][n % 4], 0x1a1a1a), vm), sd = (n % 2 ? 1 : -1) * (8 + n * 2.3), f = 7 + (n * 5) % 9; g.position.set(e.x + ux * f + uz * sd, y - 1.35, e.z + uz * f - ux * sd); g.rotation.y = n * 1.9; if (n % 3 === 1) g.scale.setScalar(0.8); g.userData.y = g.position.y + (n % 3 === 1 ? 0.27 : 0); U.add(g); A.push(g); }
@@ -11236,13 +11254,16 @@ function tabiBuild(J, from = 0) {   // from＞0＝京への 道：分かれ目�
   // ⛴ 12/19 前は 川の 点（10m ごと）だけ はばを 0 に して いた → はば 12m の 多摩川などは 先細りの 三角が 川の 上に 残って、舟が 道の 上を 進んで 見えた。
   //   いまは 川・海の 区間を 岸の 所で ぴったり 切る（橋は 前の まま べつに 作る）
   const WET = J.water, dryParts = (a, b) => { let parts = [[a, b]]; for (const w of WET) if (w.sub !== '三条大橋') parts = parts.flatMap(([x, y]) => (w.d1 <= x || w.d0 >= y) ? [[x, y]] : [[x, Math.min(y, w.d0)], [Math.max(x, w.d1), y]].filter(([u, v]) => v - u > 0.05)); return parts; };
+  const ABT = [];   // 石の 橋台
+  const SQ = [];   // 道と 草の 帯の 四角（家の 高さを 決める ときに 本当の 面を 見る）
+  const sqY = (x, z, d) => { let y = -1e9; for (const [d0, A] of SQ) { if (Math.abs(d0 - d) > 40) continue; for (const [a, b, c] of [[0, 2, 1], [1, 2, 3]]) { const X = i => A[i * 3], Y = i => A[i * 3 + 1], Z = i => A[i * 3 + 2], D = (Z(b) - Z(c)) * (X(a) - X(c)) + (X(c) - X(b)) * (Z(a) - Z(c)); if (Math.abs(D) < 1e-6) continue; const u = ((Z(b) - Z(c)) * (x - X(c)) + (X(c) - X(b)) * (z - Z(c))) / D, v = ((Z(c) - Z(a)) * (x - X(c)) + (X(a) - X(c)) * (z - Z(c))) / D; if (u >= 0 && v >= 0 && u + v <= 1) y = Math.max(y, u * Y(a) + v * Y(b) + (1 - u - v) * Y(c)); } } return y; };
   const strip = (w0, w1, mm, y0, uw) => { const pos = [], idx = [], uv = [], NV = [];
     for (let i = 0; i < n; i++) { const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], tx = b[0] - a[0], tz = b[1] - a[1], L = Math.hypot(tx, tz) || 1; NV.push([-tz / L, tx / L]); }
     const vx = (k, t, w) => { const q0 = p[k], q1 = p[k + 1], nx = NV[k][0] * (1 - t) + NV[k + 1][0] * t, nz = NV[k][1] * (1 - t) + NV[k + 1][1] * t; return [q0[0] + (q1[0] - q0[0]) * t + nx * w, q0[1] + (q1[1] - q0[1]) * t + nz * w]; };
     for (let k = Math.floor(from / step); k < n - 1; k++) { const d0 = k * step, d1 = d0 + step, wetK = R.wet[k], wetK1 = R.wet[k + 1], yk = h[k] + y0, yk1 = h[k + 1] + y0;
       for (const [s0, s1] of dryParts(d0, d1)) { const t0 = (s0 - d0) / step, t1 = (s1 - d0) / step, ya = wetK ? (wetK1 ? yk : yk1) : yk, yb = wetK1 ? ya : yk1, y_0 = wetK || wetK1 ? ya : yk + (yk1 - yk) * t0, y_1 = wetK || wetK1 ? yb : yk + (yk1 - yk) * t1, base = pos.length / 3;
         for (const [t, y, dd] of [[t0, y_0, s0], [t1, y_1, s1]]) for (const w of [w0, w1]) { const [x, z] = vx(k, t, w); pos.push(x, y, z); uv.push(w / uw, dd / uw); }
-        idx.push(base, base + 2, base + 1, base + 1, base + 2, base + 3); } }
+        idx.push(base, base + 2, base + 1, base + 1, base + 2, base + 3); SQ.push([s0, pos.slice(base * 3)]); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
     G2.add(new THREE.Mesh(g, mm)); };
   strip(-KW - 0.2, KW + 0.2, new THREE.MeshLambertMaterial({ map: TX.ground, side: THREE.DoubleSide }), 0.06, 6);
@@ -11252,9 +11273,9 @@ function tabiBuild(J, from = 0) {   // from＞0＝京への 道：分かれ目�
   // 橋（豊川・矢作川）
   for (const w of J.water.filter(w => w.how === 'hashi' && w.sub !== '三条大橋' && w.d0 >= from)) {   // 三条大橋は kyoBuild が 作る（12/23 敵対レビュー S1：橋が 二重に なって いた）
     const e0 = w.d0 - 5, e1 = w.d1 + 5, top = d => at(d).y + 0.07 + 0.03 * Math.max(0, Math.min(1, (d - e0) / 4, (e1 - d) / 4)), dkM = new THREE.MeshLambertMaterial({ color: 0x7a5a3a, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });   // 12/23 板の 高さは 足もとの 高さに 合わせる（前は 21cm しずんだ）。板は 坂に 合わせて かたむけ、はしは 道と 同じ 高さから 始める（前は 平らな 板の 段で、はしが 17cm 浮いた）
-    for (const [e, s] of [[e0, 1], [e1, -1]]) { const q = at(e + s * 0.7), ab = new THREE.Mesh(new THREE.BoxGeometry(KW * 2 - 0.8, 3, 1.3), mat(0x8a857a)); ab.position.set(q.x, Math.min(top(e), top(e + s * 1.4)) - 0.2 - 1.5, q.z); ab.rotation.y = q.yaw; G2.add(ab); }   // 石の 橋台（はしの 下の うつろを ふさぐ）。⚠ 形は こちらの 決め
     // 12/23 板は 道の 曲がりに そった 1まいの 帯（箱を ならべると、瀬田の 唐橋の ような 急な 曲がりで 欄干が 交差した）。よこ向きは 前後 5m の 平均
     const N2 = Math.ceil(e1 - e0), RW = [[], []], dp = []; for (let k = 0; k <= N2; k++) { const d = e0 + (e1 - e0) * k / N2, q = at(d); let nx = 0, nz = 0; const wn = Math.min(5, Math.max(1, d - e0, 0), Math.max(1, e1 - d)); for (let o = -5; o <= 5; o++) { const y = at(Math.max(0, Math.min(R.len - 0.1, d + o * wn / 5))).yaw; nx += Math.cos(y); nz -= Math.sin(y); } const L = Math.hypot(nx, nz) || 1; for (const m of [0, 1]) { const v = (m ? 1 : -1) * (KW + 0.35) / L, pt = [q.x + nx * v, top(d), q.z + nz * v]; RW[m].push(pt); dp.push(...pt); } }
+    for (const [e, s, i] of [[e0, 1, 1], [e1, -1, N2 - 1]]) { const a = RW[0][i], b = RW[1][i], dx = b[0] - a[0], dz = b[2] - a[2], ab = new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(dx, dz) - 1.3, 3, 1.3), mat(0x8a857a)); ab.position.set((a[0] + b[0]) / 2, Math.min(top(e), top(e + s * 1.4)) - 0.2 - 1.5, (a[2] + b[2]) / 2); ab.rotation.y = Math.atan2(-dz, dx); G2.add(ab); ABT.push(ab); }   // 石の 橋台（はしの 下の うつろを ふさぐ）。⚠ 形は こちらの 決め。12/23 模様の ない 灰色の 箱が 瀬田の 土手から 見えた → 石積みの 絵を はる（下の hdT）・向きは 橋板の ふちに 合わせる
     { const ix = []; for (let k = 0; k < N2; k++) { const a = k * 2; ix.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(dp, 3)); g.setIndex(ix); g.computeVertexNormals(); { const nn = g.attributes.normal; if (nn.getY(0) < 0) { ix.reverse(); g.setIndex(ix); g.computeVertexNormals(); } } G2.add(new THREE.Mesh(g, dkM)); }
     for (const E of RW) for (let k = 0; k < N2; k++) { const a = E[k], b = E[k + 1], dx = b[0] - a[0], dz = b[2] - a[2], L = Math.hypot(dx, dz); if (L < 0.02) continue; const rl = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.1, L + 0.1), mat(0x5a3e26)); rl.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.27, (a[2] + b[2]) / 2); rl.rotation.order = 'YXZ'; rl.rotation.y = Math.atan2(dx, dz); rl.rotation.x = -Math.atan2(b[1] - a[1], L); G2.add(rl);
       if (k % 4 === 2 && e0 + k > w.d0 && e0 + k < w.d1) { const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, a[1] + 1.3, 6), mat(0x5a3e26)); pl.position.set(a[0], (a[1] - 1.7) / 2, a[2]); G2.add(pl); } }
@@ -11282,6 +11303,7 @@ function tabiBuild(J, from = 0) {   // from＞0＝京への 道：分かれ目�
   const hdT = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#4e4a43'; g.fillRect(0, 0, 256, 128); const CL = ['#8d877b', '#7f796e', '#979184', '#87806f'];   // 石積み（大小の 石と 暗い 目地）。⚠ 形は こちらの 決め
     for (let r = 0; r < 6; r++) { let x = -((r * 17) % 23); for (let k = 0; x < 256; k++) { const w = 24 + ((r * 7 + k * 11) % 5) * 5; g.fillStyle = CL[(r * 3 + k * 5 + (k >> 1)) % 4]; g.beginPath(); g.moveTo(x + 4, r * 21.4 + 2); g.lineTo(x + w - 4, r * 21.4 + 1.5); g.lineTo(x + w - 1.5, r * 21.4 + 7); g.lineTo(x + w - 3, r * 21.4 + 19.5); g.lineTo(x + 3, r * 21.4 + 20); g.lineTo(x + 1, r * 21.4 + 12); g.fill(); x += w; } }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })();
+  if (ABT.length) { const am = new THREE.MeshLambertMaterial({ map: hdT }); for (const m of ABT) m.material = am; }
   const hd = new THREE.InstancedMesh(new THREE.BoxGeometry(5.1, 3, 6.1), new THREE.MeshLambertMaterial({ map: hdT }), 900); let nd2 = 0;
   const KH2 = 900, hb = new THREE.InstancedMesh(new THREE.BoxGeometry(5, 3.4, 6), HOUSE_M('x', 0xf2eadc), KH2), hr2 = new THREE.InstancedMesh(new THREE.ConeGeometry(4.6, 2.4, 4), mat(0x4a4a52), KH2), hf = new THREE.InstancedMesh(FACADE_G(6, 3.4, 5, 'x'), mat(0x4a3420), KH2), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V3 = new THREE.Vector3(), S1 = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0);
   let nh = 0; const nearWater = d => J.water.some(w => d > w.d0 - 12 && d < w.d1 + 12) || TB_SEKI.some(g => Math.abs(d - g.d) < 6);
@@ -11296,9 +11318,11 @@ function tabiBuild(J, from = 0) {   // from＞0＝京への 道：分かれ目�
     let nd = 1e9; for (let e = Math.max(0, d - 40); e <= Math.min(R.len, d + 40); e += 2) { const k = kPoint(e, R), q2 = Math.hypot(k.x - b.x, k.z - b.z); if (q2 < 8) return null; if (q2 < nd) { nd = q2; b.nx = k.x; b.nz = k.z; } } b.ha = b.nx === undefined ? b.yaw + (sd < 0 ? Math.PI : 0) : Math.atan2(b.nz - b.z, b.x - b.nx);
     if (BNS.some(([x, z, a]) => sqHit(x, z, a, b.x, b.z, b.ha, 3.8))) return null;   // 番所の 屋根（半はば 4.24）と 家の 屋根（3.25）の まん中
     if (HP.some(([x, z, a]) => Math.abs(x - b.x) < 9.5 && Math.abs(z - b.z) < 9.5 && (a === undefined ? Math.hypot(x - b.x, z - b.z) < 6.5 : sqHit(x, z, a, b.x, b.z, b.ha, 3.3)))) return null; return b; };   // 12/22 6回目 S1：中心 6.5m では 斜めの 家の 屋根が 重なった → 屋根の 四角（半はば 3.25）どうしで 調べる
-  const putH = (d, sd) => { if (nh >= KH2) return null; let b = null, dd = d; for (const o of [0, 3.5, -3.5]) { if (d + o < 0 || d + o > R.len - 2 || nearWater(d + o)) continue; b = put1(d + o, sd); if (b) { dd = d + o; break; } } if (!b) return null; b.d = dd;
-    const ha = b.ha, ca = Math.cos(ha), sa = Math.sin(ha), gy = (lx, lz, y0) => tbTopY(R, b.x + ca * lx + sa * lz, b.z - sa * lx + ca * lz, y0), fy = Math.max(...[-0.75, 0, 0.75].map(l => gy(-2.6, l, b.y))); if (fy > b.y + 0.15) b.y = fy;   // 12/22c 敵対レビュー S1：坂や 曲がりで 戸口が 地面に 埋まった（大坂道など 41軒）→ 家の 底は 道の 高さで なく、戸口の 前の 地面に 合わせる。戸の はばの 中だけで 見る（家の 角まで 見たら 戸が 1.6m 浮いた）
-    if (Math.min(...[[-2.5, -3], [-2.5, 3], [2.5, -3], [2.5, 3]].map(([i, j]) => gy(i, j, -1e9))) < b.y - 0.15) { Q.setFromAxisAngle(UP, ha); M4.compose(V3.set(b.x, b.y - 1.65, b.z), Q, S1); hd.setMatrixAt(nd2++, M4); }   // 坂の 低い ほうに あく すきまは 石の 土台で うめる
+  const putH = (d, sd) => { if (nh >= KH2) return null; let b = null, dd = d; for (const o of [0, 3.5, -3.5]) { if (d + o < 0 || d + o > R.len - 2 || nearWater(d + o)) continue; b = put1(d + o, sd); if (b && [-3.4, -4.2].some(l => { const x = b.x + Math.cos(b.ha) * l, z = b.z - Math.sin(b.ha) * l; return Math.max(tbGY(R, x, z), sqY(x, z, d + o)) < b.y - 0.7; })) b = null;   // 12/23 桑名の 渡し場で 戸の 前が 海の 家 → 前に 地面が ない 所には 置かない
+      if (b) { dd = d + o; break; } } if (!b) return null; b.d = dd;
+    const ha = b.ha, ca = Math.cos(ha), sa = Math.sin(ha), gy = (lx, lz, y0) => tbTopY(R, b.x + ca * lx + sa * lz, b.z - sa * lx + ca * lz, y0), fy = Math.max(...[-0.75, 0, 0.75].map(l => gy(-2.6, l, b.y)), sqY(b.x - ca * 2.6, b.z + sa * 2.6, dd));   // 12/23 曲がりで 草の 帯が 計算より 高い 所（京への 道 8280）→ 帯の 面も 戸の まん中で 見る（左右の 高い ほうに 合わせると 急な 坂で 浮いた）
+    const up = fy > b.y + 0.15; if (up) b.y = fy;   // 12/22c 敵対レビュー S1：坂や 曲がりで 戸口が 地面に 埋まった（大坂道など 41軒）→ 家の 底は 道の 高さで なく、戸口の 前の 地面に 合わせる。戸の はばの 中だけで 見る（家の 角まで 見たら 戸が 1.6m 浮いた）
+    if (up || Math.min(...[[-2.5, -3], [-2.5, 3], [2.5, -3], [2.5, 3]].map(([i, j]) => { const x = b.x + ca * i + sa * j, z = b.z - sa * i + ca * j; return Math.min(gy(i, j, -1e9), Math.max(tbGY(R, x, z), sqY(x, z, dd))); })) < b.y - 0.15) { Q.setFromAxisAngle(UP, ha); M4.compose(V3.set(b.x, b.y - 1.65, b.z), Q, S1); hd.setMatrixAt(nd2++, M4); }   // 坂の 低い ほうに あく すきまは 石の 土台で うめる
     HP.push([b.x, b.z, ha]); HL.push([dd, sd]); HL[HL.length - 1].push(b.x, b.y, b.z, ha); Q.setFromAxisAngle(UP, ha); M4.compose(V3.set(b.x, b.y + 1.5, b.z), Q, S1); hb.setMatrixAt(nh, M4); hf.setMatrixAt(nh, M4); Q.setFromAxisAngle(UP, ha + Math.PI / 4); M4.compose(V3.set(b.x, b.y + 4.4, b.z), Q, S1); hr2.setMatrixAt(nh++, M4); return b; };   // 表（−x）を 道に 向ける。12/22 5回目 S2：曲がりで 家が 道に 背を 向けた（桑名・金谷）→ 前後 40m で いちばん 近い 道の 点の ほうを 向く
   SH.forEach((q, si) => { if (q.d < from) return; const big = q.k ? 4 : 3;
     for (let k = -big; k <= big; k++) { const d = q.d + k * 7; if (d < 18 && q.n !== '品川' || d < 0 || d > (q.n === '三条大橋' ? R.len - 16 : R.len - 4) || nearWater(d)) continue;
@@ -11891,13 +11915,14 @@ window.edoRoadExtra = G2 => {
         [-2.5, 0, 2.5].forEach((o, idx) => { const [lc, gl] = lCols[idx]; const l = chochin(lc, 0.34, 0.86, { pool: idx === 1 ? 2.6 : 0, poolCol: lc, glow: gl, yoshi: true }); l.position.set(f.x + Math.sin(ry) * o, f.y + 2.58, f.z + Math.cos(ry) * o); G2.add(l); himo(l.position.x, l.position.z, f.y + 2.9, f.y + 3.17); }); }
     };
     // 🌊 打ち水で濡れた仲之町路面の映り込みリフレクション帯（大門直後の屈曲 +20m 以降の直線区間全域）
-    { const d0 = YD.daimon + 20, d1 = R.len - 4, kMid = kPoint((d0 + d1) / 2, R), Lwet = d1 - d0;
+    { const d0 = YD.daimon + 20, d1 = R.len - 4, Lwet = d1 - d0;
       YK_POS = kPoint(YD.daimon + 78, R);
       const wt = yoshiWetTex().clone(); wt.needsUpdate = true; wt.repeat.set(1, Math.max(4, Math.round(Lwet / 18)));
       const wm = new THREE.MeshPhongMaterial({ map: wt, specular: new THREE.Color(0xffb8d8), shininess: 120, transparent: true, opacity: 0.78, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
-      const wMesh = new THREE.Mesh(new THREE.PlaneGeometry(8.4, Lwet), wm);
-      wMesh.rotation.order = 'YXZ'; wMesh.rotation.y = kMid.yaw; wMesh.rotation.x = -Math.PI / 2;
-      wMesh.position.set(kMid.x, kH((d0 + d1) / 2, R) + 0.048, kMid.z);
+      // 12/24 平らな 1枚の 板だったので、坂の 低い 半分で 足が うまり、高い 半分で 板が 道の 下に かくれた → 道の 坂に そわせる
+      const wN = Math.ceil(Lwet / 4), wg = new THREE.PlaneGeometry(8.4, Lwet, 1, wN), wp = wg.attributes.position;
+      for (let i = 0; i < wp.count; i++) { const d = (d0 + d1) / 2 + wp.getY(i), l = wp.getX(i), q = kPoint(d, R); wp.setXYZ(i, q.x + Math.cos(q.yaw) * l, kH(d, R) + 0.048, q.z - Math.sin(q.yaw) * l); }
+      wg.computeVertexNormals(); const wMesh = new THREE.Mesh(wg, wm);
       G2.add(wMesh); }
     // ✨ 柔らかい光芒カーテン（Light Shafts・玉ボケは無し）
     const shMat = new THREE.MeshBasicMaterial({ map: yoshiShaftTex(), transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
