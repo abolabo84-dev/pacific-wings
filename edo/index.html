@@ -517,7 +517,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261224c';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261224d';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -808,7 +808,7 @@ $('go').onclick = () => { bgmStart();
 };
 function newGame() {
   const age = Math.max(5, Math.min(80, Math.round(+$('ageW').value) || 20));
-  S = { name: $('nm').value.trim() || 'ななし', sex, age, mon: START_MON, day: 1, hungry: 0, house: null, job: null, tool: null, lent: false, bowls: 0, wear: ['futsu'], clothes: ['futsu'], know: {} };
+  S = { name: $('nm').value.trim() || 'ななし', sex, age, mon: START_MON, day: 1, hungry: 0, house: null, job: null, tool: null, lent: false, bowls: 0, wear: ['futsu'], clothes: ['futsu'], know: {}, tabiAto: {} };
   $('news').innerHTML = '';
   logEvent('start', { sex: S.sex, nameLen: S.name.length, age, raw: $('ageW').value });
   news(`${S.name}は 五文 持って 江戸に やって来た。まず 家を 買おう。`, 'k');
@@ -817,6 +817,7 @@ function newGame() {
 $('cont').onclick = () => { S = readSave(); if (!S) return;
   if (!S.know) { S.know = Object.fromEntries(KNOW_GATE.map(k => [k, 1])); logEvent('know_old', {}); }   // 🗺 12/15 前からの セーブは 今まで どおり ぜんぶ 行ける（監督が 名指しで 頼んだ 行き先を 消さない）
   // ⚠ 12/19 上の 2つの メモ書きが 同じ 行の うしろの 文まで 飲みこんで いた（12/15 edo-1215i から roomsFix・お知らせの 掃除・continue の 記録が 動いて いなかった）→ 行を 分けた
+  if (!S.tabiAto) tabiAtoHiroi();
   if (S.house) roomsFix(); $('news').innerHTML = ''; logEvent('continue', { day: S.day, mon: S.mon });
   news(`${S.name}は 江戸の 町に もどって来た。`, 'k'); restoreLost(); show('town'); bgmStart(); refresh(); if (S.kami === 1) kamiSheet(); };
 if (readSave()) $('cont').style.display = '';
@@ -1405,9 +1406,17 @@ function iseMassha() { logEvent('ise_massha_ask', {});
   sheet(`<h2>🙏 八十末社の 遥拝所</h2><p class="hint say">神主「ようこそ。ここから、遠くの お社も 拝めますよ。お賽銭は こちらへ」</p><div class="row"><button ${S.mon >= 4 ? '' : 'disabled'} onclick="iseMasshaGo()">🪙 お賽銭を あげて 拝む　<span class="cost">4文</span></button><button onclick="closeSheet()">とじる</button></div>`); }
 function iseMasshaGo() { if (S.mon < 4) return; S.mon -= 4; logEvent('ise_massha', { left: S.mon }); save(); refresh(); closeSheet(); news('🙏 小さな お社の 前を ひとつずつ 拝んで まわった。', 'good'); }
 function iseYashiro(k) { logEvent('ise_yashiro', { k }); news(k === 'ara' ? '🙏 坂の 上の 荒祭宮に 手を あわせた。' : '🙏 橋を わたった 先の 風宮に 手を あわせた。', 'good'); }
-function iseMairi() { S.ise = (S.ise || 0) + 1; S.iseTrip = S.tabiDay; logEvent('ise_mairi', { n: S.ise, days: S.tabiDay != null ? S.day - S.tabiDay + 1 : null }); save(); closeSheet(); news('🙏 手を あわせて、家の みんなの ことを おねがいした。', 'good'); }
+function iseMairi() { S.ise = (S.ise || 0) + 1; tabiAtoSet('ise'); S.iseTrip = S.tabiDay; logEvent('ise_mairi', { n: S.ise, days: S.tabiDay != null ? S.day - S.tabiDay + 1 : null }); save(); closeSheet(); news('🙏 手を あわせて、家の みんなの ことを おねがいした。', 'good'); }
 // 🏯 12/20 京の 町（監督 12/20 08:42「1ア」＝清水寺・祇園社・大仏。kyo-machi.md 1850＝嘉永3年 準拠）
 //   ⚠ こちらの 決め：祇園豆腐 24文・各札の せりふ・三か所 まわると 帰り道の 案内に 切りかわる（数は 画面に 出さない）
+// 🏮 12/24 監督が 自分の 馬で 京まで 行った（12/23）。なのに 着いても 何も なく、江戸に 帰ると 旅の 印が ぜんぶ 消えて いた → 着いた 時の 札と、帰った あとの 町の うわさ（S.tabiAto＝帰っても 消えない）。⚠ ことばは こちらの 決め
+function tabiAtoSet(k) { S.tabiAto = S.tabiAto || {}; S.tabiAto[k] = { d: S.day, said: 0 }; }
+function kyoTsuki() { S.kyoTsuki = S.tabiDay; tabiAtoSet('kyo'); const n = S.day - S.tabiDay + 1; logEvent('kyo_tsuki', { days: n }); save();
+  sheet(`<h2>🌉 京・三条大橋</h2><p class="hint say">とうとう 京に 着いた！ 江戸を 出て ${n}日め。</p><p class="hint">品川の 海も、箱根の 山も、鈴鹿の 峠も、もう ずっと うしろだ。目の 前を 鴨川が 流れて いる。</p><div class="row"><button onclick="closeSheet()">🌉 京の 町へ</button></div>`); }
+// 前の 版で 行った 旅も 拾う：この 端末に 残って いる 遊びの 記録から 1回だけ（新しく はじめた セーブは はじめから 印が あるので 見ない）
+function tabiAtoHiroi() { S.tabiAto = {}; if (S.ise) tabiAtoSet('ise'); try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k || !k.startsWith('yuujinGameLog_')) continue; let ev = []; try { const L = JSON.parse(localStorage.getItem(k)); if (L.tag && L.tag !== 'edo') continue; ev = L.events || []; } catch (e) { continue; }
+    for (const e of ev) { const d = e.data || {}; if (e.type === 'kyo_mairi' || (e.type === 'ride_end' && d.w === 'tabi_kyo' && d.how === 'arrive' && d.d > 8440)) tabiAtoSet('kyo'); else if (e.type === 'ise_mairi') tabiAtoSet('ise'); } } } catch (e) {}
+  logEvent('tabi_ato', { got: Object.keys(S.tabiAto) }); }
 function kyoMairiMark(at) { const tk = S.tabiDay ?? S.day; S.kyo = S.kyo || {}; S.kyo[at] = tk; if (S.kyo.gion === tk && S.kyo.kiyomizu === tk && S.kyo.daibutsu === tk && S.tabiDay != null) S.kyoTrip = S.tabiDay; logEvent('kyo_mairi', { at, days: S.tabiDay != null ? S.day - S.tabiDay + 1 : null }); save(); refresh(); }
 function kyoKousatsu() { logEvent('kyo_kousatsu', {});
   sheet(`<h2>📜 高札場（中島町）</h2><p class="hint">三条大橋の 西の たもと、中島町に 立つ 高札場。京の 町の おふれが ならんで いる。</p>` +
@@ -2513,7 +2522,7 @@ const kurashiNg = () => kaseNow() < 40 && S.mon < 200 && (S.toku || 0) < 3;
 const DEEDS = {   // 行動（ログの 名前）→ [評判, 粋, 徳, 何で 知られるか]
   friend: () => [1, 0, 1, 'tasuke'], rq_end: () => [1, 0, 1, 'tasuke'], help: () => [0.5, 0, 0.5, 'tasuke'],
   give: () => [0.3, 1, 0, 'kimae'], sake_use: d => (d.where === 'jinja' ? [0, 0, 1, ''] : d.where === 'give' ? [0.3, 1, 0, 'kimae'] : [0, 0.3, 0, '']),
-  kashi_use: d => (d.to === 'give' ? [0.3, 0.5, 0.3, 'kimae'] : null), mairi: () => [0, 0, 0.5, ''], ise_mairi: () => [0.5, 0, 1, ''], kyo_mairi: () => [0.4, 0.2, 0.8, ''], friend_drink: () => [0, 0.5, 0, ''],
+  kashi_use: d => (d.to === 'give' ? [0.3, 0.5, 0.3, 'kimae'] : null), mairi: () => [0, 0, 0.5, ''], ise_mairi: () => [0.5, 0, 1, ''], kyo_tsuki: () => [0.5, 0.5, 0, ''], kyo_mairi: () => [0.4, 0.2, 0.8, ''], friend_drink: () => [0, 0.5, 0, ''],
   yuk_uke: () => [1, 1, 3, 'uke'], wed: () => [1, 0, 0, ''], jt_end: () => [0.2, 0, 0, 'hataraki'],
   kumi_ord: d => (d.k === 'soji' ? [0.4, 0, 0.3, 'tasuke'] : d.k === 'hiban' ? [0.3, 0, 0.5, 'tasuke'] : null),   // 🤝 12/21 組に 町の ための 仕事を 命じる
   gift: () => [0.2, 0.5, 0.3, 'kimae'],   // 🎁 12/23 贈り物
@@ -11607,7 +11616,7 @@ if (DEV) window.__iseAt = (u, v, turn = 0) => { const q = iseXZ(u, v); P.set(q.x
 if (DEV) window.__kyoAt = (u, v, turn = 0) => { tabiUseR('kyo'); const q = kyoXZ(u, v), ly = kyoLift({ u, v }); P.set(q.x, 0, q.z); yaw = KYO.th + Math.PI + turn; camera.position.set(P.x + Math.sin(yaw) * 6.5, KYO.y + ly + 5, P.z + Math.cos(yaw) * 6.5); };   // 🔍 点検用：京の 町の (u, v) に 立つ
 window.tabiGo = async () => { const r = await tabiLoad(); if (!r) { window.news('⚠ 道の 地図が 読みこめなかった。もう 一度 ためしてね', 'bad'); return; } closeSheet(); if (RIDE) rideEnd('spawn'); if (inRoom) uchiExit('tabi'); roofReset();
   tabiPut(6); if (S().tabiDay == null) S().tabiDay = S().day; logEvent('tabi_in', { day: S().day }); kSave(true); };
-window.tabiBack = () => { if (RIDE) rideEnd('spawn'); const k = kPoint(kEnd(TR) - 8, TR); P.set(k.x, 0, k.z); yaw = k.yaw + Math.PI; camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(kEnd(TR) - 8, TR) + 5, P.z + Math.cos(yaw) * 6.5); S().tabiDay = null; S().iseTrip = null; S().kyoTrip = null; S().kyo = null; logEvent('tabi_out', {}); tabiTick(); kSave(true); };
+window.tabiBack = () => { if (RIDE) rideEnd('spawn'); const k = kPoint(kEnd(TR) - 8, TR); P.set(k.x, 0, k.z); yaw = k.yaw + Math.PI; camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(kEnd(TR) - 8, TR) + 5, P.z + Math.cos(yaw) * 6.5); S().tabiDay = null; S().iseTrip = null; S().kyoTrip = null; S().kyo = null; S().kyoTsuki = null; logEvent('tabi_out', {}); tabiTick(); kSave(true); };
 window.tabiSekiOn = (d0, d1) => TB_SEKI.filter(q => Math.min(d0, d1) < q.d && Math.max(d0, d1) > q.d).map(q => ({ k: q.k, n: q.n, d: q.d }));
 // 📖 日記で 飛んだ 先に 立つ（伊勢は 旅籠の そば・品川は 道の 入り口・ほかは 宿場の 手前）
 window.tabiJump = (d, back) => { if (RIDE) rideEnd('spawn'); tabiPut(d >= TB.len - 1 ? TB.len - 20 : d <= 0 ? 9 : d + (back ? 10 : -10), back); logEvent('tabi_jump', { d: Math.round(d) }); kSave(true); };
@@ -11652,6 +11661,7 @@ const tabiPlaceTxt = k => { if (k.ise) return isePlace(k.ise); if (k.kyo) return
   return Math.abs(k.d - a.d) < 30 ? `🧳 ${road}・${tabiShukuName(a)}` : b && Math.abs(b.d - k.d) < 30 ? `🧳 ${road}・${tabiShukuName(b)}` : `🧳 ${road}（${tabiShukuName(a)}と ${b ? tabiShukuName(b) : TB.from ? '京' : '伊勢'}の 間）`; };
 let tabiFar = false;
 function tabiTick() { const on = !!TB && !inRoom && TBA.some(R => P.x > R.x0 - 200 && P.x < R.x1 + 200 && P.z > R.z0 - 200 && P.z < R.z1 + 200); if (on !== TBON) { TBON = on; for (const R of TBA) R.G2.visible = on; document.body.classList.toggle('tabi', on); logEvent('tabi_world', { on }); if (!on) refresh(); }
+  if (on && !RIDE && TB.from && S() && S().tabiDay != null && S().kyoTsuki !== S().tabiDay && active()) { const k = tabiNear(P.x, P.z); if (k && (k.kyo || k.d > TB.len - 30)) window.kyoTsuki(); }   // 🌉 京に 着いた
   if (on !== tabiFar) { tabiFar = on; camera.far = on ? 1600 : 230; camera.updateProjectionMatrix(); } }
 // ➡ 旅の 道の 案内：つぎの 宿場（お参りが すんだら 帰り道の 宿場）。京の 中では 祇園社→清水寺→方広寺の大仏→三条大橋
 function tabiAim() { const k = RIDE && RIDE.path === TB ? { d: RIDE.d } : tabiNear(P.x, P.z); if (!k) return null;
@@ -12748,8 +12758,13 @@ const AMB = (() => {
   const v3 = new THREE.Vector3();
   const rumorPair = (a, b, now) => {
     const s = window.edoS && window.edoS(); if (!s || !s.name) return null;
+    const nm = s.name, TA = s.tabiAto || {}, TL = { kyo: [[`${nm}さん、京まで 行って 来たんだってな！`, 'へええ、東海道を ずうっとかい！ たいした もんだ'], [`${nm}さん、京の 三条大橋に 立ったんだとさ`, 'いいねえ、おれも いちどは 行って みてえ']],
+      ise: [[`${nm}さん、お伊勢さんへ お参りして 来たってよ`, 'そいつは ありがてえ。こっちまで いい ことが ありそうだ'], [`${nm}さんは 伊勢まで 行ったんだって？`, '遠い 道だよ。よく ぶじに 帰って 来たねえ']] };
+    const tabiL = k => { const q = TL[k][TA[k].said++ % 2]; lastRumorAt = now; lastRumorKey = 'tabi_' + k + (TA[k].said % 2); return q; };
+    if (now - lastRumorAt > 12000) for (const k of ['kyo', 'ise']) if (TA[k] && !TA[k].said) { hideAll(); return tabiL(k); }   // 🏮 帰って さいしょの 立ち話は かならず 旅の 話
     if (now - lastRumorAt < 35000 || Math.random() > 0.22) return null;
-    const cands = [], nm = s.name;
+    const cands = [];
+    for (const k of ['kyo', 'ise']) if (TA[k] && s.day - TA[k].d < 40) cands.push(['tabi_' + k + ((TA[k].said + 1) % 2), null]);
     const h = s.hyo || 0, F = s.fame || {};
     if (h <= -3 && F.baku) cands.push(['baku', [`こないだ ${nm}さん、賭場の ほうへ 歩いてたってな……`, 'しっ、声が 大きいよ。聞こえるって']]);
     if (h <= -3 && F.mazui) cands.push(['mazui', [`${nm}さんの 鍋、食ったかい？`, '……まあ、その、おなかは ふくれるよ']]);
@@ -12762,6 +12777,7 @@ const AMB = (() => {
     const filt = cands.filter(c => c[0] !== lastRumorKey);
     if (!filt.length) return null;
     const pick = filt[Math.floor(Math.random() * filt.length)];
+    if (!pick[1]) return tabiL(pick[0].slice(5, 8));
     lastRumorAt = now; lastRumorKey = pick[0];
     return pick[1];
   };
@@ -12781,6 +12797,7 @@ const AMB = (() => {
     if (!a || !b || inRoom || (window.edoNight && window.edoNight())) return;
     if (Math.hypot(a.x - P.x, a.z - P.z) > 18) return;
     if (items.length + queued.length >= 2) return;
+    if (mapOn || $('sheet').classList.contains('on') || $('work').classList.contains('on')) return;   // ⚠ 札・地図・仕事の あいだは すぐ 消される → うわさを つかって しまわない
     const rp = forceText ? null : rumorPair(a, b, now);
     const lines = forceText || rp || PAIRS[(pIdx++ + a.id) % PAIRS.length];
     const isR = forceRumor != null ? !!forceRumor : !!rp;
