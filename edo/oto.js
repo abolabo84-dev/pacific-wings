@@ -1,12 +1,12 @@
 // 🔔 まわりの 音（12/20 パパ「きみのおすすめで」→ 6 まわりの 音・耳確認で 調整）
-//   鳴らすもの：雨（外＝ざあざあ・家の 中＝屋根ごしに こもる）／大風（外・強弱が ゆれる）／ミンミンゼミの 声（旧暦 6月15日〜8月15日の 昼＝今の 7月下〜9月下。⚠ 12/25 まで「秋の 夜の 虫」として 夜に 鳴らして いた。パパ「セミっぽかった」→ 録音の ページで ミンミンゼミと わかった・research/edo-mushi.md。夜の 秋の 虫は 種の 確かな 録音が まだ ない＝実音 bgm/mushi.m4a：Wikimedia Commons Public Domain「Musi.ogg」を ループ加工）／
+//   鳴らすもの：雨（外＝ざあざあ・家の 中＝屋根ごしに こもる）／大風（外・強弱が ゆれる）／セミの 声（12/25 パパ「一言に 虫に しないで」→ 見本 A〜D「おｋ」。時期の 表は 下の semi()。夜の 秋の 虫は 種の 確かな 録音が まだ ない。録音の 出どころは 📜 この 町の 地図に ついて）／
 //   風鈴（じぶんが 蕎麦の 屋台を かついで いる 夜だけ＝舌の 衝撃音＋うなり倍音の 物理合成）／水の 音（舟に 乗って いる あいだ＝波打ち＋低域）。雪の 日は 何も 足さない（静けさ）
 //   調べた：「江戸夜蕎麦ウリノ屋体ニハ必ズ一ツ風鈴ヲ釣ル」守貞謾稿 巻6 #40（~/.claude/research/edo-kanban.md）→ 風鈴は 蕎麦の 屋台だけ
 //   ⚠ こちらの 決め：音の 大きさ・虫の 時期と 時刻・風鈴の 間・音色。寄席と 芝居小屋の 中は 何も 鳴らさない（噺と 芝居の じゃまを しない）
 //   ⚠ 夜回りの 拍子木は 資料が「と 言われる」どまり（edo-shoku.md）→ 入れない
 //   音の 大きさは BGM の つまみ（BGM.vol）と「音楽を けす」に したがう（同じ 出口に つなぐ）
 (() => {
-  const O = { ctx: null, out: null, noise: null, L: {}, mushiG: null, mushiV: 0, mushiLoading: false, mushiFail: 0, mushiRetryAt: 0, last: '', bellT: 0 };
+  const O = { ctx: null, out: null, noise: null, L: {}, last: '', bellT: 0 };
   const has = n => { try { return typeof eval(n) !== 'undefined'; } catch (e) { return false; } };   // ⚠ ほかの script の const（S・BGM・N）は window に 出ない → 名前で 見る
   const G = n => { try { return eval(n); } catch (e) { return undefined; } };
   const log = (t, d) => { try { logEvent(t, d); } catch (e) {} };
@@ -19,16 +19,25 @@
     s.buffer = O.noise; s.loop = true; a.type = 'highpass'; a.frequency.value = f1; b.type = q ? 'bandpass' : 'lowpass'; b.frequency.value = f2; if (q) b.Q.value = q;
     g.gain.value = 0; s.connect(a); a.connect(b); b.connect(g); g.connect(O.out); s.start(0, Math.random() * 2); return (O.L[k] = { s, a, b, g, v: 0 }); }
   function want(k, v, t = 2) { const l = O.L[k]; if (!l) return; if (Math.abs(l.v - v) < 1e-4) return; l.v = v; l.g.gain.setTargetAtTime(v, O.ctx.currentTime, t / 3); }
-  // 🦗 虫の 声（実音・Public Domain）：bgm/mushi.m4a を 1度だけ 読みこんで ループ再生し、ゲインで なめらかに 出し入れする
-  function loadMushi() { if (O.mushiG || O.mushiLoading || !O.ctx || O.mushiFail >= 3 || performance.now() < O.mushiRetryAt) return; O.mushiLoading = true;
-    const base = window.__otoBase || '';
-    fetch(base + 'bgm/mushi.m4a').then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
+  // 🦗 セミの 声（録音）：bgm/semi_*.m4a を いる 時に 1度だけ 読みこんで くり返し、大きさで なめらかに 出し入れする
+  const SEMI = { min: { v: 0 }, abura: { v: 0 }, nii: { v: 0 }, higu: { v: 0 }, tsuku: { v: 0 } };
+  function loadSemi(k) { const q = SEMI[k]; if (q.g || q.loading || !O.ctx || q.fail >= 3 || performance.now() < (q.at || 0)) return; q.loading = true;
+    fetch((window.__otoBase || '') + `bgm/semi_${k}.m4a`).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
       .then(ab => new Promise((ok, ng) => O.ctx.decodeAudioData(ab, ok, ng)))
-      .then(buf => { if (!O.ctx) return; const s = O.ctx.createBufferSource(), g = O.ctx.createGain(); s.buffer = buf; s.loop = true; g.gain.value = 0;
-        s.connect(g); g.connect(O.out); s.start(0, Math.random() * Math.max(1, buf.duration - 1)); O.mushiG = g;
-        if (O.mushiV > 0) g.gain.setTargetAtTime(O.mushiV, O.ctx.currentTime, 0.8); log('oto_mushi_ok', { dur: +buf.duration.toFixed(1) }); })
-      .catch(e => { O.mushiLoading = false; O.mushiFail++; O.mushiRetryAt = performance.now() + 15000; log('oto_err', { at: 'mushi', n: O.mushiFail, msg: String(e && e.message || e) }); }); }
-  function wantMushi(v, t = 2.4) { if (v > 0 && !O.mushiG) loadMushi(); if (Math.abs(O.mushiV - v) < 1e-4) return; O.mushiV = v; if (O.mushiG) O.mushiG.gain.setTargetAtTime(v, O.ctx.currentTime, t / 3); }
+      .then(buf => { const s = O.ctx.createBufferSource(), g = O.ctx.createGain(); s.buffer = buf; s.loop = true; g.gain.value = 0;
+        s.connect(g); g.connect(O.out); s.start(0, Math.random() * Math.max(1, buf.duration - 1)); q.g = g;
+        if (q.v > 0) g.gain.setTargetAtTime(q.v, O.ctx.currentTime, 1.2); log('oto_semi_ok', { k, dur: +buf.duration.toFixed(1) }); })
+      .catch(e => { q.loading = false; q.fail = (q.fail || 0) + 1; q.at = performance.now() + 15000; log('oto_err', { at: 'semi_' + k, n: q.fail, msg: String(e && e.message || e) }); }); }
+  function wantSemi(m, t = 4) { for (const k in SEMI) { const q = SEMI[k], v = m[k] || 0; if (v > 0 && !q.g) loadSemi(k); if (Math.abs(q.v - v) < 1e-4) continue; q.v = v; if (q.g) q.g.gain.setTargetAtTime(v, O.ctx.currentTime, t / 3); } }
+  // どの セミが いつ 鳴くか（旧暦の 月日・clk 0＝明け六つ 600＝暮れ六つ 900＝つぎの 明け六つ）。時期は 今の 暦の 表（目黒区・大場1982・research/edo-mushi.md）を 嘉永3年の 旧暦に 直した
+  // ⚠ こちらの 決め：旧暦の 日の 切れ目・朝夕の 長さ・大きさ・重ね方
+  function semi(m, d, clk) { const x = m * 100 + d, K = 0.45;
+    if (x >= 601 && x <= 810 && (clk < 50 || clk >= 880 || clk >= 530 && clk < 635)) return { higu: 0.9 * K };   // C 朝と 日暮れ：ヒグラシ
+    if (clk >= 600) return {};
+    if (x >= 515 && x < 615) return { nii: 0.7 * K };                          // A 夏の はじめ
+    if (x >= 615 && x < 715) return { abura: 0.55 * K, min: 0.6 * K };         // B 夏ざかり
+    if (x >= 715 && x <= 825) return { tsuku: (clk < 300 ? 0.45 : 0.8) * K, min: 0.25 * K };   // D 夏の 終わり（昼すぎに いちばん 鳴く）
+    return {}; }
   // 🎐 風鈴（物理モデル改良）：舌の 衝撃クリック（8ms）＋ 実際の 鋳鉄・真鍮・びいどろ風鈴の ように わずかに ずれた ペア倍音（うなり）＋ 強弱の ゆれ
   function ringOne(t0, vel) { const c = O.ctx, base = 2280 + (Math.random() - 0.5) * 260;
     // 1) 舌が ふちに 当たる 短い 衝撃音（金属／ガラスの コツッ）
@@ -56,22 +65,22 @@
   function tick() { try {
     const B = G('BGM'), St = G('S');
     if (!B || !B.on || !B.ctx || B.ctx.state !== 'running') return;
-    if (!St || !St.day) { if (O.ctx) { for (const k of ['rain', 'rainIn', 'wind', 'mizu', 'mizuLap']) want(k, 0, 0.8); wantMushi(0, 0.8); O.last = ''; } return; }   // タイトルへ もどったら 音を しずめる
+    if (!St || !St.day) { if (O.ctx) { for (const k of ['rain', 'rainIn', 'wind', 'mizu', 'mizuLap']) want(k, 0, 0.8); wantSemi({}, 0.8); O.last = ''; } return; }   // タイトルへ もどったら 音を しずめる
     if (!O.ctx && !init()) return;
     const w = (window.edoWhere && window.edoWhere()) || {}, ck = (window.edoClock && window.edoClock()) || {}, wx = has('weatherOf') ? G('weatherOf')(St.day) : 'sun', c = has('calOf') ? G('calOf')(St.day) : { m: 4, d: 1 };
     const title = document.getElementById('start') && document.getElementById('start').classList.contains('on'), work = document.getElementById('work') && document.getElementById('work').classList.contains('on');
     const quiet = title || work || w.room === 'yose' || w.room === 'shibai', inside = !!w.room && !document.body.classList.contains('inyard'), Nn = G('N'), soba = !!(Nn && Nn.k === '蕎麦屋'), night = !!ck.night || !!Nn;
-    const rain = !quiet && wx === 'rain', wind = !quiet && !inside && wx === 'wind', mizu = !quiet && (w.ride === 'fune' || w.ride === 'umi'), bugs = !quiet && !inside && !night && wx !== 'rain' && wx !== 'snow' && (c.m === 6 && c.d >= 15 || c.m === 7 || c.m === 8 && c.d <= 15) && !w.ride;
+    const rain = !quiet && wx === 'rain', wind = !quiet && !inside && wx === 'wind', mizu = !quiet && (w.ride === 'fune' || w.ride === 'umi'), bugs = !quiet && !inside && !Nn && wx !== 'rain' && wx !== 'snow' && !w.ride ? semi(c.m, c.d, ck.t || 0) : {};
     const now = performance.now();
     want('rain', rain && !inside ? 0.032 : 0); want('rainIn', rain && inside ? 0.028 : 0);
     want('wind', wind ? 0.042 + 0.022 * Math.sin(now / 2300) * Math.sin(now / 5100) : 0, 1.2);
     want('mizu', mizu ? 0.055 + 0.022 * Math.sin(now / 1400) : 0, 0.8);
     want('mizuLap', mizu ? 0.028 + 0.018 * Math.max(0, Math.sin(now / 950 + 1.1)) : 0, 0.5);
-    wantMushi(bugs ? 0.24 : 0);
+    wantSemi(bugs);
     if (soba && !quiet && !inside && now > O.bellT) { bell(); O.bellT = now + 2600 + Math.random() * 4400; }
-    const sig = [rain && (inside ? 'rainIn' : 'rain'), wind && 'wind', mizu && 'mizu', bugs && 'mushi', soba && !inside && 'furin'].filter(Boolean).join(',');
+    const sig = [rain && (inside ? 'rainIn' : 'rain'), wind && 'wind', mizu && 'mizu', Object.keys(bugs).join('+'), soba && !inside && 'furin'].filter(Boolean).join(',');
     if (sig !== O.last) { log('oto', { on: sig || null, from: O.last || null, wx, m: c.m, night }); O.last = sig; }
   } catch (e) { if (!O.err) { O.err = 1; log('oto_err', { msg: String(e && e.message || e) }); } } }
   setInterval(tick, 250);
-  window.__oto = O;
+  window.__oto = O; O.SEMI = SEMI; O.semi = semi;
 })();
