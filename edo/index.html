@@ -143,6 +143,7 @@
   #stickHint { bottom: 40px; }
   #place { display: none; }
   body.t3d #place { display: block; position: relative; z-index: 5; margin-top: 3px; padding: 2px 11px; border-radius: 999px; font-size: 12.5px; background: rgba(0,0,0,.45); pointer-events: none; }
+  body.t3d #next, body.t3d #place { transition: transform .6s ease, opacity .45s !important; } body.t3d.fujiMie #next, body.t3d.fujiMie #place { transform: translateX(calc(50% - 50vw + 10px)); } @media (max-width: 560px) { body.t3d.fujiMie #next, body.t3d.fujiMie #place { transform: translate(calc(50% - 50vw + 10px), 88px); } }   /* 🗻 12/25 富士山が 正面の とき 左へ よける */
   body.t3d #place:empty { display: none; }
   body.ui3.t3d #place { background: rgba(243,234,216,.9); color: #2a2520; }
 
@@ -517,7 +518,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261225a';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261225b';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -2890,8 +2891,55 @@ const YU_MON = 13, YOSE_MON = 10;
 //   見せ方は パパ 12/18「湯から首から上だけでてるかたちにしよか」：湯船の 人は 首から 上だけ・湯は 透けない。板の間（着がえ）は 男女 別の まま、洗い場と 湯船を いっしょに
 //   ⚠ 1850年ごろの 江戸の 史実とは ちがう（edo-gekijo.md 4-3：寛政3年 1791 入込湯 停止・天保で 分けた）。false に すると 12/13 の 男湯・女湯に もどる
 const KONYOKU = true;
+// ============ ☄ ほうき星（パパ 12/25「江戸時代に彗星などが接近した天体的な記録はあるか？…あったらいれる」）============
+// 調べた：~/.claude/research/edo-suisei.md（武江年表・嘉永明治年間録・天文方の 記録・西洋の 記録）。軌道の 数は JPL（SBDB と Horizons）の [近日点の 距離, 離心率, 傾き, 昇交点, 近日点の 引数, 近日点の 時]
+//   a・b＝見え始めと 見え終わり（S.day で 書く。1日目＝1850-04-05）。資料の 日に 合わせた：
+//   pe ペーターセン 1850-07-01〜07-27（江戸の 記録は 見つからない。西洋で 肉眼・尾は 数度）／kl クリンカーフューズ 1853-08-18〜08-26（江戸は 7月17〜22日・近くの 村は 14日ごろ から）
+//   dn ドナティ 1858-09-07〜10-24（8月 初め〜9月 中旬）／tb テバット 1861-06-29〜07-14（江戸 5月22日から・終わりは 大坂の 観測）／st スイフト・タットル 1862-08-21〜09-16（7月26日ごろ〜8月23日）
+//   ⚠ ゲームの 1年は 360日で、旧暦の 日とは 半月ほど ずれる ことが ある（星の 場所は 本当の 日に 合わせる）
+//   ⚠ こちらの 決め：L＝[日, 尾の 長さ（度）, 頭の 明るさ, 尾の 明るさ]。長さは 資料の「数度」「三尺」「一尺余→五尺」「最大 60度」「約100度・先は うすい」「とても うすい」に 寄せ、一尺を 1度と 見た。あいだの 日は まっすぐ つないだ
+//     w＝尾の 先の 太さ（長さに 対して）・c＝尾の まがり（通って きた 道の ほうへ なびく）も こちらの 決め
+//   入れない：1850年の ボンド（肉眼の 記録なし）・1860年の M1（日本の 記録なし）
+const HOKI = {
+  pe: { a: 87, b: 112, o: [1.081429, 0.998599, 68.1848, 94.9833, 180.5495, 2396962.5286], w: .12, c: .02, L: [[87, 3, .45, .35], [94, 5, .55, .42], [102, 4, .5, .36], [112, 2, .25, .15]] },
+  kl: { a: 1214, b: 1222, o: [0.3068338641, 1.000250778, 61.50080233, 142.5663685, 170.4413288, 2398098.7068953], w: .14, c: .05, L: [[1214, 3, .6, .5], [1218, 4, .85, .7], [1222, 10, 1.1, .9]] },
+  dn: { a: 3034, b: 3080, o: [0.578469, 0.996295, 116.9512, 167.3044, 129.1144, 2399952.9645], w: .15, c: .2, L: [[3034, 1, .6, .4], [3046, 1.5, .8, .6], [3047, 5, .9, .7], [3052, 8, 1, .8], [3062, 30, 1.25, 1], [3067, 45, 1.2, 1], [3073, 25, 1, .8], [3080, 10, .6, .4]] },
+  tb: { a: 4045, b: 4060, o: [0.8223840157, 0.9850736811, 85.44238834, 280.9099152, 330.0840708, 2400938.5067727], w: .07, c: .03, L: [[4045, 95, 1.1, .6], [4047, 85, 1.1, .55], [4051, 55, .9, .45], [4056, 35, .75, .35], [4060, 25, .6, .28]] },
+  st: { a: 4457, b: 4483, o: [0.9626580185, 0.9628105809, 113.5663004, 139.3714619, 152.7736870, 2401375.9228614], w: .1, c: .03, L: [[4457, 3, .35, .22], [4464, 8, .4, .26], [4470, 10, .38, .25], [4475, 6, .3, .2], [4483, 3, .2, .12]] } };
+const hokiOf = day => { for (const k in HOKI) if (day >= HOKI[k].a && day <= HOKI[k].b) return k; return null; };
+const hoshiAme = day => { const c = calOf(day); return c.y === 13 && c.m === 7 && c.d === 15; };   // 🌠 文久2年 7月15日の 夜「星が 雨の ように」（武江年表・嘉永明治年間録）。⚠ ほうき星とは 結びつけない（つながりは 今の 知識）
+const hokiHare = () => true;   // ⚠ この 町は 雨の 夜でも 星が 見える ので、ほうき星だけ 消すと おかしい（雲で 星を かくす ように なったら ここを 天気に つなぐ）
+// 🗣 町の 人の 口。f＝何日ごとに かならず 1度 立ち話に 出るか（⚠ こちらの 決め。1850年と 1862年は 記録が 少ないか うすいので まばらに）。p＝立ち話・s＝ひとこと
+//   呼び名は 江戸の 記録に 合わせる：嘉永6年「けん星」（兵乱の しるしと 言う 人も いた）・文久元年「稲星」（武江年表）。⚠ ことばは こちらの 決め。こわがる 人・豊年だと 言う 人・気に しない 人を まぜる
+//   ⚠ めぐって 来る 話は だれにも 言わせない（天文方が 1861年の 上書に 書いた だけで、町に 広まった 記録は 見つからない）。ほかに 言わせない：はやり病の 前ぶれ（後の 俗説）・黒船と 同時（ひと月 以上 ずれる）
+const HOKI_SAY = {
+  pe: { f: 4, p: [['なあ、夜の 北西の 空に、ぼんやり した 星が あるだろう？', 'そうかい？ ……目が かすんで いるんじゃ ないのかい'], ['あの うすい 星、なんだか 尾を ひいて いるように 見えるんだよ', 'どれどれ…… おや、ほんとだ。言われなきゃ 気が つかなかったよ']],
+    s: ['夜が ふけると、西の 空に 見なれない 星が 下りて 来るんだよ。うすい 尾を ひいて いるように 見えるんだが…… だれに 言っても 首を かしげるのさ', '夜の 空に、尾の ある 星を 見つけた 人が いるんだとさ。いくら 目を こらしても、どれだか わからないよ'] },
+  kl: { f: 1, p: [['日暮れの 西の 空、見たかい？ 屋根の すぐ 上に ほうき星だよ', '見た 見た。けん星だって 言う 人も いたよ。すぐに 沈んじまうがね'], ['けん星は いくさの しるしだなんて 言う 人が いるよ。いやだねえ', 'なあに、星は 星さ。あしたの おまんまの ほうが 心配だよ'], ['ほうき星が 出た 年は、米が よく とれるって 言う 人も いるよ', 'そう 願いたい もんだねえ。こわい 話は もう たくさんだ']],
+    s: ['日が 暮れたら すぐ、西の ほうを 見て ごらん。屋根の すぐ 上に、尾を 立てた 星が 出て いるよ', 'けん星が 出て いる あいだは、夜の 井戸端が こわくてねえ……'] },
+  dn0: { f: 1, p: [['宵の 北西の 空に、尾の ある 星が 出たね', '天文方の お役人も 見て いるって 話だよ。日ごとに 大きく なるようだ'], ['夜明け前、北東の 空で ほうき星を 見たよ', 'へええ、宵にも 出て いたぜ。いそがしい 星だねえ']],
+    s: ['宵の 北西の 空に、ほうき星が 出て いるよ。夜明け前には 北東に 見えるんだとさ', 'ほうき星だって？ 朝が 早いから、寝ちまって 見て いないよ'] },
+  dn: { f: 1, p: [['日が 暮れると、西の 空に 大きな ほうき星だ。あんなに 長い 尾は 見た ことが ないよ', '町じゅう、表へ 出て 見て いるよ。飯が さめちまう'], ['あれは わるい ことの しるしだって、となりの おかみさんが ふるえて いたよ', 'うちの じいさまは、豊年の しるしだって 喜んで いるぜ'], ['ほうき星かい？ 見ねえよ。腹の ふくれる もんでも なし', 'もったいねえ。あんなの、一生に いちどだぜ']],
+    s: ['日が 暮れたら すぐ、西の 空を 見て ごらん。大きな ほうき星だよ。あんなの、はじめて 見たよ', '……あんな 長い 尾の 星、気味が わるくて かなわないよ。早く 消えて くれないかねえ'] },
+  tb: { f: 1, p: [['見たかい、北の 空の ほうき星。長い 尾が まっすぐ 上へ のびて いるよ', '先の ほうは うすくて、どこまで あるのか 目で 追えないねえ'], ['あの 星は 稲星って 言うんだとさ', 'そいつは えんぎが いいや。米が よく とれると いいねえ'], ['前の ほうき星より、尾が 長いねえ', 'でも、光は あれより ずっと 弱いよ。……おっかない ことに かわりは ないがね']],
+    s: ['北の 空に、ほうき星が まっすぐ 立って いるよ。……わるい ことが 起きなきゃ いいがねえ', '稲星が 出たなら、ことしの 米は 上出来だろうよ。ありがたいねえ'] },
+  st: { f: 4, p: [['夜の 空に、ぼんやり した ほうき星が 出て いるそうだよ', '去年のより ずっと うすいねえ。言われなきゃ 見すごすよ'], ['またかい。こう たびたび 出られちゃ、おどろく ひまも ないや', 'うちの おっかさんは、まだ 手を 合わせて いるよ']],
+    s: ['うすい ほうき星が 出て いるって 言うが、よく 見えないねえ', 'また ほうき星だとさ。もう だれも おどろかないよ'] },
+  ame: { f: 1, p: [['十五日の 夜の 空、見たかい？ 光る 筋が 頭の すぐ 上を、切れ目なく 南西へ 飛んで いったんだよ', '見たとも。夜が 明けるまで 止まらなかったよ。おっかなくて、表の 戸を しめちまった'], ['あの 晩の 星は、数えきれなかったねえ', '空の 星が みんな なくなっちまうかと 思ったよ。つぎの 晩 見たら、ちゃんと あったがね']],
+    s: ['盆の 晩の 星、見たかい？ 夜が 明けるまで、雨みたいに 流れて いたんだよ。戸の すき間から、ふるえながら 見て いたよ', '十五日の 晩は、星が 切れ目なく 流れてね。朝まで 寝られなかったよ'] },
+  ato: { f: 1, p: [['ほうき星、いつの 間にか 見えなく なったねえ', 'いなく なると、ちょいと さびしい もんだね']], s: ['ほうき星、いつの 間にか 見えなく なったねえ。やれやれ、これで 枕を 高くして 寝られるよ', '夜の 空が、もとの とおりに なったね。なんだか 広く 見えるよ'] } };
+// その日の うわさ：見えて いる あいだ（この 4日の うちに 晴れた 夜が あれば）と、消えてから 4日。1850年と 1862年は 消えたら だれも 言わない
+window.edoHoki = day => { if (day < 88) return null; { const c = calOf(day); if (c.y === 13 && c.m === 7 && c.d >= 16 && c.d <= 18) return HOKI_SAY.ame; }
+  for (const k in HOKI) { const q = HOKI[k]; if (day <= q.a || day > q.b + 5) continue; if (day > q.b) return k === 'pe' || k === 'st' ? null : HOKI_SAY.ato;
+    for (let d = day - 1; d >= Math.max(q.a, day - 4); d--) if (hokiHare(d)) return HOKI_SAY[k === 'dn' && day < 3057 ? 'dn0' : k]; }
+  return null; };
+// 👴 年寄りの 思い出話（1日目から）。記録：文化4年 8月＝永代橋が 落ちた 月の 西・文化8年 8月＝毎晩 北・天保14年 正月〜2月＝西の 白い 気・「稲星」。⚠ ことばは こちらの 決め。「何年 前」は 言わない（町の 年が 進むため）
+const HOKI_MUKASHI = ['永代橋が 落ちた 月にね、西の 空に ほうき星が 出て いたんだよ。あの 橋を 見ると、いまでも 思い出すねえ', '文化の ころ、ほうき星が 毎晩 北の 空に 出た ことが あってね。気味が わるいと 言う 者も、きれいだと 言う 者も いたよ',
+  '天保の ころの 正月さ。日が 暮れると 西の 空に、白い 気が 刀のように 立ってね。毎晩 出るんだよ。ありゃあ 何だったのかねえ', 'ほうき星を 稲星とも 言ってね、豊年の しるしだと 喜ぶ 人も いるんだよ。わしも そう 聞いて 育ったもんさ'];
+window.edoHokiMukashi = o => { const c = calOf(S.day); return npcAge(o) - (c.y - 1) >= 55 ? HOKI_MUKASHI[(o.id + S.day) % HOKI_MUKASHI.length] : null; };   // 町の はじめの 年に 55さい から 上の 人だけ（文化4年を 知って いる 年）
 const YU_TALK = ['ちょいと 聞いたかい？ 品川の 道の つきあたりの 海で 釣りが できるんだとさ。たまに 財布まで 釣れるって うわさだよ', '5月28日の 夜は 両国の 川開きさ。大川に どんと 花火が 揚がるぜ', '鍋ってえのは 具の 組み合わせで 味が 化けるんだ。友だちの 好物を 入れて やんな、そりゃあ 喜ぶぜ',
-  'ハゼは 夏から 秋が 旬さ。日本橋の 船宿の そばの 川で よく 釣れるよ', '杉森神社の 富くじ、当たれば 千両だってさ…… 夢が あるねえ', '手習所の お師匠さんは やさしいが、字も 俳句も 毎日 ふれねえと 腕は 上がらねえってさ', 'ばくち場に 入りびたる ヤツは、町じゅうで 悪い うわさに なっちまうよ', '夜の 辻に 立つ 地口行灯（じぐちあんどん）、見たかい？ 元の 言葉と 音を そろえて 化かすのが 江戸の 粋さ'];
+  'ハゼは 夏から 秋が 旬さ。日本橋の 船宿の そばの 川で よく 釣れるよ', '杉森神社の 富くじ、当たれば 千両だってさ…… 夢が あるねえ', '手習所の お師匠さんは やさしいが、字も 俳句も 毎日 ふれねえと 腕は 上がらねえってさ', 'ばくち場に 入りびたる ヤツは、町じゅうで 悪い うわさに なっちまうよ', '夜の 辻に 立つ 地口行灯（じぐちあんどん）、見たかい？ 元の 言葉と 音を そろえて 化かすのが 江戸の 粋さ',
+  'うちの じいさまの 話じゃ、文化の ころ、ほうき星が 毎晩 北の 空に 出たんだとさ。おっかないような、きれいなような、妙な 心持ちだったって', '永代橋が 落ちた 月にも、西の 空に ほうき星が 出て いたんだってね。となりの じいさまが、橋を 渡る たびに その 話を するのさ'];
 function yuyaSheet() { const fem = S.sex === '女', done = S.yuDay === S.day;
   sheet(`<h2>♨ 風呂屋（湯屋）${KONYOKU ? '' : '・' + (fem ? '女湯' : '男湯')}</h2><p class="hint say">番台の おばさん「${done ? 'おや、きょうは もう ひとっ風呂 あびたね。また あした おいでよ' : `いらっしゃい！ 湯銭は ${YU_MON}文だよ。石榴口は ひくいから、頭を ぶつけねえよう かがんで くぐりなよ`}」</p><div class="row">` +
     `<button ${done || S.mon < YU_MON ? 'disabled' : ''} onclick="yuyaGo()">♨ 湯に つかる　<span class="cost">${YU_MON}文</span></button>` +
@@ -2900,7 +2948,7 @@ function yuyaGo() { if (S.yuDay === S.day || S.mon < YU_MON) return; S.mon -= YU
   const L = ['「ふう、これだよ これ、いい 湯だねえ」と となりの 職人。', '「あちちっ！」と 子どもが はしゃいで いる。', 'もくもくの 湯けむりで 前が よく 見えない。'];
   news(`♨ 湯屋で さっぱり した（${YU_MON}文）。`, 'good');
   sheet(`<h2>♨ いい 湯だ</h2><p class="hint say">板の間で 着物を ぬいで 棚に 入れ、手ぬぐい 一本で 石榴口を かがんで くぐると、湯けむりの 中に 湯船。${KONYOKU ? '湯船は 男も 女も いっしょ。湯けむりで 首から 上しか 見えない。' : ''}${L[S.day % L.length]}<br>体が ぽかぽか して、さっぱり した。</p>${S.sex === '女' ? '' : `<div class="row"><button onclick="yuya2()">🍵 二階で 休む（うわさ話を 聞く）</button></div>`}${okBtn2}`); }
-function yuya2() { if (S.yuDay !== S.day || S.yu2) return closeSheet(); S.yu2 = 1; const rl = repLine({ id: 90000 + S.day, sex: '男' }), t = rl && S.day % 2 ? rl : YU_TALK[(S.day * 7) % YU_TALK.length];
+function yuya2() { if (S.yuDay !== S.day || S.yu2) return closeSheet(); S.yu2 = 1; const rl = repLine({ id: 90000 + S.day, sex: '男' }), hk = window.edoHoki(S.day), t = rl && S.day % 2 ? rl : hk && (hk.f > 1 ? S.day % hk.f === 0 : S.day % 3) ? hk.s[Math.floor(S.day / hk.f) % hk.s.length] : YU_TALK[(S.day * 7) % YU_TALK.length];
   logEvent('yuya2', { rep: !!(rl && S.day % 2) }); save();
   sheet(`<h2>🍵 湯屋の 二階</h2><p class="hint">湯あがりの 男たちが、お茶を 飲んだり 碁を 打ったり 句を 詠んだり して いる。</p><p class="hint say">「${esc(t)}」</p><div class="row"><button onclick="kuSheet('yuya','haiku')">🖌 湯あがりの 一句を 詠む</button></div>${okBtn2}`); }
 // 🪭 12/20 落語家になれる仕事（監督 12/19 21:12・調べた：~/.claude/research/edo-hanashika.md）
@@ -3159,7 +3207,8 @@ function jiiSheet() {
     R.push('「晴れた 夜は、空を 見上げて ごらん。町の 上に 天の川が かかるよ」', '「日本橋の 船宿から 猪牙舟が 出て いるよ。川を のぼれば 吉原の 堤、海へ 出りゃあ 品川だ」', '「湯屋の 二階は、うわさ話の 巣だよ。湯あがりに 上がって ごらん」');
     if (!S.koN) R.push('「北西の 本町三丁目は、薬屋の 町だよ。ちかごろは 香木を 買って、家で たのしむ 旦那も いるそうだ。小道具屋に、かわいい 香炉が 出て いたよ」');
     if (!S.gidaN) R.push('「北東の 小網町にね、義太夫に 夢中な 旦那が いるんだ。語り出したら 止まらない。聴きに 行った 者は みんな 寝ちまうそうだよ」');
-    S.jiiN = (S.jiiN || 0) + 1; t = cal.m === 5 && cal.d <= 28 && S.jiiN % 2 ? '「じきに 両国の 川開きだ。二十八日の 夜は、東の 空を 見て おいで」' : R[S.jiiN % R.length]; }
+    R.push(`「${HOKI_MUKASHI[2]}」`, `「${HOKI_MUKASHI[3]}」`); const hk = window.edoHoki(S.day);   // ☄ 12/25
+    S.jiiN = (S.jiiN || 0) + 1; t = cal.m === 5 && cal.d <= 28 && S.jiiN % 2 ? '「じきに 両国の 川開きだ。二十八日の 夜は、東の 空を 見て おいで」' : hk && S.jiiN % 2 && (hk.f === 1 || S.day % hk.f === 0) ? `「${hk.s[Math.floor(S.day / hk.f) % hk.s.length]}」` : R[S.jiiN % R.length]; }
   logEvent('jii', { t: t.slice(1, 12) });
   sheet(`<h2>👴 物知りな じいさん</h2><p class="hint say">${t}</p><div class="row"><button onclick="kuSheet('jii')">🖌 句を 詠んで みせる（俳句・川柳・地口）</button></div><div class="row two"><button onclick="closeSheet()">ありがとう</button></div>`);
 }
@@ -10895,6 +10944,10 @@ function mobLiveLine(m) {
       if (om) return `${callMe}おや、あんた ${om.home.name}の ${om.name}さんと 知り合い かい？ あの人、いい 気風してるよねえ`;
     }
   }
+  // ☄ 12/25 ほうき星：出て いる ころは 5人に 1人・1850年と 1862年は 20人に 1人・年寄りは ふだんも 思い出話（⚠ わりあいは こちらの 決め）
+  if (s && seed >= 5 && m.role !== '泥棒' && roleGroup(m) !== 'buke') { const hk = window.edoHoki(s.day), mk = seed === 7 && window.edoHokiMukashi(m), dry = !/rain|snow/.test(window.edoWeather());   // 思い出話は 10日に 1日（前からの 暮らしの 話を へらさない）
+    if (hk && dry && npcAge(m) >= 14 && (hk.f === 1 ? seed <= 6 : seed === 5 && Math.floor(m.id / 10) % 2)) return callMe + hk.s[(m.id + s.day) % hk.s.length];
+    if (mk) return callMe + mk; }
   // 4) 天気リアクション（雨・大風・雪）
   if (wx === 'rain' && seed < 5) return `${callMe}おやまあ、本降りだねえ…… 軒下で ちょいと 雨宿り してくかい？`;
   if (wx === 'wind' && seed < 5) return `${callMe}すごい 大風じゃねえか！ 江戸は 火事が こわい、火の 元に 気をつけなよ`;
@@ -11661,7 +11714,7 @@ function tabiBuild(J, from = 0) {   // from＞0＝京への 道：分かれ目�
     const sw = W + 3000, shh = H + 3000, sea = new THREE.Mesh(waterUV(new THREE.PlaneGeometry(sw, shh, Math.ceil(sw / 150), Math.ceil(shh / 150)), sw, shh), waterMat()); sea.rotation.x = -Math.PI / 2; sea.position.set(g.x0 + W / 2, 0, g.z0 + H / 2); G2.add(sea);
     let fk = 0; for (let k = 0; k < nx * nz; k++) if (hh[k] > hh[fk]) fk = k;   // 富士山（いちばん 高い 所）
     R.fuji = { x: g.x0 + (fk % nx) * g.c, z: g.z0 + Math.floor(fk / nx) * g.c, y: hh[fk] / 10 }; R.g = { ...g, hh, kind, ys };
-    const lf = label('富士山', 16); lf.position.set(R.fuji.x, R.fuji.y + 14, R.fuji.z); G2.add(lf); }
+    fujiMake(R, G2); }
   // 道（はば 8m）と 道ばたの 草（14m まで）。川・海の 上は 作らない
   // 🌉 12/19 橋の 所も 道と 草を 切る（前は 草の 帯が 川を かくして、橋が 草の 上に 見えた）。橋の 上は 橋板が 道に なる
   // ⛴ 12/19 前は 川の 点（10m ごと）だけ はばを 0 に して いた → はば 12m の 多摩川などは 先細りの 三角が 川の 上に 残って、舟が 道の 上を 進んで 見えた。
@@ -12051,10 +12104,67 @@ const tabiPlaceTxt = k => { if (k.ise) return isePlace(k.ise); if (k.kyo) return
   const w = TB.J.water.find(w => k.d > w.d0 - 4 && k.d < w.d1 + 4); if (w) return `${w.how === 'hashi' ? '🌉' : w.how === 'umi' ? '⛵' : '🌊'} ${w.how === 'umi' ? '七里の渡し' : w.sub ? `${w.sub}（${w.n}）` : w.n}`;
   const road = k.d > (SH.find(q => q.n === '日永の追分') || { d: 1e9 }).d ? (TB.from ? '東海道（京へ）' : '伊勢街道') : '東海道';
   return Math.abs(k.d - a.d) < 30 ? `🧳 ${road}・${tabiShukuName(a)}` : b && Math.abs(b.d - k.d) < 30 ? `🧳 ${road}・${tabiShukuName(b)}` : `🧳 ${road}（${tabiShukuName(a)}と ${b ? tabiShukuName(b) : TB.from ? '京' : '伊勢'}の 間）`; };
+// 🗻 12/25 富士山（パパ「もっと 雄大かつ 神々しく」→ 見本を 見て「見本の 見た目で 本番に」）：地面の 20m ますは そのままで、なめらかな 山を 上から かぶせる。
+//   雪と 谷すじ・すそは かすみに とけて 空に 浮く・頂上の うしろは 雲を はらって 空を 深く・中ほどに 雲・明け方と 夕方は 赤く。遠い ほど かすむ
+//   ⚠ こちらの 決め：高さは 地面の 1.32倍・雪の 線・谷の 数・色・雲の 数と 高さ。山の 場所と 裾の 形は 地図の 高さの データの まま
+let FUJI = null;
+function fujiMake(R, G2) { const F = R.fuji, g = R.g, h0 = 22, SY = 1.32, NA = 160, NR = 46, RM = 300, pos = [], idx = [], uv = [];
+  const hq = (i, j) => g.hh[Math.max(0, Math.min(g.nx - 1, i)) + g.nx * Math.max(0, Math.min(g.nz - 1, j))] / 10, cr = (a, b, c, d, t) => b + .5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
+  const H = (x, z) => { const u = (x - g.x0) / g.c, w = (z - g.z0) / g.c, i = Math.floor(u), j = Math.floor(w), a = u - i, r = k => cr(hq(i - 1, j + k), hq(i, j + k), hq(i + 1, j + k), hq(i + 2, j + k), a); return cr(r(-1), r(0), r(1), r(2), w - j); };
+  for (let k = 0; k <= NR; k++) { const r = RM * Math.pow(k / NR, 1.45); for (let a = 0; a <= NA; a++) { const th = a / NA * Math.PI * 2; let y = 0; for (let q = -3; q <= 3; q++) y += H(F.x + Math.cos(th + q * .05) * r, F.z + Math.sin(th + q * .05) * r) / 7;
+    if (r < 30) { const t = r / 30; y = Math.max(y, F.y - 2.6 - Math.max(0, r - 5.5) * 1.9) * (1 - t * t) + y * t * t; if (r < 6) y = F.y - 4.6 + 2.2 * Math.sin(th * 3 + 1) * (r / 6) - (1 - r / 6) * 3; }   // 頂上は 平らで すこし くぼむ
+    y += (Math.sin(th * 23 + Math.sin(th * 7) * 2) * .6 + Math.sin(th * 41 + 1.7) * .4) * 1.5 * Math.min(1, r / 22) * Math.max(0, 1 - r / 210);   // 谷すじ
+    pos.push(F.x + Math.cos(th) * r, h0 + (y - h0) * SY + 2.2, F.z + Math.sin(th) * r); uv.push(th / (Math.PI * 2), (y - h0) / (F.y - h0)); if (k < NR && a < NA) { const i = k * (NA + 1) + a; idx.push(i, i + 1, i + NA + 1, i + 1, i + NA + 2, i + NA + 1); } } }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  { const N = geo.attributes.normal; for (let k = 0; k <= NR; k++) { const i = k * (NA + 1), j = i + NA, v = [N.getX(i) + N.getX(j), N.getY(i) + N.getY(j), N.getZ(i) + N.getZ(j)], l = Math.hypot(...v) || 1; for (const q of [i, j]) N.setXYZ(q, v[0] / l, v[1] / l, v[2] / l); } }   // ひとまわりの 継ぎ目の 陰を なくす
+  const u = { uH: { value: scene.fog.color }, uS: { value: new THREE.Vector3(.4, .8, .3) }, uB: { value: 1 }, uA: { value: 0 }, uF: { value: 0 }, uG: { value: 1 }, uO: { value: new THREE.Vector3(F.x, RM, F.z) } };
+  const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: u, transparent: true, fog: false,
+    vertexShader: `uniform vec3 uO; varying float vR; varying vec2 vU; varying vec3 vN; void main(){ vU = uv; vN = normal; vR = length(position.xz - uO.xz) / uO.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      if (gl_Position.w > 900.0) gl_Position.z = min(gl_Position.z, gl_Position.w * 0.99999); }   // 品川の ような 遠い 所でも 切れない`,
+    fragmentShader: `varying float vR; varying vec2 vU; varying vec3 vN; uniform vec3 uH, uS; uniform float uB, uA, uF, uG;
+    float n1(float x){ return fract(sin(x * 127.1) * 43758.5); } float ns(float x, float n){ float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(n1(mod(i, n)), n1(mod(i + 1.0, n)), f); }   // n＝ひとまわりの 数（継ぎ目を 作らない）
+    void main(){ float h = vU.y, al = smoothstep(0.0, 0.26, h) * (1.0 - smoothstep(0.72, 1.0, vR)) * uG; if (al < 0.01) discard; vec3 N = normalize(vN);
+      float jag = (ns(vU.x * 46.0, 46.0) - 0.5) * 0.17 + (ns(vU.x * 120.0 + 9.0, 120.0) - 0.5) * 0.09, sn = smoothstep(0.57, 0.63, h + jag);
+      float L = clamp(dot(N, normalize(vec3(uS.x, max(uS.y, 0.25) * 0.7, uS.z))), 0.0, 1.0);
+      vec3 c = mix(mix(vec3(0.13, 0.20, 0.31), vec3(0.20, 0.24, 0.33), h) * (0.55 + 0.8 * L), mix(vec3(0.55, 0.66, 0.84), vec3(0.97, 0.98, 1.0), smoothstep(0.25, 0.75, L)), sn);
+      c *= mix(vec3(0.72, 0.84, 1.12), vec3(1.0), uB) * uB;
+      c = mix(c, mix(vec3(0.45, 0.13, 0.12), vec3(1.0, 0.60, 0.50), sn) * (0.62 + 0.6 * L), uA * smoothstep(0.15, 0.6, h));
+      c = mix(c, uH, max(uF, mix(0.97, 0.10, smoothstep(0.06, 0.62, h))));
+      gl_FragColor = vec4(c, al);
+      #include <colorspace_fragment>
+    }` })); m.renderOrder = -5; m.frustumCulled = false; G2.add(m);   // ⚠ -5：すける ものの 中で いちばん 先に 描く（あとに 描くと 手前の 名札を ぬりつぶす）
+  const tx = ctex(512, 128, (c, w, h) => { c.clearRect(0, 0, w, h); let r = 77; const Q = () => (r = r * 16807 % 2147483647) / 2147483647;
+    for (let k = 0; k < 60; k++) { const v = Q() * 2 - 1, x = 256 + v * 190, e = 1 - v * v, rad = 14 + 34 * e * Q() + 8 * e, y = 78 - rad * .35 * e + (Q() - .5) * 12, q = c.createRadialGradient(x, y, 0, x, y, rad); q.addColorStop(0, `rgba(255,255,255,${.16 + .16 * e})`); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(x - rad, y - rad, rad * 2, rad * 2); } });
+  const km = new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, fog: false, opacity: .85 }); km.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n if (gl_Position.w > 900.0) gl_Position.z = min(gl_Position.z, gl_Position.w * 0.99999);'); };
+  const KS = []; for (const [a, hy, w] of [[-.9, 58, 170], [-.35, 50, 120], [.25, 66, 150], [.85, 54, 190], [1.5, 70, 110], [2.3, 60, 170], [3.2, 66, 150], [4.2, 56, 180]]) { const s = new THREE.Sprite(km); s.position.set(F.x + Math.cos(a) * 118, h0 + hy * SY, F.z + Math.sin(a) * 118); s.scale.set(w, w * .22, 1); s.renderOrder = -4; s.frustumCulled = false; KS.push(s); G2.add(s); }
+  FUJI = { x: F.x, z: F.z, top: h0 + (F.y - h0) * SY, m, u, km, KS, mie: false, lt: -1e9 }; if (DEV) window.__fuji = FUJI; }
+const FUJI_W = new THREE.Color(1, 1, 1), FUJI_P = new THREE.Color(1, .72, .6);
+function fujiTick(on) { if (!FUJI) return; const F = FUJI, dx = F.x - camera.position.x, dy = F.top * .8 - camera.position.y, dz = F.z - camera.position.z, d = Math.hypot(dx, dz) || 1, L = Math.hypot(d, dy); let mie = false;
+  if (on) { const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, ad = DUSK && DUSK.on ? DUSK.ad : null;
+    F.u.uS.value.copy(sun.position).sub(sun.target.position).normalize(); const A = ad == null ? 0 : (DUSK.hd >= 28 ? sm(-9.5, -7, ad) : sm(-7, -3, ad)) * (1 - sm(5, 15, ad)); F.u.uA.value = A;   // 明け方は 日の 出る すこし 前から 赤く・夕方は 日が しずむと さめる
+    const B = Math.max(.22, Math.min(1, (sun.intensity + amb.intensity) / 3.1));   // 夜も 雪が ほのかに 見える（下限は こちらの 決め）
+    F.u.uB.value = B; F.u.uF.value = .1 + .5 * sm(600, 2200, d); F.u.uG.value = 1 - sm(2300, 2700, d); F.m.visible = d < 2700;   // 遠い ほど かすむ
+    F.km.color.copy(FUJI_W).lerp(scene.fog.color, .15).lerp(FUJI_P, A * .8).multiplyScalar(Math.max(B, A * .9)); F.km.opacity = .85 * (1 - .6 * sm(600, 1600, d)) * F.u.uG.value; if (F.kv !== d < 2700) { F.kv = d < 2700; for (const k of F.KS) k.visible = F.kv; }
+    const a = Math.abs(((Math.atan2(-dx, -dz) - yaw) % 6.2831853 + 9.4247780) % 6.2831853 - 3.1415927); mie = F.top / d > (F.mie ? .115 : .125) && a < (F.mie ? .46 : .36); }   // 正面に 大きく 見える ときだけ 札が よける
+  for (const o of [DSKY && DSKY.u.uFj, DUSK && DUSK.u.uFj]) if (o) o.value.set(dx / L, dy / L, dz / L, on ? F.u.uG.value : 0);
+  if (mie !== F.mie) { F.mie = mie; document.body.classList.toggle('fujiMie', mie); const n = performance.now(); if (mie && n - F.lt > 30000) { F.lt = n; logEvent('fuji', { d: Math.round(d) }); } } }
+// 🗻 12/25 立ち止まると 見上げる（パパ）：富士山の ほうを 向いて 1秒 じっと すると、頂上が 入る ところまで カメラが ゆっくり 上を 向く。歩くか 向きを 変えると もどる。
+//   頂上が はじめから 見えて いる 所（平塚など）では 動かない。⚠ こちらの 決め：1秒・向き 34度まで・頂上は 画面の 上から 1〜2割の 所
+const FUP = { k: 0, t: 0, x: 0, z: 0, yaw: 0, on: false, dn: 0, kb: 1 };   // dn＝見上げる あいだ カメラを 低く する 高さ（じぶんの 姿と 富士山が いっしょに 入る）
+function fujiLook(now, dt) { const F = FUJI; if (Math.abs(P.x - FUP.x) + Math.abs(P.z - FUP.z) > .004 || Math.abs(yaw - FUP.yaw) > .002) FUP.t = now; FUP.x = P.x; FUP.z = P.z; FUP.yaw = yaw; if (SKY.up > .002) FUP.t = now;
+  camera.getWorldDirection(tmp); const p0 = Math.asin(Math.max(-1, Math.min(1, tmp.y)));
+  let pt = null; if (F && TBON && !RIDE && !WATCH && !SKY.look && FUP.kb > .55 && active()) { const dx = F.x - camera.position.x, dz = F.z - camera.position.z, d = Math.hypot(dx, dz), E = Math.atan2(F.top * 1.02 - camera.position.y, d), a = Math.abs(((Math.atan2(-dx, -dz) - yaw) % 6.2831853 + 9.4247780) % 6.2831853 - 3.1415927), hv = camera.fov * Math.PI / 360;
+    if (a < Math.min(.6, Math.atan(Math.tan(hv) * camera.aspect)) && (FUP.k > 0 || E > p0 + hv - .03)) pt = E - Math.atan(Math.tan(hv) * .72); }   // 頂上が 画面の 上から 14% に 来る 向き
+  const up = pt != null && now - FUP.t > 1000 ? 1 : 0; FUP.k += (up - FUP.k) * (1 - Math.pow(up ? .35 : .004, dt)); if (FUP.k < .002) FUP.k = 0;
+  if (FUP.k > 0 && pt != null) FUP.pt = pt; { const e = FUP.k * FUP.k * (3 - 2 * FUP.k); FUP.dn = 2.6 * e * Math.max(0, Math.min(1, ((FUP.pt ?? -1) + .28) / .2)); } if (!FUP.k) { if (FUP.on) FUP.on = false; return; }
+  const p1 = p0 + Math.max(0, FUP.pt - p0) * FUP.k * FUP.k * (3 - 2 * FUP.k), h = Math.hypot(tmp.x, tmp.z) || 1;
+  if (!FUP.on && FUP.k > .9 && FUP.pt > p0 + .03) { FUP.on = true; logEvent('fuji_miage', { x: Math.round(P.x), z: Math.round(P.z) }); }
+  if (p1 > p0 + 1e-4) camera.lookAt(camera.position.x + tmp.x / h * Math.cos(p1) * 10, camera.position.y + Math.sin(p1) * 10, camera.position.z + tmp.z / h * Math.cos(p1) * 10); }
+if (DEV) window.__fup = FUP;
 let tabiFar = false;
 function tabiTick() { const on = !!TB && !inRoom && TBA.some(R => P.x > R.x0 - 200 && P.x < R.x1 + 200 && P.z > R.z0 - 200 && P.z < R.z1 + 200); if (on !== TBON) { TBON = on; for (const R of TBA) R.G2.visible = on; document.body.classList.toggle('tabi', on); logEvent('tabi_world', { on }); if (!on) refresh(); }
   if (on && !RIDE && TB.from && S() && S().tabiDay != null && S().kyoTsuki !== S().tabiDay && active()) { const k = tabiNear(P.x, P.z); if (k && (k.kyo || k.d > TB.len - 30)) window.kyoTsuki(); }   // 🌉 京に 着いた
-  if (on !== tabiFar) { tabiFar = on; camera.far = on ? 1600 : 230; camera.updateProjectionMatrix(); } }
+  if (on !== tabiFar) { tabiFar = on; camera.far = on ? 1600 : 230; camera.updateProjectionMatrix(); } fujiTick(on); }
 // ➡ 旅の 道の 案内：つぎの 宿場（お参りが すんだら 帰り道の 宿場）。京の 中では 祇園社→清水寺→方広寺の大仏→三条大橋
 function tabiAim() { const k = RIDE && RIDE.path === TB ? { d: RIDE.d } : tabiNear(P.x, P.z); if (!k) return null;
   if (k.kyo) { const sk = S().kyo || {}, tk = S().tabiDay ?? S().day; const tgt = sk.gion !== tk ? { u: -29, v: -63, nm: '祇園社' } : sk.kiyomizu !== tk ? { u: -95, v: -115, nm: '清水寺' } : sk.daibutsu !== tk ? { u: -25, v: -155, nm: '方広寺の 大仏' } : { u: 0, v: 0, nm: '三条大橋（帰り道）' };
@@ -12514,16 +12624,17 @@ function cloudTex() { let r = 4321; const R = () => (r = (r * 16807) % 214748364
         for (const dx of [-w, 0, w]) { const g = c.createRadialGradient(x + dx, y, 0, x + dx, y, rad); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(x + dx - rad, y - rad, rad * 2, rad * 2); } } } });
   tex.colorSpace = THREE.NoColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; tex.wrapT = THREE.ClampToEdgeWrapping; return tex; }
 const DSKY = gfx('3') ? (() => { const tex = cloudTex();
-  const u = { uHor: { value: scene.fog.color }, uZen: { value: new THREE.Color(0x4a86cc) }, uG: { value: 1 }, uT: { value: 0 }, uW: { value: 1 }, tC: { value: tex } };
+  const u = { uHor: { value: scene.fog.color }, uZen: { value: new THREE.Color(0x4a86cc) }, uG: { value: 1 }, uT: { value: 0 }, uW: { value: 1 }, uFj: { value: new THREE.Vector4(0, 1, 0, 0) }, tC: { value: tex } };
   // 🔧 12/20 審査：①色は 下の 絵に uW の こさで 重ね、絵の 透明度（alpha）は 下の まま 残す（前は alpha 0 を 書いて いた＝重い 時の 描き方で ページの 背景色が 空に まざった）
   //   ②夕焼け・朝焼けの 空と 入れかわる ときは 30秒 かけて 重ねる（前は 一瞬で 色が とんだ）。夕焼けの 空（-11）の あとに 描く
   const m = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), new THREE.ShaderMaterial({ uniforms: u, side: THREE.BackSide, depthWrite: false, fog: false,
     blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
     vertexShader: `varying vec3 vD; void main(){ vD = position; gl_Position = (projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0)).xyww; }`,
-    fragmentShader: `varying vec3 vD; uniform vec3 uHor, uZen; uniform float uG, uT, uW; uniform sampler2D tC;
+    fragmentShader: `varying vec3 vD; uniform vec3 uHor, uZen; uniform float uG, uT, uW; uniform vec4 uFj; uniform sampler2D tC;
     void main(){ vec3 d = normalize(vD); float a = max(d.y, 0.0);
       vec3 c = mix(uHor, uZen, uG * (1.0 - exp(-a * 2.5)));
       float cl = texture2D(tC, vec2(atan(d.z, d.x) / 6.2831853 + uT, a / 0.55)).r * smoothstep(0.03, 0.12, a) * (1.0 - smoothstep(0.42, 0.55, a)) * uG;
+      float fj = uFj.w * smoothstep(0.90, 0.985, dot(d, uFj.xyz)); cl *= 1.0 - fj; c = mix(c, uZen * vec3(0.72, 0.86, 0.94), fj * 0.8 * uG * smoothstep(0.02, 0.2, a));   // 🗻 富士山の うしろ
       c = mix(c, mix(uHor, vec3(1.0), 0.7), cl * 0.85);
       gl_FragColor = vec4(c, uW);
       #include <colorspace_fragment>
@@ -12560,14 +12671,15 @@ const SKY = { lat: 35.684, lon: 139.774, ep: 2396852.5 - 9.3183 / 24, eps: 23.45
 SKY.jd = (day, h) => SKY.ep + Math.round((day - 1) * 365.2422 / 360) + h / 24;   // ⚠ 日付だけ のばして 丸める（時刻ごと のばすと 恒星時が 1日 5度 ずれた 12/9）。S.day は 1日目＝3月1日 から 通しで 数える（CAL.m0＝3）
 SKY.sunLam = J => { const T = (J - 2451545) / 36525, M = (357.52911 + 35999.05029 * T) * Math.PI / 180; return ((280.46646 + 36000.76983 * T + (1.914602 - 0.004817 * T) * Math.sin(M) + 0.019993 * Math.sin(2 * M)) % 360 + 360) % 360; };
 SKY.ecl = lam => { const l = lam * Math.PI / 180, e = SKY.eps * Math.PI / 180; return new THREE.Vector3(Math.cos(l), Math.sin(l) * Math.cos(e), Math.sin(l) * Math.sin(e)); };
-const skyG = new THREE.Group(); skyG.matrixAutoUpdate = false; skyG.visible = false; skyG.frustumCulled = false; scene.add(skyG);
+const skyG = new THREE.Group();   // 🗻 12/25 星・惑星・月・ほうき星は いつも いちばん 奥（前は 170m に あり、旅の 道の 遠い 山の 手前に 星が 見えて いた）
+skyG.matrixAutoUpdate = false; skyG.visible = false; skyG.frustumCulled = false; scene.add(skyG);
 const SKYU = { uK: { value: 0 }, uUp: { value: new THREE.Vector3(0, 0, 1) }, uSun: { value: new THREE.Vector3(1, 0, 0) }, uHor: { value: new THREE.Color(0x1c2440) }, uBg: { value: new THREE.Color(0x1c2440) },
-  uMoon: { value: 0 }, uT: { value: 0 }, uPR: { value: 1 }, uDusk: { value: 0 },
+  uMoon: { value: 0 }, uT: { value: 0 }, uPR: { value: 1 }, uDusk: { value: 0 }, uAme: { value: 0 }, uAm: { value: Array.from({ length: 56 }, () => new THREE.Vector4()) }, uAn: { value: Array.from({ length: 56 }, () => new THREE.Vector4()) },   // uAme＝星が 雨の ように 流れる 夜（1）・uAm＝筋の はじめの 向きと 先頭・uAn＝筋の 面の 向きと 明るさ
   uGx: { value: new THREE.Vector3(-0.09117, -0.87099, -0.48277) }, uGz: { value: new THREE.Vector3(-0.86708, -0.16899, 0.46863) } };   // 銀河の 中心・北銀極（1850年の 春分点。bake_edo_sky.py で 出した）
 { const dome = new THREE.Mesh(new THREE.SphereGeometry(SKY.R + 10, 64, 32), new THREE.ShaderMaterial({ uniforms: SKYU, side: THREE.BackSide, depthWrite: false, depthTest: false,
-  vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  vertexShader: `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = gl_Position.w * 0.999998; }`,
   fragmentShader: `#define DUSK_ON (uDusk > 0.5)
-  varying vec3 vP; uniform float uK, uMoon, uDusk, uT; uniform vec3 uUp, uSun, uGx, uGz, uHor, uBg;
+  varying vec3 vP; uniform float uK, uMoon, uDusk, uT, uAme; uniform vec4 uAm[56], uAn[56]; uniform vec3 uUp, uSun, uGx, uGz, uHor, uBg;
   // 🌠 12/20 パパ「たまに流れ星が流れるようにしよう　これは星がきれいだから」：10秒ごとに 3割の 見こみで 1本、0.9秒で 流れる（⚠ 回数・長さ・色は こちらの 決め）
   float hs(float n){ return fract(sin(n * 12.9898) * 43758.5453); }
   float met(vec3 d){ float P = 10.0, k = floor(uT / P), f = uT - k * P, dur = 0.9;
@@ -12579,6 +12691,12 @@ const SKYU = { uK: { value: 0 }, uUp: { value: new THREE.Vector3(0, 0, 1) }, uSu
     float L = 0.28 * (0.7 + 0.6 * hs(k + 5.9)), ph = L * tt, tail = 0.09, ds = abs(dot(d, normalize(cross(s0, v)))), q = atan(dot(d, v), dot(d, s0));
     if (q > ph || q < ph - tail || dot(d, s0) < 0.0) return 0.0;
     return (1.0 - smoothstep(0.0, 0.0022, ds)) * pow(max(1e-5, (q - ph + tail) / tail), 1.5) * sin(3.1416 * tt); }
+  // 🌠 12/25 文久2年 7月15日の 夜：武江年表「南西へ おびただしく・切れ目なく・頭の すぐ 上を」。筋の 場所は ameTick が 先に 出す（画素ごとに 数えない）・描き方は met と 同じ
+  float ame(vec3 d){ float sum = 0.0;
+    for (int i = 0; i < 56; i++) { vec4 a = uAm[i], b = uAn[i]; if (b.w <= 0.0) continue; float ds = abs(dot(d, b.xyz)); if (ds > 0.0024) continue;
+      float q = atan(dot(d, cross(b.xyz, a.xyz)), dot(d, a.xyz)), tail = 0.17; if (q > a.w || q < a.w - tail) continue;
+      sum += (1.0 - smoothstep(0.0, 0.0024, ds)) * pow(max(1e-5, (q - a.w + tail) / tail), 1.5) * b.w; }
+    return sum; }
   float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
   float n3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y), mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
@@ -12597,6 +12715,7 @@ const SKYU = { uK: { value: 0 }, uUp: { value: new THREE.Vector3(0, 0, 1) }, uSu
     float ext = smoothstep(-0.02, 0.35, alt);
     vec3 zen = mix(vec3(0.012, 0.018, 0.045), vec3(0.06, 0.09, 0.17), uMoon);
     vec3 c = mix(uHor, zen, smoothstep(0.0, 0.55, alt)) + mw * ext + vec3(1.0, 0.95, 0.85) * met(d) * 1.8 * ext * (1.0 - 0.6 * uMoon);
+    if (uAme > 0.5) c += vec3(1.0, 0.95, 0.85) * ame(d) * 1.8 * ext * (1.0 - 0.3 * uMoon);   // 満月に ちかい 夜でも 見えたと いう 記録
     float sa = dot(uSun, uUp); vec3 hs = normalize(uSun - uUp * sa + 1e-4), hd = normalize(d - uUp * alt + 1e-4);
     float tw = pow(max(dot(hs, hd), 0.0), 3.0) * exp(-max(alt, 0.0) * 5.0) * smoothstep(-0.33, -0.04, sa);
     c += vec3(0.75, 0.38, 0.16) * tw * 0.8;
@@ -12614,13 +12733,13 @@ const SKYU = { uK: { value: 0 }, uUp: { value: new THREE.Vector3(0, 0, 1) }, uSu
       float tw = 1.0 + (0.18 + 0.5 * (1.0 - ext)) * sin(uT * (2.5 + 6.0 * hs) + hs * 60.0);
       vA = clamp(0.35 + (6.3 - mag) * 0.3, 0.2, 1.6) * ext * uK * tw * (1.0 - uMoon * 0.85 * smoothstep(2.0, 5.0, mag));
       gl_PointSize = clamp(2.2 + (5.5 - mag) * 1.5, 2.0, 13.0) * uPR;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = gl_Position.w * 0.999998; }`,
     fragmentShader: `varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
       float a = exp(-r * r * 9.0) + 0.22 * exp(-r * r * 2.2); gl_FragColor = vec4(vC * a * vA, 1.0); }` }));
   pts.frustumCulled = false; pts.renderOrder = 1; skyG.add(pts); }
 const moonU = { uE: { value: 0 }, uD2: { value: new THREE.Vector2(1, 0) }, uK: SKYU.uK, uPR: SKYU.uPR, uPx: { value: 40 } };
 const moonP = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3)), new THREE.ShaderMaterial({ uniforms: moonU, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
-  vertexShader: `uniform float uPx; void main(){ gl_PointSize = uPx; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  vertexShader: `uniform float uPx; void main(){ gl_PointSize = uPx; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = gl_Position.w * 0.999998; }`,
   fragmentShader: `uniform float uE, uK; uniform vec2 uD2;
   float h2(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 45758.5); }
   float n2(vec2 x){ vec2 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
@@ -12652,13 +12771,55 @@ const plaPts = new THREE.Points(new THREE.BufferGeometry().setAttribute('positio
   new THREE.ShaderMaterial({ uniforms: SKYU, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
     vertexShader: `attribute float mag; attribute vec3 pc; uniform float uK, uPR; uniform vec3 uUp; varying vec3 vC; varying float vA;
     void main(){ float alt = dot(normalize(position), uUp); vC = pc; vA = smoothstep(-0.01, 0.12, alt) * uK;   // 惑星は またたかない
-      gl_PointSize = clamp(6.0 + (1.0 - mag) * 2.2, 5.0, 18.0) * uPR; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      gl_PointSize = clamp(6.0 + (1.0 - mag) * 2.2, 5.0, 18.0) * uPR; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = gl_Position.w * 0.999998; }`,
     fragmentShader: `varying vec3 vC; varying float vA; void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
       float a = smoothstep(0.42, 0.28, r) + 0.35 * exp(-r * r * 4.0); gl_FragColor = vec4(vC * a * vA, 1.0); }` }));
 plaPts.frustumCulled = false; plaPts.renderOrder = 1; skyG.add(plaPts);
 function plaTick(J) { const P = PLA_P, at = plaPts.geometry.attributes.position, out = {};
   PLA_K.forEach((k, i) => { const v = plaGeo(k, J), x = P[0] * v[0] + P[1] * v[1] + P[2] * v[2], y = P[3] * v[0] + P[4] * v[1] + P[5] * v[2], z = P[6] * v[0] + P[7] * v[1] + P[8] * v[2], r = Math.hypot(x, y, z) / (SKY.R - 6);
     at.setXYZ(i, x / r, y / r, z / r); out[k] = [x / r / (SKY.R - 6), y / r / (SKY.R - 6), z / r / (SKY.R - 6)]; }); at.needsUpdate = true; return out; }
+// ☄ ほうき星の 絵：1つの 帯（頭と 尾）。場所は 軌道から・尾は 太陽の 反対の 向きへ（空の 上では 大きな 円に そって のびる）。出る 日まで 作らない・計算も しない
+//   検算：JPL Horizons の 江戸の 空（5つ・19回ぶん）と くらべた
+//   ⚠ こちらの 決め：頭の 大きさ（明るい 星より 少し 大きい くらい）・尾の うすれ方・色
+const HOKIS = { m: null, day: 0, k: null, log: 0, J: 0, u: { uK: SKYU.uK, uMoon: SKYU.uMoon, uUp: SKYU.uUp, uN: { value: new THREE.Vector3(1, 0, 0) }, uTt: { value: new THREE.Vector3(0, 1, 0) }, uB: { value: new THREE.Vector3(0, 0, 1) }, uL: { value: .1 }, uW: { value: .01 }, uC: { value: 0 }, uHb: { value: 1 }, uTb: { value: 1 } } };
+// 太陽から 見た 場所（J2000の 黄道・天文単位）。放物線に ちかい 軌道も 解ける 式（普遍変数）を 二分法で
+const hokiHelio = (o, J) => { const [q, e, i, O, w, tp] = o, D = Math.PI / 180, gk = 0.01720209895, dt = J - tp, al = (1 - e) / q;
+  const Cz = z => z > 1e-8 ? (1 - Math.cos(Math.sqrt(z))) / z : z < -1e-8 ? (Math.cosh(Math.sqrt(-z)) - 1) / -z : .5 - z / 24, Sz = z => { if (Math.abs(z) < 1e-8) return 1 / 6 - z / 120; const r = Math.sqrt(Math.abs(z)); return z > 0 ? (r - Math.sin(r)) / r ** 3 : (Math.sinh(r) - r) / r ** 3; };
+  let lo = -30, hi = 30; for (let n = 0; n < 52; n++) { const X = (lo + hi) / 2; if (e * X ** 3 * Sz(al * X * X) + q * X < gk * dt) lo = X; else hi = X; }
+  const X = (lo + hi) / 2, z = al * X * X, px = q - X * X * Cz(z), py = (dt - X ** 3 * Sz(z) / gk) * gk * Math.sqrt((1 + e) / q), cw = Math.cos(w * D), sw = Math.sin(w * D), cO = Math.cos(O * D), sO = Math.sin(O * D), ci = Math.cos(i * D), si = Math.sin(i * D);
+  return [(cw * cO - sw * sO * ci) * px + (-sw * cO - cw * sO * ci) * py, (cw * sO + sw * cO * ci) * px + (-sw * sO + cw * cO * ci) * py, sw * si * px + cw * si * py]; };
+const hokiDir = (v, out) => { const ep = 23.43928 * Math.PI / 180, x = v[0], y = Math.cos(ep) * v[1] - Math.sin(ep) * v[2], z = Math.sin(ep) * v[1] + Math.cos(ep) * v[2], P = PLA_P; return out.set(P[0] * x + P[1] * y + P[2] * z, P[3] * x + P[4] * y + P[5] * z, P[6] * x + P[7] * y + P[8] * z).normalize(); };   // 黄道 → 1850年の 赤道（惑星と 同じ）
+function hokiMake() { const g = new THREE.PlaneGeometry(2, 1, 10, 48); g.translate(0, .5, 0);
+  const m = HOKIS.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: HOKIS.u, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    vertexShader: `uniform vec3 uN, uTt, uB; uniform float uL, uW, uC; varying vec3 vD; varying vec2 vQ;
+    void main(){ float R0 = 0.05, th = mix(-R0, uL, position.y * position.y), s = max(th, 0.0) / uL, la = position.x * (R0 + uW * 1.6 * s), lc = la + uC * uL * s * s;
+      vec3 d = (uN * cos(th) + uTt * sin(th)) * cos(lc) + uB * sin(lc); vD = d; vQ = vec2(th, la); gl_Position = projectionMatrix * modelViewMatrix * vec4(d * 166.0, 1.0); gl_Position.z = gl_Position.w * 0.999998; }`,
+    fragmentShader: `uniform vec3 uUp; uniform float uK, uMoon, uL, uW, uHb, uTb; varying vec3 vD; varying vec2 vQ;
+    void main(){ float r = length(vQ), s = clamp(vQ.x / uL, 0.0, 1.0), hw = 0.0045 + uW * s, u = vQ.y / hw;
+      float hd = 1.5 * exp(-pow(r / 0.0038, 2.0)) + 0.42 * exp(-pow(r / 0.0105, 2.0)) + 0.12 * exp(-pow(r / 0.022, 2.0));
+      float tl = exp(-u * u * 1.7) * pow(1.0 - s, 1.5) * smoothstep(-0.004, 0.006, vQ.x) * (0.35 + 0.65 * exp(-s * 5.0));
+      float ex = smoothstep(-0.01, 0.12, dot(normalize(vD), uUp)) * uK;
+      vec3 c = vec3(1.0, 0.95, 0.84) * hd * uHb * (1.0 - 0.3 * uMoon) + mix(vec3(1.0, 0.94, 0.82), vec3(0.74, 0.83, 1.0), s) * tl * uTb * (1.0 - 0.6 * uMoon);
+      gl_FragColor = vec4(c * ex, 1.0); }` }));
+  m.frustumCulled = false; m.renderOrder = 1; skyG.add(m); }
+const hokiV = new THREE.Vector3(), hokiV2 = new THREE.Vector3();
+// 🌠 星の 雨の 筋 56本（いちどに 光るのは その 半分 ほど）：北東の 高さ 30度ほどの 一点から 遠ざかる 向き（＝南西へ・頭の 上を こえる）。⚠ 数・長さ・速さ・明るさは こちらの 決め
+function ameTick() { const U = SKYU, up = U.uUp.value, hs = n => { const x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); }, nn = new THREE.Vector3(0, 0, 1).addScaledVector(up, -up.z).normalize(), ee = new THREE.Vector3().crossVectors(nn, up), ra = nn.clone().add(ee).multiplyScalar(.62).addScaledVector(up, .48).normalize(), s0 = new THREE.Vector3(), v = new THREE.Vector3();
+  for (let i = 0; i < 56; i++) { const P = 1 + .9 * hs(i * 3.7 + .3), x = U.uT.value / P + i * .37, k = Math.floor(x) + i * 97, f = (x - Math.floor(x)) * P / .8, B = U.uAn.value[i]; if (f > 1) { B.w = 0; continue; }
+    const az = hs(k + 1.3) * 6.2832, al = Math.asin(.12 + .86 * hs(k + 2.7)); s0.copy(up).multiplyScalar(Math.sin(al)).addScaledVector(nn, Math.cos(az) * Math.cos(al)).addScaledVector(ee, Math.sin(az) * Math.cos(al)); v.copy(s0).multiplyScalar(ra.dot(s0)).sub(ra).normalize();
+    U.uAm.value[i].set(s0.x, s0.y, s0.z, (.18 + .3 * hs(k + 5.9)) * f); v.crossVectors(s0, v).normalize(); B.set(v.x, v.y, v.z, Math.sin(Math.PI * f) * (.45 + .75 * hs(k + 7.1))); } }
+function hokiTick(J, h) { const H = HOKIS, d = S().day; if (H.day !== d) { H.day = d; H.k = hokiOf(d); }
+  const hare = hokiHare(d), ame = hoshiAme(d) && hare && h >= 20.5; SKYU.uAme.value = ame ? 1 : 0; if (ame) ameTick();   // 戌の 下刻から 夜明けまで
+  if (ame && H.log !== d) { H.log = d; logEvent('hoshi_ame', { day: d }); }
+  if (!H.k || !hare) { H.J = 0; if (H.m) H.m.visible = false; if (DEV) window.__hoki = null; return; }
+  if (!H.m) hokiMake(); H.m.visible = true; if (Math.abs(J - H.J) < 7e-4) return; H.J = J;   // 軌道は 空の 時計で 1分ごと（その あいだの 動きは 0.01度 より 小さい）
+  const q = HOKI[H.k], c = hokiHelio(q.o, J), g = plaHelio('em', (J - 2451545) / 36525), n = hokiDir([c[0] - g[0], c[1] - g[1], c[2] - g[2]], H.u.uN.value), a = hokiDir(c, hokiV);
+  const c2 = hokiHelio(q.o, J + .2), v = hokiDir([c2[0] - c[0], c2[1] - c[1], c2[2] - c[2]], hokiV2), t = H.u.uTt.value.copy(a).addScaledVector(n, -a.dot(n)).normalize(), b = H.u.uB.value.crossVectors(n, t);
+  const x = d + Math.min(1, h / 24), T = q.L; let i = 0; while (i < T.length - 2 && x > T[i + 1][0]) i++; const f = Math.min(1, Math.max(0, (x - T[i][0]) / (T[i + 1][0] - T[i][0]))), at = j => T[i][j] + (T[i + 1][j] - T[i][j]) * f;
+  const L = Math.min(at(1) * Math.PI / 180, Math.acos(Math.max(-1, Math.min(1, n.dot(a)))) - .05);   // 尾は 太陽の 反対の 一点を こえない
+  H.u.uL.value = L; H.u.uW.value = L * q.w; H.u.uC.value = -Math.sign(v.dot(b)) * q.c; H.u.uHb.value = at(2); H.u.uTb.value = at(3);
+  const up = SKYU.uUp.value, sa = n.dot(up); if (H.log !== d && SKYU.uK.value > .6 && sa > .05) { H.log = d; logEvent('hoki', { k: H.k, day: d, h: +h.toFixed(2), alt: Math.round(Math.asin(sa) * 180 / Math.PI), look: SKY.look }); }
+  if (DEV) window.__hoki = { k: H.k, n: n.clone(), t: t.clone(), L, m: H.m }; }
 const skyM = new THREE.Matrix4(), skyR = new THREE.Matrix4(), skyV = new THREE.Vector3(), skyV2 = new THREE.Vector3();
 function skyHour(now) { const N = window.edoNight(); if (N) return { h: Math.min(21 + (now - N.t0) / 60000, 28.5), k: 1 };   // 🌙 屋台の 夜
   const t = (window.edoClock() || {}).t || 0; if (t < CLK.day * 0.8) return { h: 12, k: 0 };
@@ -12670,10 +12831,10 @@ function skyHour(now) { const N = window.edoNight(); if (N) return { h: Math.min
 //   太陽の 沈む 方角は 季節で かわる（その日の 太陽の 赤緯から。春分・秋分は 真西、夏至は 北より、冬至は 南より）。⚠ 高さは ゲームの 時間に 合わせた こちらの 決め：夕方の 1分前 から 金色・18時すぎに 沈む・19時半で 夜
 //   ⚠ 色は こちらの 決め。?dusk=0 で 前の 夕方（だいだい 1色）
 const DUSK = URLQ.get('dusk') === '0' ? null : (() => {
-  const u = { uSun: { value: new THREE.Vector3(0, .2, -1) }, uT: { value: 0 }, uDawn: { value: 0 }, uMist: { value: 0 }, tC: { value: cloudTex() } };
+  const u = { uSun: { value: new THREE.Vector3(0, .2, -1) }, uT: { value: 0 }, uDawn: { value: 0 }, uMist: { value: 0 }, uFj: { value: new THREE.Vector4(0, 1, 0, 0) }, tC: { value: cloudTex() } };
   const m = new THREE.Mesh(new THREE.SphereGeometry(100, 48, 24), new THREE.ShaderMaterial({ uniforms: u, side: THREE.BackSide, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,   /* 🔧 12/20 審査：色は 上書き・alpha は 下の まま（重い 時の 描き方で ページの 背景色が まざらない）*/ fog: false,
     vertexShader: `varying vec3 vD; void main(){ vD = position; gl_Position = (projectionMatrix * vec4(mat3(viewMatrix) * position, 1.0)).xyww; }`,
-    fragmentShader: `varying vec3 vD; uniform vec3 uSun; uniform float uT, uDawn, uMist; uniform sampler2D tC;
+    fragmentShader: `varying vec3 vD; uniform vec3 uSun; uniform float uT, uDawn, uMist; uniform vec4 uFj; uniform sampler2D tC;
     void main(){ vec3 d = normalize(vD); float a = d.y, e = uSun.y, mu = dot(d, uSun);
       vec3 sh = normalize(vec3(uSun.x, 0.0, uSun.z) + 1e-5), dh = normalize(vec3(d.x, 0.0, d.z) + 1e-5); float cs = dot(sh, dh), w = pow(cs * 0.5 + 0.5, 1.6);
       float g = clamp((e + 0.12) / 0.4, 0.0, 1.0);
@@ -12690,6 +12851,7 @@ const DUSK = URLQ.get('dusk') === '0' ? null : (() => {
       float disc = smoothstep(0.99955, 0.99972, mu) * smoothstep(-0.004, 0.006, a);
       c = mix(c, mix(vec3(1.0, 0.38, 0.14), vec3(1.0, 0.92, 0.72), smoothstep(0.0, 0.22, e)), disc);   // 太陽（低いほど 赤い）
       float cl = texture2D(tC, vec2(atan(d.z, d.x) / 6.2831853 + uT, a / 0.55)).r * smoothstep(0.015, 0.09, a) * (1.0 - smoothstep(0.4, 0.55, a));
+      float fj = uFj.w * smoothstep(0.90, 0.985, dot(d, uFj.xyz)); cl *= 1.0 - fj; c = mix(c, zen, fj * 0.55 * smoothstep(0.02, 0.2, a));   // 🗻 富士山の うしろ
       vec3 lit = mix(vec3(1.0, 0.86, 0.66), mix(vec3(1.0, 0.56, 0.30), vec3(1.0, 0.62, 0.48), uDawn), smoothstep(0.3, 0.05, e)); lit = mix(lit, vec3(0.95, 0.45, 0.55), smoothstep(0.02, -0.07, e));
       float lk = (0.35 + 0.65 * pow(cs * 0.5 + 0.5, 2.0)) * smoothstep(-0.17, -0.03, e);
       c = mix(c, mix(mix(vec3(0.30, 0.27, 0.40), zen * 0.8, 1.0 - g), lit, lk), min(1.0, cl * 1.15));   // 雲：下から 照らされる
@@ -13006,7 +13168,7 @@ function skyTick(now) {
   const dx = (skyV2.x - skyV.x) * camera.aspect, dy = skyV2.y - skyV.y, dl = Math.hypot(dx, dy) || 1; moonU.uD2.value.set(dx / dl, dy / dl);
   const pr = renderer.getPixelRatio(); SKYU.uPR.value = pr; moonU.uPx.value = Math.min(200, 2.6 / camera.fov * innerHeight * pr / 0.3);
   SKYU.uK.value = k * (DUSK && DUSK.on ? Math.min(1, Math.max(0, (-2 - DUSK.ad) / 7)) : 1); SKYU.uT.value = now / 1000 + (DEV && window.__skyTo || 0); SKYU.uHor.value.copy(scene.fog.color); SKYU.uBg.value.copy(scene.fog.color);   // 🌇 星は 日が 沈んで しばらく してから（夜明けは 日が 出る 前に 消える）
-  const pla = plaTick(J);
+  const pla = plaTick(J); hokiTick(J, h);   // ☄ 12/25
   if (DEV) { window.__skyR = skyR; window.__THREE = THREE; } if (DEV) window.__sky = { pla, h, k, J, lst: th * 180 / Math.PI, lam, age, E, malt, moon: SKYU.uMoon.value }; }
 // 👁 12/14 パパ「視点で自分主観もあってもいいかもね」→ 右の 👁 か V で、うしろから ⇄ 自分の 目。乗り物・屋根・部屋の 中は いつもの 見え方（⚠ こちらの 決め）
 let POV = (new URLSearchParams(location.search).get('pov') || localStorage.getItem('edoPov') || '3') === '1';
@@ -13135,6 +13297,9 @@ const AMB = (() => {
     ['富くじ、今年こそ 当たらねえ かなあ……', '夢を 見る うちが 花さ、二十文の 楽しみだよ'],
     ['焼き芋屋、そろそろ 声が 聞こえそうだな', '栗より うまい 十三里、って ね'],
     ['おまえさん、きょうは やけに 足取りが 軽いね', 'へへ、ちょいと いい 仕事が 舞いこんだのさ'],
+    ['うちの じいさまの 話じゃ、永代橋が 落ちた 月に、西の 空に ほうき星が 出て いたんだとさ', 'へええ…… そりゃあ、忘れられねえ わけだ'],
+    ['天保の ころの 正月、西の 空に 白い 気が 刀みたいに 立ったんだってね', 'うちの ばあさまが よく その 話を するよ。毎晩 出たんだとさ'],
+    ['ほうき星の ことを、稲星とも 言うんだってね', '豊年の しるしだって 喜ぶ 人も いるそうだよ'],
   ];
   const SOLO = {
     rain: ['うわ、足もと びしょびしょ だ……', '軒下、ちょいと 借りようかね', '本降りに なっちまったな……'],
@@ -13146,7 +13311,7 @@ const AMB = (() => {
     morn: ['今朝の 井戸水、きゅっと 冷たくて 目が さめたよ', 'さあ、きょうも ひと稼ぎ するか'],
     day:  ['ぐうっと 腹が へった…… そばでも たぐるか', 'あっちの 通り、きょうは にぎやかだなあ', 'やれやれ、もう ひと歩き だ', 'おっと、財布の ひも ゆるめねえように しなきゃ'],
   };
-  let items = [], queued = [], lastRumorAt = -99999, lastRumorKey = '', atoN = 0, nextSoloAt = performance.now() + 5500, pIdx = 0;
+  let items = [], queued = [], lastRumorAt = -99999, lastRumorKey = '', atoN = 0, hokiD = 0, nextSoloAt = performance.now() + 5500, pIdx = 0;
   const v3 = new THREE.Vector3();
   const rumorPair = (a, b, now) => {
     const s = window.edoS && window.edoS(); if (!s || !s.name) return null;
@@ -13155,8 +13320,10 @@ const AMB = (() => {
     const tabiL = k => { const q = TL[k][TA[k].said++ % 2]; lastRumorAt = now; lastRumorKey = 'tabi_' + k + (TA[k].said % 2); return q; };
     if (now - lastRumorAt > 12000) for (const k of ['kyo', 'ise']) if (TA[k] && !TA[k].said) { hideAll(); return tabiL(k); }   // 🏮 帰って さいしょの 立ち話は かならず 旅の 話
     if (now - lastRumorAt > (atoN ? 60000 : 12000) && window.edoAto && (P.x - a.x) * Math.sin(yaw) + (P.z - a.z) * Math.cos(yaw) > 2) { const q = window.edoAto.uwasa(); if (q) { atoN++; hideAll(); lastRumorAt = now; lastRumorKey = 'ato'; return q; } }   // 🐎 ほかの 人の うわさ（はじめの 1つは すぐ・あとは 1分 あける）
+    const hk = window.edoHoki(s.day), hkL = () => hk.p[Math.floor(Math.random() * hk.p.length)];
+    if (hk && now - lastRumorAt > 12000 && hokiD !== s.day && s.day % hk.f === 0) { hokiD = s.day; hideAll(); lastRumorAt = now; lastRumorKey = 'hoki'; return hkL(); }   // ☄ ほうき星の ころは、その日 さいしょの 立ち話が それ
     if (now - lastRumorAt < 35000 || Math.random() > 0.22) return null;
-    const cands = [];
+    const cands = []; if (hk) cands.push(['hoki', hkL()]);
     for (const k of ['kyo', 'ise']) if (TA[k] && s.day - TA[k].d < 40) cands.push(['tabi_' + k + ((TA[k].said + 1) % 2), null]);
     const h = s.hyo || 0, F = s.fame || {};
     if (h <= -3 && F.baku) cands.push(['baku', [`こないだ ${nm}さん、賭場の ほうへ 歩いてたってな……`, 'しっ、声が 大きいよ。聞こえるって']]);
@@ -14995,7 +15162,7 @@ function tick(now) {
   { const m = window.edoMise(), t = m ? m.n : ''; if (miseK.userData.text !== t) { miseK.userData.text = t; miseK.userData.setText(t); kbTick.n = null; } miseK.visible = !!t && kbTick.n !== true; }
   okeHandSync();
   kiriTick(now, dt);   // 🗡 抜く・役人
-  if (inRoom) {   // 🏠 家の 中：町の 戸口・町の 人・地名・つぎの 印は 見ない
+  if (inRoom) { fujiTick(false);   // 🏠 家の 中：町の 戸口・町の 人・地名・つぎの 印は 見ない（富士山の 札よけと 空も もどす）
     if (inKura >= 0 && P.z > RM.z + roomDim().D / 2 + 0.1) kuraExit();
     else if (inHall && P.x < RM.x - HALL_W / 2 - 0.1) uchiExit('walk');
     else if (!inHall && inKura < 0 && P.z > RM.z + roomDim().D / 2 + 0.1) uchiExit('walk');
@@ -15054,9 +15221,11 @@ function tick(now) {
   if (fp) { const ey = gy + 1.66 * me.scale.y, fx = -Math.sin(yaw), fz = -Math.cos(yaw); camera.position.set(P.x + fx * 0.15, ey, P.z + fz * 0.15); camera.lookAt(P.x + fx * 10, ey - 0.5, P.z + fz * 10); } else {
   { const rj = !RIDE && !onRoof && !inRoom && inRoji(P.x, P.z) ? 1 : 0; if (rj !== RJ.on) { RJ.on = rj; if (now - RJ.t > 2000) { RJ.t = now; logEvent(rj ? 'roji_in' : 'roji_out', { x: Math.round(P.x), z: Math.round(P.z) }); } } RJ.k += (rj - RJ.k) * (1 - Math.pow(0.05, dt)); }   // 🏚 路地の 中は カメラを 低く 近く（12/15 パパ「家と家の間の路地が窮屈」→ 見比べ ②を えらんだ。高い カメラだと 長屋の 屋根が 路地に かぶさって 地面が 見えなかった）。約 1秒で 寄せる・もどす
   let k = 1; const CB = RIDE ? 9 : onRoof ? 8.2 : 6.5 - 3.1 * RJ.k, CH = RIDE ? 6.5 : onRoof ? 5.8 : 5 - 2.6 * RJ.k; if (!RIDE && !onRoof) for (let i = 10; i >= 0; i--) { k = i / 10; if (!blocked(P.x + Math.sin(yaw) * CB * k, P.z + Math.cos(yaw) * CB * k, 0.4)) break; }   // 壁を 背に したら ま上まで 寄る（k=0）
-  tmp.set(P.x + Math.sin(yaw) * CB * k, gy + CH + (1 - k) * 3, P.z + Math.cos(yaw) * CB * k);   // 🛺🚣 乗って いる 間は うしろ 9m・上 6.5m（駕籠かき・船頭で 前が 見えなく ならない）
+  tmp.set(P.x + Math.sin(yaw) * CB * k, gy + CH - FUP.dn + (1 - k) * 3, P.z + Math.cos(yaw) * CB * k);   // 🛺🚣 乗って いる 間は うしろ 9m・上 6.5m（駕籠かき・船頭で 前が 見えなく ならない）
+  FUP.kb = k;   // 壁を 背に して いる 時は 見上げない（じぶんが 画面から 消えるため）
   camera.position.lerp(tmp, 1 - Math.pow(0.001, dt));
   camera.lookAt(P.x - Math.sin(yaw) * (1 + 5 * k), gy + 1.6, P.z - Math.cos(yaw) * (1 + 5 * k)); }
+  fujiLook(now, dt);
   SKY.up += ((SKY.look && SKY.on ? 1 : 0) - SKY.up) * (1 - Math.pow(0.02, dt));   // 🌌 見上げる（⚠ こちらの 決め：前に 12m・上 15m を 見る＝屋根が 下に 少し 入る。歩ける まま）
   if (SKY.up > 0.002) { tmp.set(P.x - Math.sin(yaw) * (1 + 11 * SKY.up), gy + 1.6 + 15 * SKY.up, P.z - Math.cos(yaw) * (1 + 11 * SKY.up)); camera.lookAt(tmp); }
   if (RIDE && RIDE.path.fune) { const F = RIDE.path, t = F === FUNE2 ? (RIDE.d / 10 >= F.sea ? '🚣 江戸の 海（舟）' : '🚣 隅田川（舟）') : RIDE.d / 10 >= F.canal ? '🚣 山谷堀（猪牙舟）' : '🚣 隅田川（猪牙舟）'; if (placeName !== t) { placeName = t; $('place').textContent = t; } }   // 🚣 舟の 上は 川の 名前
