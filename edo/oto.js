@@ -1,5 +1,5 @@
 // 🔔 まわりの 音（12/20 パパ「きみのおすすめで」→ 6 まわりの 音・耳確認で 調整）
-//   鳴らすもの：雨（外＝ざあざあ・家の 中＝屋根ごしに こもる）／大風（外・強弱が ゆれる）／虫の 声（旧暦 6〜9月の 夜・外＝実音 bgm/mushi.m4a：Wikimedia Commons Public Domain「Musi.ogg」を ループ加工）／
+//   鳴らすもの：雨（外＝ざあざあ・家の 中＝屋根ごしに こもる）／大風（外・強弱が ゆれる）／虫の 声（旧暦 7〜9月の 夜＝今の 8月はじめ〜11月はじめ。12/25 パパ「虫が鳴ってる季節なら実際にあわせる」・鈴虫と 松虫は 8〜10月ごろ＝京都府「鳴く虫」・外＝実音 bgm/mushi.m4a：Wikimedia Commons Public Domain「Musi.ogg」を ループ加工）／
 //   風鈴（じぶんが 蕎麦の 屋台を かついで いる 夜だけ＝舌の 衝撃音＋うなり倍音の 物理合成）／水の 音（舟に 乗って いる あいだ＝波打ち＋低域）。雪の 日は 何も 足さない（静けさ）
 //   調べた：「江戸夜蕎麦ウリノ屋体ニハ必ズ一ツ風鈴ヲ釣ル」守貞謾稿 巻6 #40（~/.claude/research/edo-kanban.md）→ 風鈴は 蕎麦の 屋台だけ
 //   ⚠ こちらの 決め：音の 大きさ・虫の 時期と 時刻・風鈴の 間・音色。寄席と 芝居小屋の 中は 何も 鳴らさない（噺と 芝居の じゃまを しない）
@@ -61,7 +61,7 @@
     const w = (window.edoWhere && window.edoWhere()) || {}, ck = (window.edoClock && window.edoClock()) || {}, wx = has('weatherOf') ? G('weatherOf')(St.day) : 'sun', c = has('calOf') ? G('calOf')(St.day) : { m: 4 };
     const title = document.getElementById('start') && document.getElementById('start').classList.contains('on'), work = document.getElementById('work') && document.getElementById('work').classList.contains('on');
     const quiet = title || work || w.room === 'yose' || w.room === 'shibai', inside = !!w.room && !document.body.classList.contains('inyard'), Nn = G('N'), soba = !!(Nn && Nn.k === '蕎麦屋'), night = !!ck.night || !!Nn;
-    const rain = !quiet && wx === 'rain', wind = !quiet && !inside && wx === 'wind', mizu = !quiet && (w.ride === 'fune' || w.ride === 'umi'), bugs = !quiet && !inside && night && wx !== 'rain' && wx !== 'snow' && c.m >= 6 && c.m <= 9 && !w.ride;
+    const rain = !quiet && wx === 'rain', wind = !quiet && !inside && wx === 'wind', mizu = !quiet && (w.ride === 'fune' || w.ride === 'umi'), bugs = !quiet && !inside && night && wx !== 'rain' && wx !== 'snow' && c.m >= 7 && c.m <= 9 && !w.ride;
     const now = performance.now();
     want('rain', rain && !inside ? 0.032 : 0); want('rainIn', rain && inside ? 0.028 : 0);
     want('wind', wind ? 0.042 + 0.022 * Math.sin(now / 2300) * Math.sin(now / 5100) : 0, 1.2);

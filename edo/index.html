@@ -525,7 +525,7 @@ body.watch.watchpre #bgmB { display: none !important; }
 <script src="taru.js?v=1215x"></script>
 <script src="hon.js?v=1217b"></script>
 <script src="kawara.js?v=1219c"></script>
-<script src="oto.js?v=1220e"></script>
+<script src="oto.js?v=1225d"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -533,7 +533,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261225c';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261225d';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -9690,6 +9690,9 @@ function choTick(now, h) { const n = h >= 16.6 && h < 29.2 ? Math.min(1, (h - 16
     const nn = u.yoshi ? yn : n;
     u.halo.material.opacity = (0.12 + 0.78 * nn) * fl * u.k; const sc = u.r * (6 + 5 * nn) * (CHO_V === 'c' ? 0.96 + 0.04 * fl : 1); u.halo.scale.set(sc, sc, 1);
     if (u.pool) u.pool.material.opacity = (u.yoshi ? 0.78 : 0.5) * nn * fl * u.k; } }
+// 🏷 12/25 パパ「表示が めり込む 場所あり」：場所の 札は、奥行きの くらべだけ 3m 手前に あると みなす（すぐ そばの 屋根や 柱に 半分 かくれない。離れた 建物の 向こうなら 前と 同じに かくれる）。⚠ 3m は こちらの 決め
+const labFront = sh => { sh.vertexShader = sh.vertexShader.replace('#include <logdepthbuf_vertex>', `#include <logdepthbuf_vertex>
+  { vec4 lq = projectionMatrix * vec4(mvPosition.xy, min(mvPosition.z + 3.0, -0.5), 1.0); gl_Position.z = lq.z / lq.w * gl_Position.w; }`); };
 function label(text, w = 7) {
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const c = cv.getContext('2d');
   const r = (x, y, ww, hh, rr) => { c.beginPath(); c.moveTo(x + rr, y); c.arcTo(x + ww, y, x + ww, y + hh, rr); c.arcTo(x + ww, y + hh, x, y + hh, rr); c.arcTo(x, y + hh, x, y, rr); c.arcTo(x, y, x + ww, y, rr); c.closePath(); };
@@ -9699,6 +9702,7 @@ function label(text, w = 7) {
   else { c.fillStyle = 'rgba(20,14,8,.82)'; c.fillRect(0, 0, 512, 128); c.strokeStyle = '#c9a86a'; c.lineWidth = 8; c.strokeRect(4, 4, 504, 120); c.fillStyle = '#fff'; c.font = `bold 64px ${gothic}`; }
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, 256, 68, 470);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor })); w *= 0.62; sp.scale.set(w, w / 4, 1);   // ⚠ 名札は 前の 6割の 大きさ・alpha=0 で墨線に 潰されない（12/16 パパ「通行人に 吹き出しの 枠が 残る」→ 透明に するのは 札の 見えて いる 所だけ。前は 板の 四角 ぜんぶを 透明に して いて、江戸絵の 見た目で 消えた 札の 四角に 墨線が 引かれて いた）
+  if (w >= 3) { sp.material.onBeforeCompile = labFront; sp.material.customProgramCacheKey = () => 'labFront'; }   // 場所の 札だけ（人の 札は 壁ごしに 見えて しまうので 前の まま）
   LABELS.push(sp); return sp;
 }
 const LV = { near: 6.5, nearIn: 10.5, far: 28, farIn: 20 }, lwp = new THREE.Vector3();
@@ -11429,7 +11433,8 @@ function shibaiHall(T, o) {
       tb(s9 + 0.5, 0.22, s9 + 0.5, 0x2a2a2e, yx, yy + h9 + 0.35, 0); tb(s9 + 0.2, 0.12, s9 + 0.2, 0x5a3a22, yx, yy + h9 + 0.12, 0);
       const fm = ctex(128, 128, (g, w, h) => { g.fillStyle = '#1f2a4e'; g.fillRect(0, 0, w, h); g.fillStyle = '#16203c'; for (let k = 1; k < 4; k++) g.fillRect(k * 32 - 1, 0, 2, h); crest(g, 64, 62, 34, '#efe8d6'); });
       pl(s9, h9, fm, yx - s9 / 2 - 0.03, yy + h9 / 2, 0);
-      const sm = tateTex(o.zamoto, '#1f2a4e', '#efe8d6', 64, 128);
+      const sm = ctex(256, 240, (g, w, h) => { g.fillStyle = '#1f2a4e'; g.fillRect(0, 0, w, h); const t = [...o.zamoto], k = h * 0.94 / t.length; g.fillStyle = g.strokeStyle = '#efe8d6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = k * 0.07;
+        t.forEach((c, i) => { const y = h * 0.03 + (i + 0.54) * k; g.font = `bold ${k * 0.92}px "Hiragino Mincho ProN", "Yu Mincho", serif`; g.fillText(c, w / 2, y); g.strokeText(c, w / 2, y); }); });   // 12/25 パパの 写真：前は 64×128 を 横に 引きのばして いて、夜に 横の 線が 欠けた
       pl(s9, h9, sm, yx, yy + h9 / 2, -s9 / 2 - 0.03, Math.PI); pl(s9, h9, sm, yx, yy + h9 / 2, s9 / 2 + 0.03, 0); }
     // 看板の 帯（正面の 幅 いっぱい）
     tb(0.25, 4.75, 20.5, 0x2a2018, -0.12, 5.5, 0);
@@ -12465,7 +12470,7 @@ window.edoRoadExtra = G2 => {
     const sd = Math.hypot(side(R, d, 10).x - SARU.x, side(R, d, 10).z - SARU.z) < Math.hypot(side(R, d, -10).x - SARU.x, side(R, d, -10).z - SARU.z) ? 1 : -1;
     const q = side(R, d, sd * 7), T = new THREE.Group(); T.position.set(q.x, q.y, q.z); T.rotation.y = q.yaw + (sd > 0 ? 0 : Math.PI); G2.add(T); if (DEV) window.__saruT = T;   // T の 中：x＝道から はなれる 向き（正面は x=0）・z＝道ぞい
     shibaiHall(T, { za: '市村座', zamoto: '市村座', titles: ['仮名手本忠臣蔵', '勧進帳', '助六由縁江戸桜', '暫'] });   // 🎭 12/19 パパ「イ」：中村座は 人形町（監督「1イ」）へ → 猿若町は 二丁目に あった 市村座（精選版日国「猿若町」・research/edo-gekijo.md）。⚠ 座元の 名は 調べて いないので 幕も「市村座」／作りは shibaiHall へ（町の 4か所と 同じ 作り）
-    const l = label('🎭 芝居小屋（猿若町）', 9); l.position.set(q.x, q.y + 13.5, q.z); G2.add(l);
+    const l = label('🎭 芝居小屋（猿若町）', 9); l.position.set(q.x, q.y + 14.9, q.z); G2.add(l);   // 12/25 櫓の 屋根（13.3m）に めりこんで いた
     window.SHIBAI_P = side(R, d, sd * 3.2); if (DEV) window.__shibaiF = { x: q.x, z: q.z }; }
   if (YR) { const R = YR;
     // 🏮 吉原 仲之町：蜷川実花『さくらん』調の極彩ビジュアル＋映画照明＆濡れ路面反射リグ（案4ベース・玉ボケなし）
