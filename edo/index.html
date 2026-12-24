@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>江戸の町体験</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Yuji+Syuku&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Yuji+Boku&family=Yuji+Syuku&family=Kaisei+Decol:wght@500&family=Klee+One:wght@600&display=swap" rel="stylesheet">
 <!-- 🏮 監督の 新しいゲーム「江戸の町体験」（11/4〜11/8 の SMS）。11/22「ぜんぶ」→ パパ「作りはじめてええ」で 最初の 一歩だけ 形にした。
      入っているもの：性別と 名前 → 五文で 家を 買う → 回覧板 → ウナギ屋（タレを かける ミニゲーム）→ 食べる（5日 食べないと 最初から）→ 物知りな じいさん
      ⚠ まだ ない：ほかの 仕事・mob 百人・旅・奉行と 侍・吉原・ばくち・粋と 徳・落語の 噺・みんなでルーム（1つずつ 足す）
@@ -231,6 +231,21 @@
     font-size: 18px; line-height: 1; display: flex; align-items: center; justify-content: center;
   }
   body.ui2 #sheet.on .uk-x { animation: ukStamp .21s cubic-bezier(.22, 1.35, .36, 1) .04s both; }
+  /* 🪭 12/25 噺の 調子 */
+  .hc-st { position: sticky; top: 58px; z-index: 5; height: 118px; margin: 0 -4px; background: linear-gradient(#5a3a24,#3a2416); border-radius: 8px 8px 0 0; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; transition: background .3s; }
+  .hc-st svg { height: 114px; } .hc-kao, .hc-atama, .hc-karada { transition: transform .28s cubic-bezier(.3,1.2,.5,1); } .hc-st.don { background: radial-gradient(circle at 50% 70%,#e0a040,#6a3a1c 60%,#3a2416); }
+  .hc { container-type: inline-size; overflow: clip; padding: 12px 4px 8px; font-size: 18px; line-height: 1.85; text-align: left; color: #2a211a; cursor: pointer; min-height: 200px; }
+  body:not(.ui2) .hc { background: #fbf3dc; padding: 12px; }
+  .hc p { margin: 0 0 8px; } .hc .ln.l { margin-right: 12%; } .hc .ln.r { margin-left: 12%; }
+  .hc i { font-style: normal; opacity: 0; animation: hcDe .16s linear both; } .hc i.s { font-size: .8em; color: #6a5a48; } .hc i.b { font-weight: 700; color: #a8391f; font-size: 1.18em; } .hc i.m { color: #23407e; font-family: "Kaisei Decol", serif; font-weight: 500; } .hc i.n { color: #7a4a12; font-family: "Klee One", serif; font-weight: 600; }
+  .hc i.hk { display: inline-block; animation: hcTon .2s cubic-bezier(.2,1.4,.4,1) both; } .hc i.g, .hc .sg { font-family: "Yuji Boku", "Yuji Syuku", serif; font-weight: 400; font-size: 1.32em; }
+  .hc i.don { display: block; text-align: center; line-height: 1.25; margin: .22em 0 .26em; white-space: nowrap; color: #a8391f; font-family: "Yuji Boku", "Yuji Syuku", serif; font-weight: 400; font-size: min(3.1em, calc(76cqw / var(--n))); animation: hcDon .42s cubic-bezier(.15,1.5,.35,1) both; background: radial-gradient(closest-side,rgba(232,180,60,.42),rgba(232,180,60,0)); }
+  .hc .sg { margin-top: 14px; color: #a8391f; opacity: 0; animation: hcTon .26s cubic-bezier(.2,1.5,.4,1) both; } .hc.sdon .sg { font-size: 1.75em; text-align: center; line-height: 1.35; animation: hcDon .42s cubic-bezier(.15,1.5,.35,1) both; }
+  .hc .ow { opacity: 0; animation: hcDe .4s linear both; color: #5a4a3a; font-size: .9em; } .hc.yure { animation: hcYure .38s linear; } .hc.zenbu i, .hc.zenbu .sg, .hc.zenbu .ow { animation: none !important; opacity: 1 !important; }
+  @keyframes hcDe { from { opacity: 0; } to { opacity: 1; } } @keyframes hcTon { from { opacity: 0; transform: scale(1.6); } to { opacity: 1; transform: none; } }
+  @keyframes hcDon { 0% { opacity: 0; transform: scale(3); } 45% { opacity: 1; transform: scale(.92); } 70% { transform: scale(1.06); } 100% { opacity: 1; transform: none; } }
+  @keyframes hcYure { 0%, 100% { transform: none; } 15% { transform: translate(-5px,4px); } 35% { transform: translate(5px,-3px); } 55% { transform: translate(-3px,2px); } 75% { transform: translate(2px,-1px); } }
+  @media (prefers-reduced-motion: reduce) { .hc.yure { animation: none; } .hc i.don, .hc.sdon .sg, .hc i.hk, .hc .sg { animation: hcDe .2s linear both; } }
   body.ui2 #sheetBox .hint { color: var(--ink2); text-align: left; }
   body.ui2 #sheetBox .hint.say { color: var(--ink); background: rgba(184,137,46,.10); border-left: 3.5px solid var(--shu); padding: 8px 11px; border-radius: 0 4px 4px 0; margin: 6px 0 10px; }
   body.ui2 #sheetBox .hint.say.c { text-align: center; border-left: 0; border-top: 2px solid var(--gold); border-bottom: 2px solid var(--gold); border-radius: 2px; }
@@ -518,7 +533,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261225b';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261225c';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -742,7 +757,7 @@ function sheet(html, kind) {
   const box = $('sheetBox'), sh = $('sheet');
   box.innerHTML = html;
   // 🪞 12/15 パパ「ウィンドウに 影が 透けるのは 洒落てるけど、場面によっては 透けてない方が いい」：字を 打つ 札（句会・なぞかけ）と ボタンの 多い 札では 金の シルエットを 出さない。話を 聞く 札では 出す
-  sh.classList.toggle('nosil', !!box.querySelector('input, textarea, select, .ku-tabs, .ku-chips, .nikki, .gida, .kou') || box.querySelectorAll('button').length >= 5);   // 📖 12/19 道中の 日記も 字が 長いので 出さない
+  sh.classList.toggle('nosil', !!box.querySelector('input, textarea, select, .ku-tabs, .ku-chips, .nikki, .gida, .kou, .hc') || box.querySelectorAll('button').length >= 5);   // 📖 12/19 道中の 日記も 字が 長いので 出さない
   const h2 = box.querySelector(':scope > h2');
   if (h2) {
     const hd = document.createElement('div'); hd.className = 'uk-hd';
@@ -3065,14 +3080,53 @@ function yoseSheet() { const done = S.yoseDay === S.day, isR = hasJob('落語家
   sheet(`<h2>🎙 寄席</h2><p class="hint say">下足番「${done ? 'へい、きょうの 高座は もう はねやした。また あした おいでなさいまし——ことば遊びなら まだ 付き合えますぜ' : `へい、いらっしゃい、いらっしゃい！ 木戸銭 ${YOSE_MON}文、二階へ どうぞ！`}」</p><div class="row"><button ${done || S.mon < YOSE_MON ? 'disabled' : ''} onclick="yoseDeba()">🪭 噺を 一席 聞く　<span class="cost">${YOSE_MON}文</span></button>` +
     (isR ? `<button onclick="rakugoWorkSheet()">🪭 落語家の 仕事を する（${esc(S.kozaName || S.name)}）</button>` : `<button ${S.mon >= JOB_FEE ? '' : 'disabled'} onclick="rakugoJoin()">🪭 寄席の 師匠に 入門する（落語家に なる）　<span class="cost">${JOB_FEE}文</span></button>`) +
     `<button onclick="kuSheet('yose','jiguchi')">🎤 ことば遊び（地口・俳句・折句）</button></div>${okBtn2}`); }
+// 🪭 12/25 噺の 調子（パパ：3＋人物ごとの 字＋決めどころ 全部＋録音の 落語家の 速さ）。文の 形から 1字ごとの 出る 時を 決める。札を さわると 全部 すぐ 出る。⚠ 秒の 数・字の 大きさは こちらの 決め
+const CHOUSI = { ji: 137, ma: { '、': 240, '。': 560, '？': 640, '！': 380, '…': 300, '—': 260 }, gyo: 620, page: 950, tame: 420, sage: 1500 };
+function chousi(pages, hon = pages.length, kata = 3, haya = 1, don = 2) {   // → { L: [{ side, who, C: [{ c, t, k }] }], T }  t＝出る 時（ミリ秒）・k＝字の 形
+  let t = 250; const L = [], M = CHOUSI, sides = {}; let ns = 0; const shuyaku = (String(pages[0] || '').replace(/<[^>]+>/g, '').match(/^\s*([^「」『』、。\s]{1,14})「/) || [])[1] || '';
+  // 太字の ない 噺：本文で いちばん 後ろの『！』の 文節を ここぞに する。『！』も ない 静かな 噺は 本文では ドンを 出さず、さげだけ
+  const kari = don && !/<b>/.test(pages.slice(0, hon).join('')); if (kari) { pages = pages.slice(); let ok = 0; for (const re of [/([^\s、。「」『』！？（）<>…—]{2,9}！)(?![\s\S]*！)/]) { for (let i = hon - 1; i >= 0 && !ok; i--) if (re.test(pages[i])) { pages[i] = pages[i].replace(re, '<b>$1</b>'); ok = 1; } if (ok) break; } }
+  const nB = (pages.slice(0, hon).join('').match(/<b>/g) || []).length; let iB = 0, dn = 0;
+  const sideOf = w => !w || w === shuyaku ? 'c' : (sides[w] = sides[w] || (ns++ % 2 ? 'r' : 'l'));
+  pages.forEach((pg, pi) => { if (pi) t += M.page * haya;
+    String(pg).split(/<br\s*\/?>/).forEach((ln, li) => { if (li) t += M.gyo * haya;
+      const who = (ln.replace(/<[^>]+>/g, '').match(/^\s*([^「」『』、。\s]{1,14})「/) || [])[1] || '', side = kata > 1 ? sideOf(who) : 'c', C = []; let b = 0, par = 0, q = 0, n = 0, nq = 0;
+      const S = ln.split(/(<[^>]+>)/).flatMap(x => /^<b>/.test(x) ? [{ b: 1 }] : /^<\/b/.test(x) ? [{ b: 0 }] : /^</.test(x) ? [] : [...x].map(c => ({ c })));
+      const bikkuri = new Set(); if (kata > 2) S.forEach((x, i) => { if (x.c === '！') for (let j = i; j >= 0 && !(S[j].c && /[\s、。「『？]/.test(S[j].c)); j--) bikkuri.add(j); });   // ！の つく 文節は 大きな 声
+      S.forEach((x, i) => { if (!x.c) { b = x.b; if (b && kata > 2) { iB++; dn = don === 2 || (don === 1 && iB === nB) ? 1 : 0; t += (dn ? 950 : M.tame) * haya; } else if (!b && dn) { dn = 0; t += 750 * haya; } return; }
+        const c = x.c; if (c === '（') par++;
+        if (c === '『') { q = 1; nq++; if (kata > 1) t += 160 * haya; }
+        const k = (par ? 's' : '') + (b ? 'b' : '') + (b && dn ? 'd' : '') + (bikkuri.has(i) ? 'g' : '') + (q && kata > 1 ? (nq % 2 ? 'm' : 'n') : ''); C.push({ c, t: Math.round(t), k });
+        if (/\s/.test(c)) return; n++;
+        let d = M.ji; if (par) d = 14; else if (kata > 2) { if (n > 12) d *= Math.max(0.52, 1 - (n - 12) * 0.018); if (S.slice(i + 1, i + 5).some(y => y.c === '。')) d = M.ji * 1.15; }   // 長い 文は だんだん 早口（たたみかけ）・文の 終わりは ゆっくり
+        const m = par ? 0 : M.ma[c] || 0, nx = S[i + 1] && S[i + 1].c; t += (d + (m && !(c !== '…' && nx && M.ma[nx]) ? m : 0)) * haya;
+        if (/[。？！]/.test(c)) n = 0; if (c === '）') par = Math.max(0, par - 1); if (c === '』') { q = 0; t += 120 * haya; } });
+      L.push({ side, who, pi, C }); }); });
+  return { L, T: Math.round(t), sage: Math.round(t + M.sage * haya) }; }
+const gyoHtml=C=>{let o='';for(let i=0;i<C.length;){const c=C[i],tuyo=x=>x&&/[bg]/.test(x.k)&&!/\s/.test(x.c);let j=i;if((tuyo(c)||/[「『（]/.test(c.c)&&tuyo(C[i+1]))){j=i+1;while(j<C.length&&(tuyo(C[j])||(C[j].k.includes('d')&&C[j+1]&&C[j+1].k.includes('d'))))j++;while(j<C.length&&/[」』、。！？）…]/.test(C[j].c))j++;let D=C.slice(i,j).some(x=>x.k.includes('d'));if(D&&!/[」』。！？]/.test(C[j-1].c)){let e=j;while(e<C.length&&e-j<6&&!/[、。！？」』…]/.test(C[e].c))e++;if(e<C.length&&/[、。！？」』…]/.test(C[e].c)){while(e<C.length&&/[、。！？」』…]/.test(C[e].c))e++;j=e}}const q=C.slice(i,j),kk=[...new Set(q.map(x=>x.k).join(''))].filter(x=>x!=='s'&&x!=='d').join(' ')+(D?' don':'');o+=`<i class="hk ${kk}" style="animation-delay:${c.t}ms${D?`;--n:${Math.max(4,q.map(x=>x.c).join('').trim().length)}`:''}">${esc(q.map(x=>x.c).join(''))}</i>`;i=j;continue}
+o+=`<i class="${[...c.k].join(' ')}" style="animation-delay:${c.t}ms">${esc(c.c)}</i>`;i++}return o};
+let HC_T = [];
+function hanashiHtml(pages, hon, ans) { const r = chousi(pages, hon), d = r.L.some(l => l.C.some(c => c.k.includes('d')));
+  return { r, h: `<div class="hc-st" aria-hidden="true"><svg viewBox="0 0 200 180"><ellipse cx="100" cy="170" rx="86" ry="12" fill="#5a2a6a"/><g class="hc-karada" style="transform-origin:100px 170px"><path d="M40 168 Q46 92 82 84 L118 84 Q154 92 160 168Z" fill="#26364e"/><path d="M84 84 L100 122 L116 84Z" fill="#f2ecdc"/><path d="M58 150 L142 150 L150 168 L50 168Z" fill="#1c2738"/><rect x="118" y="146" width="34" height="5" rx="2" fill="#f2ecdc"/><g class="hc-atama" style="transform-origin:100px 80px"><circle cx="100" cy="56" r="27" fill="#e8c09a"/><path d="M73 50 Q76 26 100 26 Q124 26 127 50 Q114 38 100 38 Q86 38 73 50Z" fill="#1a1a1a"/><rect x="94" y="17" width="12" height="14" rx="5" fill="#1a1a1a"/><g class="hc-kao"><circle cx="90" cy="57" r="2.8"/><circle cx="110" cy="57" r="2.8"/><path class="hc-kuchi" d="M93 69 Q100 73 107 69" stroke="#8a3a2a" stroke-width="2.6" fill="none"/></g></g></g></svg></div><div class="hc${d ? '' : ' sdon'}" data-don="${d ? 1 : 0}">${r.L.map(l => `<p class="ln ${l.side}">${gyoHtml(l.C)}</p>`).join('')}${ans ? `<p class="sg" style="animation-delay:${r.sage}ms">——${ans}。</p>` : ''}<p class="ow" style="animation-delay:${r.sage + 1100}ms">……おあとが よろしいようで。客席が どっと わいた。</p></div>` }; }
+function hanashiGo(r, id) { HC_T.forEach(clearTimeout); HC_T = []; const box = $('sheetBox'), K = box.querySelector('.hc'), st = box.querySelector('.hc-st'); if (!K) return; const q = c => st.querySelector('.hc-' + c), t0 = performance.now();
+  const at = (t, f) => HC_T.push(setTimeout(() => { if (K.isConnected) f(); }, t)), ds = e => parseFloat(e.style.animationDelay) || 0;   // 札を とじたら 何も しない
+  const muki = s => { const d = s === 'l' ? -1 : s === 'r' ? 1 : 0; q('kao').style.transform = `translateX(${d * 11}px)`; q('atama').style.transform = `rotate(${d * 5}deg)`; q('karada').style.transform = `rotate(${d * 3}deg)`; }, kuchi = o => q('kuchi').setAttribute('d', o ? 'M94 68 Q100 82 106 68Z' : 'M93 69 Q100 73 107 69');
+  const okuri = e => { const y = e.getBoundingClientRect().bottom, b = box.getBoundingClientRect(); if (y > b.bottom - 40) box.scrollBy({ top: y - b.top - b.height * .72, behavior: 'smooth' }); };
+  let cur = 'c'; for (const l of r.L) for (const c of l.C) { const s = c.k.includes('m') ? 'l' : c.k.includes('n') ? 'r' : l.side; if (s !== cur) { cur = s; at(c.t, () => muki(s)); } } at(r.T + 300, () => muki('c'));
+  K.querySelectorAll('.ln').forEach(p => { let y = -1; p.querySelectorAll('i').forEach(e => { if (e.offsetTop > y + 8) { y = e.offsetTop; at(Math.max(0, ds(e) - (e.classList.contains('don') ? 600 : 200)), () => okuri(e)); } }); }); K.querySelectorAll('.sg, .ow').forEach(e => at(ds(e) - 500, () => okuri(e)));
+  K.querySelectorAll('i.don').forEach(e => at(ds(e) + 120, () => { K.classList.add('yure'); st.classList.add('don'); q('karada').style.transform = 'scale(1.16)'; kuchi(1); at(700, () => { K.classList.remove('yure'); st.classList.remove('don'); muki('c'); kuchi(0); }); }));
+  at(r.sage + 1500, () => logEvent('yose_end', { id, skip: false, ms: Math.round(performance.now() - t0) }));
+  K.onclick = () => { if (K.classList.contains('zenbu')) return; HC_T.forEach(clearTimeout); HC_T = []; muki('c'); kuchi(0); st.classList.remove('don'); K.classList.remove('yure'); K.classList.add('zenbu'); if (performance.now() - t0 < r.sage + 1500) logEvent('yose_end', { id, skip: true, ms: Math.round(performance.now() - t0) }); }; }
+if (DEV) window.__hc = { chousi, hanashiHtml, RQ: () => RQ };
 function yoseGo() { if (S.yoseDay === S.day || S.mon < YOSE_MON) return; debaOff();
   const L = RQ.filter(q => q.steps && q.steps.some(st => st.k === 'say')), q = L[(S.day * 13 + (S.yoseN || 0) * 7) % L.length]; if (!q) return closeSheet();
   S.mon -= YOSE_MON; S.yoseDay = S.day; S.yoseN = (S.yoseN || 0) + 1; logEvent('yose', { id: q.id, mon: YOSE_MON, left: S.mon }); save(); refresh();
   const pages = q.steps.filter(st => st.k === 'say').flatMap(st => st.pages).slice(0, 3);
   // 🪭 12/15 さげ まで 聞かせる（前は 出だし 3つで「おあとが よろしいようで」だった）。噺の 最後の 問いと その 正しい 答え＝さげ。最後が 語りなら その 最後の ひとこと
   const last = q.steps[q.steps.length - 1], ok = last && last.k === 'pick' && (last.opts || []).find(o => o[2] === true), allP = q.steps.filter(st => st.pages).flatMap(st => st.pages), tail = allP[allP.length - 1];
-  const sage = ok ? `<p class="hint say">${last.q}</p><p class="hint say">——${String(ok[0]).replace(/^[^\p{L}\p{N}「『（]+/u, '')}。</p>` : tail && !pages.includes(tail) ? `<p class="hint say">${tail}</p>` : '';
-  sheet(`<h2>🪭 高座：「${esc(q.t)}」</h2><p class="hint">はなし家が 座布団に すわり、扇子と 手ぬぐいだけで 話しはじめた。</p>${pages.map(t => `<p class="hint say">${t}</p>`).join('')}${sage ? `<p class="hint">……噺は すすんで、いよいよ さげ。</p>${sage}` : ''}<p class="hint">……おあとが よろしいようで。客席が どっと わいた。</p>${okBtn2}`); }
+  const hon = pages.length, tsugi = '（……噺は すすんで、いよいよ さげ）'; if (ok) pages.push(tsugi, String(last.q)); else if (tail && !pages.includes(tail)) pages.push(tsugi, tail);
+  const hc = hanashiHtml(pages, hon, ok ? String(ok[0]).replace(/^[^\p{L}\p{N}「『（]+/u, '') : '');
+  sheet(`<h2>🪭 高座：「${esc(q.t)}」</h2>${hc.h}${okBtn2}`); hanashiGo(hc.r, q.id); }
 // ============ 🎭 芝居小屋（猿若町）（監督 11/23「店の種類…歌舞伎小屋…」・12/12 20:45「歌舞伎小屋、寄席、相撲小屋」／パパ 12/12「史実を調べて見た目も作って」「町の場所の実際の江戸の地理に出来るだけ近くしたい」）============
 // 調べた（~/.claude/research/edo-gekijo.md）：三座は 1841年の 火事まで 日本橋の 二丁町（堺町・葺屋町）と 木挽町、そのあと 浅草の 猿若町へ（年は 資料で 割れる⚠）。この ゲームの 星空は 1850年なので 猿若町に 置く
 //   正面の 入口の 上に 櫓（約 9尺四方・三方に 幕・正面に 紋）／せまい くぐり戸の 鼠木戸（中村座は 縦の 棒の 格子）／極彩色の 絵看板・大名題看板／木戸芸者が 台の 上で 客を よぶ／享保9年から 瓦屋根・土蔵造り（1800年代も そうかは 未確認⚠）
