@@ -541,7 +541,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261225f';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261225g';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -1851,13 +1851,102 @@ function nakoGo(yes) { const q = S.nakodo; if (!q) return closeSheet(); S.nakodo
   if (yes) return sheet(`<h2>🎎 婚礼</h2><p class="hint say">高砂や〜。${esc(q.name)}と ${esc(q.pname)}の 婚礼。${esc(S.name)}は 仲人として いちばん 前に すわった。<br>${esc(q.name)}「ありがとう！ これは お礼だ」（+${WED.rei}文）</p>${okBtn2}`);
   closeSheet(); }
 // 🏠 家の 中の 人（3D の がわが 部屋に 立たせる）：つれあい・子ども・招いた 友だち
+// ============ 📜 千津屋（人を 雇う・打って 用を 言いつける・12/25）============
+// 監督 12/14 21:27「千塚屋っていってた働きたい人を呼ぶところ…小僧に言いつけられる」・12/15 18:54「番頭と小僧が千津河屋でお金を払う来てくれる用を言いつけられる」18:55「一回十文」
+//   12/24 21:57「千津屋の出来るもの／女中、奉公人、小僧、番頭」21:59「この使用人に打って言えるその通りにしてくれる」・16:36「1イ」（奥さんの おつかい）・21:49「打って入力する／奥さんに打って話せる」
+// 調べた：~/.claude/research/edo-kuchiireya.md。葭町の 千束屋（口入屋）は 本当に あった 店。看板は 細い 木の 枠に 紙を 張った 縦長。下男 年3両・下女 年2〜3両・小僧は 給金なし
+//   ⚠ こちらの 決め：店の 名の 字（監督の 12/24 の 字）・場所（照降町の 近く）・一人 十文で 来て、帰すまで 家に いる・家ごとの 人数・人の 名前と ことば・用に かかる 時間
+//   ⚠ 史実と ちがう 所：葭町は 男の 奉公人の 口入（女中は 別）・番頭は 子飼いが ふつう・小僧は 知り合いの 紹介が 多い。監督が 名指しした 4つを 全部 入れた。画面では「昔は こうだった」と 書かない
+const HOKO = {
+  jochu: { n: '女中', e: '👘', sex: '女', c: 0x7a4a5a, nm: ['お竹', 'お清', 'お松', 'お里'], age: [17, 24], say: 'ごはんの 支度も 掃除も、まかせて おくんなさい', he: 'はい、', ok: 'ただいま すぐに', f: 1 },
+  hoko: { n: '奉公人', e: '🎽', sex: '男', c: 0x5a5a4a, nm: ['権助', '久七', '八助', '太助'], age: [20, 35], say: '力仕事なら だれにも 負けねえだ', he: 'へえ、', ok: 'やって めえります', f: 0.9 },
+  kozo: { n: '小僧', e: '🧒', sex: '男', c: 0x2e5a4a, nm: ['定吉', '長松', '亀吉', '留吉'], age: [11, 13], say: '足の はやいのが じまんです！', he: 'へーい！ ', ok: '行って きまーす', f: 0.6 },
+  banto: { n: '番頭', e: '👔', sex: '男', c: 0x3a3a4a, nm: ['善兵衛', '佐兵衛', '嘉兵衛'], age: [35, 48], say: '帳面と 店の ことなら、おまかせ くださいまし', he: '承知いたしました。', ok: 'さっそく 取りかかります', f: 1 } };
+const HOKO_MON = 10, hokoMax = () => ({ 長屋: 2, 母屋: 3, 屋敷: 8 })[S.house] || 4, hokoOf = id => (S.hoko || []).find(q => q.id === id), iiNow = () => S.day * (CLK.day + CLK.night) + (S.clk || 0);
+let hokoC = null;
+function chizuSheet() { const L = S.hoko || []; logEvent('chizu_in', { n: L.length, mon: S.mon });
+  sheet(`<h2>📜 千津屋</h2><p class="hint">土間の 長い 腰かけに、はたらき口を さがす 人が ならんで いる。</p><p class="hint say">千津屋の 主「へい、いらっしゃい。どんな 人を おさがしで？」</p><p class="hint">いま 💰 ${S.mon}文${L.length ? `・家に いる 人 ${L.map(q => esc(q.name)).join('、')}` : ''}</p>` +
+    (!S.house ? '<p class="hint say">「おや、まだ 家が ないのかい。人を 呼ぶのは、家を かまえてからが いいよ」</p>' : L.length >= hokoMax() ? '<p class="hint say">「おまえさんの 家なら、もう 手は 足りて いるだろう」</p>' :
+      `<div class="row">${Object.entries(HOKO).map(([k, h]) => `<button onclick="chizuMiru('${k}')">${h.e} ${h.n}を たのむ　<span class="cost">${HOKO_MON}文</span></button>`).join('')}</div>`) + okBtn2); }
+function chizuMiru(k, next) { const h = HOKO[k]; if (!h || !S.house) return closeSheet(); const n = S.hokoN = (S.hokoN || 0) + (next ? 1 : 0), used = (S.hoko || []).map(q => q.name), L = h.nm.filter(x => !used.includes(x)); if (!L.length) return sheet(`<h2>📜 千津屋</h2><p class="hint say">千津屋の 主「${h.n}は いま 出はらって いてね。ほかの 人なら いるよ」</p><div class="row"><button onclick="chizuSheet()">もどる</button></div>`);
+  const nm = L[(S.day + n) % L.length]; hokoC = { k, name: nm, age: h.age[0] + (S.day * 3 + n * 5 + nm.length) % (h.age[1] - h.age[0] + 1) };
+  sheet(`<h2>${h.e} ${h.n}の ${nm}（${hokoC.age}さい）</h2><p class="hint say">${nm}「${h.say}」</p><p class="hint">いま 💰 ${S.mon}文</p><div class="row"><button ${S.mon >= HOKO_MON ? '' : 'disabled'} onclick="chizuYatou()">🤝 家に 来て もらう　<span class="cost">${HOKO_MON}文</span></button>${L.length > 1 ? `<button onclick="chizuMiru('${k}', 1)">🔄 ほかの 人にも 会う</button>` : ''}<button onclick="chizuSheet()">もどる</button></div>`); }
+function chizuYatou() { const c = hokoC, h = c && HOKO[c.k]; if (!h || !S.house || S.mon < HOKO_MON || (S.hoko || []).length >= hokoMax()) return closeSheet(); hokoC = null; S.mon -= HOKO_MON; S.hoko = S.hoko || []; const id = 1 + Math.max(0, ...S.hoko.map(q => q.id)); S.hoko.push({ id, k: c.k, name: c.name, age: c.age, day: S.day });
+  logEvent('hoko_yatou', { k: c.k, mon: HOKO_MON, left: S.mon, n: S.hoko.length }); save(); refresh(); uchiRedraw(); news(`${h.e} ${h.n}の ${c.name}が 家に 来て くれる ことに なった。`, 'good');
+  sheet(`<h2>🤝 ${c.name}が 来て くれる</h2><p class="hint say">${c.name}「よろしく お願い いたします。ひと足 先に 家へ 行って おります」</p><p class="hint">家で 話しかけて、してほしい ことを ことばで 書くと、用を 言いつけられる</p>${okBtn2}`); }
+// ✏ ことばで 用を 言いつける。who：雇った 人の id か 'sp'（つれあい）
+const iiHira = t => t.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s　、。！!？?「」]/g, '');
+const IIYOMI = { 豆腐: 'とうふ', 大根: 'だいこん', 魚: 'さかな', 鶏: 'とり', 団子: 'だんご', 大福: 'だいふく|だいぶく', 金平糖: 'こんぺいとう|こんぺえとう', 羊羹: 'ようかん', 瓢箪酒: 'ひょうたん', 口直し: 'くちなおし', 泊酒: 'とまり', 坊酒: 'ぼうざけ', 焼酎: 'しょうちゅう|酒|さけ', 手桶: 'ておけ', わらじ: '草鞋', ほうき: '箒' };
+const iiGoods = () => { const add = (o, k, n) => { S[o] = S[o] || {}; S[o][k] = (S[o][k] || 0) + n; };
+  return [...KASHI.map(q => ({ ...q, mon: KASHI_MON, put: n => add('kashi', q.k, n) })), ...FISH.map(q => ({ ...q, put: n => add('fish', q.k, n) })), ...NABE_GU.map(q => ({ ...q, put: n => add('gu', q.k, n) })), { k: 'kome', n: '米', e: '🍚', mon: KOME.mon, yomi: 'こめ', put: n => { S.kome = (S.kome || 0) + KOME.n * n; } },
+    ...ARA_ITEMS.map(q => ({ ...q, one: 1, put: () => { S.ara = S.ara || {}; S.ara[q.k] = 1; } })), ...SAKE.map(q => ({ ...q, e: '🍶', mon: SAKE_MON, sake: 1, put: n => add('sake', q.k, n) }))]; };
+// 短い かなの 名（たい・かき・こめ…）は、前と 後ろが ことばの 切れ目の 時だけ 品物と 読む（「ごはん たいて」を 鯛と 読まない・12/25 審査）
+const iiAru = (w, h) => { const kana = /^[ぁ-ん]+$/.test(h) && h.length <= 3; for (let i = w.indexOf(h); i >= 0; i = w.indexOf(h, i + 1)) if (!kana || (i === 0 || /[をとてにのでもがおや]/.test(w[i - 1])) && /^($|いくつ|[をがはともや買欲0-9０-９一二三四五六七八九十]|かっ|かう|かい|ほし|くだ|くれ|ちょう|おね|たの|頼|もって|持|ひと|ふた|みっ|よっ|いつ)/.test(w.slice(i + h.length))) return true; return false; };
+const iiShina = w => { let b = null, bl = 0; for (const q of iiGoods()) for (const y of [q.n, ...(q.yomi || IIYOMI[q.n] || '').split('|')].filter(Boolean)) { const h = iiHira(y); if (h.length > bl && iiAru(w, h)) { b = q; bl = h.length; b.hit = h; } } return b; };
+const iiKazu = w => { const m = w.match(/([0-9０-９]+|[一二三四五六七八九十]|ひと|ふた|みっ|よっ|いつ)(?:つ|こ|個|本|匹|ぴき|びき|ひき|枚|丁|升)/); if (!m) return 1; const t = m[1].replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)), i = '一二三四五六七八九十'.indexOf(t), j = ['ひと', 'ふた', 'みっ', 'よっ', 'いつ'].indexOf(t); return Math.max(1, Math.min(10, i >= 0 ? i + 1 : j >= 0 ? j + 1 : parseInt(t, 10) || 1)); };
+const iiHito = raw => (S.friends || []).filter(f => raw.includes(f.name)).sort((a, b) => b.name.length - a.name.length)[0] || null;
+// ことば → 用。返すのは { say } だけ＝その場で 返事／{ say, sec, k, a }＝出かけて sec 秒 あとに もどる
+function iiKiku(raw, who) { const w = iiHira(raw), kau = /買|とって|とりにい|かって|かっと|かう|かいに|かいもの|ほし|欲し|つかい|使い|もってき|もってこ|持ってき|持ってこ|ちょうだい|くださ|下さ|くれ|たのむ|頼む|おねがい|お願い/.test(w), q = iiShina(w), f = iiHito(raw), sp = who === 'sp';
+  if (q && /買わな|買うな|かわない|かうな|いらな|だめ|やめ|いくつ|あるか|ありますか|もってる|持ってる/.test(w)) return { say: /いくつ|ある|あり|もってる|持ってる/.test(w) ? `${q.n}の 数なら、持ち物を 見て いただくのが たしかです` : `${q.n}は 買わないで おきます`, k: 'kawanai' };
+  if (f && /手紙|てがみ|文を/.test(w)) return { say: `${f.name}さんへの 手紙ですね。書いて いただければ、お届け します`, tegami: f.id, k: 'tegami' };
+  if (!f && /手紙|てがみ/.test(w)) return { say: 'どなたへの 手紙で ございましょう', tegami: 0, k: 'tegami' };
+  if (f && /よん|呼ん|よび|呼び|呼べ|よべ|つれて|連れて|まねい|招/.test(w)) return inviteOk(f.id) ? { say: `${f.name}さんを お呼びして まいります`, k: 'yobu', a: { id: f.id }, sec: 45 } : { say: `${f.name}さんなら、もう いらして いますよ`, k: 'yobu_ng' };
+  if (/とどけ|届け|あげて|わたして|渡して/.test(w)) { if (!f) return { say: 'どなたに お届け すれば よいでしょう。友だちの 名前も 書いて おくれ', k: 'todoke_ng' }; if (!q || !KASHI.some(x => x.k === q.k)) return { say: '何を お届け すれば よいでしょう。団子や 大福なら、すぐ 買って 持って いけますよ', k: 'todoke_ng' };
+    const have = (S.kashi || {})[q.k] > 0; if (!have && S.mon < q.mon) return { say: `お金が ちょっと 足りません。${q.n}は ${q.mon}文で ございます`, k: 'kane_ng' }; if (have) S.kashi[q.k]--; else S.mon -= q.mon; return { say: `${f.name}さんに ${q.n}ですね${have ? '' : `。${q.mon}文 おあずかり します`}`, k: 'todoke', a: { id: f.id, n: q.n }, sec: 50 }; }
+  if (q && !(q.k === 'kome' && /たい|炊/.test(w)) && (kau || w.startsWith(q.hit) && /^を?(([0-9０-９]+|[一二三四五六七八九十]|ひと|ふた|みっ|よっ|いつ)(つ|こ|個|本|匹|ぴき|びき|ひき|枚|丁|升)?)?$/.test(w.slice(q.hit.length)))) { if (q.sake && !ageOk('sake')) return { say: 'お酒は まだ 早いと 思いますよ', k: 'sake_ng' }; if (q.one && (araHas(q.k) || [S.spJob, ...(S.hoko || []).map(x => x.job)].some(j => j && j.k === 'kau' && j.a.k === q.k))) return { say: `${q.n}なら、もう そろって いますよ`, k: 'kau_ng' };
+    const n = q.one ? 1 : iiKazu(w), mon = q.mon * n; if (S.mon < mon) return { say: `お金が ちょっと 足りません。${q.n}${n > 1 ? ` ${n}つで` : 'は'} ${mon}文で ございます`, k: 'kane_ng' }; S.mon -= mon; return { say: `${q.n}${n > 1 ? `を ${n}つ` : ''}ですね。${mon}文 おあずかり します`, k: 'kau', a: { k: q.k, n, sake: q.sake ? 1 : 0 }, sec: 45 }; }
+  if (/水|みず/.test(w)) return !owns('mizugame') ? { say: '水を 入れる 水瓶が、この 家には まだ ないようです', k: 'mizu_ng' } : S.water >= WMAX ? { say: '水瓶は もう いっぱいですよ', k: 'mizu_ng' } : { say: '井戸へ 行って まいります', k: 'mizu', sec: 35 };
+  if (/肩|かたを|かたた|もんで|こしを|こしが|腰/.test(w)) return { say: 'とん、とん、とん。……ずいぶん こって いますねえ', k: 'kata' };
+  if (/ごはん|ご飯|めし|飯|炊|たいて|料理|りょうり|はらへ|おなか|お腹/.test(w)) return !owns('hettsui') ? { say: 'ごはんを 炊く ヘッツイが、この 家には まだ ないようです', k: 'meshi_ng' } : !(S.kome > 0) ? { say: `米が 切れて います。「米を 買って きて」と 言って くださいな`, k: 'meshi_ng' } : { say: 'すぐに 炊きますから、すこし 待って いて くださいな', k: 'meshi', sec: 25 };
+  if (/そうじ|掃除|はいて|掃いて|はき|ふいて|拭い|ぞうきん|片づ|かたづ|きれいに|洗|あらっ|せんたく/.test(w)) return { say: /洗|あらっ|せんたく/.test(w) ? '洗いものですね。お天道さまの あるうちに' : 'すみから すみまで、ぴかぴかに しましょう', k: 'soji', sec: 40 };
+  if (/店番|みせばん|店を|みせを|店に|かせい|稼い|はたらいて|働いて/.test(w)) return !miseOf() ? { say: '店番を する 店が、まだ ございませんよ', k: 'mise_ng' } : (S.clk || 0) >= CLK.day - 30 ? { say: 'きょうの 店は もう しまいました。また あしたに', k: 'mise_ng' } : S.iiMise === S.day ? { say: 'きょうの 店番は、もう 人が 立って いますよ', k: 'mise_ng' } : { say: '夜まで しっかり 店を 守ります', k: 'mise', sec: CLK.day - (S.clk || 0), all: 1 };
+  if (/うわさ|噂|聞いてき|きいてき|しらべ|調べ|見てき|みてき|さがし|探し|はなしを/.test(w)) return { say: '町を ひと回り して、聞いて まいります', k: 'uwasa', sec: 45 };
+  if (/天気|てんき|あした|明日/.test(w)) return { say: iiTenki(), k: 'tenki' };
+  if (/あかり|明かり|灯|行灯|あんどん|とうろう/.test(w)) { const t = items().find(it => it.k === 'toro' && it.i != null); if (!t) return { say: 'ともす 灯籠が、まだ ございません', k: 'akari_ng' }; t.on = !/けし|消し/.test(w); return { say: t.on ? '灯籠に 火を 入れました' : '灯籠の 火を 落としました', k: 'akari', draw: 1 }; }
+  if (/やすん|休ん|ねて|寝て|ゆっくり/.test(w)) return { say: 'ありがとう ございます。では、すこし 腰を おろさせて もらいます', k: 'yasumi' };
+  if (/うた|歌|おど|踊|おもしろ|芸を|わらわ|笑わ/.test(w)) return { say: 'へたですが、では ひとつ。……えいさっさ、えいさっさ、猫も つられて えいさっさ', k: 'uta' };
+  if (/ありがと|おつかれ|お疲れ|ごくろう|ご苦労|えらい/.test(w)) return { say: 'そう 言って もらえると、力が 出ます', k: 'arigato' };
+  if (/おはよ|こんにち|こんばん|ただいま/.test(w)) return { say: /ただいま/.test(w) ? 'おかえりなさい。お茶でも いれましょう' : 'はい、きょうも よろしく お願いします', k: 'aisatsu' };
+  if (/すき|好き/.test(w)) return { say: sp ? 'なんだい、あらたまって。……わたしもだよ' : 'そんな、もったいない ことです', k: 'suki' };
+  if (/いくつ|何歳|なんさい|何さい/.test(w)) { const h = hokoOf(who); return { say: h ? `${h.age}に なります` : 'ふふ、いっしょに 年を とって いるよ', k: 'toshi' }; }
+  return { say: sp ? 'うーん、それは どう したら いいのかねえ。ほかの 言い方で 言って おくれ' : 'あいすみません、それは どう したら よいのか……。ほかの 言い方で 言って いただけますか', k: '' }; }
+const iiTenki = () => ({ rain: 'あしたは 雨に なりそうです。遠くの 山が すぐ そこに 見えます', wind: 'あしたは 風が 強く なりそうです。雲が とても はやく 流れて います', snow: 'あしたは 雪かも しれません。しんと 冷えて まいりました' })[weatherOf(S.day + 1)] || 'あしたは 晴れそうですよ。夕焼けが きれいでしょう';
+const iiWho = who => { if (who === 'sp') return S.spouse ? { name: S.spouse.name, sex: S.spouse.sex, he: 'あいよ。', ok: 'じゃあ、ちょいと 行って くるよ', f: 1, e: '💬', job: S.spJob } : null; const q = hokoOf(who); return q ? { ...HOKO[q.k], ...q, n: HOKO[q.k].n } : null; };
+function iiSheet(who, say) { const p = iiWho(who); if (!p) return closeSheet(); const a = who === 'sp' ? "'sp'" : who, T = ['団子を 買って きて', '水を くんで きて', 'そうじを して', '町の うわさを 聞いて きて'];
+  sheet(`<h2>${p.e} ${esc(p.name)}（${who === 'sp' ? 'つれあい' : p.n}）</h2><p class="hint say">${esc(p.name)}「${esc(say || (who === 'sp' ? 'なんだい？ 何か ほしい ものでも あるのかい' : ['ご用は ございますか', 'なんなりと お申しつけ ください', 'きょうは 何を いたしましょう'][(S.day + who) % 3]))}」</p><input type="text" id="iiW" maxlength="60" placeholder="れい：豆腐を 二つ 買って きて" onkeydown="if (event.key === 'Enter' && !event.isComposing) iiGo(${a})"><div class="row"><button onclick="iiGo(${a})">✏ 言う</button>${T.map((t, i) => `<button onclick="iiGo(${a}, ${i})">「${t}」</button>`).join('')}${who === 'sp' ? '' : `<button onclick="hokoHima(${a})">🏠 ひまを 出す</button>`}</div>${okBtn2}`);
+  window.__iiT = T; }
+function iiGo(who, i) { const p = iiWho(who), e = $('iiW'), raw = (i != null ? window.__iiT[i] : (e && e.value) || '').trim().slice(0, 60); if (!p || p.job) return closeSheet(); if (!raw) return e && e.focus();
+  const r = iiKiku(raw, who); if (who === 'sp') r.say = iiKudake(r.say); logEvent('ii', { who: who === 'sp' ? 'sp' : p.k, w: raw, k: r.k, sec: r.sec || 0 });
+  if (r.tegami != null) { save(); return sheet(`<h2>✉ 手紙</h2><p class="hint say">${esc(p.name)}「${esc(r.say)}」</p><div class="row"><button onclick="${r.tegami ? `letterWrite(${r.tegami})` : 'letterSheet()'}">✉ 手紙を 書く</button></div>${okBtn2}`); }
+  if (!r.sec) { save(); refresh(); if (r.draw) uchiRedraw(); return iiSheet(who, r.say); }
+  const job = { k: r.k, a: r.a || {}, t: iiNow() + Math.round(r.sec * (r.all ? 1 : p.f)) }; if (r.k === 'mise') S.iiMise = S.day; if (who === 'sp') S.spJob = job; else hokoOf(who).job = job; save(); refresh(); uchiRedraw();
+  sheet(`<h2>${p.e} ${esc(p.name)}</h2><p class="hint say">${esc(p.name)}「${esc(p.he + r.say)}。${p.ok}」</p>${okBtn2}`); }
+function hokoHima(id) { const q = hokoOf(id); if (!q) return closeSheet(); sheet(`<h2>🏠 ひまを 出す</h2><p class="hint">${esc(q.name)}に、家へ 帰って もらう。もう 一度 来て もらう 時は、千津屋へ 行く</p><div class="row two"><button onclick="hokoHimaGo(${id})">帰って もらう</button><button onclick="iiSheet(${id})">やめる</button></div>`); }
+function hokoHimaGo(id) { const q = hokoOf(id); if (!q) return closeSheet(); S.hoko = S.hoko.filter(x => x !== q); logEvent('hoko_hima', { k: q.k, days: S.day - q.day }); save(); uchiRedraw(); sheet(`<h2>🏠 ${esc(q.name)}が 帰った</h2><p class="hint say">${esc(q.name)}「お世話に なりました。どうぞ お達者で」</p>${okBtn2}`); }
+// つれあいは くだけた 言い方で
+const iiKudake = t => [['ただいま もどりました', 'ただいま'], ['おあずかり します', 'あずかるよ'], ['お呼びして まいります', '呼んで くるよ'], ['まいります', 'くるよ'], ['守ります', '守るよ'], ['お連れしました', '連れて きたよ'], ['お留守の ようでした', '留守だったよ'], ['きましたよ', 'きたよ'], ['おきました', 'おいたよ'], ['なりましたよ', 'なったよ'], ['炊けましたよ', '炊けたよ'], ['売れましたよ', '売れたよ'], ['しました。', 'したよ。'], ['いましたよ', 'いたよ'], ['しましょう', 'しようね'], ['よいでしょう', 'いいかねえ'], ['いれましょう', 'いれようね'], ['そろって いますよ', 'そろって いるよ'], ['おきます', 'おくよ'], ['たしかです', 'たしかだよ'], ['立って いますよ', '立って いるよ'], ['もう しまいました', 'もう しまったよ'], ['待って いて くださいな', '待って いて おくれ'], ['さあ、あたたかい うちに どうぞ', 'さあ、あたたかい うちに おあがり'], ['でございます', 'だよ'], ['で ございます', 'だよ'], ['で ございましょう', 'だい'], ['まだ ないようです', 'まだ ないよ'], ['もう いっぱいですよ', 'もう いっぱいだよ'], ['ございませんよ', 'ないよ'], ['ございません', 'ないよ'], ['足りません', '足りないよ'], ['切れて います', '切れて いるよ'], ['くださいな', 'おくれ'], ['いらして いますよ', '来て いるよ'], ['ありますよ', 'あるよ'], ['思いますよ', '思うよ'], ['入れました', '入れたよ'], ['落としました', '落としたよ'], ['やって みます', 'やって みるよ'], ['ありがとう ございます', 'ありがとうね'], ['もらいます', 'もらうよ'], ['お願いします', 'たのむよ'], ['力が 出ます', '力が 出るよ'], ['晴れそうですよ', '晴れそうだよ'], ['なりそうです', 'なりそうだよ'], ['見えます', '見えるよ'], ['流れて います', '流れて いるよ'], ['しれません', 'しれないね'], ['冷えて まいりました', '冷えて きたよ'], ['いました', 'いたよ'], ['大さわぎでした', '大さわぎだったよ'], ['そうですよ', 'そうだよ'], ['そうです', 'そうだよ'], ['ですね', 'だね']].reduce((a, [x, y]) => a.split(x).join(y), t);
+// 用が すんで もどる
+const IIDONE = {
+  kau: a => { const q = iiGoods().find(x => x.k === a.k && !!x.sake === !!a.sake); if (!q) return 'ただいま もどりました'; q.put(a.n); return `ただいま もどりました。${q.e} ${q.n}${a.n > 1 ? `を ${a.n}つ` : 'を'} 買って きましたよ`; },
+  mizu: () => { S.water = WMAX; return '水瓶に 水を いっぱい 入れて おきました'; },
+  meshi: () => { if (!(S.kome > 0)) return 'おや、米が なくなって いました'; S.kome--; eatHeal(); return 'ごはんが 炊けましたよ。さあ、あたたかい うちに どうぞ'; },
+  soji: () => { logEvent('hoko_soji', {}); return '家の 前まで、きれいに なりましたよ'; },
+  yobu: a => { const f = friendOf(a.id); if (!f || !inviteOk(a.id)) return 'お留守の ようでした'; S.guest = { id: f.id, name: f.name, sex: f.sex, day: S.day }; logEvent('invite', { id: f.id, day: S.day, by: 'ii' }); return `${f.name}さんを お連れしました`; },
+  todoke: a => { const f = friendOf(a.id); if (!f) return 'お留守の ようでした'; S.fr = S.fr || {}; S.fr[f.id] = (S.fr[f.id] || 0) + 1; logEvent('kashi_use', { k: a.n, to: 'give', who: f.id, by: 'ii' }); return `${f.name}さん、${a.n}を とても よろこんで いましたよ`; },
+  mise: (a, p) => { const m = p && p.k === 'banto' ? 5 : 3; S.mon += m; logEvent('ii_mise', { mon: m }); return `店じまい しました。きょうは ${m}文 よけいに 売れましたよ`; },
+  uwasa: () => { const L = [iiTenki(), '照降町では、下駄屋と 傘屋が、きょうの 空を 見て 言いあいを して いました', '江戸橋の あたりで、大きな 鯉が はねたと 大さわぎでした', '寄席の 噺家さんが、新しい 噺を けいこ して いるそうです', '風呂屋の 二階で、将棋の 名人が 八つの 子に 負けたそうです', '魚河岸の 猫が、また 鯛を くわえて にげたそうですよ']; return L[(S.day * 3 + (S.uwaN = (S.uwaN || 0) + 1)) % L.length]; } };
+function iiTick() { if (!S) return; const now = iiNow(), L = [...(S.hoko || []).filter(q => q.job && now >= q.job.t).map(q => [q, HOKO[q.k].e]), ...(S.spouse && S.spJob && now >= S.spJob.t ? [['sp', '💬']] : [])]; if (!S.spouse && S.spJob) S.spJob = null; if (!L.length) return;
+  for (const [q, e] of L) { const sp = q === 'sp', j = sp ? S.spJob : q.job; if (sp) S.spJob = null; else q.job = null; const say = (IIDONE[j.k] || (() => 'ただいま もどりました'))(j.a || {}, sp ? null : q), say2 = sp ? iiKudake(say) : say; logEvent('ii_done', { who: sp ? 'sp' : q.k, k: j.k }); news(`${e} ${sp ? S.spouse.name : q.name}「${say2}」`, 'good'); }
+  save(); refresh(); uchiRedraw(); }
 window.edoFam = () => { if (!S || !S.house) return []; const L = [];
-  if (S.spouse) L.push({ k: 'spouse', name: S.spouse.name, sex: S.spouse.sex });
+  if (S.spouse && !S.spJob) L.push({ k: 'spouse', name: S.spouse.name, sex: S.spouse.sex });
   for (const c of S.kids || []) L.push({ k: 'kid', name: c.name, sex: c.sex });
   if (S.guest && S.guest.day === S.day) L.push({ k: 'guest', name: S.guest.name, sex: S.guest.sex, id: S.guest.id });
-  if (S.kumi) for (const id of S.kumi.mem) { const f = friendOf(id); if (f && kumiAt(id) && !(S.guest && S.guest.day === S.day && S.guest.id === id)) L.push({ k: 'kumi', name: f.name, sex: f.sex, id }); }   // 🤝 12/21 組の 仲間（その 日に 呼んだ 人）
+  if (S.kumi) for (const id of S.kumi.mem) { const f = friendOf(id); if (f && kumiAt(id) && !(S.guest && S.guest.day === S.day && S.guest.id === id)) L.push({ k: 'kumi', name: f.name, sex: f.sex, id }); }
+  for (const q of (S.hoko || []).slice(0, hokoMax())) if (!q.job) L.push({ k: 'hoko', name: `${HOKO[q.k].n}の ${q.name}`, sex: HOKO[q.k].sex, id: q.id, c: HOKO[q.k].c, sc: q.k === 'kozo' ? 0.75 : 0 });   // 📜 用で 出て いる 人は 家に いない
+  // 🤝 12/21 組の 仲間（その 日に 呼んだ 人）
   return L; };
-function famSheet(n) { const f = window.edoFam()[n]; if (!f) return closeSheet(); if (f.k === 'kumi') return kumiSheet(f.id); const kid = (S.kids || [])[0], oya = S.sex === '女' ? 'かあちゃん' : 'とうちゃん';
+function famSheet(n) { const f = window.edoFam()[n]; if (!f) return closeSheet(); if (f.k === 'kumi') return kumiSheet(f.id); if (f.k === 'hoko') return iiSheet(f.id); const kid = (S.kids || [])[0], oya = S.sex === '女' ? 'かあちゃん' : 'とうちゃん';
   let say;
   if (f.k === 'spouse' && S.babyDay) say = S.babyDay - S.day > 3 ? 'おなかの 子が うごいたよ。生まれるのは もう 少し 先だね' : 'もうすぐ 生まれそうだよ。夜は 家で ねて おくれ';   // 👶 12/23 監督 12/22 20:39「子供を押しても子供がいない」：生まれるのは 10日 あとの 家で ねた 朝 → 待つ あいだの ことば
   else if (f.k === 'spouse' && kid && kurashiNg() && S.day % 2) say = 'このごろ 米びつが さみしいね。子どもに ひもじい 思いは させたくないよ';   // 稼ぎと 徳の 匂わせ
@@ -1866,7 +1955,7 @@ function famSheet(n) { const f = window.edoFam()[n]; if (!f) return closeSheet()
   else { say = 'おじゃま して います。いい 家だね。まねいて くれて ありがとう'; if (!S.guest.talked) { S.guest.talked = 1; S.fr = S.fr || {}; S.fr[f.id] = (S.fr[f.id] || 0) + 1; save(); } }
   logEvent('fam_talk', { k: f.k, n });
   sheet(`<h2>💬 ${esc(f.name)}${f.k === 'spouse' ? '（つれあい）' : f.k === 'kid' ? '（子ども）' : '（お客）'}</h2><p class="hint say">「${esc(say)}」</p>` +
-    `<div class="row">${f.k === 'spouse' ? `<button onclick="nedaSheet(${S.spouse.id})">🙏 ちょうだいと たのむ</button><button onclick="rienAsk()">📜 離縁の 話を する</button>` : ''}${f.k !== 'kid' && ageOk('sake') && window.sakeHave() ? `<button onclick="drinkN = ${n}; sakeSheet('drink')">🍶 お酒を 飲む</button>` : ''}${kashiN() ? `<button onclick="kashiSheet(${n})">🍡 お菓子を あげる</button>` : ''}${giftN() ? `<button onclick="giftSheet('fam', ${n})">🎁 贈り物を する</button>` : ''}</div>` + okBtn2); }
+    `<div class="row">${f.k === 'spouse' ? `<button onclick="iiSheet('sp')">✏ ことばを 書いて 話す・おつかいを たのむ</button><button onclick="nedaSheet(${S.spouse.id})">🙏 ちょうだいと たのむ</button><button onclick="rienAsk()">📜 離縁の 話を する</button>` : ''}${f.k !== 'kid' && ageOk('sake') && window.sakeHave() ? `<button onclick="drinkN = ${n}; sakeSheet('drink')">🍶 お酒を 飲む</button>` : ''}${kashiN() ? `<button onclick="kashiSheet(${n})">🍡 お菓子を あげる</button>` : ''}${giftN() ? `<button onclick="giftSheet('fam', ${n})">🎁 贈り物を する</button>` : ''}</div>` + okBtn2); }
 
 // ============ 🏮 遊郭（吉原・品川）（監督 11/5「吉原も作りたい」「つくるじゃなくて最初からある」・12/2 19:53「遊郭は、吉原だけじゃなくて品川も品川の方が安い」・20:31「品川は、二部」）============
 // 11/22 パパと 決めた：落語くらいの 見せ方。通う → なじみ → 身請け＝自由に して あげる 人助け。性的な 場面と「買う」と いう 言い方は 入れない
@@ -2131,7 +2220,7 @@ function letterSheet() { const L = S.friends || [];
   if (S.letter && S.letter.day === S.day) return sheet(`<h2>✉ 手紙</h2><p class="hint say">きょうは もう ${esc(S.letter.name)}に 書いた。返事は あしたの 朝 とどく</p>${okBtn2}`);
   if (!L.length) return sheet(`<h2>✉ 手紙</h2><p class="hint">手紙を 出す 友だちが まだ いない。町の 人と 話して 友だちに なろう</p>${okBtn2}`);
   sheet(`<h2>✉ だれに 書く？</h2><div class="row">` + L.map(f => `<button onclick="letterWrite(${f.id})">✉ ${esc(f.name)}（${esc(f.role)}）</button>`).join('') + `</div>${okBtn2}`); }
-function letterWrite(id) { const f = friendOf(id); if (!f) return closeSheet();
+function letterWrite(id) { const f = friendOf(id); if (!f) return closeSheet(); if (S.letter && S.letter.day === S.day) return letterSheet();   // 一日 一通（前の 返事が 消えない ように）
   sheet(`<h2>✉ ${esc(f.name)}への 手紙</h2><textarea id="letterW" maxlength="120" rows="4" placeholder="れい：こんど いっしょに 屋台へ 行こう"></textarea><div class="row"><button onclick="letterSend(${id})">📮 出す</button><button onclick="letterSheet()">もどる</button></div>`); }
 function letterSend(id) { const f = friendOf(id), e = $('letterW'), t = ((e && e.value) || '').trim().slice(0, 120); if (!f) return closeSheet();
   if (!t) return news('✉ 何か 書いてから 出そう', 'bad');
@@ -2289,7 +2378,7 @@ let clkSaveT = 0;
 window.edoClockTick = sec => { if (!S) return; const ph0 = clockPh(S.clk || 0); S.clk = (S.clk || 0) + sec; const ph = clockPh(S.clk);
   if (S.clk >= CLK.day + CLK.night) { logEvent('clock_day', { day: S.day + 1, hungry: S.hungry + 1 }); S.day++; S.hungry++; news(`🌅 夜が 明けた（${dateTxt(S.day)}）。`, 'good'); dayAfter(); return; }
   if (ph !== ph0) { logEvent('clock_ph', { ph, day: S.day }); if (ph === '夜') news('🌙 日が くれて 夜に なった。町の 店は 閉店。ふとんで ねると 朝に なる。', 'k'); else if (ph === '夕') news('🌇 夕方に なった。もう すぐ 夜。', 'k'); refresh(); }
-  if ((clkSaveT += sec) > 20) { clkSaveT = 0; save(); } };
+  iiTick(); if ((clkSaveT += sec) > 20) { clkSaveT = 0; save(); } };
 
 // ============ 🏠 家の 中・家具・引っこし（つくる 順番の 4） ============
 // 監督 11/23 15:02「自分の買った家の中にはいれて内装を決めたり出来る」／11/24 18:35「3そう（買った家の、中に入れる用に）」
@@ -2608,6 +2697,7 @@ const DEEDS = {   // 行動（ログの 名前）→ [評判, 粋, 徳, 何で �
   jt_drop: () => [-0.5, 0, 0, 'nage'], trick: () => [0, 0, -1, ''],
   inu_mizu: d => (d.first ? [0, 0, 0.4, ''] : null),   // 🐕 12/24 参宮犬に 水。⚠ 数は こちらの 決め
   ko_kiku: d => (d.first ? [0, 0.4, 0, ''] : null),   // 🪔 12/24 香を 聞く。⚠ 数は こちらの 決め
+  hoko_soji: () => [0.3, 0, 0.2, 'tasuke'],   // 📜 12/25 用を 言いつけて 家の 前を そうじ。⚠ 数は こちらの 決め
   gida_kiki: d => (d.first ? [0, 0.3, 0.2, ''] : null),   // 📖 12/24 義太夫を おしまいまで 聴く。⚠ 数は こちらの 決め（寄席と 同じ 粋＋少しの 徳）
   yose: () => [0, 0.3, 0, ''], rakugo_koza: d => (d.ok ? [0.6, 0.8, 0, 'iki'] : [0.2, 0.2, 0, '']), shibai: () => [0, 0.5, 0, ''], sumo: () => [0, 0.3, 0, ''], kimo: d => (d.nige ? null : [0, 0.5, 0, 'kimo']), arashi: d => (d.todoke ? [1, 0, 1, 'arashi'] : null), yokaibon: d => (d.odoru ? [0, 0.5, 0, ''] : null),   // 🎭 芝居見物も 粋（こちらの 決め）   // 🎙 寄席に 通う＝粋（こちらの 決め）
   samurai_keep: () => [2, 1, 0, 'katana'],
@@ -4107,7 +4197,7 @@ function workEnd() {
 function dayAfter() {
   S.clk = 0;   // 🕰 朝から
   if (window.edoAto) { window.edoAto.asa(); window.edoAto.pull(); }   // 🐎 だれかの 跡
-  miseDay();
+  miseDay(); iiTick();
   if (S.hungry >= STARVE_DAYS) return starve();
   if (S.hungry >= 3) news(`⚠ もう ${S.hungry}日 食べていない。${STARVE_DAYS}日で たおれる。`, 'bad');
   { const c = calOf(S.day); if (c.m === 1 && c.d === 1) { const wasKid = isKid(); if (S.age != null) S.age++; news(`🎍 あけまして おめでとう。${c.y}年目の 正月だ。${S.age != null ? `${S.name}は ${S.age}さいに なった。` : ''}`, 'k'); logEvent('new_year', { y: c.y, day: S.day, age: S.age });
@@ -13408,6 +13498,7 @@ const AMB = (() => {
     if (h <= -3 && F.mazui) cands.push(['mazui', [`${nm}さんの 鍋、食ったかい？`, '……まあ、その、おなかは ふくれるよ']]);
     if (h >= 3 && F.nabe) cands.push(['nabe', [`こないだ ${nm}さんの 鍋、食ったかい？`, 'ああ、ありゃあ ほんとに うまかったぜ']]);
     if (h >= 3 && F.shojiki) cands.push(['shojiki', [`拾った 財布を 届けた ${nm}さん、正直だよねえ`, '江戸にも まだ 粋な 人が いるもんだ']]);
+    if (s.house && !(s.hoko || []).length) cands.push(['chizu', ['手が 足りないなら、照降町の そばの 千津屋へ 行きな', '小僧から 番頭まで、いい 人を 見つけて くれるってさ']]);   // 📜 12/25
     cands.push(s.gidaN ? ['gida2', ['小網町の 旦那の 義太夫、起きて 聴いた 人が いるんだって？', `${nm}さんだとさ。たいした しんぼうだ`]] : ['gida', ['小網町の 旦那に、また 義太夫に さそわれちまった', '行って おやりよ。……おれは 腹が 痛いけどね']]);   // 📖 12/24
     if (s.kuShrine) cands.push(['shrine', ['杉森神社の 句額、新しいのが 掛かってたな', `へえ、${nm}さんの 句かい？ なかなか 粋じゃねえか`]]);
     if (s.kuAndon) cands.push(['andon', ['日本橋の 夜の 地口行灯、見たかい？', '見た見た、思わず 吹き出しちまったよ']]);
@@ -13822,6 +13913,7 @@ const SHOPS = { kagu: { n: '家具屋', e: '🪑', c: 0x6a4a2a, open: () => wind
   nabeya: { n: '鍋屋', e: '🍲', c: 0x7a3a1a, open: () => window.nabeyaSheet() },
   komeya: { n: '米屋', e: '🍚', c: 0x6a6a5a, open: () => window.komeyaSheet() },   // 🍚 12/21
   kusuri: { n: '薬屋', e: '💊', c: 0x5a4a2a, open: () => window.kusuriSheet() },   // 💊 12/24
+  chizu: { n: '千津屋', e: '📜', c: 0x24304a, talk: '千津屋の 主', open: () => window.chizuSheet() },   // 📜 12/25
   honya: { n: '本屋', e: '📚', c: 0x24365a, open: () => window.HON && window.HON.shop() },   // 📚 12/17 中の 作りは ふつうの 店と 同じ（棚と 帳場）
   kajiya: { n: '鍛冶屋', e: '🔨', c: 0x3a2a24, g: { w: 7, d: 5, door: [3, 4], oshi: [-9, -9], cnt: 0 }, build: o => kajiyaBuild(o), open: () => window.kajiyaSheet() },
   kagoya: { n: '籠屋', e: '🧺', c: 0x5c7240, g: { w: 7, d: 5, door: [3, 4], oshi: [-9, -9], cnt: 0 }, build: o => kagoyaBuild(o), open: () => window.kagoyaSheet() },
@@ -13910,6 +14002,17 @@ if (KUSU) { const C = MAP.cell, { x, z, wx, wz } = KUSU, g = new THREE.Group(); 
   const l = label('💊 薬屋', 5); l.position.set(x + wx * (C / 2 - 0.4), 3.5, z + wz * (C / 2 - 0.4)); scene.add(l);
   SPOTS.push({ k: 'kusuri', free: true, x: x + wx * (C / 2 - 0.9), z: z + wz * (C / 2 - 0.9), hw: 1.5, hz: 1.5, txt: () => shopTxt('kusuri', '💊 薬屋に 入る'), go: () => shopEnter('kusuri') });
   if (DEV) window.__kusu = KUSU; }
+// 📜 12/25 千津屋（口入屋）：照降町の 近く。看板は 細い 木の 枠に 紙を 張った 縦長（守貞謾稿 巻5・edo-kuchiireya.md）。⚠ 看板と のれんの 字・色は こちらの 決め
+const CHIZU = omoteSagasu('照降町');
+if (CHIZU) { const C = MAP.cell, { x, z, wx, wz } = CHIZU, g = new THREE.Group(); g.position.set(x + wx * C / 2, 0, z + wz * C / 2); g.rotation.y = Math.atan2(-wx, -wz); scene.add(g);
+  const B = (w, h, d, m, px, py, pz) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof m === 'number' ? mat(m) : m); o.position.set(px, py, pz); g.add(o); return o; };
+  const c = document.createElement('canvas'); c.width = 384; c.height = 144; const t2 = c.getContext('2d'); t2.fillStyle = '#24304a'; t2.fillRect(0, 0, 384, 144); t2.strokeStyle = '#1a2236'; t2.lineWidth = 4; for (const q of [96, 192, 288]) { t2.beginPath(); t2.moveTo(q, 30); t2.lineTo(q, 144); t2.stroke(); }
+  t2.fillStyle = '#efe8d6'; t2.font = 'bold 74px serif'; t2.textAlign = 'center'; t2.textBaseline = 'middle'; [...'やかづち'].forEach((h, i) => t2.fillText(h, 48 + 96 * i, 84)); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  const nr = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.0), new THREE.MeshLambertMaterial({ map: tx })); nr.position.set(0, 2.1, -0.07); g.add(nr); B(2.9, 0.07, 0.09, 0x4a3220, 0, 2.62, -0.1);   // 右から「ちづかや」（監督の 12/15「ちずかや」の 読み）
+  const wd = mat(0x4a3220), face = new THREE.MeshBasicMaterial({ map: tateTex('奉公人口入所', '#efe6d0', '#1a1410', 64, 256) }); B(0.5, 1.75, 0.1, [wd, wd, wd, wd, face, face], 1.95, 1.55, 0.02); for (const q of [-0.27, 0.27]) B(0.05, 1.85, 0.12, 0x4a3220, 1.95 + q, 1.55, 0.02); for (const q of [-0.9, 0.9]) B(0.59, 0.05, 0.12, 0x4a3220, 1.95, 1.55 + q, 0.02);
+  const l = label('📜 千津屋', 5); l.position.set(x + wx * (C / 2 - 0.4), 3.5, z + wz * (C / 2 - 0.4)); scene.add(l);
+  SPOTS.push({ k: 'chizu', free: true, x: x + wx * (C / 2 - 0.9), z: z + wz * (C / 2 - 0.9), hw: 1.5, hz: 1.5, txt: () => shopTxt('chizu', '📜 千津屋に 入る'), go: () => shopEnter('chizu') });
+  if (DEV) window.__chizu = CHIZU; }
 // 部屋：おくに 低い 台・まん中に 旦那（黒い 見台・床本）、向かって 右に 太棹の 三味線、手前に 居ねむりの 聴き手。⚠ 広さ・人数・房の 色は こちらの 決め
 let GIDA_R = null;
 function gidaBuild({ add, bx, W, D, c, tt }) { const t2 = tt.clone(); t2.needsUpdate = true; t2.repeat.set(W / 0.9, (D - 1) / 1.8);
@@ -14445,7 +14548,7 @@ function roomBuild() {
       const bt = person(0x26262e, 0x1a1a1a); bt.rotation.y = Math.PI; add(bt, -W / 2 + 0.85, 0, -D / 2 + 0.95);
       const bl = label('🙇 番頭さん', 2.1); bl.position.set(RM.x - W / 2 + 0.85, 2.15, RM.z - D / 2 + 0.95); roomG.add(bl); } }
   { const fam = R === 0 && window.edoFam ? window.edoFam() : [], cells = [], busy = i => its.some(it => { if (it.i == null) return false; const [fw, fd] = FURN.find(q => q.k === it.k).fp || [1, 1]; return i >= it.i && i < it.i + fw && it.j === 0; }); for (let i = 0; i < g.w; i++) if (i !== g.oshi[0] && !busy(i) && !(g.kura || []).some(([ki, kj]) => i >= ki && i < ki + 2 && kj === 0)) cells.push(i); if (!cells.length) cells.push(g.oshi[0] ? 0 : g.w - 1);   // 家具の ない 所   // 👪 つれあい・子ども・お客（おくの 列に 立って こっちを 向く）。⚠ 立つ 所は こちらの 決め・ぶつからない
-    famP = fam.map((f, n) => { const q = cellPos(cells[n % cells.length], 0), m = person(f.sex === '女' ? 0xb5452a : 0x2e4a7a, 0x1a1a1a), dx = n >= cells.length ? 0.3 : 0; if (f.k === 'kid') m.scale.setScalar(0.62); m.rotation.y = Math.PI;   // 入口（こっち）を 向く
+    famP = fam.map((f, n) => { const q = cellPos(cells[n % cells.length], 0), m = person(f.c || (f.sex === '女' ? 0xb5452a : 0x2e4a7a), 0x1a1a1a), dx = n >= cells.length ? 0.3 : 0; if (f.sc) m.scale.setScalar(f.sc); if (f.k === 'kid') m.scale.setScalar(0.62); m.rotation.y = Math.PI;   // 入口（こっち）を 向く
       m.position.set(q.x + dx, 0, q.z); roomG.add(m); const l = label(f.name, 2.4); l.position.set(q.x + dx, f.k === 'kid' ? 1.45 : 2.15, q.z); roomG.add(l); return { x: q.x + dx, z: q.z }; }); }
   roomLight();
 }
