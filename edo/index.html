@@ -429,6 +429,14 @@ body.watchmap #watchOv { pointer-events: none; }
 #watchList h4 { margin: 8px 4px 2px; font-size: 13px; color: #6b5233; } #watchList .wrow { display: flex; gap: 4px; } #watchList .wrow button { text-align: center; padding: 10px 0; }
 body.watch.t3d #bgmB { top: 12px; right: 12px; z-index: 61; }
 body.watch.watchpre #bgmB { display: none !important; }
+/* 🧭 12/25 巡回（パパ用） */
+#watchCard { max-height: 94vh; overflow-y: auto; box-sizing: border-box; } body.jun #place { display: none !important; } @media (min-width: 620px) and (max-height: 560px) { #watchOv.pre #watchCard { width: min(94vw, 720px); display: grid; grid-template-columns: 2fr 3fr; column-gap: 24px; padding: 10px 18px; align-content: start; } #watchCard h2 { font-size: 17px; margin-bottom: 2px; } #watchCard > .wcL, #watchCard > .wcR { min-width: 0; } #watchCard hr, #watchCard .wcR p, #watchCard .wcR small { display: none; } #watchCard .junR button { min-height: 34px; padding: 5px 9px; font-size: 13.5px; } #junP b { margin: 3px 0 2px; font-size: 13px; } #watchCard .junGo { margin-top: 7px; padding: 7px; } #watchCard .wcR h2 { margin-bottom: 4px; } }
+#watchCard hr { border: 0; border-top: 1px solid #b8892e; margin: 16px 0 14px; }
+#junP b, .junIn b { display: block; margin: 8px 0 4px; font-size: 14px; } .junR { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; } #watchList .junR { justify-content: flex-start; }
+#watchCard .junR button, #watchList .junR button { width: auto; margin: 0; padding: 8px 10px; min-height: 40px; font-size: 14px; border-radius: 6px; border: 1.5px solid #b8892e; background: #fbf5e6; color: #2a1d10; } #watchCard .junR button.on, #watchList .junR button.on { background: #7a2a1e; color: #fff6e0; border-color: #7a2a1e; }
+#watchCard .junGo, #watchList .junGo { width: 100%; margin: 14px 0 0; padding: 12px; font-size: 17px; border: 0; border-radius: 6px; background: #7a2a1e; color: #fff6e0; position: sticky; bottom: 0; box-shadow: 0 -4px 10px rgba(243,234,216,.9); }
+#junMaku { position: fixed; inset: 0; z-index: 55; background: #0c0806; opacity: 0; pointer-events: none; transition: opacity .5s; } #junMaku.on { opacity: 1; }
+body.junK #watchCap, body.junK #watchTown, body.junK #bgmB, body.junK #place, body.junK #news, body.junK .bubble, body.junK #ver { display: none !important; }
 #volBox { position: fixed; z-index: 62; right: 70px; width: 236px; padding: 10px 12px 12px; border-radius: 8px; background: var(--hudBg, rgba(14,10,8,.92)); border: 1.5px solid var(--hudBd, #c9a24a); color: var(--hudInk, #ffe7a8); box-shadow: 0 4px 18px rgba(0,0,0,.5); font-size: 15px; }
 #volBox .t { font-weight: bold; margin-bottom: 8px; }
 #volBox .r { display: flex; align-items: center; gap: 6px; }
@@ -525,7 +533,7 @@ body.watch.watchpre #bgmB { display: none !important; }
 <script src="taru.js?v=1215x"></script>
 <script src="hon.js?v=1217b"></script>
 <script src="kawara.js?v=1219c"></script>
-<script src="oto.js?v=1225d"></script>
+<script src="oto.js?v=1225e"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -533,7 +541,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261225d';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261225e';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -9112,9 +9120,14 @@ $('next').addEventListener('click', e => { e.stopPropagation(); NAV_OFF = !NAV_O
   $('compass').classList.toggle('off', NAV_OFF); logEvent('nav_toggle', { off: NAV_OFF }); news(NAV_OFF ? '⬆ 頭の 上の 矢じるしを しまった（上の 札を 押すと また 出る）' : '⬆ 頭の 上の 矢じるしを 出した', 'k'); });
 // 📺 眺める：1回 タップで 始まる（⚠ 曲を 鳴らすには タップが 要る）。主人公は 消して、町の 人を 1人ずつ 追いかける（下の watchTick）
 if (WATCH) { document.body.classList.add('watch', 'watchpre');
-  const ov = document.createElement('div'); ov.id = 'watchOv'; ov.className = 'pre'; ov.innerHTML = '<div id="watchCard"><h2>📺 江戸の 町を ながめる</h2><p>町の 人を ひとりずつ 追いかけて、<br>暮らしを ながめます。</p><p>画面を さわると、つぎの 人へ。</p><button id="watchGo">▶ ながめる</button><small>ふだんの セーブには さわりません</small></div><button id="watchTown">🗺 町を えらぶ</button><div id="watchCap"></div>'; document.body.appendChild(ov);
+  const ov = document.createElement('div'); ov.id = 'watchOv'; ov.className = 'pre'; ov.innerHTML = '<div id="watchCard"><div class="wcL"><h2>📺 江戸の 町を ながめる</h2><p>町の 人を ひとりずつ 追いかけて、<br>暮らしを ながめます。</p><p>画面を さわると、つぎの 人へ。</p><button id="watchGo">▶ ながめる</button></div><hr><div class="wcR"><h2>🧭 巡回</h2><p>江戸の 町も、伊勢も、京も、ひとりでに めぐります。</p><div id="junP"></div><small>ふだんの セーブには さわりません</small></div></div><button id="watchTown">🗺 町を えらぶ</button><div id="watchCap"></div>'; document.body.appendChild(ov);
   const wake = () => { try { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {} };   // 💡 画面を 消さない（⚠ 使えない 端末では 何も しない）
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S) wake(); });
+  const junP = (box, go) => { const q = window.__junPick || (window.__junPick = { k: URLQ.get('nori') || 'uma', c: URLQ.get('jun') || 'zenbu', v: URLQ.get('haya') || '1' });
+    const G3 = [['k', '何で 行く', [['toho', '🚶 徒歩'], ['uma', '🐴 馬'], ['kago', '🛺 駕籠']]], ['c', 'どこを めぐる', [['zenbu', '🎋 ぜんぶ おまかせ'], ['ise', '⛩ 伊勢まで 往復'], ['kyo', '🏯 京まで 往復'], ['ryo', '🧳 伊勢と 京'], ['machi', '🏘 町を すみずみ'], ['achi', '🗺 江戸の あちこち']]], ['v', '足の はやさ', [['0.6', 'ゆっくり'], ['1', 'ふつう'], ['2.5', 'はやい']]]];
+    box.innerHTML = G3.map(([f, h, L]) => `<b>${h}</b><div class="junR">${L.map(([v, n]) => `<button data-f="${f}" data-v="${v}" class="${q[f] === v ? 'on' : ''}">${n}</button>`).join('')}</div>`).join('') + '<button class="junGo">▶ 巡回を はじめる</button>';
+    box.querySelectorAll('.junR button').forEach(b => b.onclick = e => { e.stopPropagation(); q[b.dataset.f] = b.dataset.v; junP(box, go); }); box.querySelector('.junGo').onclick = e => { e.stopPropagation(); go(q); }; };
+  junP($('junP'), q => { $('watchGo').click(); const w = () => (window.__junGo ? window.__junGo(q) : setTimeout(w, 300)); w(); });
   $('watchGo').onclick = e => { e.stopPropagation();
     S = { name: '江戸の 人', sex: '男', age: 30, mon: 500, day: 1, hungry: 0, house: null, job: null, tool: null, lent: false, bowls: 0, wear: ['futsu'], clothes: ['futsu'], know: Object.fromEntries(KNOW_GATE.map(k => [k, 1])), clk: 40 };
     save(); $('watchCard').remove(); $('watchOv').classList.remove('pre'); document.body.classList.remove('watchpre'); logEvent('watch_start', { w: innerWidth, h: innerHeight }); $('cont').onclick(); wake(); };
@@ -9124,7 +9137,7 @@ if (WATCH) { document.body.classList.add('watch', 'watchpre');
     const L = document.createElement('div'); L.id = 'watchList'; L.onclick = ev => ev.stopPropagation();
     // 🗺 12/19 パパ：行き先に 地図と 東海道の 宿場、季節・時刻・早送りも ここから
     const ff = () => `⏩ 時間を はやく すすめる（いま ${window.__watchFF && window.__watchFF() ? 'はやい' : 'ふつう'}）`;
-    L.innerHTML = '<h4>行き先</h4><button data-go="map">🗺 地図から えらぶ</button>' + [['nb', '日本橋の 町'], ['uo', '🐟 魚河岸（安針町・長浜町）'], ...Object.entries(KAGO_TO)].map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('') +
+    L.innerHTML = '<h4>🧭 巡回</h4><button data-go="jun">ひとりでに めぐる（乗り物と 道を えらぶ）</button>' + (window.__junOn && window.__junOn() ? '<button data-go="kesu">🙈 画面の 字を 消す（さわると もどる）</button><button data-go="yame">巡回を やめる</button>' : '') + '<button data-go="zen">⛶ 画面いっぱいに する・もどす</button><h4>行き先</h4><button data-go="map">🗺 地図から えらぶ</button>' + [['nb', '日本橋の 町'], ['uo', '🐟 魚河岸（安針町・長浜町）'], ...Object.entries(KAGO_TO)].map(([k, n]) => `<button data-k="${k}">${n}</button>`).join('') +
       '<button data-go="kyo">🏮 京の 町（三条大橋・祇園・清水・大仏）</button><button data-go="tabi">🧳 東海道の 宿場（伊勢・京まで）</button><h4>季節</h4><div class="wrow">' + ['春', '夏', '秋', '冬'].map(q => `<button data-s="${q}">${q}</button>`).join('') +
       '</div><h4>時刻</h4><div class="wrow">' + ['朝', '昼', '夕', '夜'].map(q => `<button data-t="${q}">${q}</button>`).join('') + `</div><button data-go="ff">${ff()}</button>`;
     const bind = () => L.querySelectorAll('button').forEach(b => b.onclick = async ev => { ev.stopPropagation(); const d = b.dataset;
@@ -9140,7 +9153,11 @@ if (WATCH) { document.body.classList.add('watch', 'watchpre');
       else if (d.go === 'tabi') { b.textContent = '🧳 道の 地図を 読んで いる……'; const li = window.__watchTabiList && await window.__watchTabiList();
         if (!li) { b.textContent = '⚠ 道の 地図が 読みこめなかった（もう 一度 押す）'; return; }
         L.innerHTML = '<h4>東海道の 宿場</h4><button data-go="back">← もどる</button>' + li.map(([i, n]) => `<button data-ti="${i}">${n}</button>`).join(''); L.scrollTop = 0; bind(); }
-      else if (d.go === 'back') { L.remove(); $('watchTown').onclick(ev); } });
+      else if (d.go === 'back') { L.remove(); $('watchTown').onclick(ev); }
+      else if (d.go === 'jun') { L.innerHTML = '<h4>🧭 巡回</h4><div class="junIn"></div>'; L.scrollTop = 0; junP(L.querySelector('.junIn'), q => { L.remove(); window.__junGo && window.__junGo(q); }); }
+      else if (d.go === 'kesu') { L.remove(); document.body.classList.add('junK'); logEvent('jun_kesu', {}); }
+      else if (d.go === 'yame') { L.remove(); window.__junOff && window.__junOff(); }
+      else if (d.go === 'zen') { L.remove(); try { const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); p && p.catch && p.catch(() => {}); } catch (er) {} } });
     bind();
     ov.appendChild(L); };
 }
@@ -9244,6 +9261,7 @@ const walk = t => t === T.STREET || t === T.BRIDGE;
 // ⚠ こちらの 決め：道はば 8m（歩ける のは 線から 4m）・町（日本橋から 500m）の 中は 高さ 0、外は 町の はしの 高さを 0 に した 差（200m かけて なめらかに）
 //   nb＝日本橋から はじめの 点までの みちのり（里の 表示）。甲州街道は 前から 201m。ほかは まっすぐの きょり ⚠
 //   r＝点ごとの 日本橋からの きょり（町の 中か 外か・高さを なめらかに する ため。前は みちのりで 見て いた）
+const JU = { on: false, q: [], k: 'toho', sp: 1, wait: 0, busy: false, course: '' };   // 🧭 12/25 巡回（パパ用。中身は junGo の ところ）
 const KW = 4, KTOWN = 500, KNB0 = { koshu: 201 };
 const KDS = KAIDOS.map(K => ({ id: K.id, name: K.name, end: K.end, p: K.p, h: new Float32Array(K.p.length), r: K.p.map(q => Math.hypot(q[0], q[1])), step: K.step, ready: false, bridge: K.bridge || null, nb: KNB0[K.id] ?? Math.round(Math.hypot(K.p[0][0], K.p[0][1])) }));
 // 🤼 12/13 両国の 枝道・千住への 道：日光道中の とちゅうから 出る。歩ける 所は「どれかの 道の 近く」なので、はじめの 点を 日光道中の 上に おけば そのまま つながる
@@ -10738,7 +10756,7 @@ window.saifuTarget = id => { const cand = doors.filter(d => { const dd = Math.hy
   const AVOID = new URLSearchParams(location.search).get('avoid') !== '0';   // ?avoid=0＝よけない（比べる 用）
   function mobAvoid(act, dt) {
     for (const m of act) { m.slow = 1; m.dodge = false; }
-    const me = WATCH ? (camera.position.y < 8 ? { x: camera.position.x, z: camera.position.z, moving: false } : { x: 1e9, z: 1e9, moving: true }) : { x: P.x, z: P.z, moving: false };   // じぶん＝止まって いる 人と 同じに よける（📺 眺めるでは カメラ（追う 人の 6m うしろ）を よける。12/15 パパ「めりこんだり すりぬけたり」「グリッヂした 見た目」→ 前は よけ合いごと 止めて いた）
+    const me = WATCH && !JU.on ? (camera.position.y < 8 ? { x: camera.position.x, z: camera.position.z, moving: false } : { x: 1e9, z: 1e9, moving: true }) : { x: P.x, z: P.z, moving: false };   // じぶん＝止まって いる 人と 同じに よける（📺 眺めるでは カメラ（追う 人の 6m うしろ）を よける。12/15 パパ「めりこんだり すりぬけたり」「グリッヂした 見た目」→ 前は よけ合いごと 止めて いた）
     // 11/27：道の 人で 90m の 中が 100人を こえた（6倍 おそい CPU で 136人 26ms・271人 95ms）→ x で ならべて、x が 1.6m より はなれた 人は 比べない
     const xs = act.slice().sort((a, b) => a.x - b.x);
     for (let i = 0; i < xs.length; i++) { const m = xs[i]; if (!m.moving) continue;
@@ -10756,7 +10774,7 @@ window.saifuTarget = id => { const cand = doors.filter(d => { const dd = Math.hy
       if (d >= 0.85) continue; const k = (0.85 - d) / 2 / d;
       if (!blocked(a.x - rx * k, a.z - rz * k, 0.45)) { a.x -= rx * k; a.z -= rz * k; }
       if (!blocked(b.x + rx * k, b.z + rz * k, 0.45)) { b.x += rx * k; b.z += rz * k; } }
-    const Q = WATCH ? (camera.position.y < 8 ? camera.position : { x: 1e9, z: 1e9 }) : P; for (const a of act) { const rx = a.x - Q.x, rz = a.z - Q.z, d = Math.hypot(rx, rz) || 0.01;   // じぶんには 押し分けられる（📺 眺めるでは カメラに）（じぶんは 動かない）
+    const Q = WATCH && !JU.on ? (camera.position.y < 8 ? camera.position : { x: 1e9, z: 1e9 }) : P; for (const a of act) { const rx = a.x - Q.x, rz = a.z - Q.z, d = Math.hypot(rx, rz) || 0.01;   // じぶんには 押し分けられる（📺 眺めるでは カメラに）（じぶんは 動かない）
       if (d < 0.9) { const k = (0.9 - d) / d; if (!blocked(a.x + rx * k, a.z + rz * k, 0.45)) { a.x += rx * k; a.z += rz * k; } else if (!WATCH && !blocked(P.x - rx * k, P.z - rz * k, 0.45)) { P.x -= rx * k; P.z -= rz * k; } } }   // 11/25：壁ぎわで 押せない 人には じぶんが 止められる（体に 入らない）
   }
   const arrive = m => { const g = m.goal; m.t = (g.kind === 'home' ? 25 + mrand() * 35 : g.kind === 'eat' ? 12 + mrand() * 13 : g.kind === 'asobi' ? 15 + mrand() * 20 : g.kind === 'walk' ? 10 + mrand() * 15 : 20 + mrand() * 30) * kisOf(m).stay; m.inside = g.kind === 'home' || g.kind === 'eat' || !!g.inside;
@@ -10885,7 +10903,7 @@ window.saifuTarget = id => { const cand = doors.filter(d => { const dd = Math.hy
   if (DEV) window.__kj = () => (KJ || []).map(a => [a.R.id, a.txt, Math.round(a.d), a.dir, a.mesh.visible, +(a.x || 0).toFixed(1), +(a.z || 0).toFixed(1)]);
   if (DEV) window.__rj = () => ({ seg: RJ.length, on: RJON.length, ppl: RJON.reduce((n, s) => n + s.ppl.length, 0), list: RJON.flatMap(s => s.ppl.map(a => [a.kind, +a.x.toFixed(1), +a.z.toFixed(1), a.mesh.visible])) });
   window.__mobTick = (dt, now, night) => {
-    mobVis = 0; farN = 0; SEE_U.value = MOB.see; if (BLOB) { BLOB.begin(); if (!WATCH && me && (me.visible || POV)) BLOB.put(P.x, P.z, PGY, PGK && saka(...PGK)); }   // 👣 眺める 画面は じぶんの 体を 隠すので 影も 出さない（パパ 12/24「影が 地面に 残る」）
+    mobVis = 0; farN = 0; SEE_U.value = MOB.see; if (BLOB) { BLOB.begin(); if ((!WATCH || JU.on) && me && (me.visible || POV)) BLOB.put(P.x, P.z, PGY, PGK && saka(...PGK)); }   // 👣 眺める 画面は じぶんの 体を 隠すので 影も 出さない（パパ 12/24「影が 地面に 残る」）
     if (!memRestored) memRestore();
     if ((memAcc += dt) > 2) { memFade(memAcc); memAcc = 0; }   // 🧠 わすれる
     if (!night && (gossipAcc += dt) > 0.5) { gossipAcc = 0; gossipTick(now); }   // 🧠 立ち話
@@ -10948,7 +10966,7 @@ const mobNear = () => { let best = null, bd = MOB.talk; for (const m of mobs) { 
 let talkM = null;
 // 💬 監督 11/25「相手からも話しかけられる」：40〜70秒に 1回、4m より 近くを 歩いて いる 人が 立ち止まり、こちらを 向いて 声を かける（9秒 待って くれる）
 let callT = performance.now() + 20000, callM = null;
-const mobCaller = now => { if (callM && now > callM.calling) callM = null; if (callM || now < callT || !active()) return;
+const mobCaller = now => { if (callM && now > callM.calling) callM = null; if (callM || now < callT || JU.on || !active()) return;
   let best = null, bd = 4; for (const m of mobs) { if (!m.mesh.visible || m.t > 0 || !m.path) continue; const d = Math.hypot(m.x - P.x, m.z - P.z); if (d < bd) { bd = d; best = m; } }
   if (!best) { callT = now + 3000; return; }   // 近くに だれも いない → 3秒 後に また 見る
   callT = now + 40000 + Math.random() * 30000; callM = best; best.calling = best.talkT = now + 9000; best.callK = Math.floor(Math.random() * 5);
@@ -11495,7 +11513,7 @@ const umaTick = dt => { for (let i = UMAS.length - 1; i >= 0; i--) { const u = U
     const k = Math.min(1, u.v / 0.5), hay = Math.max(0, Math.min(1, (u.v - 2) / 1.5)), A = (0.4 + 0.16 * hay) * k, st = 0.62 - 0.14 * hay, ho = Math.max(2 * UMA_L * Math.tan(0.4 + 0.16 * hay) / st, u.v / 3); if (L <= 6) u.ph = (u.ph + L / ho) % 1;
     u.asi.forEach((a, j) => { const p = (u.ph + a.o[0] + (a.o[1] - a.o[0]) * hay) % 1, sw = p < st ? 0 : (p - st) / (1 - st); a.hip.rotation.x = sw ? Math.sin((sw - 0.5) * Math.PI) * A : Math.atan(Math.tan(A) * (1 - 2 * p / st)); a.hiza.rotation.x = -Math.sin(sw * Math.PI) * (a.mae ? 1.05 : -0.7) * k; a.hip.scale.y = (UMA_L - 0.085 * Math.abs(Math.sin(a.hip.rotation.x))) / (UMA_L * Math.cos(a.hip.rotation.x)); });
     const c = u.ph * Math.PI * 4; u.dou.position.y = k * (-0.035 + 0.018 * Math.sin(c)); u.kubi.rotation.x = k * 0.05 * Math.sin(c + 0.8); u.o.rotation.z = Math.sin(performance.now() / 700 + i) * 0.16; if (u.mago) { u.mago.position.y = k * Math.abs(Math.sin(u.ph * Math.PI * 2)) * 0.05; u.mago.rotation.z = k * Math.sin(u.ph * Math.PI * 2) * 0.03; } } };
-function rideMesh(kind) { const g = new THREE.Group();
+function rideMesh(kind) { const g = new THREE.Group(); if (kind === 'toho') return g;   // 🧭 巡回の 歩き
   if (kind === 'kago') {   // 🛺 江戸四ツ手駕籠（守貞謾稿 後集巻3 #17 目視準拠：細い竹柱4本・横開き＋垂れ布・浅い編み底・丸みのある軽い屋根・担ぎ棒）
     const bam = mat(0x9a8454), weave = mat(0x886c40), rfM = mat(0x4a3c28), clM = new THREE.MeshLambertMaterial({ color: 0x35465e, side: THREE.DoubleSide });
     const base = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.16, 1.38), weave); base.position.y = 0.56; g.add(base);   // 編み底
@@ -11530,14 +11548,15 @@ function rideStart(o) { if (RIDE) rideEnd('spawn'); if (inRoom) uchiExit('ride')
   const k = kPoint(s0.d0, s0.path); P.set(k.x, 0, k.z); yaw = k.yaw + (RIDE.dir < 0 ? Math.PI : 0); camera.position.set(P.x + Math.sin(yaw) * 6.5, (s0.path.fune ? FUNE_Y : kH(s0.d0, s0.path)) + 5, P.z + Math.cos(yaw) * 6.5);
   RIDE.m = rideMesh(RIDE.kind); me.add(RIDE.m); const dist = segs.reduce((a, q) => a + Math.abs(q.d1 - q.d0), 0);
   logEvent('ride_start', { kind: o.kind, w: segs[segs.length - 1].path.id, d0: Math.round(s0.d0), d1: Math.round(segs[segs.length - 1].d1), v: +o.v.toFixed(1), s: Math.round(dist / o.v), segs: segs.length }); }
-function rideEnd(how) { const R = RIDE; if (!R) return; RIDE = null; if (R.m) me.remove(R.m);
+const junSute = m => { if (JU.on) m.traverse(o => { if (o.geometry) o.geometry.dispose(); for (const q of [].concat(o.material || [])) q.dispose(); }); };   // 🧭 何時間も 流す 間に 乗り物の 部品が たまらない ように 捨てる
+function rideEnd(how) { const R = RIDE; if (!R) return; RIDE = null; if (R.m) { me.remove(R.m); junSute(R.m); }
   logEvent('ride_end', { kind: R.kind, w: R.path.id, how, d: Math.round(R.d), s: Math.round((performance.now() - R.t0) / 1000) }); if (how !== 'spawn' && R.done) R.done(how); kSave(true); }
 function rideTick(dt) { const R = RIDE; R.d += R.dir * R.v * dt; const fin = R.dir > 0 ? R.d >= R.d1 : R.d <= R.d1; if (fin) R.d = R.d1;
   const k = kPoint(R.d, R.path), want = k.yaw + (R.dir < 0 ? Math.PI : 0); let dy = want - yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); yaw += dy * Math.min(1, dt * 3);
   moved += Math.hypot(k.x - P.x, k.z - P.z); P.x = k.x; P.z = k.z;
   if (fin) { if (R.segI + 1 < R.segs.length) { const ns = R.segs[++R.segI]; R.path = ns.path; R.d0 = ns.d0; R.d1 = ns.d1; R.d = ns.d0; R.dir = Math.sign(ns.d1 - ns.d0) || 1;
     // 🌊 12/19 パパ「う」：駕籠・馬の まま 川の 所だけ 肩車や 舟に のりかえる（区間に kind が ある）
-    const nkd = ns.kind || R.baseKind; R.v = ns.v || R.baseV; if (nkd !== R.kind) { me.remove(R.m); R.m = rideMesh(nkd); me.add(R.m); R.kind = nkd; logEvent('ride_swap', { kind: nkd, d: Math.round(ns.d0) }); } if (ns.say) window.news(ns.say, 'k');
+    const nkd = ns.kind || R.baseKind; R.v = ns.v || R.baseV; if (nkd !== R.kind) { me.remove(R.m); junSute(R.m); R.m = rideMesh(nkd); me.add(R.m); R.kind = nkd; logEvent('ride_swap', { kind: nkd, d: Math.round(ns.d0) }); } if (ns.say) window.news(ns.say, 'k');
     const nk = kPoint(ns.d0, ns.path); if (Math.hypot(nk.x - P.x, nk.z - P.z) > 100) { P.set(nk.x, 0, nk.z); yaw = nk.yaw + (R.dir < 0 ? Math.PI : 0); camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(ns.d0, ns.path) + 5, P.z + Math.cos(yaw) * 6.5); } } else rideEnd('arrive'); } }
 // 道ごとに 歩いた 時間（町の はしから 行き先まで）を もとに 速さを 決める。枝道（両国・千住）や 街道どうしも 区間を つないで 運ぶ（12/13）
 const kagoPt = k => k === 'edojo' ? (ER && { R: ER, d: kEnd(ER) })
@@ -12133,13 +12152,13 @@ const tabiBoatIn = (w, kind) => kind === 'hito' ? -3 : 1;
 window.tabiCross = (wi, dir) => { const w = TB.J.water[wi], kind = w.how === 'hito' ? 'hito' : w.how === 'umi' ? 'umi' : 'fune', o = tabiBoatIn(w, kind), d0 = dir > 0 ? w.d0 + o : w.d1 - o, d1 = dir > 0 ? w.d1 - o : w.d0 + o, land = dir > 0 ? w.d1 + 3 : w.d0 - 3;
   rideStart({ kind, segs: [{ path: TB, d0, d1 }], v: (kind === 'umi' ? 14 : kind === 'hito' ? 2.2 : 3) * (w.vr || 1), done: () => { if (kind !== 'hito') tabiPut(land, dir < 0); window.news(kind === 'umi' ? `⛵ ${dir > 0 ? '桑名' : '宮'}に 着いた。` : `${kind === 'hito' ? '🧍' : '⛴'} ${w.n}を わたった。`, 'good'); } }); };
 window.tabiRide = (kind, toD) => { const k = tabiNear(P.x, P.z); if (!k) return false; let d0 = (k.ise || k.kyo) ? Math.min(TB.len - 4, k.d) : k.d, d1 = toD; const g = tabiSekiShut(d0, d1), ck = window.edoClock && window.edoClock(), night = ck && ck.ph === '夜';
-  let msg = null; if (g && night) { d1 = g.d - Math.sign(d1 - d0) * 2.6; msg = `🏯 ${g.n}の 関所は 夜は しまって いる。門の 前で 降りた。`; }
+  let msg = null; if (g && night && !JU.on) { d1 = g.d - Math.sign(d1 - d0) * 2.6; msg = `🏯 ${g.n}の 関所は 夜は しまって いる。門の 前で 降りた。`; }
   else for (const q of TB_SEKI) if (Math.min(d0, d1) < q.d && Math.max(d0, d1) > q.d) { q.pass = S().day; logEvent('seki', { k: q.k, via: kind }); window.news(`🏯 ${q.n}の 関所で 手形を 見せて 通った。`, 'k'); }
   // 🌊 12/19 パパ「う」：とちゅうの 川（舟・肩車）は その 所だけ のりかえる。渡し賃は 駕籠屋で いっしょに 払って ある（tabiKagoSheet）。
   //   川留めの 大井川は 手前で 降りる（駕籠屋で 先の 宿場を 出さないが、夜の 関所で 切った 後なども ここで 守る）
   const dirT = Math.sign(d1 - d0) || 1, segs = []; let cur = d0;
   for (const w of tabiRiversOn(d0, d1)) { const a = dirT > 0 ? w.d0 - 3 : w.d1 + 3, b = dirT > 0 ? w.d1 + 3 : w.d0 - 3, wk = w.how === 'hito' ? 'hito' : 'fune', o = tabiBoatIn(w, wk), a2 = dirT > 0 ? w.d0 + o : w.d1 - o, b2 = dirT > 0 ? w.d1 - o : w.d0 + o;
-    if (w.n === '大井川' && window.kawadome && window.kawadome()) { d1 = a; msg = '🧍 大井川は きょう 川留め。川の 手前で 降りた。'; break; }
+    if (!JU.on && w.n === '大井川' && window.kawadome && window.kawadome()) { d1 = a; msg = '🧍 大井川は きょう 川留め。川の 手前で 降りた。'; break; }
     segs.push({ path: TB, d0: cur, d1: a }, { path: TB, d0: a2, d1: b2, kind: wk, v: (wk === 'hito' ? 2.2 : 3) * (w.vr || 1), say: `${wk === 'hito' ? '🧍 川越人足の 肩に のりかえた' : '⛴ 舟に のりかえた'}——${w.sub ? w.sub + '（' + w.n + '）' : w.n}を わたる。` }); cur = b; }
   segs.push({ path: TB, d0: cur, d1 });
   const fsegs = segs.filter(q => Math.abs(q.d1 - q.d0) > 0.5 || q.kind); if (!fsegs.length) return false;
@@ -12295,9 +12314,9 @@ window.edoWakeTown = () => { if (RIDE) rideEnd('spawn'); if (inRoom) uchiExit('t
 if (DEV) window.__tsuji = TSUJI;
 window.edoRiding = () => RIDE && { kind: RIDE.kind, w: RIDE.path.id, d: RIDE.d, d1: RIDE.d1, v: RIDE.v };
 if (DEV) window.__sinkDbg = () => { const k = KDS.length ? kNear(P.x, P.z) : null; return { y: +me.position.y.toFixed(2), r: Math.round(Math.hypot(P.x, P.z)), road: k && k.R.id, off: k && Math.round(k.off), kh: k && +kH(k.d, k.R).toFixed(2) }; };
-window.edoWhere = () => { try { const k = !inRoom && !RIDE && KDS.length && Math.hypot(P.x, P.z) > KTOWN ? kNear(P.x, P.z) : null;   // 🎵 12/15 場面ごとの 曲：いま どこに いるか
+window.edoWhere = () => { try { const jr = !!RIDE && JU.on && /^(toho|kago|uma)$/.test(RIDE.kind), k = !inRoom && (!RIDE || jr) && KDS.length && Math.hypot(P.x, P.z) > KTOWN ? kNear(P.x, P.z) : null;   // 🎵 12/15 場面ごとの 曲：いま どこに いるか
     let near = null, bd = 60; if (!inRoom && !k) for (const q of PLACES) { const dd = Math.hypot(q[1] - P.x, q[2] - P.z); if (dd < bd) { bd = dd; near = q[0]; } }   // いちばん 近い 町の 名前
-    return { room: inRoom ? (roomShop || '_uchi') : null, ride: RIDE ? RIDE.kind : null, roof: !!onRoof, road: k && k.off < KW + 1 ? k.R.id : null, near }; } catch (e) { return {}; } };
+    return { room: inRoom ? (roomShop || '_uchi') : null, ride: RIDE && !jr ? RIDE.kind : null, roof: !!onRoof, road: k && k.off < KW + 1 ? k.R.id : null, near }; } catch (e) { return {}; } };
 window.edoAloft = () => { try { return !!(RIDE || onRoof); } catch (e) { return false; } };   // 🛶 12/15 乗り物・屋根の 上（招待の 札を 出さない）
 if (DEV) window.__ride = { skip: () => { if (RIDE) { const last = RIDE.segs[RIDE.segs.length - 1]; RIDE.segI = RIDE.segs.length - 1; RIDE.path = last.path; RIDE.d0 = last.d0; RIDE.d1 = last.d1; RIDE.dir = Math.sign(last.d1 - last.d0) || 1; RIDE.d = last.d1 - RIDE.dir * 2; const k = kPoint(RIDE.d, RIDE.path); P.set(k.x, 0, k.z); yaw = k.yaw + (RIDE.dir < 0 ? Math.PI : 0); camera.position.set(P.x + Math.sin(yaw) * 6.5, (RIDE.path.fune ? FUNE_Y : kH(RIDE.d, RIDE.path)) + 5, P.z + Math.cos(yaw) * 6.5); } }, fune: (w) => { const F = w === 'shi' ? FUNE2 : FUNE; return F && { len: F.len, land: F.land, nb: FUNE_NB }; } };
 window.edoRoadPlace = k => { if (k.R.id === 'ryogoku') { const w = k.R.wet, i = Math.round(k.d / k.R.step); return w && w.slice(Math.max(0, i - 2), i + 3).some(Boolean) ? '🌉 両国橋（九十六間）' : k.d > k.R.len - 60 ? '🤼 本所 回向院' : k.d < 330 ? '🏮 両国広小路（西両国）' : k.d > 520 ? '🏘 東両国（本所元町）' : '🛤 両国広小路'; }
@@ -14736,7 +14755,7 @@ const DOBU = { L: [], next: 0, yoko: 0, on: false }, SORA = { L: [], on: false, 
   const iku = (o, now, v, r, away) => { for (let k = 0; k < 10; k++) { const a = away ? Math.atan2(o.x - away.x, o.z - away.z) + rnd(-1, 1) : rnd(0, 6.283), d = rnd(r * 0.5, r), x = o.x + Math.sin(a) * d, z = o.z + Math.cos(a) * d; if (!line(o.x, o.z, x, z) || (o.sp === 'neko' && !away && !kabe(x, z))) continue; o.to = { x, z }; o.v = v; o.s = 'iku'; o.until = now + 12000; return true; } return false; };
   // 🐕 前を 横ぎる：じぶんの 前 8〜12m の 通りの 片がわに いる 犬・猫が、むこうがわへ 小走りで わたる
   const yokogiru = now => { if (KIRI.draw || !active()) return false; const [cx, cz] = fwd(rnd(8, 12)), rx = Math.cos(yaw), rz = -Math.sin(yaw); for (const o of DOBU.L) { if (!o.put || o.s === 'neru' || o.look > now) continue; const dx = o.x - cx, dz = o.z - cz; if (Math.hypot(dx, dz) > 9) continue; const sd = Math.sign(dx * rx + dz * rz) || 1; for (const w of [5, 3.6, 2.4]) { const x = cx - rx * sd * w, z = cz - rz * sd * w; if (Math.hypot(x - o.x, z - o.z) > 2.5 && line(o.x, o.z, x, z)) { o.to = { x, z }; o.v = 2.8; o.s = 'iku'; o.until = now + 9000; logEvent('dobu_yoko', { k: o.sp }); return true; } } } return false; };
-  DOBU.tick = (now, dt) => { const on = !inRoom && !TBON && !WATCH && !window.edoNight() && (!!onRoof || !outside(P.x, P.z, 0.3)); if (on !== DOBU.on) { DOBU.on = on; for (const o of DOBU.L) { o.mesh.visible = false; if (!on) o.put = false; } if (on) for (const o of DOBU.L) put(o, now, true); } if (!on) return;
+  DOBU.tick = (now, dt) => { const on = !inRoom && !TBON && (!WATCH || JU.on) && !window.edoNight() && (!!onRoof || !outside(P.x, P.z, 0.3)); if (on !== DOBU.on) { DOBU.on = on; for (const o of DOBU.L) { o.mesh.visible = false; if (!on) o.put = false; } if (on) for (const o of DOBU.L) put(o, now, true); } if (!on) return;
     if (now > DOBU.next) { DOBU.next = now + 400; for (const o of DOBU.L) { if (!o.put || Math.hypot(o.x - P.x, o.z - P.z) > 46) { put(o, now, false); if (o.put) break; } } if (!DOBU.yoko) DOBU.yoko = now + 9000; if (now > DOBU.yoko && !RIDE) DOBU.yoko = now + (yokogiru(now) ? rnd(22000, 45000) : 2500); }
     for (const o of DOBU.L) { const g = o.mesh; g.visible = o.put; if (!o.put) continue; if (now > (o.nbT || 0)) { o.nbT = now + 250; o.nb = mobs.filter(m => m.mesh.visible && !m.inside && Math.abs(m.x - o.x) < 3 && Math.abs(m.z - o.z) < 3); } const dP = Math.hypot(o.x - P.x, o.z - P.z), look = o.look > now;
       if (KIRI.draw && dP < 9 && !(o.s === 'iku' && o.v > 3)) { o.look = 0; if (o.s === 'neru') o.s = 'mi'; if (now > (o.nt || 0) && !iku(o, now, 3.6, 9, P)) o.nt = now + 400; }   // 🗡 刀を 見たら にげる（寝て いても）
@@ -14783,7 +14802,7 @@ const DOBU = { L: [], next: 0, yoko: 0, on: false }, SORA = { L: [], on: false, 
     wataru(o, now, dt, t) { const u = (now - o.t0) / 1000, sd = o.i % 2 ? 1 : -1, r = Math.ceil(o.i / 2), G4 = SORA.G, f = -95 + u * 8.5 - r * 1.7, w = sd * r * 1.5; o.x = G4.x + G4.ux * f - G4.uz * w; o.z = G4.z + G4.uz * f + G4.ux * w; o.y = 34 + Math.sin(t * 0.8 + o.i) * 0.35; o.yaw = Math.atan2(-G4.ux, -G4.uz); o.pit = 0; o.bank = 0; o.fl = Math.sin(t * 6.5 - r * 0.6) * 0.5; if (f > 110) o.s = 'nashi'; } };
   const tsugi = (o, now) => { let b = null, bd = 0; for (let k = 0; k < 28 && (k < 9 || !b); k++) { const a = rnd(0, 6.283), r = rnd(k < 9 ? 6 : 3, k < 9 ? 22 : 12), x = o.x + Math.sin(a) * r, z = o.z + Math.cos(a) * r; if (Math.hypot(x - P.x, z - P.z) > 34 || !line(o.x, o.z, x, z, 0.9)) continue; if (r > bd) { bd = r; b = [x, z]; } } if (!b) return false; o.to = b; o.until = now + 6000; return true; };
   const deru = (o, now) => { if (o.k === 'tobi') { const a = rnd(0, 6.283); o.x = P.x + Math.sin(a) * 85; o.z = P.z + Math.cos(a) * 85; o.y = 26; o.yaw = a; o.s = 'wa'; } else if (o.k === 'karasu') { const q = yane(10, 48); if (q) { suwaru(o, q, now); o.yaw = rnd(0, 6.283); } } else if (o.k === 'tsubame') { for (let k = 0; k < 14; k++) { const a = rnd(0, 6.283), x = P.x + Math.sin(a) * 26, z = P.z + Math.cos(a) * 26; if (!free(x, z, 1.1) || (seen(x, z) && k < 6)) continue; o.x = x; o.z = z; o.y = 5; if (tsugi(o, now)) { o.s = 'sui'; return; } } } };
-  SORA.tick = (now, dt) => { const s = S(), ck = window.edoClock && window.edoClock(), on = !inRoom && !TBON && !WATCH && !window.edoNight() && !!s && !!ck, soto = !!onRoof || !outside(P.x, P.z, 0.3); if (on !== SORA.on) { SORA.on = on; for (const m of IM) m.visible = on; for (const o of SORA.L) { o.s = 'nashi'; o.at = null; } SORA.mu = 0; SORA.next = 0; SORA.sarau = Math.max(SORA.sarau || now + 25000, now + 8000); SORA.gan = Math.max(SORA.gan || now + 9000, now + 5000); mono.visible = false; } if (!on) return;
+  SORA.tick = (now, dt) => { const s = S(), ck = window.edoClock && window.edoClock(), on = !inRoom && !TBON && (!WATCH || JU.on) && !window.edoNight() && !!s && !!ck, soto = !!onRoof || !outside(P.x, P.z, 0.3); if (on !== SORA.on) { SORA.on = on; for (const m of IM) m.visible = on; for (const o of SORA.L) { o.s = 'nashi'; o.at = null; } SORA.mu = 0; SORA.next = 0; SORA.sarau = Math.max(SORA.sarau || now + 25000, now + 8000); SORA.gan = Math.max(SORA.gan || now + 9000, now + 5000); mono.visible = false; } if (!on) return;
     const t = now / 1000, wx = window.edoWeather ? window.edoWeather() : 'sun', ame = wx === 'rain' || wx === 'snow', mo = Math.floor((3 - 1) * 30 + s.day - 1), m = 1 + Math.floor(mo / 30) % 12, hiru = !ck.night, KU = { tobi: hiru && !ame, karasu: hiru && soto, suzume: hiru && !ame && soto, tsubame: hiru && !ame && soto && m >= 3 && m <= 8, gan: hiru && !ame && (m >= 9 || m === 1) && ck.ph !== '昼' };
     if (now > (SORA.next || 0)) { SORA.next = now + 700; for (const o of SORA.L) { const far = Math.hypot(o.x - P.x, o.z - P.z); if (o.k === 'gan') continue; if (!KU[o.k]) { if (o.s !== 'nashi' && !(o.s === 'tobu' && !o.nx) && o.s !== 'sarau') { const a = rnd(0, 6.283); if (o.k === 'suzume' || o.k === 'tsubame') nigeru(o, now, a); else { tobu(o, o.x + Math.sin(a) * 70, 42, o.z + Math.cos(a) * 70, now, 9, null); o.up = 0; } } continue; } if (o.k === 'suzume') continue; if (o.s === 'nashi' || (far > (o.k === 'tobi' ? 130 : 62) && o.s !== 'sarau')) { o.at = null; deru(o, now); } }
       const Z = SORA.L.filter(o => o.k === 'suzume'), ji = Z.filter(o => o.s === 'tomaru' && o.ji); if (KU.suzume && !Z.some(o => o.s === 'tobu') && (!ji.length || Math.hypot(ji[0].x - P.x, ji[0].z - P.z) > 42) && now > (SORA.kaeru || 0)) mure(now); if (KU.gan && now > SORA.gan && !SORA.L.some(o => o.k === 'gan' && o.s !== 'nashi')) { const a = rnd(0, 6.283); SORA.G = { x: P.x + rnd(-14, 14), z: P.z + rnd(-14, 14), ux: Math.sin(a), uz: Math.cos(a) }; for (const o of SORA.L) if (o.k === 'gan') { o.s = 'wataru'; o.t0 = now; } SORA.gan = now + rnd(70000, 120000); } if (KU.tobi && now > SORA.sarau) SORA.sarau = now + (sarau(now) ? rnd(80000, 150000) : 4000); }
@@ -15089,12 +15108,12 @@ function watchPick(why) { if (!WATCH) return; const nearOnly = !!WT.goK && WT.go
   WT.m = m; WT.trail = []; WT.cut = WT.still = performance.now(); WT.a = Math.random() * 6.28; if (far) { P.x = m.x; P.z = m.z; }
   WT.capT = 0;
   logEvent('watch_cut', { id: m.id, role: m.role, why, far }); }
-window.__watchNext = why => watchPick(why || 'tap');
+window.__watchNext = why => (JU.on ? junTap() : watchPick(why || 'tap'));
 // 🐟 12/19 パパ「魚河岸って 眺めるモードでも いける？」→ 行き先に 魚河岸を 足す（map.json の 長浜町 5.2,-209.5 の ちかくの 通り）。朝と 昼は「魚市場の朝」が 流れる
 const WATCH_UO = (() => { const c0 = { x: 5.2, z: -209.5 }; if (typeof G === 'undefined' || !G) return c0; for (let r = 0; r < 40; r += 2) for (let a = 0; a < 16; a++) { const x = c0.x + Math.cos(a / 16 * Math.PI * 2) * r, z = c0.z + Math.sin(a / 16 * Math.PI * 2) * r; if (cellAt(x, z) === T.STREET) return { x, z }; } return c0; })();
 // 🗺 12/19 パパ「眺めるモード 伊勢とか 行けるところは全部いけるようにしてほしいし 町の中でもすきなところに移動できるようにしてほしい（地図とかから場所をえらべるといいかもね）」
 //   「季節を任意の季節にジャンプできたりしてほしい」「時間も好きな時間にすすめられる」→ 行き先に 地図・東海道の 宿場、季節と 時刻と 早送りを 足す
-const watchMove = (x, z, yw, k, nm, y = 0) => { if (inRoom) uchiExit('watch'); if (RIDE) rideEnd('spawn'); roofReset(); P.set(x, 0, z); yaw = yw; camera.position.set(x + Math.sin(yw) * 6.5, y + 5, z + Math.cos(yw) * 6.5); WT.fp = null;
+const watchMove = (x, z, yw, k, nm, y = 0) => { junOff(); if (inRoom) uchiExit('watch'); if (RIDE) rideEnd('spawn'); roofReset(); P.set(x, 0, z); yaw = yw; camera.position.set(x + Math.sin(yw) * 6.5, y + 5, z + Math.cos(yw) * 6.5); WT.fp = null;
   if (window.__roadsAll) window.__roadsAll(); WT.m = null; WT.goK = k; WT.goN = nm; WT.trail = []; logEvent('watch_go', { to: k }); const cap = $('watchCap'); if (cap) cap.textContent = '🗺 ' + nm + 'へ'; WT.capT = performance.now() + 1500; };
 window.__watchGo = k => { let x = 0, z = 22, yw = 0; if (k === 'uo') { x = WATCH_UO.x; z = WATCH_UO.z; } else if (k !== 'nb') { const p = kagoPt(k); if (!p) return; const q = kPoint(p.d, p.R); x = q.x; z = q.z; yw = q.yaw; }
   watchMove(x, z, yw, k, k === 'nb' ? '日本橋の 町' : k === 'uo' ? '魚河岸' : KAGO_TO[k]); };
@@ -15132,6 +15151,81 @@ const watchWhy = (m, now) => { const g = m.goal || {}, at = m.t > 0, nm = g.name
   if (g.kind === 'asobi') return `${nm}で ひと息`;
   if (g.kind === 'work') return at ? `${nm}で 仕事` : `${nm}へ 仕事に`;
   return nm ? (at ? `${nm}で 用たし` : `${nm}へ 用たしに`) : 'ぶらぶら'; };
+// ============ 🧭 巡回（12/25 パパ「馬か徒歩か籠を選んで、オートパイロットで伊勢や京までいって江戸に帰ってきたり、町を隅々まであるいたり江戸のあちこちにいく、巡回探索＆環境映像化もできるモードをパパ用に」）============
+// 眺める（?watch=1）の 中だけ。URL で えらんで おける：?watch=1&jun=zenbu|ise|kyo|ryo|machi|achi&nori=toho|uma|kago&haya=0.6|1|2.5
+// 乗り物（RIDE）を そのまま 使い、行き先を 次々に つなぐ。夜も 止まらない・関所の 門と 川留めは 素通り。ひと回り するごとに 季節が 1つ 進む
+// ⚠ こちらの 決め：速さ・めぐる 順・着いた 所で 休む 長さ・カメラの 撮り方と 長さ
+const JV = { toho: 3, kago: 4.2, uma: 6.5 }, JN = { toho: '🚶', kago: '🛺', uma: '🐴', hito: '🧍' };
+let JF = null;   // 町の 道さがし
+function junField() { if (JF || !G) return JF; const n = MAP.n, c = MAP.cell, h = MAP.half, ok = new Uint8Array(n * n), xy = v => [(v % n + .5) * c - h, (Math.floor(v / n) + .5) * c - h];
+  for (let v = 0; v < n * n; v++) if (walk(G[v])) { const [x, z] = xy(v); if (!blocked(x, z, .5)) ok[v] = 1; }
+  const w = new Uint8Array(n * n); for (let v = 0; v < n * n; v++) if (ok[v]) w[v] = [1, -1, n, -n].some(d => !ok[v + d]) ? 14 : 10;   // かべぎわは 遠まわりと みなす（通りの まん中を 行く）
+  return JF = { n, c, h, ok, w, xy, dist: new Int32Array(n * n), prev: new Int32Array(n * n), goals: null }; }
+const junCell = (x, z) => { const F = JF, i = Math.floor((x + F.h) / F.c), j = Math.floor((z + F.h) / F.c); let b = -1, bd = 1e9; for (let r = 0; r < 14 && b < 0; r++) for (let a = -r; a <= r; a++) for (let e = -r; e <= r; e++) { if (Math.max(Math.abs(a), Math.abs(e)) !== r) continue; const p = i + a, q = j + e; if (p < 0 || q < 0 || p >= F.n || q >= F.n || !F.ok[q * F.n + p]) continue; const d = a * a + e * e; if (d < bd) { bd = d; b = q * F.n + p; } } return b; };
+function junFlood(from) { const F = JF, { n, ok, w, dist, prev } = F; dist.fill(-1); const B = []; const put = (v, d, p) => { dist[v] = d; prev[v] = p; (B[d] || (B[d] = [])).push(v); }; put(from, 0, -1);
+  for (let d = 0; d < B.length; d++) { const L = B[d]; if (!L) continue; for (const v of L) { if (dist[v] !== d) continue; for (const e of [1, -1, n, -n]) { const u = v + e; if (u < 0 || u >= n * n || !ok[u]) continue; const nd = d + w[u]; if (dist[u] < 0 || nd < dist[u]) put(u, nd, v); } } B[d] = null; } }
+function junPath(P0, ys, id) {   // [[x, z]] → 2m きざみの 道
+  let L = P0; for (let k = 0; k < 2; k++) L = L.map((q, i) => (i && i < L.length - 1 ? [(L[i - 1][0] + q[0] * 2 + L[i + 1][0]) / 4, (L[i - 1][1] + q[1] * 2 + L[i + 1][1]) / 4] : q));
+  const p = [L[0]], Y = [ys ? ys[0] : 0]; let need = 2; for (let i = 1; i < L.length; i++) { const [ax, az] = L[i - 1], dx = L[i][0] - ax, dz = L[i][1] - az, l = Math.hypot(dx, dz); let t = need; while (t <= l) { p.push([ax + dx * t / l, az + dz * t / l]); Y.push(ys ? ys[i - 1] + (ys[i] - ys[i - 1]) * t / l : 0); t += 2; } need = t - l; }
+  if (p.length < 3) return null; const R = { p, step: 2, id }; if (ys) R.yf = d => { const f = Math.max(0, Math.min(Y.length - 1.001, d / 2)), i = Math.floor(f); return Y[i] + (Y[i + 1] - Y[i]) * (f - i); }; return R; }
+function junTown(v, end) { const F = JF, L = []; for (let u = v; u >= 0; u = F.prev[u]) L.push(F.xy(u)); L.reverse(); L[0] = [P.x, P.z]; if (end) L.push(end); return junPath(L, null, 'machi'); }
+function junNiwa(k) { const ise = k === 'ise', T2 = ise ? [[0, 0], [30, 0], [70, 0], [72, 6], [72, 19], [72, 6], [76, 0], [118, 0], [118, 38], [122, 42], [118, 38], [118, 0], [174, 0], [178, -14], [178, -45], [178, -14], [170, 0], [0, 0]]
+    : [[0, 0], [68, 0], [122, 0], [122, 5], [116, 5], [112, 0], [68, 0], [37, 0], [37, -63], [0, -63], [-24, -63], [-22, -76], [-22, -114], [-76, -114], [-92, -113], [-94, -124], [-92, -113], [-76, -114], [-22, -114], [-22, -142], [-26, -150], [-22, -142], [-22, -76], [-19, -63], [0, -63], [37, -63], [37, 0], [0, 0]];
+  const L = [[P.x, P.z]], y0 = ise ? ISE.y : KYO.y, Y = [me ? me.position.y - (JU.k === 'uma' ? UMA_UP : 0) : y0];
+  for (let i = 1; i < T2.length; i++) { const [a, b] = T2[i - 1], [c, d] = T2[i], n = Math.ceil(Math.hypot(c - a, d - b)); for (let j = i === 1 ? 0 : 1; j <= n; j++) { const u = a + (c - a) * j / n, v = b + (d - b) * j / n, q = (ise ? iseXZ : kyoXZ)(u, v); L.push([q.x, q.z]); Y.push(y0 + (ise ? iseLift : kyoLift)({ u, v })); } }
+  return junPath(L, Y, 'niwa_' + k); }
+function junRide(o) { rideStart({ kind: JU.k, v: JV[JU.k] * JU.sp, ...o, done: () => { JU.wait = performance.now() + (o.rest ?? 0) * 1000; } }); return true; }
+const junFlow = f => { const m = $('junMaku') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'junMaku' })); m.classList.add('on'); JU.busy = true; const g = JU.gen; setTimeout(async () => { try { if (g === JU.gen) await f(); } catch (e) { logEvent('jun_err', { m: String(e && e.message || e).slice(0, 120) }); } if (g === JU.gen) { JU.busy = false; JU.cut = 0; } setTimeout(() => m.classList.remove('on'), 500); }, 600); };
+const JK = { edojo: '江戸城', eko: '両国・回向院', yo: '吉原', sj: '千住', ns: '内藤新宿', shi: '品川' };
+const junNaka = () => Math.min(YR.len - 20, YD.daimon + 170);   // 吉原は 大門の 前で 止まらず 仲之町の おくまで
+const JDO = {
+  road(k) { const sg = kagoSegs('nb', k); if (sg && k === 'yo' && YD) sg[sg.length - 1].d1 = junNaka(); return sg && junRide({ segs: sg, rest: 14 }); },
+  gate(k) { const sg = kagoSegs('nb', k); if (!sg || !junField()) return; const q = kPoint(sg[0].d0, sg[0].path), a = junCell(P.x, P.z), b = junCell(q.x, q.z); if (a < 0 || b < 0) return; junFlood(a); if (JF.dist[b] < 0) return; const R = junTown(b, [q.x, q.z]); return R && junRide({ path: R, d0: 0, d1: (R.p.length - 1) * 2 }); },
+  back(k) { const sg = kagoSegs(k, 'nb'); if (sg && k === 'yo' && YD) sg[0].d0 = junNaka(); return sg && junRide({ segs: sg }); },
+  tabi() { junFlow(async () => { const g = JU.gen; await tabiLoad(); if (g !== JU.gen) return; await window.tabiGo(); if (!TB) { JU.q = []; return; } S().tabiDay = null; tabiUseR('ise'); tabiTick(); }); return true; },
+  use(r) { tabiUseR(r); },
+  to(d) { tabiTick(); if (!TB || !TBON) return; const D = d === 'end' ? TB.len - 12 : d === 'wakare' ? TBK.from - 4 : 9; if (!window.tabiRide(JU.k, D) || !RIDE) return; RIDE.baseV = JV[JU.k] * JU.sp; if (RIDE.kind === JU.k) RIDE.v = RIDE.baseV; RIDE.done = () => { JU.wait = performance.now() + 3000; }; return true; },
+  niwa(k) { if (k === 'ise' ? !ISE : !KYO) return; const o0 = (k === 'ise' ? iseXZ : kyoXZ)(0, 0); if (Math.hypot(o0.x - P.x, o0.z - P.z) > 120) return; const R = junNiwa(k); return R && junRide({ path: R, d0: 0, d1: (R.p.length - 1) * 2, rest: 8 }); },
+  modoru() { junFlow(async () => { window.tabiBack(); }); return true; },
+  aruku(n) { if (!junField()) return; const F = JF; if (junCell(P.x, P.z) < 0) { const q = kPoint(kagoSegs('nb', 'shi')[0].d0, TR); P.set(q.x, 0, q.z); JU.cut = 0; } const a = junCell(P.x, P.z); if (a < 0) return; junFlood(a);   // 町の 外に いたら 通りへ もどってから。町を すみずみ：まだ 行って いない いちばん 近い 所へ
+    if (!F.goals) { F.goals = []; for (let v = 0; v < F.n * F.n; v++) if (F.dist[v] >= 0) { const [x, z] = F.xy(v); if (F.goals.every(q => Math.hypot(q.x - x, q.z - z) > 26)) F.goals.push({ v, x, z, i: 0 }); } logEvent('jun_goals', { n: F.goals.length }); }
+    let b = null, bd = 1e9; for (const q of F.goals) if (!q.i && F.dist[q.v] >= 0 && Math.hypot(q.x - P.x, q.z - P.z) > 8) { const d = F.dist[q.v] + (Math.sin(yaw) * (q.x - P.x) + Math.cos(yaw) * (q.z - P.z) > 0 ? 60 : 0); if (d < bd) { bd = d; b = q; } }   // うしろへ もどるのは あと回し
+    if (!b) { for (const q of F.goals) q.i = 0; JU.q = JU.q.filter(q => q[0] !== 'aruku'); logEvent('jun_all', {}); return; }
+    b.i = 1; if (n !== 1) JU.q.unshift(['aruku', n ? n - 1 : 0]); const R = junTown(b.v); return R && junRide({ path: R, d0: 0, d1: (R.p.length - 1) * 2 }); },
+  toki() { const c = calOf(S().day), L = ['春', '夏', '秋', '冬'], i = c.m <= 3 ? 0 : c.m <= 6 ? 1 : c.m <= 9 ? 2 : 3; window.__watchSeason(L[(i + 1) % 4]); } };
+const junTrip = c => [['gate', 'shi'], ['road', 'shi'], ['tabi'], ...(c === 'kyo' ? [['use', 'kyo'], ['to', 'end'], ['niwa', 'kyo']] : c === 'ise' ? [['to', 'end'], ['niwa', 'ise']] : [['to', 'end'], ['niwa', 'ise'], ['to', 'wakare'], ['use', 'kyo'], ['to', 'end'], ['niwa', 'kyo']]), ['to', 'edo'], ['modoru'], ['back', 'shi'], ['toki']];
+const junAchi = n => ['edojo', 'eko', 'yo', 'sj', 'ns', 'shi'].flatMap(k => [['gate', k], ['road', k], ['back', k], ...(n ? [['aruku', n]] : [])]);
+const junPlan = c => c === 'machi' ? [['aruku', 0], ['toki']] : c === 'achi' ? [...junAchi(0), ['toki']] : c === 'zenbu' ? [['aruku', 10], ...junAchi(8), ['toki'], ...junTrip('ryo')] : junTrip(c);
+function junTick(now) { const s = S(); if (s) s.hungry = 0; if (!active() || JU.busy) return;
+  if (RIDE) { if (JF && JF.goals && now - (JU.mk || 0) > 400) { JU.mk = now; for (const q of JF.goals) if (!q.i && Math.hypot(q.x - P.x, q.z - P.z) < 13) q.i = 1; } return; }
+  if (now < JU.wait) return; for (let i = 0; i < 8 && !RIDE && !JU.busy; i++) { if (!JU.q.length) JU.q = junPlan(JU.course); const [f, a] = JU.q.shift(); let ok = false; try { ok = !!JDO[f](a); } catch (e) { logEvent('jun_err', { f, a, m: String(e && e.message || e).slice(0, 120) }); } logEvent('jun', { f, a, ok }); if (ok) return; } if (!RIDE && !JU.busy) JU.wait = now + 5000; }   // どこへも 行けない 時に 毎コマ 空回り しない
+function junGo(o) { const k = JV[o.k] ? o.k : 'uma', c = ['zenbu', 'ise', 'kyo', 'ryo', 'machi', 'achi'].includes(o.c) ? o.c : 'zenbu', v = Math.max(.3, Math.min(6, +o.v || 1)), was = JU.on; if (inRoom) uchiExit('watch'); if (RIDE) rideEnd('spawn'); roofReset();
+  Object.assign(JU, { on: true, k, course: c, sp: v, q: [], wait: 0, busy: false, cut: 0, gen: (JU.gen || 0) + 1 }); if (TBON) { window.tabiBack(); JU.q = [['back', 'shi']]; } WT.m = null; WT.goK = null; WT.fp = null; document.body.classList.add('jun'); logEvent('jun_go', { k, c, v, was }); }
+function junOff() { if (!JU.on) return; JU.on = false; JU.gen++; JU.busy = false; JU.q = []; if (RIDE) rideEnd('spawn'); document.body.classList.remove('junK', 'jun'); const m = $('junMaku'); if (m) m.classList.remove('on'); logEvent('jun_off', {}); }
+window.__junGo = junGo; window.__junOn = () => JU.on; window.__junOff = () => { const t = TBON; junOff(); if (t) window.tabiBack(); };
+let junKT = 0; function junTap() { if (document.body.classList.contains('junK')) { document.body.classList.remove('junK'); clearTimeout(junKT); junKT = setTimeout(() => JU.on && document.body.classList.add('junK'), 5000); return; } JU.cut = 0; }   // 字を 消して いる 時は 5秒だけ もどす。ふだんは 次の 撮り方へ
+// 🎥 撮り方：映像の ように 十数秒ごとに 切りかえる
+const JC = { p: new THREE.Vector3(), l: new THREE.Vector3(), a: new THREE.Vector3(), b: new THREE.Vector3() };
+function junShot(now, gy) { const T0 = TBON && RIDE && RIDE.path === TB, near = T0 && TB.J.shuku.some(q => Math.abs(q.d - RIDE.d) < 70), nx = JU.nx = (JU.nx || 0) + 1, night = window.edoClock().night, boat = RIDE && !/^(toho|kago|uma)$/.test(RIDE.kind);
+  const L = ['ushiro', 'mae', 'hikui', 'tooshi', 'me', 'sora']; if (T0 && !near) L.push('yoko', 'yoko'); if (night) L.push('hoshi'); if (T0 && FUJI && !night && !near) { const d = Math.hypot(FUJI.x - P.x, FUJI.z - P.z); if (d < 2600) L.push('fuji', 'fuji', 'fuji'); } if (!RIDE && JU.wait > now + 1500) { L.length = 0; L.push('sora', 'mae'); if (night) L.push('hoshi'); }
+  const M = L.filter(q => q !== JU.s && !(boat && (q === 'hikui' || q === 'tooshi'))), s = JU.force || M[Math.floor(Math.random() * M.length)] || 'sora'; JU.s = s; JU.a = s === 'hoshi' ? yaw : 0; JU.cut = now + (s === 'sora' || s === 'fuji' ? 20 : s === 'tooshi' ? 26 : 13 + Math.random() * 6) * 1000; JU.sd = Math.random() < .5 ? -1 : 1; JU.snap = true; JU.yw = yaw; JU.y = gy;
+  if (s === 'tooshi') { let q = null; if (RIDE) { const d = RIDE.d + RIDE.dir * JV[JU.k] * JU.sp * 7; if (d > Math.min(RIDE.d0, RIDE.d1) && d < Math.max(RIDE.d0, RIDE.d1)) { const k = kPoint(d, RIDE.path); q = { x: k.x + Math.cos(k.yaw) * 2 * JU.sd, z: k.z - Math.sin(k.yaw) * 2 * JU.sd, y: RIDE.path.yf ? RIDE.path.yf(d) : kH(d, RIDE.path) }; if (!T0 && blocked(q.x, q.z, .3)) q = null; } } if (!q) { JU.s = 'ushiro'; } else JU.fx = q; }
+  logEvent('jun_shot', { s: JU.s, n: nx }); }
+function junCam(now, dt, gy) { const rest = !RIDE && JU.wait > now + 1500; if (!JU.cut || now > JU.cut || rest && !JU.was) junShot(now, gy); JU.was = rest;   // 休む 所に 着いた 時だけ 撮り方を かえる（区間の つなぎ目では かえない）
+  let s = JU.s; const up = JU.k === 'uma' && RIDE && RIDE.kind === 'uma' ? .9 : 0, H = gy + 1.4 + up;
+  let dy = yaw - JU.yw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); JU.yw += dy * (1 - Math.pow(.25, dt)); const sn = Math.sin(JU.yw), cs = Math.cos(JU.yw), at = (b, sd, y) => JC.a.set(P.x + sn * b + cs * sd, H + y, P.z + cs * b - sn * sd), look = (b, sd, y) => JC.b.set(P.x + sn * b + cs * sd, H + y, P.z + cs * b - sn * sd), T0 = TBON && !(TB && RIDE && RIDE.path === TB && TB.J.shuku.some(q => Math.abs(q.d - RIDE.d) < 90)), T1 = TBON;   // T0＝ひらけた 旅の 道（宿場の 中は 町と 同じに 寄せる）
+  const big = RIDE && RIDE.kind === 'kago' ? 1.35 : RIDE && RIDE.kind === 'uma' ? 1.15 : 1;
+  if (s === 'ushiro') { at(8 * big, (T0 ? 1.2 : .5) * JU.sd, T0 ? 2.4 : 1.2); look(-7, 0, .2); } else if (s === 'hikui') { at(5.4 * big, (T0 ? 2 : 1) * JU.sd, -.5); look(-8, 0, .9); } else if (s === 'yoko') { at(-1, 6 * JU.sd, .4); look(-1.5, 0, .2); } else if (s === 'mae') { at(-8 * big, (T0 ? 1.6 : .8) * JU.sd, .5); look(0, 0, .1); }
+  else if (s === 'me') { at(-.4 - (RIDE && RIDE.kind === 'kago' ? 3.2 : RIDE && RIDE.kind === 'uma' ? 1.3 : 0), 0, .25); look(-12, 1.5 * Math.sin(now / 4100), -.3); } else if (s === 'tooshi') { JC.a.set(JU.fx.x, JU.fx.y + 1.5, JU.fx.z); look(0, 0, 0); if (Math.hypot(P.x - JU.fx.x, P.z - JU.fx.z) > (now > JU.cut - 16000 ? 34 : 90)) JU.cut = 0; }
+  else if (s === 'sora') { JU.a += dt; const R = T0 ? 19 : 13, h = T0 ? 11 : 17, q = JU.yw + JU.sd * (T0 ? .5 + JU.a * .05 : .32 * Math.sin(JU.a * .12)); JC.a.set(P.x + Math.sin(q) * R, H + h, P.z + Math.cos(q) * R); look(T0 ? 0 : -3, 0, 0); }   // 町の 中は 通りの 向きに そって 見下ろす（屋根に かくれない）
+  else if (s === 'fuji') { const dx = FUJI.x - P.x, dz = FUJI.z - P.z, d = Math.hypot(dx, dz); JC.a.set(P.x - dx / d * 9 + dz / d * 2.2 * JU.sd, H + .6, P.z - dz / d * 9 - dx / d * 2.2 * JU.sd); JC.b.set(FUJI.x, H + (FUJI.top - H) * .42, FUJI.z); }
+  else if (s === 'hoshi') { JU.a += dt * .03; at(0, 0, .3); JC.b.set(P.x + Math.sin(JU.a) * 8, H + 3, P.z + Math.cos(JU.a) * 8); }
+  if (!T1 && s !== 'tooshi' && s !== 'sora' && s !== 'hoshi') { let k = 1; for (let i = 10; i >= 2; i--) { k = i / 10; if (!blocked(P.x + (JC.a.x - P.x) * k, P.z + (JC.a.z - P.z) * k, 1.1)) break; } JC.a.x = P.x + (JC.a.x - P.x) * k; JC.a.z = P.z + (JC.a.z - P.z) * k; JC.a.y += (1 - k) * 2.4; }   // 家に 入らない ように 寄せる
+  if (T1 && TB) { const g = tbGY(TB, JC.a.x, JC.a.z); if (g > -1e8 && JC.a.y < g + .9) JC.a.y = g + .9; }
+  if (JU.snap || JC.p.distanceTo(JC.a) > 60) { JC.p.copy(JC.a); JC.l.copy(JC.b); JU.snap = false; } else { const m = 1 - Math.pow(s === 'me' ? .0005 : .02, dt); JC.p.lerp(JC.a, m); JC.l.lerp(JC.b, m); }
+  camera.position.copy(JC.p); camera.lookAt(JC.l); me.visible = s !== 'me' && s !== 'hoshi';
+  if (now - (WT.capT || 0) > 1000) { WT.capT = now; const c = $('watchCap'), nk = RIDE && /^niwa/.test(RIDE.path.id) && tabiNear(P.x, P.z), t = nk ? tabiPlaceTxt(nk) : ($('place').textContent || '').trim(); if (c) c.textContent = `${RIDE && JN[RIDE.kind] || (RIDE ? '⛴' : '🍵')} ${t || '江戸の 町'}`; } }
+if (DEV) window.__jun = { JU, JDO, get JF() { return JF; }, get RIDE() { return RIDE; }, junField, junCell, junFlood, cam: JC };
 function watchTick(now, dt) { const s = S(); if (s) s.hungry = 0;   // 🍚 眺める だけ なので おなかは へらない
   if (window.edoClock && window.edoClock().night) return;   // 🌙 夜は 町の 人が 止まって いる（追いかけ役も 休む）
   if (WT.m && WT.m.moving) WT.still = now;
@@ -15144,13 +15238,13 @@ function watchTick(now, dt) { const s = S(); if (s) s.hungry = 0;   // 🍚 眺�
 // 🗺 12/19 パパ「地図 町全体が おせなくなってる？」→ 記録：眺めるで 地図を 開くと 4秒で「watch」が 閉じて いた（町ぜんたいを 押す 前に 消える）。
 //   地図は じぶんで 開いた ときだけ 出る ので、4秒で 閉じるのは 札だけに する
 function watchSheet(now) { if (!$('sheet').classList.contains('on')) { WT.sheetT = 0; return; } if (!WT.sheetT) { WT.sheetT = now; return; }
-  if (now - WT.sheetT > 4000) { const h = $('sheetBox') && $('sheetBox').querySelector('h2'); logEvent('watch_sheet', { t: h ? h.textContent.slice(0, 30) : '' }); closeSheet(); WT.sheetT = 0; } }
+  if (now - WT.sheetT > (JU.on ? 60 : 4000)) { const h = $('sheetBox') && $('sheetBox').querySelector('h2'); logEvent('watch_sheet', { t: h ? h.textContent.slice(0, 30) : '' }); closeSheet(); WT.sheetT = 0; } }
 // 🎥 12/19 パパ「カメラが小刻みに震える（客観視点時）」「PCで空から」→ 本番で 測った：空へ 上がる あいだ、町の カメラの lerp と 空の lerp が 1こまの 中で 引っぱり合い、
 //   こまの 長さ（17〜83ms で ばらつく）で 落ち着く 所が 毎こま 変わって いた（カメラの がたつき＝追う 人の 約70倍）。→ 町の カメラの 位置は WT.fp に 別に 持ち、そこから 空へ 混ぜる
 const WT_L = new THREE.Vector3(), WT_V = new THREE.Vector3();
 function watchBlend(px, py, pz, lx, ly, lz) { (WT.fp || (WT.fp = new THREE.Vector3())).copy(camera.position); camera.getWorldDirection(WT_L); WT_L.multiplyScalar(8).add(camera.position);
   camera.position.lerpVectors(WT.fp, WT_V.set(px, py, pz), WT.c); WT_L.lerp(WT_V.set(lx, ly, lz), WT.c); camera.lookAt(WT_L); }
-function watchCam(now, dt, gy) { const m = WT.m, night = !!(window.edoClock && window.edoClock().night); me.visible = false;
+function watchCam(now, dt, gy) { if (JU.on) return junCam(now, dt, gy); const m = WT.m, night = !!(window.edoClock && window.edoClock().night); me.visible = false;
   if (night) {   // 🌌 12/15 パパ「せっかくの 星空が あんま ばえない」→ 前は 空から 町を 見下ろして いた（星は 画面の 上の はしだけ）。通りに 立って 屋根の あいだから 空を 見上げ、ゆっくり 向きを 回す
     WT.c = 0; WT.fp = null; WT.na = (WT.na ?? yaw) + dt * 0.035; const pt = 0.5 + 0.12 * Math.sin(now / 23000), cp = Math.cos(pt);
     camera.position.set(P.x, gy + 1.6, P.z); camera.lookAt(P.x + Math.sin(WT.na) * cp * 10, gy + 1.6 + Math.sin(pt) * 10, P.z + Math.cos(WT.na) * cp * 10);
@@ -15197,10 +15291,10 @@ function tick(now) {
     if (!walked && !inRoom && Math.hypot(P.x, P.z - 22) > 3) { walked = true; document.body.classList.add('walking'); logEvent('first_walk', { ms: Math.round(now - spawnT), how: stick.active ? 'stick' : 'key' }); }
   }
   { const mv = now - hudMoveT < 600 || !!RIDE; if (mv !== hudMv) { hudMv = mv; document.body.classList.toggle('hudMove', mv); } }
-  if (WATCH) { watchSheet(now); if (active() && !RIDE) watchTick(now, dt); }   // 📺 眺める
+  if (WATCH) { watchSheet(now); if (JU.on) junTick(now); else if (active() && !RIDE) watchTick(now, dt); }   // 📺 眺める
   me.position.copy(P); me.rotation.y = yaw;
   if (onRoof) { const rh = roofHAt(P.x, P.z); if (rh > 0) onRoof.y += (rh - onRoof.y) * Math.min(1, dt * 8); }
-  const kOnNow = !inRoom && !onRoof && KDS.length && Math.hypot(P.x, P.z) > KTOWN - 120 ? kNear(P.x, P.z) : null, kGy = kOnNow && (kOnNow.off < 60 || Math.hypot(P.x, P.z) > MAP.half) ? kOnNow : null, tbk = TBON && !RIDE ? tabiNear(P.x, P.z) : null, gy = onRoof ? onRoof.y : RIDE && RIDE.path.fune ? FUNE_Y + 0.1 : RIDE && RIDE.path === TB ? kH(RIDE.d, TB) : tbk ? kH(tbk.d, TB) + (tbk.ise ? iseLift(tbk.ise) : tbk.kyo ? kyoLift(tbk.kyo) : 0) : TBON ? 0 : ekoIn(P.x, P.z, 0) ? EKO_G.y : kGy ? kH(kGy.d, kGy.R) : 0; PGY = gy; PGK = onRoof || inRoom ? null : RIDE ? (RIDE.path === TB ? [TB, RIDE.d] : null) : tbk ? (tbk.ise || tbk.kyo ? null : [TB, tbk.d]) : !TBON && kGy && !ekoIn(P.x, P.z, 0) ? [kGy.R, kGy.d] : null; if (window.__tsureTick) window.__tsureTick(dt, gy);   // 🛤 街道・🪜 屋根の 高さ　⚠ 12/15 町の 東の はし（坂本町）で 1.5km 先の 両国の 道の 高さ（−1.2）を 拾って 地面に 沈んで いた → 道から 60m 以内 だけ
+  const kOnNow = !inRoom && !onRoof && KDS.length && Math.hypot(P.x, P.z) > KTOWN - 120 ? kNear(P.x, P.z) : null, kGy = kOnNow && (kOnNow.off < 60 || Math.hypot(P.x, P.z) > MAP.half) ? kOnNow : null, tbk = TBON && !RIDE ? tabiNear(P.x, P.z) : null, gy = onRoof ? onRoof.y : RIDE && RIDE.path.yf ? RIDE.path.yf(RIDE.d) : RIDE && RIDE.path.fune ? FUNE_Y + 0.1 : RIDE && RIDE.path === TB ? kH(RIDE.d, TB) : tbk ? kH(tbk.d, TB) + (tbk.ise ? iseLift(tbk.ise) : tbk.kyo ? kyoLift(tbk.kyo) : 0) : TBON ? 0 : ekoIn(P.x, P.z, 0) ? EKO_G.y : kGy ? kH(kGy.d, kGy.R) : 0; PGY = gy; PGK = onRoof || inRoom ? null : RIDE ? (RIDE.path === TB ? [TB, RIDE.d] : null) : tbk ? (tbk.ise || tbk.kyo ? null : [TB, tbk.d]) : !TBON && kGy && !ekoIn(P.x, P.z, 0) ? [kGy.R, kGy.d] : null; if (window.__tsureTick) window.__tsureTick(dt, gy);   // 🛤 街道・🪜 屋根の 高さ　⚠ 12/15 町の 東の はし（坂本町）で 1.5km 先の 両国の 道の 高さ（−1.2）を 拾って 地面に 沈んで いた → 道から 60m 以内 だけ
   if (backLadder.parent !== me) me.add(backLadder); backLadder.visible = !!(S() && S().hashigo) && !inRoom && !RIDE && !onRoof;
   { const jt = S() && S().jt, onF = !inRoom && jt && jt.k === '火消し'; fireFX.visible = !!onF;
     if (onF) { const fy = roofHAt(jt.x, jt.z) || 3.4, t = now / 1000; fireFX.position.set(jt.x, fy, jt.z);
@@ -15214,7 +15308,7 @@ function tick(now) {
       for (let i = 0; i < a.length; i += 3) { a[i] += vx * dt; a[i + 1] += vy * dt; if (a[i + 1] < 0) a[i + 1] += 14; if (a[i] > 16) a[i] -= 32; else if (a[i] < -16) a[i] += 32; }
       pa.needsUpdate = true; } }
   if (waterTex) waterTex.offset.set(now / 90000, now / 140000); for (const [t, vx, vz] of WATER_TEX) t.offset.set(now * vx, now * vz);   // 🌊 12/19 見くらべの 水
-  { const mv = Math.hypot(P.x - (me.userData.px ?? P.x), P.z - (me.userData.pz ?? P.z)); me.userData.ph = (me.userData.ph || 0) + mv * 3.2; me.position.y = gy + (!RIDE && mv > 0.001 ? Math.abs(Math.sin(me.userData.ph)) * 0.07 : 0) + (RIDE && RIDE.kind === 'uma' ? UMA_UP + Math.abs(Math.sin(me.userData.ph * .5)) * .05 : 0) + (RIDE && RIDE.kind === 'hito' ? 0.95 : 0); me.userData.px = P.x; me.userData.pz = P.z; }
+  { const mv = Math.hypot(P.x - (me.userData.px ?? P.x), P.z - (me.userData.pz ?? P.z)); me.userData.ph = (me.userData.ph || 0) + mv * 3.2; me.position.y = gy + ((!RIDE || RIDE.kind === 'toho') && mv > 0.001 ? Math.abs(Math.sin(me.userData.ph)) * 0.07 : 0) + (RIDE && RIDE.kind === 'uma' ? UMA_UP + Math.abs(Math.sin(me.userData.ph * .5)) * .05 : 0) + (RIDE && RIDE.kind === 'hito' ? 0.95 : 0); me.userData.px = P.x; me.userData.pz = P.z; }
   homeL2.visible = !!S().house; homeB.userData.label.visible = !S().house;
   for (const p of STAR_P) if (p.need) p.m.visible = p.l.visible = !!p.need(S());   // 🛸 うどん屋（昼の 町）は 秘密を 聞いてから
   { const H = S().homes || {}; for (const u of URIYA) { const own = !!H[u.id]; if (u.l.userData.own !== own) { u.l.userData.own = own; u.l.material.map.dispose(); const nl = label(own ? '🏠 じぶんの 家' : '🏠 売り家'); u.l.material.map = nl.material.map; scene.remove(nl); } u.l.visible = !!S().house; } }
