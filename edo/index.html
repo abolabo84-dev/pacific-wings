@@ -541,7 +541,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261225m';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261225n';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -10639,11 +10639,85 @@ const BLOB = gfx('2') ? (() => { const CAP = 400, tex = ctex(64, 64, (c, w) => {
 let SANKIN_M = null;
 function sankinYoke(m) { let bw = 0, bl = 0, B = null; for (const q of SANKIN_M) { const a = q.at; if (!a || !q.g.visible) continue; const dx = m.x - a.x, dz = m.z - a.z; if (Math.abs(dx) > 6 || Math.abs(dz) > 6) continue; const lat = dx * a.nx + dz * a.nz, al = Math.abs(dx * a.nz - dz * a.nx), w = Math.max(0, Math.min(1, (5 - al) / 3)); if (w > bw) { bw = w; bl = lat; B = a; } }
   if (!B) { m.yk = 0; return; } const sg = m.yk = m.yk || (Math.abs(bl) < 0.4 ? (m.id % 2 ? 1 : -1) : Math.sign(bl)); if (bl * sg >= 2.8) return; const k = (sg * 2.8 - bl) * bw; m.mesh.position.x += B.nx * k; m.mesh.position.z += B.nz * k; }
-const geoC = {}, mergedGeo = (cloth, hair, obi = 0x2a1a0e) => geoC[cloth + '|' + hair + '|' + obi] || (geoC[cloth + '|' + hair + '|' + obi] = (() => {   // ⚠ 1人 1つの 形に まとめる（person() の まま だと 1人 17こ＝100人で 電話が もたない）
-  const g = person(cloth, hair, obi); g.updateMatrixWorld(true); const P2 = [], N2 = [], C2 = [];
-  g.traverse(o => { if (!o.isMesh) return; const ge = o.geometry.clone().applyMatrix4(o.matrixWorld).toNonIndexed(), p = ge.attributes.position.array, nn = ge.attributes.normal.array, cl = o.material.color, vc = ge.attributes.color;
-    for (let i = 0; i < p.length; i += 3) { const f = vc ? vc.array[i] : 1; P2.push(p[i], p[i + 1], p[i + 2]); N2.push(nn[i], nn[i + 1], nn[i + 2]); C2.push(cl.r * f, cl.g * f, cl.b * f); } });
-  const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3)); bg.setAttribute('normal', new THREE.Float32BufferAttribute(N2, 3)); bg.setAttribute('color', new THREE.Float32BufferAttribute(C2, 3)); return bg; })());
+// ⚠ 1人 1つの 形に まとめる（person() の まま だと 1人 17こ＝100人で 電話が もたない）。aAshi＝足の 印（左 -1・右 1）：進んだ 分だけ mobMat が 動かす
+const matome = g => { g.updateMatrixWorld(true); const P2 = [], N2 = [], C2 = [], A2 = [];
+  g.traverse(o => { if (!o.isMesh || !o.visible) return; const ge = o.geometry.clone().applyMatrix4(o.matrixWorld), g2 = ge.index ? ge.toNonIndexed() : ge, p = g2.attributes.position.array, nn = g2.attributes.normal.array, cl = o.material.color, vc = g2.attributes.color, as = o.userData.ashi || 0;
+    for (let i = 0; i < p.length; i += 3) { const f = vc ? vc.array[i] : 1; P2.push(p[i], p[i + 1], p[i + 2]); N2.push(nn[i], nn[i + 1], nn[i + 2]); C2.push(cl.r * f, cl.g * f, cl.b * f); A2.push(as); } });
+  const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3)); bg.setAttribute('normal', new THREE.Float32BufferAttribute(N2, 3)); bg.setAttribute('color', new THREE.Float32BufferAttribute(C2, 3)); bg.setAttribute('aAshi', new THREE.Float32BufferAttribute(A2, 1)); return bg; };
+const geoC = {}, mergedGeo = (cloth, hair, obi = 0x2a1a0e) => geoC[cloth + '|' + hair + '|' + obi] || (geoC[cloth + '|' + hair + '|' + obi] = matome((() => { const g = person(cloth, hair, obi), c = g.userData.cl; c[3].userData.ashi = -1; c[5].userData.ashi = 1; return g; })()));
+// ============ 👘 仕事ごとの 姿（12/25 パパ「籠の人夫や各種職人 火消 奉行など、服装からして違う人は見た目も変えよう」「女性たちも」）============
+// 調べた：~/.claude/research/edo-shokugyo-fukusou.md・edo-kimono.md
+//   資料あり：職人＝紺の 半纏・腹掛・股引／同心＝黒紋付＋着流し＋朱房の 十手／行司＝裃袴と 軍配（直垂は 1910年から）／医者・絵師・茶人＝黒い 十徳／くず屋＝籠と 秤／読売＝編笠／水売り＝天秤に 桶／駕籠かき＝息杖
+//             娘＝島田・女房＝丸髷／芸者＝三味線／侍＝二本差し／僧＝墨染め／按摩＝小笛
+//   ⚠ こちらの 決め（資料なし）：駕籠かき・船頭・飛脚・魚屋の 短い 着物と 鉢巻・船頭の 笠・前垂の 色（赤は 使わない）・女の 人の 帯の 形・按摩の 坊主頭と 杖（座頭の 記述から）・店の 人の たすき・十徳の 人の 髪
+//   町の「奉行」は 十手を 持つ 仕事なので 同心の 姿に した。武家の 女の 打掛は 屋敷の 中の 服なので 町には 出さない
+const SG_KON = 0x26304e, SG_KI = 0xe4dcc6, SG_HADA = 0xe0b088;
+const SG_OF = { 大工: 'daiku', 和傘職人: 'shoku', 畳刺: 'shoku', 籠編み: 'shoku', 植木屋: 'ueki', 鍛冶屋: 'kaji', 火消し: 'hikeshi', 奉行: 'doshin', 行司: 'gyoji', 絵師: 'jittoku', 茶人: 'jittoku', 医者: 'isha', 駕籠屋: 'kago', 船頭: 'sendo', 魚屋: 'sakana', 水売り: 'mizu', 油屋: 'abura', くず屋: 'kuzu', 読売: 'yomi', 按摩: 'anma', 落語家: 'haori', 歌舞伎役者: 'yakusha', 力士: 'riki',
+  ウナギ屋: 'mise', 寿司屋: 'mise', てんぷら屋: 'mise', 蕎麦屋: 'mise', うどん屋: 'mise' };
+const sgAge = id => { const t = window.TARU && TARU.byId[id]; return t ? t.age : 16 + ((id * 37) % 48); };   // npcAge と 同じ 割りふり（1年目の 年）。3Dが 立ち上がる 時は まだ セーブが ない
+const sgOf = (role, sex, age, id = 0) => (sex === '女' ? (age != null && age < 20 ? 'musume' : id % 4 === 1 ? 'jochu' : 'nyobo') : SG_OF[role] || '');
+const sgTxt = (t, fem) => (fem ? (/芸者/.test(t) ? 'geisha' : /女中|奉公/.test(t) ? 'jochu' : 'nyobo') : /飛脚/.test(t) ? 'hikyaku' : /芸者/.test(t) ? 'geisha' : /侍|武士/.test(t) ? 'samurai' : /坊さま|お坊|僧/.test(t) ? 'so' : /旅|巡礼|伊勢参り/.test(t) ? 'tabi' : /大工/.test(t) ? 'daiku' : /駕籠かき/.test(t) ? 'kago' : /魚/.test(t) ? 'sakana' : /野菜|百姓/.test(t) ? 'yasai' : /豆腐/.test(t) ? 'tofu' : /若い衆/.test(t) ? 'shoku' : /船頭/.test(t) ? 'sendo' : '');
+function sugata(kind, cloth, hairC) { const fem = /^(musume|nyobo|jochu|geisha)$/.test(kind), G = person(cloth, hairC, 0x2a1a0e), U = G.userData.cl, m = c => mat(c), K = G.children;
+  const add = (geo, c, x, y, z, rx = 0, ry = 0, rz = 0, ashi = 0) => { const o = new THREE.Mesh(geo, m(c)); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); if (ashi) o.userData.ashi = ashi; G.add(o); return o; };
+  const cyl = (a, b, h, n = 8) => new THREE.CylinderGeometry(a, b, h, n), box3 = (a, b, c) => new THREE.BoxGeometry(a, b, c), mage = K[K.length - 1], back = K[K.length - 2], cd = c => U[0].material.color.setHex(c);
+  U[3].userData.ashi = -1; U[5].userData.ashi = 1; if (!kind) return G;
+  const nuri = c => { U[0].material.color.setHex(c); };
+  const ashi = (c, foot) => { U[0].scale.y = .6; U[0].position.y = 1.07; U[3].visible = U[5].visible = false; for (const s of [-1, 1]) { add(cyl(.12, .075, .8, 7), c, s * .14, .46, 0, 0, 0, 0, s); add(box3(.14, .07, .3), foot, s * .14, .035, -.05, 0, 0, 0, s); } };   // 短い 着物・足
+  const eri = c => { for (const s of [-1, 1]) add(box3(.07, .52, .03), c, s * .09, 1.3, -.33, .2, 0, s * -.26); };   // えり
+  const hachi = c => { add(new THREE.TorusGeometry(.275, .035, 5, 14), c, 0, 1.8, 0, Math.PI / 2 - .12); add(box3(.12, .06, .06), c, .14, 1.83, -.27, 0, .5, .4); };   // 鉢巻
+  const maekake = (c, h = .62) => add(box3(.5, h, .04), c, 0, 1.0 - h / 2, -.43, .2);   // 前垂
+  const tasuki = c => { for (const s of [-1, 1]) add(box3(.05, .62, .03), c, s * .02, 1.28, s < 0 ? -.35 : -.36, .18, 0, s * .62); };
+  const hanten = c => { nuri(c); for (const i of [2, 4]) U[i].material.color.setHex(c); };
+  const haori = (c, L = .95) => { add(new THREE.CylinderGeometry(.36, .56, L, 14, 1, true, Math.PI * 1.14, Math.PI * 1.72), c, 0, 1.45 - L / 2, 0).material.side = THREE.DoubleSide; for (const s of [-1, 1]) { add(cyl(.15, .24, .74, 8), c, s * .41, 1.12, 0, 0, 0, s * .28); } };   // 羽織（前が あく）
+  const mon = c => { for (const s of [-1, 1]) add(new THREE.CircleGeometry(.045, 8), c, s * .17, 1.36, -.4, 0, Math.PI, 0); add(new THREE.CircleGeometry(.06, 8), c, 0, 1.36, .43, 0, 0, 0); };   // 紋
+  const katana = n => { for (let i = 0; i < n; i++) { add(cyl(.028, .022, i ? .55 : .95, 6), 0x15151a, -.36, .98 + i * .05, .12 - i * .05, 1.15, 0, .1); add(cyl(.026, .026, .22, 6), 0xd8d0c0, -.33, 1.2 + i * .02, -.4 + i * .06, 1.15, 0, .1); } };
+  const hakama = c => { U[0].scale.y = .5; U[0].position.y = 1.12; add(cyl(.33, .56, .98, 12), c, 0, .53, 0); for (const x of [-.18, 0, .18]) add(box3(.02, .85, .02), 0x000000, x, .55, -.47, .22).material.color.setHex(c).multiplyScalar(.6); };
+  const bozu = () => { mage.visible = back.visible = false; };
+  const kasa = (c, tate = .26) => { mage.visible = false; add(new THREE.ConeGeometry(.52, tate, 14), c, 0, 1.98, 0); };
+  const tenbin = (c, geo, y, ex) => { add(cyl(.03, .03, 2.3, 6), 0x9a7a4a, .3, 1.5, 0, Math.PI / 2); for (const z of [-1, 1]) { add(geo, c, .3, y, z * 1.02); for (const s of [-1, 1]) add(cyl(.01, .01, 1.5 - y, 4), 0x8a7a5a, .3 + s * .1, (1.5 + y) / 2, z * 1.02, 0, 0, s * -.12); if (ex) ex(z * 1.02); } };   // 天秤棒と 荷
+  const shokunin = (c = SG_KON, mo = 0x2a3558) => { hanten(c); ashi(mo, 0xb89a5c); eri(0x182038); add(box3(.26, .34, .04), 0x1c2440, 0, 1.26, -.335, .16); };   // 紺の 半纏・腹掛・股引
+  switch (kind) {
+    case 'shoku': shokunin(); break;
+    case 'daiku': shokunin(); hachi(SG_KI); add(box3(.26, .24, .7), 0xa8804a, .42, 1.62, 0); add(box3(.05, .05, .72), 0x7a5a30, .42, 1.76, 0); break;   // 道具箱を かつぐ
+    case 'ueki': shokunin(0x2c4450); kasa(0xc8b070, .2); add(cyl(.022, .022, .5, 5), 0x4a4a50, -.5, .74, -.18, 1.3); break;
+    case 'kaji': shokunin(); maekake(0x6a4a30, .7); hachi(0xd8d0c0); break;
+    case 'hikeshi': shokunin(); add(new THREE.CircleGeometry(.17, 14), 0xf0ead8, 0, 1.16, .42, -.14); add(new THREE.CircleGeometry(.12, 14), SG_KON, 0, 1.16, .432, -.14); add(box3(.05, .2, .01), 0xf0ead8, 0, 1.16, .445, -.14); add(box3(.18, .05, .01), 0xf0ead8, 0, 1.16, .445, -.14); add(cyl(.025, .025, 1.75, 6), 0x7a5a34, .56, .95, -.1, .06); add(new THREE.ConeGeometry(.045, .26, 5), 0x50545c, .56, 1.8, -.24, -1.9); break;   // 鳶口
+    case 'doshin': nuri(0x8a8472); haori(0x16161c); mon(0xf0ece0); katana(2); add(cyl(.018, .018, .46, 6), 0xb8bcc4, .5, .84, -.26, 1.2); add(cyl(.045, .03, .2, 6), 0xc03020, .5, .68, -.03, .3); break;   // 黒紋付・着流し・朱房の 十手
+    case 'samurai': nuri(0x3c4456); hakama(0x4a4a52); haori(0x2c3444, .8); mon(0xf0ece0); katana(2); break;
+    case 'gyoji': nuri(0xd8d4c4); hakama(0x3a5a4a); for (const s of [-1, 1]) add(box3(.42, .05, .46), 0x3a5a4a, s * .33, 1.5, 0, 0, 0, s * -.12); add(box3(.3, .5, .05), 0x3a5a4a, 0, 1.28, -.34, .2); add(cyl(.17, .17, .03, 14), 0x2a1a14, -.55, .98, -.24, Math.PI / 2); add(cyl(.02, .02, .3, 5), 0x7a2a20, -.55, .74, -.2); break;   // 裃と 軍配
+    case 'jittoku': nuri(0x7a7664); haori(0x1c1c22, 1.02); break;
+    case 'isha': nuri(0x6a7078); haori(0x1c1c22, 1.02); bozu(); add(box3(.36, .3, .24), 0x6a4426, -.56, .52, 0); add(cyl(.012, .012, .24, 4), 0x3a2414, -.56, .72, 0); break;   // 薬箱
+    case 'kago': ashi(SG_HADA, 0xb89a5c); hanten(0x5a4a3a); eri(SG_KI); hachi(SG_KI); add(cyl(.024, .024, 1.35, 5), 0x8a6a3a, -.54, .68, -.1); break;
+    case 'hikyaku': ashi(SG_HADA, 0xb89a5c); hanten(0x3a5a6a); hachi(SG_KI); add(cyl(.024, .024, 1.3, 5), 0x9a7a4a, .3, 1.52, .1, Math.PI / 2 - .2); add(box3(.26, .26, .34), 0x15151a, .3, 1.66, .7); break;   // 黒い 箱
+    case 'sendo': ashi(SG_HADA, 0xb89a5c); hanten(0x2e5a6a); eri(SG_KI); kasa(0xd0b878); break;
+    case 'sakana': ashi(SG_HADA, 0xb89a5c); hanten(0x34507a); eri(SG_KI); hachi(SG_KI); tenbin(0xc09a60, cyl(.32, .3, .14, 12), .5, z => { for (const s of [-1, 1]) add(new THREE.SphereGeometry(.1, 7, 5), s < 0 ? 0x5a7088 : 0xb04a3a, .3 + s * .1, .6, z).scale.set(.55, .45, 1.9); }); break;
+    case 'yasai': ashi(SG_HADA, 0xb89a5c); hanten(0x5a5a44); kasa(0xcdb27a, .22); tenbin(0xb8944e, cyl(.32, .26, .26, 12), .46, z => { for (const s of [-1, 1]) { add(cyl(.05, .03, .42, 7), 0xf0ece0, .3 + s * .1, .62, z, Math.PI / 2 - .2); add(new THREE.SphereGeometry(.1, 7, 5), 0x4a7a3a, .3 + s * .1, .66, z + .22); } }); break;   // 大根と 菜
+    case 'tofu': ashi(SG_HADA, 0xb89a5c); hanten(0x4a5a72); hachi(SG_KI); tenbin(0xc0a070, box3(.46, .34, .46), .46, z => add(box3(.38, .05, .38), 0xf4f2ea, .3, .645, z)); break;
+    case 'mizu': ashi(SG_HADA, 0xb89a5c); hanten(0x4a7890); hachi(SG_KI); tenbin(0xb08a54, cyl(.27, .24, .46, 12), .42, z => add(cyl(.24, .24, .02, 12), 0x7ab0c8, .3, .652, z)); break;
+    case 'abura': ashi(0x4a4a44, 0x6a4a2a); hanten(0x6a5a3a); maekake(0x3a3a34, .55); tenbin(0x5a3a20, cyl(.25, .25, .5, 12), .44, z => add(cyl(.27, .27, .04, 12), 0x2a1a10, .3, .7, z)); break;
+    case 'kuzu': ashi(SG_HADA, 0xb89a5c); nuri(0x6a6250); mage.visible = false; add(new THREE.SphereGeometry(.292, 12, 8, 0, Math.PI * 2, 0, Math.PI * .5), 0xcfd6dc, 0, 1.74, .01); add(cyl(.34, .24, .62, 10), 0xb8944e, 0, 1.12, .58); add(cyl(.018, .018, .7, 5), 0x7a5a34, -.52, .86, -.16, 1.35); break;   // 目籠・秤・手拭
+    case 'yomi': nuri(0x4a5a72); kasa(0xcdb27a, .34); add(box3(.34, .04, .26), 0xf2ecda, -.4, 1.02, -.42, .3); add(cyl(.012, .012, .4, 5), 0x8a6a3a, .5, .9, -.3, 1.1); break;   // 編笠・摺り物・字を さす 棒
+    case 'anma': nuri(0x4a5a5a); bozu(); add(cyl(.02, .02, 1.45, 5), 0x9a7a4a, -.54, .7, -.32, -.28); add(cyl(.018, .018, .26, 5), 0xd8c890, .3, 1.5, -.38, 0, 0, 1.2); break;
+    case 'haori': haori(0x3a3048); mon(0xe8e0cc); add(cyl(.02, .02, .26, 5), 0xf0ead8, -.5, .78, -.1, 1.2); break;
+    case 'yakusha': nuri(0x7a3a6a); haori(0x2a5a5a); add(box3(.2, .05, .16), 0x5a2a70, 0, 1.97, -.18, -.2); break;   // 紫の 布
+    case 'riki': nuri(cloth); add(cyl(.42, .44, .24, 14), 0x26263a, 0, 1.0, 0); add(new THREE.SphereGeometry(.09, 8, 6), 0x15151a, 0, 2.04, -.06).scale.set(1.5, .7, 1.2); break;
+    case 'mise': tasuki(SG_KI); maekake(0x3a4a62); hachi(SG_KI); break;
+    case 'so': nuri(0x1e1e22); for (const i of [2, 4]) U[i].material.color.setHex(0x1e1e22); bozu(); add(box3(.42, .5, .04), 0x6a5a3a, 0, 1.12, -.38, .2); add(new THREE.TorusGeometry(.1, .018, 5, 12), 0x5a2a1a, -.5, .72, -.08); break;
+    case 'tabi': ashi(0x5a6272, 0xb89a5c); kasa(0xd8c488, .22); add(cyl(.024, .024, 1.4, 5), 0x9a7a4a, -.54, .72, -.16); add(box3(.4, .2, .2), 0x3a5a4a, .06, 1.34, .42, 0, 0, .3); break;
+  }
+  if (fem) { mage.visible = false; const H = hairC, sp = (rx, ry, rz, x, y, z) => add(new THREE.SphereGeometry(1, 10, 7), H, x, y, z).scale.set(rx, ry, rz); sp(.36, .17, .2, 0, 1.76, .06);   // 鬢（横に はる）
+    if (kind === 'musume' || kind === 'geisha') { sp(.13, .12, .16, 0, 2.02, -.1); sp(.1, .09, .2, 0, 2.05, .08); sp(.14, .1, .12, 0, 1.98, .24); add(box3(.2, .05, .05), 0xc84a5a, 0, 2.04, .06); }   // 島田
+    else { sp(.2, .12, .17, 0, 2.02, .1); add(cyl(.025, .025, .42, 6), 0xc8a050, 0, 2.0, .1, 0, 0, Math.PI / 2); }   // 丸髷と 笄
+    sp(.13, .12, .12, 0, 1.6, .27);   // たぼ
+    add(box3(.24, .04, .07), 0xd8b060, 0, 1.99, -.17, -.3);   // 櫛
+    const ob = kind === 'musume' ? 0xd8a848 : kind === 'geisha' ? 0xb03848 : 0x3a3a52; U[1].material.color.setHex(ob); U[1].scale.set(1.04, 1.5, 1.04);
+    if (kind === 'musume') { add(box3(.4, .34, .16), ob, 0, 1.12, .44); for (const s of [-1, 1]) { add(box3(.12, .6, .1), ob, s * .1, .8, .5, -.12, 0, s * .06); add(box3(.1, .72, .3), cloth, s * .5, .66, .02, 0, 0, s * .1); add(new THREE.CircleGeometry(.05, 6), 0xf4e4d8, s * .17, .5, -.5, -.18, Math.PI); add(new THREE.CircleGeometry(.05, 6), 0xf4e4d8, s * -.08, .34, -.52, -.18, Math.PI); } }   // 振袖・たれる 帯・花の 柄
+    else if (kind === 'geisha') { nuri(0x24202e); for (const i of [2, 4]) U[i].material.color.setHex(0x24202e); add(box3(.3, .8, .12), ob, 0, .86, .46, -.12); add(box3(.05, 1.0, .05), 0x3a2014, .34, 1.2, -.42, 0, 0, -.75); add(box3(.26, .26, .1), 0xe8dcc4, .02, .92, -.46, 0, 0, -.75); }   // 三味線
+    else { add(box3(.36, .24, .14), ob, 0, 1.08, .43); if (kind === 'jochu') { tasuki(SG_KI); maekake(0x4a5a78); add(new THREE.SphereGeometry(.33, 12, 8, 0, Math.PI * 2, 0, Math.PI * .5), 0xe8ecee, 0, 1.8, .06).scale.set(1.08, .95, 1.1); } } }   // 女中：姉さんかぶり・たすき・前垂
+  for (const o of [...G.children]) if (!o.visible) G.remove(o); return G; }
+const SG_IRO = [0x2e4a7a, 0x6a3a2a, 0x4a5a4a], SG_IROF = [0xa83a4a, 0x8a4a72, 0x4a6a7a];
+const sgGeo = (kind, cloth, hair) => { if (!kind) return mergedGeo(cloth, hair); const f = /^(musume|nyobo|jochu|geisha)$/.test(kind), c = (f ? SG_IROF : SG_IRO)[(cloth >> 4) % 3], h = f ? 0x1a1a1a : hair, key = kind + '|' + c + '|' + h; return geoC[key] || (geoC[key] = matome(sugata(kind, c, h))); };   // 色は 3つに しぼる（形の 数を ふやさない）
+
 // ---- 👥 町の 人（mob）：監督 11/5 16:22「最初に一人でやるは、mobが百人自由に仕事についたり家を買ったりする」／パパ 11/23「色んな人がそれぞれ自律的に生活してる感じ」 ----
 // 1人 1人に 家（町家の 戸口）・仕事（監督の 仕事＝JOBS・11/23 に 魚屋と 船頭を 足して 19）・仕事場（地図の 地名）が あって、仕事場 → ごはん（はじめの 通りの 屋台・魚屋・飯屋）→ 仕事場 → 家 を くり返す
 // ⚠ こちらの 決め：人数 100（?mob=N で 変えられる）・歩く 速さ・家や 店に いる 時間・家は はじめの 通りの 近くに 半分・見た目の 色・台詞
@@ -10759,12 +10833,16 @@ if (G && (MOB_N || ROAD_N)) {
   if (DEV) window.__mobMem = { memAdd, memEat, memFade, gossip, gossipTick, EATS };
   // 開き直した とき：セーブの 記憶を 少し うすめて もどす（S は「つづきから」の あとで 入るので、町が 動きだした 最初に 1回）
   let memRestored = false; const memRestore = () => { const sv = window.edoS && window.edoS(); if (!sv) return; memRestored = true; const M0 = sv.npcMem; if (M0) for (const m of mobs) { const L = M0[m.id]; if (L) for (const [txt, s0, src, about] of L) memAdd(m, { k: 'player', about, txt, s: s0 * 0.8, src }); } };
+  // 👣 足：材料は みんなで 1つなので、1人 1人の「進んだ 長さ」と「歩いて いるか」を 描く 直前に わたす（止まれば 足を そろえる・向きを 変えても ばたつかない）
+  const ashiSh = sh => { sh.vertexShader = 'attribute float aAshi;\nuniform vec2 uAshi;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n if (aAshi != 0.0) { float q = uAshi.x + (aAshi > 0.0 ? 3.14159 : 0.0), a = sin(q) * 0.42 * uAshi.y, h = max(0.84 - position.y, 0.0); transformed.z += h * sin(a); transformed.y += h * (1.0 - cos(a)) + max(0.0, -cos(q)) * 0.1 * uAshi.y * step(position.y, 0.3); }'); };
+  const ashiBR = function (rd, sc, cam, geo, o) { const u = o.userData, e = o.matrixWorld.elements, now = performance.now(), dt = now - (u.aT || 0); if (dt > 4) { const d = Math.hypot(e[12] - (u.aX ?? e[12]), e[14] - (u.aZ ?? e[14])), go = d < 3 && d / Math.min(dt, 50) > 0.0002; if (go) u.aP = ((u.aP || 0) + d * 3.2) % 6.28318; u.aK = dt > 400 ? +go : (u.aK || 0) + ((go ? 1 : 0) - (u.aK || 0)) * Math.min(1, dt * 0.008); u.aX = e[12]; u.aZ = e[14]; u.aT = now; }
+    const pg = rd.properties.get(this).currentProgram; if (!pg) return; rd.state.useProgram(pg.program); pg.getUniforms().setValue(rd.getContext(), 'uAshi', [u.aP || 0, u.aK || 0]); };
   const CLOTH = [0x2e4a7a, 0x6a3a2a, 0x3a5a3a, 0x7a6a4a, 0x5a2a4a, 0x2a5a6a, 0x8a5a2a, 0x4a4a5a, 0x6a6a3a, 0x9a4a3a];
   const mobGeo = mergedGeo;
   // 👤 12/24 パパ「人が とうめいの まま」：街道・旅の 道の 人は 160m まで 描くのに 80m で 霧の 色に ぬりつぶして いた → この 人たちは とけない 材料に して、160m の 手前 14m で 小さく して 消す
-  const mobMatF = new THREE.MeshLambertMaterial({ vertexColors: true }), tooku = (a, q) => { const f = q < 21316 ? 1 : Math.max(0.02, (160 - Math.sqrt(q)) / 14); if (f === (a.tf || 1)) return; a.bs = a.bs || a.mesh.scale.clone(); a.mesh.scale.copy(a.bs).multiplyScalar(f); a.tf = f; };
+  const mobMatF = Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true }), { onBeforeCompile: ashiSh, onBeforeRender: ashiBR }), tooku = (a, q) => { const f = q < 21316 ? 1 : Math.max(0.02, (160 - Math.sqrt(q)) / 14); if (f === (a.tf || 1)) return; a.bs = a.bs || a.mesh.scale.clone(); a.mesh.scale.copy(a.bs).multiplyScalar(f); a.tf = f; };
   const mobMat = new THREE.MeshLambertMaterial({ vertexColors: true }), SEE_U = { value: MOB.see },
-    _mobFade = mobMat.onBeforeCompile = sh => { sh.uniforms.uSee = SEE_U;   // 🌫 12/15 パパ「突然 人が 消えたり」：描く 境目（80m）で パッと 消えて いた → 手前 20m で 霧の 色に 溶かす
+    _mobFade = mobMat.onBeforeCompile = sh => { ashiSh(sh); sh.uniforms.uSee = SEE_U;   // 🌫 12/15 パパ「突然 人が 消えたり」：描く 境目（80m）で パッと 消えて いた → 手前 20m で 霧の 色に 溶かす
       sh.vertexShader = 'varying float vMobD;\n' + sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n vMobD = length(mvPosition.xyz);');
       sh.fragmentShader = 'uniform float uSee;\nvarying float vMobD;\n' + sh.fragmentShader.replace('#include <fog_fragment>', '#include <fog_fragment>\n#ifdef USE_FOG\n gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(uSee - 22.0, uSee - 1.0, vMobD));\n#endif'); }, ROLES = [...JOBS.slice(0, 19).map(j => j[0]), '鍛冶屋'];   // 監督 11/4 の 17の 仕事＋11/23 の 魚屋・船頭（19）＋鍛冶屋（12/13 から）＝20 で 固定
   // ⚠ 12/19：前は「JOBS ぜんぶ（油屋 ぬき）」だったので 仕事を 足すたびに 割る 数が 変わり、人の 仕事が ずれた（12/13 鍛冶屋で 19→20・1219c 紙屑買で 20→21）。1219b の 形（20）に もどして 固定。新しい 仕事の 人は 下で 番号を 分けて 足す
@@ -10775,6 +10853,7 @@ if (G && (MOB_N || ROAD_N)) {
   // ⚠ こちらの 決め：ますの 大きさ 130m・220m・仕事の 人は 男、町人（仕事が 分からない 人。監督 11/24「職業不明な人は、話すとき町人」）は 3割で その 4分の3 が 女
   // ponytail: ごはんは はじめの 通りの 3軒だけ → 遠くに 住む 人は ごはんの かわりに 用事, お店を 町じゅうに 置く とき（つくる 順番の 5「お店」）
   const reg = new Map(); for (const d of doors) { const key = Math.floor((cx(d.v) + h0) / 130) + ',' + Math.floor((cz(d.v) + h0) / 130); if (!reg.has(key)) reg.set(key, []); reg.get(key).push(d); }
+  mobMat.onBeforeRender = ashiBR;
   const regions = [...reg.keys()].sort().map(k => reg.get(k)).filter(a => a.length >= 8);   // 戸口が 少なすぎる ますは 町の はし
   const doorsNear = doors.filter(d => Math.abs(cx(d.v)) < 60 && cz(d.v) > -70 && cz(d.v) < 45), doorsFar = doors.filter(d => Math.hypot(cx(d.v), cz(d.v) + 60) < 230);
   const rngOf = k => { let r = ((k + 1) * 2654435761) % 2147483647 || 1; return () => (r = (r * 16807) % 2147483647) / 2147483647; };   // 1人 1人 べつの 種＝人数や 仕事の 数が 変わっても ほかの 人は 変わらない
@@ -10793,7 +10872,7 @@ if (G && (MOB_N || ROAD_N)) {
     if (near.length < 3) for (let t = 0; t < 4; t++) { const d = pick(doors), x = cx(d.v), z = cz(d.v); if (Math.hypot(x - hx, z - hz) < 160) near.push({ v: d.v, name: placeAt(x, z) }); }   // 近くに 地名が ない＝近所の 家が 行き先
     if (!near.length) near = byD.slice(0, 2).map(o => o.w);
     const cloth = role === '奉行' ? 0x2a2a3a : role === '泥棒' ? 0x22304a : sex === '女' ? pick(FEM) : pick(CLOTH), hair = sex === '男' && R() < 0.25 ? 0xdddddd : 0x1a1a1a;
-    const mesh = new THREE.Mesh(mobGeo(cloth, hair), mobMat); if (role === '力士') mesh.scale.set(1.35, 1.05, 1.35); if (sex === '女') mesh.scale.set(0.94, 0.95, 0.94); if (ov && ov.child) mesh.scale.set(0.72, 0.72, 0.72); mesh.visible = false; scene.add(mesh);
+    const mesh = new THREE.Mesh(sgGeo(ov && ov.child ? '' : sgOf(role, sex, sgAge(k), k), cloth, hair), mobMat); if (role === '力士') mesh.scale.set(1.35, 1.05, 1.35); if (sex === '女') mesh.scale.set(0.94, 0.95, 0.94); if (ov && ov.child) mesh.scale.set(0.72, 0.72, 0.72); mesh.visible = false; scene.add(mesh);
     const eatOk = SPREAD === 'near' || EATS.some(e => e.v >= 0 && Math.hypot(cx(e.v) - hx, cz(e.v) - hz) < 220);
     const NL = k < 100 ? (sex === '女' ? NM_F : NM_M) : (sex === '女' ? NM_F2 : NM_M2);
     const m = { id: k, name: ov ? ov.name : NL[Math.floor(R() * NL.length)], role, sex, town, eatOk, near, home: { ...home, name: placeAt(hx, hz) }, work: pick(near), plan: Math.floor(R() * 4), mesh, x: 0, z: 0, spd: (sex === '女' ? 1.0 : 1.1) + R() * 0.6, ph: R() * 6, inside: false, t: 0, talkT: 0, path: null, k: 0, hx: 0, hz: -1, side: 0, wo: [(R() - 0.5) * 2.2, (R() - 0.5) * 2.2], say: Math.floor(R() * 3) };
@@ -10843,7 +10922,7 @@ if (G && (MOB_N || ROAD_N)) {
   function roadSpawn(r) { r.on = true; roadOn++;
     for (let s = 0; s < r.cnt; s++) { const sp = resSpec(r, s), R = sp.R, pick = sp.pick, L = sp.lane;
       const cloth = sp.role === '奉行' ? 0x2a2a3a : sp.role === '泥棒' ? 0x22304a : sp.sex === '女' ? pick(FEM) : pick(CLOTH), hair = sp.sex === '男' && R() < 0.25 ? 0xdddddd : 0x1a1a1a;
-      const mesh = new THREE.Mesh(mobGeo(cloth, hair), mobMat); if (sp.role === '力士') mesh.scale.set(1.35, 1.05, 1.35); if (sp.sex === '女') mesh.scale.set(0.94, 0.95, 0.94); mesh.visible = false; scene.add(mesh);
+      const mesh = new THREE.Mesh(sgGeo(sgOf(sp.role, sp.sex, sgAge(sp.id), sp.id), cloth, hair), mobMat); if (sp.role === '力士') mesh.scale.set(1.35, 1.05, 1.35); if (sp.sex === '女') mesh.scale.set(0.94, 0.95, 0.94); mesh.visible = false; scene.add(mesh);
       const hv = sp.home ? sp.home.v : L[0];
       const m = { id: sp.id, name: sp.name, role: sp.role, sex: sp.sex, town: sp.town, eatOk: false, near: [], road: r, lane: L, li: Math.floor(R() * L.length),
         home: { ...(sp.home || { v: hv, dx: 0, dz: 0 }), name: placeAt(cx(hv), cz(hv)) }, work: { v: L[L.length >> 1], name: placeAt(r.x, r.z) }, plan: Math.floor(R() * 4), mesh, x: cx(hv), z: cz(hv),
@@ -10991,7 +11070,7 @@ window.saifuTarget = id => { const cand = doors.filter(d => { const dd = Math.hy
   { const seg = new Map(); for (const r of ROJIL) { const k = r[1].toFixed(2) + ',' + r[3].toFixed(2); if (!seg.has(k)) seg.set(k, []); seg.get(k).push(r); }
     for (const L of seg.values()) { L.sort((a, b) => a[0] - b[0]); let cur = null; for (const r of L) { if (cur && r[0] <= cur.x1 + .01) cur.x1 = Math.max(cur.x1, r[2]); else { cur = { x0: r[0], x1: r[2], z0: r[1], z1: r[3], z: r[1] + .9, ppl: [] }; RJ.push(cur); } } } }
   const SELL = ['🐟 魚を 売り歩く 棒手振り', '🥬 野菜を 売り歩く 棒手振り', '⬜ 豆腐を 売り歩く 棒手振り'];
-  const rjMan = (s, R, x, z, txt, kind, fem) => { const cloth = fem ? FEM[Math.floor(R() * FEM.length)] : CLOTH[Math.floor(R() * CLOTH.length)], mesh = new THREE.Mesh(mobGeo(cloth, 0x1a1a1a), mobMat);
+  const rjMan = (s, R, x, z, txt, kind, fem) => { const cloth = fem ? FEM[Math.floor(R() * FEM.length)] : CLOTH[Math.floor(R() * CLOTH.length)], mesh = new THREE.Mesh(sgGeo(sgTxt(txt, fem), cloth, 0x1a1a1a), mobMat);
     if (fem) mesh.scale.set(.94, .95, .94); scene.add(mesh); const lab = label(txt, 4.2); lab.position.y = 2.3; lab.visible = false; mesh.add(lab);
     const a = { mesh, lab, x, z, kind, txt, fem: !!fem, id: 50000 + (Math.abs(Math.round(x * 13 + z * 7919)) % 40000), tx: x, wait: R() * 4, spd: .9 + R() * .4, ph: R() * 6, R }; s.ppl.push(a); return a; };
   function rjSpawn(s) { s.on = true; RJON.push(s); const R = rngOf(Math.abs(Math.round(s.x0 * 7 + s.z * 131)) % 99991), len = s.x1 - s.x0;
@@ -11038,11 +11117,11 @@ window.saifuTarget = id => { const cand = doors.filter(d => { const dd = Math.hy
   function kjTick(dt, now, night) {
     if (!KJ) { KJ = [];
       for (const [id, fs, fe, L] of KJ_ZONE) { const R = kRoad(id); if (!R || (id === 'yoshiwara' && !YD)) continue; const s0 = fs(R), e0 = fe(R), rnd = rngOf(R.p.length * 17 + 7);
-        L.forEach(([txt, fem]) => { const cloth = fem ? FEM[Math.floor(rnd() * FEM.length)] : CLOTH[Math.floor(rnd() * CLOTH.length)], mesh = new THREE.Mesh(mobGeo(cloth, 0x1a1a1a), mobMatF);
+        L.forEach(([txt, fem]) => { const cloth = fem ? FEM[Math.floor(rnd() * FEM.length)] : CLOTH[Math.floor(rnd() * CLOTH.length)], mesh = new THREE.Mesh(sgGeo(sgTxt(txt, fem), cloth, 0x1a1a1a), mobMatF);
           if (fem) mesh.scale.set(.94, .95, .94); mesh.visible = false; scene.add(mesh); const lab = label(txt, 4.2); lab.position.y = 2.3; lab.visible = false; mesh.add(lab);
           KJ.push({ R, s0, e0, d: s0 + (e0 - s0) * rnd(), dir: rnd() < .5 ? -1 : 1, spd: .8 + rnd() * .5, wait: rnd() * 6, ph: rnd() * 6, rnd, mesh, lab, txt, side: (rnd() * 2 - 1) * 4.5, zone: 1 }); }); }
       for (const R of KDS) { const L = KJ_TXT[R.id]; if (!L) continue; const s0 = kStart(R), e0 = kEnd(R), rnd = rngOf(R.p.length * 31 + R.id.length);
-      L.forEach(([txt, fem, run, kago], i) => { const cloth = fem ? FEM[Math.floor(rnd() * FEM.length)] : CLOTH[Math.floor(rnd() * CLOTH.length)], mesh = kago ? rideMesh('kago') : new THREE.Mesh(mobGeo(cloth, 0x1a1a1a), mobMatF);
+      L.forEach(([txt, fem, run, kago], i) => { const cloth = fem ? FEM[Math.floor(rnd() * FEM.length)] : CLOTH[Math.floor(rnd() * CLOTH.length)], mesh = kago ? rideMesh('kago') : new THREE.Mesh(sgGeo(sgTxt(txt, fem), cloth, 0x1a1a1a), mobMatF);
         if (fem) mesh.scale.set(.94, .95, .94); mesh.visible = false; scene.add(mesh); const lab = label(txt, 4.2); lab.position.y = kago ? 3.0 : 2.3; lab.visible = false; mesh.add(lab);
         KJ.push({ R, s0, e0, d: s0 + (e0 - s0) * (i + .5) / L.length, dir: i % 2 ? -1 : 1, spd: run ? 3.2 : kago ? 2.2 : 1.1 + rnd() * .3, wait: 0, ph: rnd() * 6, rnd, mesh, lab, txt }); }); } }
     for (const a of KJ) {
@@ -11065,7 +11144,7 @@ window.saifuTarget = id => { const cand = doors.filter(d => { const dd = Math.hy
     if (!TBON || !TB || inRoom) { if (TV) for (const a of TV) { a.mesh.visible = false; a.lab.visible = false; } return; }
     const me = tabiNear(P.x, P.z); if (!me) return; const pd = me.d, L = TB.len;
     if (!TV) TV = TV_TXT.map(([txt, fem, run, kind], i) => { const rnd = rngOf(9001 + i * 37), cloth = fem ? FEM[Math.floor(rnd() * FEM.length)] : CLOTH[Math.floor(rnd() * CLOTH.length)];
-      const mesh = kind ? rideMesh(kind) : new THREE.Mesh(mobGeo(cloth, 0x1a1a1a), mobMatF); if (!kind && fem) mesh.scale.set(.94, .95, .94); mesh.visible = false; scene.add(mesh);
+      const mesh = kind ? rideMesh(kind) : new THREE.Mesh(sgGeo(sgTxt(txt, fem), cloth, 0x1a1a1a), mobMatF); if (!kind && fem) mesh.scale.set(.94, .95, .94); mesh.visible = false; scene.add(mesh);
       const lab = label(txt, 4.2); lab.position.y = kind ? 3.0 : 2.3; lab.visible = false; mesh.add(lab);
       return { i, txt, rnd, mesh, lab, kind, d: -1, dir: 1, spd: run ? 3.2 : kind === 'kago' ? 2.2 : kind === 'uma' ? 1.3 : 1.0 + rnd() * .4, wait: 0, ph: rnd() * 6 }; });
     const place = (a, first) => { for (let t = 0; t < 14; t++) { const off = first ? (a.i / TV.length - .5) * 820 + (a.rnd() - .5) * 40 : (a.rnd() < .5 ? -1 : 1) * (170 + a.rnd() * 250), d = Math.max(22, Math.min(L - 30, pd + off));
@@ -11704,7 +11783,8 @@ const umaTick = dt => { for (let i = UMAS.length - 1; i >= 0; i--) { const u = U
 // 🛺 12/25 パパ「籠ですすんでるとき、スイーーっと滑ってるような動きに」：前は かつぐ 人が 人形の まま だった → 足（もも・すね）を 動かし、腰を 上下させ、籠を 棒から つって ゆらす。進んだ 分だけ 足を 出す
 //   ⚠ こちらの 決め：足の はこび・ゆれの 大きさ・前と うしろの 足を 半分 ずらす こと・息杖
 const KAGOS = [], KAGO_DN = 0.36;
-function kagoKaki(kata) { const g = new THREE.Group(), b = person(0x3a4a62, 0x1a1a1a, 0xe8e2d0), sk = mat(0xdca880), wr = mat(0xb89a5c), asi = []; g.add(b); b.scale.setScalar(1.06); const cl = b.userData.cl;
+function kagoKaki(kata) { const g = new THREE.Group(), b = person(0x5a4a3a, 0x1a1a1a, 0xe8e2d0), sk = mat(0xdca880), wr = mat(0xb89a5c), asi = []; g.add(b);
+  { const ki = mat(SG_KI), T = new THREE.Mesh(new THREE.TorusGeometry(.275, .035, 5, 14), ki), n = new THREE.Mesh(new THREE.BoxGeometry(.12, .06, .06), ki); T.position.y = 1.8; T.rotation.x = Math.PI / 2 - .12; n.position.set(.14, 1.83, -.27); n.rotation.set(0, .5, .4); b.add(T, n); for (const s of [-1, 1]) { const o = new THREE.Mesh(new THREE.BoxGeometry(.07, .52, .03), ki); o.position.set(s * .09, 1.3, -.33); o.rotation.set(.2, 0, s * -.26); b.add(o); } }   /* 👘 町の 駕籠屋と 同じ 茶の 着物・鉢巻・えり */ b.scale.setScalar(1.06); const cl = b.userData.cl;
   cl[0].scale.y = 0.62; cl[0].position.y = 1.06; cl[3].visible = cl[5].visible = false;   // しりはしょり：すそを 上げて 足を 出す
   const te = kata < 0 ? cl[2] : cl[4], th = b.children.filter(o => o.geometry && o.geometry.type === 'SphereGeometry' && Math.abs(o.position.y - 0.74) < 0.01); te.scale.set(.85, .62, .85); te.position.set(kata * 0.31, 1.44, -0.14); te.rotation.set(-0.3, 0, kata * 2.95); for (const h of th) if (Math.sign(h.position.x) === kata) h.position.set(kata * 0.3, 1.62, -0.26);   // 棒を おさえる 手
   const tue = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.25, 5), mat(0x8a6a3a)), ut = new THREE.Group(); ut.position.set(-kata * 0.5, 0.78, 0); tue.position.y = -0.12; ut.add(tue); b.add(ut);
@@ -12372,7 +12452,7 @@ function kyoBuild(R, G2, at) {
 // 入る・出る
 const tabiDry = d => { const w = TB && TB.J.water.find(w => w.how !== 'hashi' && d > w.d0 - 1 && d < w.d1 + 1); return !w ? d : d < (w.d0 + w.d1) / 2 ? w.d0 - 3 : w.d1 + 3; };   // 🏞 12/24 川を 広げた → 前の 版で 岸に いた 人が 水の 中から 始まらない ように
 const tabiPut = (d, back) => { const k = kPoint(d, TB); P.set(k.x, 0, k.z); yaw = k.yaw + (back ? Math.PI : 0); camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(d, TB) + 5, P.z + Math.cos(yaw) * 6.5); };
-if (DEV) window.__uma = { UMAS, umaTick, rideMesh, KAGOS, kagoTick };
+if (DEV) window.__sugata = { sugata, sgGeo, SG_OF, matome, geoC }; if (DEV) window.__uma = { UMAS, umaTick, rideMesh, KAGOS, kagoTick };
 if (DEV) window.__tabiAt = d => tabiPut(d); if (DEV) window.__momi = { MOMI, tick: momiTick, koyomi: momiKoyomi };   // 🔍 点検用：旅の 道の d に 立つ
 if (DEV) window.__iseAt = (u, v, turn = 0) => { const q = iseXZ(u, v); P.set(q.x, 0, q.z); yaw = ISE.th + Math.PI + turn; camera.position.set(P.x + Math.sin(yaw) * 6.5, ISE.y + 5, P.z + Math.cos(yaw) * 6.5); };   // 🔍 点検用：境内の (u, v) に 立つ
 if (DEV) window.__kyoAt = (u, v, turn = 0) => { tabiUseR('kyo'); const q = kyoXZ(u, v), ly = kyoLift({ u, v }); P.set(q.x, 0, q.z); yaw = KYO.th + Math.PI + turn; camera.position.set(P.x + Math.sin(yaw) * 6.5, KYO.y + ly + 5, P.z + Math.cos(yaw) * 6.5); };   // 🔍 点検用：京の 町の (u, v) に 立つ
