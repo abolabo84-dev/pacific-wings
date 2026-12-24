@@ -541,7 +541,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261225o';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261225p';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -1914,7 +1914,7 @@ function iiKiku(raw, who) { const w = iiHira(raw), kau = /買|とって|とり�
 const iiTenki = () => ({ rain: 'あしたは 雨に なりそうです。遠くの 山が すぐ そこに 見えます', wind: 'あしたは 風が 強く なりそうです。雲が とても はやく 流れて います', snow: 'あしたは 雪かも しれません。しんと 冷えて まいりました' })[weatherOf(S.day + 1)] || 'あしたは 晴れそうですよ。夕焼けが きれいでしょう';
 const iiWho = who => { if (who === 'sp') return S.spouse ? { name: S.spouse.name, sex: S.spouse.sex, he: 'あいよ。', ok: 'じゃあ、ちょいと 行って くるよ', f: 1, e: '💬', job: S.spJob } : null; const q = hokoOf(who); return q ? { ...HOKO[q.k], ...q, n: HOKO[q.k].n } : null; };
 function iiSheet(who, say) { const p = iiWho(who); if (!p) return closeSheet(); const a = who === 'sp' ? "'sp'" : who, T = ['団子を 買って きて', '水を くんで きて', 'そうじを して', '町の うわさを 聞いて きて'];
-  sheet(`<h2>${p.e} ${esc(p.name)}（${who === 'sp' ? 'つれあい' : p.n}）</h2><p class="hint say">${esc(p.name)}「${esc(say || (who === 'sp' ? 'なんだい？ 何か ほしい ものでも あるのかい' : (dannaNa() ? dannaNa().n + '、' : '') + ['ご用は ございますか', 'なんなりと お申しつけ ください', 'きょうは 何を いたしましょう'][(S.day + who) % 3]))}」</p><input type="text" id="iiW" maxlength="60" placeholder="れい：豆腐を 二つ 買って きて" onkeydown="if (event.key === 'Enter' && !event.isComposing) iiGo(${a})"><div class="row"><button onclick="iiGo(${a})">✏ 言う</button>${T.map((t, i) => `<button onclick="iiGo(${a}, ${i})">「${t}」</button>`).join('')}${who === 'sp' ? '' : `<button onclick="hokoHima(${a})">🏠 ひまを 出す</button>`}</div>${okBtn2}`);
+  sheet(`<h2>${p.e} ${esc(p.name)}（${who === 'sp' ? 'つれあい' : p.n}）</h2><p class="hint say">${esc(p.name)}「${esc(say || (who === 'sp' ? 'なんだい？ 何か ほしい ものでも あるのかい' : (dannaNa() ? dannaNa().y + '、' : '') + ['ご用は ございますか', 'なんなりと お申しつけ ください', 'きょうは 何を いたしましょう'][(S.day + who) % 3]))}」</p><input type="text" id="iiW" maxlength="60" placeholder="れい：豆腐を 二つ 買って きて" onkeydown="if (event.key === 'Enter' && !event.isComposing) iiGo(${a})"><div class="row"><button onclick="iiGo(${a})">✏ 言う</button>${T.map((t, i) => `<button onclick="iiGo(${a}, ${i})">「${t}」</button>`).join('')}${who === 'sp' ? '' : `<button onclick="hokoHima(${a})">🏠 ひまを 出す</button>`}</div>${okBtn2}`);
   window.__iiT = T; }
 function iiGo(who, i) { const p = iiWho(who), e = $('iiW'), raw = (i != null ? window.__iiT[i] : (e && e.value) || '').trim().slice(0, 60); if (!p || p.job) return closeSheet(); if (!raw) return e && e.focus();
   const r = iiKiku(raw, who); if (who === 'sp') r.say = iiKudake(r.say); logEvent('ii', { who: who === 'sp' ? 'sp' : p.k, w: raw, k: r.k, sec: r.sec || 0 });
@@ -2544,7 +2544,7 @@ function daikuYaru() { const q = DKQ; DKQ = null; if (!q || S.house !== '屋敷'
   S.heya = S.heya || {}; if (q.kowasu) delete S.heya[q.r]; else { if (S.mon < HEYA_MON) return closeSheet(); S.mon -= HEYA_MON; S.heya[q.r] = { k: q.k, day: S.day + 1 }; }
   logEvent('daiku_heya', { ...q, mon: S.mon }); save(); refresh(); uchiRedraw(); sheet(`<h2>🪚 大工</h2><p class="hint say">大工「${q.kowasu ? 'きれいに かたづけといたぜ' : 'よしきた！ とんてんかん、朝まで 待ってな'}」</p><div class="row two"><button onclick="daikuSheet()">ほかにも たのむ</button><button onclick="closeSheet()">とじる</button></div>`); }
 function heyaDay() { if (S.house !== '屋敷' || !S.heya) return; const L = Object.keys(S.heya).filter(r => S.heya[r].day === S.day); if (L.length) news(`🪚 大工「できたぜ！ ${L.slice(0, 3).map(r => `${heyaNa(+r)}の ${HEYA[S.heya[r].k].n}`).join('、')}${L.length > 3 ? ' ほか' : ''}だ。見て くんな」`, 'good'); }
-function heyaSheet(r) { const h = heyaOf(r); if (!h) return closeSheet(); const q = HEYA[h.k], ok = S.day >= h.day; if (ok) logEvent('heya_mita', { r, k: h.k }); sheet(`<h2>${ok ? q.e : '🪚'} ${ok ? q.n : '普請の とちゅう'}</h2><p class="hint say">${ok ? q.say : `とんてんかん、と 音が する。あしたの 朝には、${q.n}が できる`}</p><div class="row two"><button onclick="daikuSheet()">🪚 大工に たのむ</button><button onclick="closeSheet()">とじる</button></div>`); }
+function heyaSheet(r) { const h = heyaOf(r); if (!h) return closeSheet(); const q = HEYA[h.k], ok = S.day >= h.day; if (ok) logEvent('heya_mita', { r, k: h.k }); sheet(`<h2>${ok ? q.e : '🪚'} ${ok ? q.n : '普請の とちゅう'}</h2><p class="hint say">${ok ? q.say : `とんてんかん、と 音が する。あしたの 朝には、${q.n}が できる`}</p>${ok && h.k === 'dohyo' && r >= OHIROMA ? `<div class="row"><button ${S.sumoIe === S.day || S.mon < SUMO_MON ? 'disabled' : ''} onclick="sumoIe(${r})">🤼 力士を よんで 見る${S.sumoIe === S.day ? '（また あした）' : `　<span class="cost">${SUMO_MON}文</span>`}</button></div>` : ''}<div class="row two"><button onclick="daikuSheet()">🪚 大工に たのむ</button><button onclick="closeSheet()">とじる</button></div>`); }
 // 🪑 家具屋（町の 東西の 通りの 店）
 function kaguSheet() { const n = items().length, cap = S.house ? CAP[S.house] : 0;
   sheet(`<h2>🪑 家具屋</h2><p class="hint">いま 💰 ${S.mon}文。${S.house ? `買った 物は 家に とどく（${S.house}に しまえるのは ${cap}こ。いま ${n}こ）` : '家具を 置くには、まず 家を 買おう'}</p><div class="row">` +
@@ -2647,17 +2647,17 @@ function miseSheet() { if (!S.house) return closeSheet(); const m = miseOf(), H 
     MISE.map(q => q.k === S.mise ? `<button disabled>✓ ${q.e} ${q.n}</button>` : `<button ${m || S.mon >= MISE_FEE ? '' : 'disabled'} onclick="miseSet('${q.k}')">${q.e} ${q.n}${m ? ' に かえる' : ''}</button>`).join('') +
     (m ? `<button onclick="miseSet('')">🚪 この 家の お店を やめる</button>` : '') + `</div>` + otherHtml + okBtn2); }
 function miseSwitchHome(id) { if (homeSwitch(id)) { news(`🏠 ${homesInit()[id].place}の 家に 切りかえた。`, 'k'); uchiRedraw(); } miseSheet(); }
-// ============ 🏮 旦那・若旦那（監督 12/24 16:43「旦那、若旦那の条件／屋敷がある。何かのお店をやってる」16:47「二十才以上旦那十五才以上若旦那」）============
-// ⚠ こちらの 決め：「何かのお店」＝家の 半分を お店に した もの（屋敷と 店は 別の 家でも よい）・女の人は おかみさん／お嬢さん・大家さんが 知らせに 来る・呼び方の ことば。
+// ============ 🏮 旦那・若旦那（監督 12/24 16:43「旦那、若旦那の条件／屋敷がある。何かのお店をやってる」16:47「二十才以上旦那十五才以上若旦那」・12/25 07:00 女の人は「３イ」＝女旦那）============
+// ⚠ こちらの 決め：「何かのお店」＝家の 半分を お店に した もの（屋敷と 店は 別の 家でも よい）・十五〜十九の 女の人は お嬢さん・大家さんが 知らせに 来る・呼び方の ことば。
 //   屋敷か 店を 手ばなすと、呼び名も もどる（知らせは 出さない）。町の うわさで 条件を におわせる
 function dannaNa() { if (!S || !S.house) return null; const H = homesInit(), L = Object.entries(H).map(([id, h]) => (id === S.homeId ? { k: S.house, mise: S.mise } : h)); if (!L.some(h => h.k === '屋敷') || !L.some(h => miseByK(h.mise))) return null;
-  const a = ageOk('danna') ? 2 : ageOk('waka') ? 1 : 0; return a ? { a, n: S.sex === '女' ? ['お嬢さん', 'おかみさん'][a - 1] : ['若旦那', '旦那'][a - 1] } : null; }
+  const a = ageOk('danna') ? 2 : ageOk('waka') ? 1 : 0; const n = S.sex === '女' ? ['お嬢さん', '女旦那'][a - 1] : ['若旦那', '旦那'][a - 1]; return a ? { a, n, y: n === '女旦那' ? 'おかみさん' : n } : null; }   // n＝札と 評判・y＝呼びかけ（パパ「おかみさんの方が自然」）
 window.edoDanna = dannaNa;
 let dnT = 0;   // 知らせを 待って いる あいだの 印。知らせた 印（dannaMax）は 札を 出した 時に つける＝途中で とじても つぎに 出る
 function dannaMiru() { const d = dannaNa(), a = d ? d.a : 0; if (a !== (S.danna || 0)) { S.danna = a; logEvent('danna', { a, age: S.age, max: S.dannaMax || 0 }); } if (a > (S.dannaMax || 0) && !dnT) dnT = setTimeout(dannaMatsu, 700); }
-function dannaMatsu() { dnT = 0; const d = S && dannaNa(); if (!d || d.a <= (S.dannaMax || 0)) return; if (N || document.body.classList.contains('tabi') || $('sheet').classList.contains('on') || (window.edoAloft && window.edoAloft())) { dnT = setTimeout(dannaMatsu, 3000); return; } dannaSheet(); }   // 旅・乗り物・屋台の 夜・ほかの 札の 間は 待つ
+function dannaMatsu() { dnT = 0; const d = S && dannaNa(); if (!d || d.a <= (S.dannaMax || 0)) return; if (N || document.body.classList.contains('tabi') || document.body.classList.contains('sumoMi') || $('sheet').classList.contains('on') || (window.edoAloft && window.edoAloft())) { dnT = setTimeout(dannaMatsu, 3000); return; } dannaSheet(); }   // 旅・乗り物・屋台の 夜・ほかの 札の 間は 待つ
 function dannaSheet() { const d = dannaNa(), mae = S.dannaMax || 0; if (!d || d.a <= mae) return; S.dannaMax = d.a; save(); const w = d.a === 1, f = S.sex === '女'; npcTell('danna', `${S.name}が ${d.n}と 呼ばれて いた`);
-  sheet(`<h2>🏮 きょうから ${d.n}</h2><p class="hint">大家さんが、羽織を 着て たずねて きた。</p><p class="hint say">大家さん「${w ? `屋敷を かまえて、店まで 出して。その 若さで たいした もんだ。もう ${esc(S.name)}さん とは 呼べないねえ。${d.n}、これからも よろしく 頼みますよ` : `屋敷も 店も りっぱな もんだ。${f ? 'すっかり 町の 顔だねえ' : mae ? 'もう「若」は いらないね' : 'この あたりでも 評判だよ'}。${d.n}、町の ことも、いろいろ 相談に のって くださいよ`}」</p>${okBtn2}`); }
+  sheet(`<h2>🏮 きょうから ${d.n}</h2><p class="hint">大家さんが、羽織を 着て たずねて きた。</p><p class="hint say">大家さん「${w ? `屋敷を かまえて、店まで 出して。その 若さで たいした もんだ。もう ${esc(S.name)}さん とは 呼べないねえ。${d.n}、これからも よろしく 頼みますよ` : `屋敷も 店も りっぱな もんだ。${f ? '町じゃ「女旦那」って 評判だよ' : mae ? 'もう「若」は いらないね' : 'この あたりでも 評判だよ'}。${d.y}、町の ことも、いろいろ 相談に のって くださいよ`}」</p>${okBtn2}`); }
 const DANNA_SAY = [n => `おや、${n}。きょうは お店の ほうは いいんですかい`, n => `${n}、いい お日和で。どちらまで お出かけです？`, n => `こりゃ ${n}。お屋敷の 前を 通ったら、いい においが して いましたよ`, n => `${n}の お店、うちの 者も ひいきに して いるんですよ`];
 function miseSet(k) { const was = S.mise || '';
   if (k && !was) { if (S.mon < MISE_FEE) return; S.mon -= MISE_FEE; }
@@ -2808,7 +2808,7 @@ const REP_BAD = { kiri: () => '……刀を 抜いて 町の 人に 切りつけ
 function repLine(o) { if (!S) return null; const h = S.hyo || 0, iki = S.iki || 0, toku = S.toku || 0, F = S.fame || {}, nm = S.name, top = T => Object.keys(T).filter(k => F[k]).sort((a, b) => F[b] - F[a])[0], L = [];
   if (h >= 3) { const k = top(REP_GOOD); if (k) L.push((h >= 10 ? `おっ、うわさの ${nm}さんかい！ ` : '') + REP_GOOD[k](nm)); }
   if (h <= -8) return 'あんたとは あまり 話したく ないね';
-  { const d = dannaNa(); if (d && h > -3 && (o.id + S.day) % 3 === 0) L.push(DANNA_SAY[(o.id * 3 + S.day) % DANNA_SAY.length](d.n)); }
+  { const d = dannaNa(); if (d && h > -3 && (o.id + S.day) % 3 === 0) L.push(DANNA_SAY[(o.id * 3 + S.day) % DANNA_SAY.length](d.y)); }
   if (h <= -3) { const k = top(REP_BAD); L.push(k ? REP_BAD[k](nm) : 'あんまり いい うわさを 聞かないね'); }
   if (iki >= 5) L.push(o.sex === '女' ? `${nm}さんって、いきな 人ね` : 'あんた、いきだねえ');
   if (iki <= -3) L.push('あんた、ちょいと やぼだねえ');
@@ -3414,9 +3414,11 @@ function sumoSheet() { const done = S.sumoDay === S.day, riki = hasJob('力士')
   if (S.sex === '女') { logEvent('sumo_no', { sex: S.sex }); return sheet(`<h2>🤼 相撲小屋（回向院）</h2><p class="hint say">木戸の 男「すまねえ、女の 人は 相撲を 見られねえ 決まりなんだ」</p><p class="hint">江戸の ころ、女の 人は 相撲を 見物できなかった。見られるように なったのは 明治5年（1872年）から</p>${okBtn2}`); }
   sheet(`<h2>🤼 相撲小屋（回向院）</h2><p class="hint say">木戸の 男「${done ? 'きょうの 取組は おわったよ。また おいで' : `晴天十日の 勧進相撲だ！ むかしは 深川の 八幡さまの 境内でも やってたが、いまは ここが 定場所よ。木戸銭 ${SUMO_MON}文`}」</p><div class="row">` +
     `<button ${done || S.mon < SUMO_MON ? 'disabled' : ''} onclick="sumoGo()">🤼 相撲を 見る　<span class="cost">${SUMO_MON}文</span></button>` + (riki ? `<button onclick="closeSheet(); workGo('力士')">💪 土俵に 上がる（力士の 仕事）</button>` : '') + (hasJob('行司') ? `<button onclick="closeSheet(); workGo('行司')">🪭 軍配を ふる（行司の 仕事）</button>` : '') + `</div>${okBtn2}`); }
-function sumoGo() { if (S.sumoDay === S.day || S.mon < SUMO_MON) return; S.mon -= SUMO_MON; S.sumoDay = S.day; logEvent('sumo', { mon: SUMO_MON, left: S.mon }); save(); refresh();
+function sumoGo() { if (S.sumoDay === S.day || S.mon < SUMO_MON) return; S.mon -= SUMO_MON; S.sumoDay = S.day; logEvent('sumo', { mon: SUMO_MON, left: S.mon }); save(); refresh(); if (window.sumoShowStart && window.sumoShowStart({})) return;   // 🤼 小屋の 中に いれば 目の 前で 見る（3Dが ない 時は 前の 文）
   const w = ['寄り切り', '押し出し', '上手投げ'][S.day % 3];
   sheet(`<h2>🤼 取組</h2><p class="hint say">行司が 軍配を かえすと、二人の 力士が ぶつかった！<br>土俵ぎわで ふんばって……${w}！</p><p class="hint">よしず張りの 桟敷から、どっと 歓声が あがった。</p>${okBtn2}`); }
+window.sumoAfter = (o, why, na) => { refresh(); if (why !== 'end') return; sheet(`<h2>🤼 ${o.ie ? 'いい 相撲だった' : '打ち出し'}</h2><p class="hint say">${o.ie ? `行司「きょうは お招き、ありがとう ぞんじます」<br>力士たちは ${na}を 先頭に、にぎやかに 帰って いった。` : `木戸の 男「きょうは これまで！ さいごの ${na}、つよかったねえ。また あした おいで」`}</p>${okBtn2}`); };
+function sumoIe(k) { if (S.sumoIe === S.day || S.mon < SUMO_MON || !window.sumoShowStart || !heyaOf(k)) return; if (!window.sumoShowStart({ ie: k })) return; S.mon -= SUMO_MON; S.sumoIe = S.day; logEvent('sumo_ie', { mon: SUMO_MON, left: S.mon }); save(); refresh(); }
 // 👛 財布（監督 12/12 21:11「5両にしよ」・21:10「けど拾っても罪にならない」・21:16「財布届けデワナクもらいたい」／パパ 21:12「持ち主の手がかりがある財布は、持ち主探して届けると、金は手に入らないけど徳が積める…聞き込みして届ける」・21:17「もらう事もできる 徳は上がらないがこれでどう？」→監督「OK」）
 // ⚠ こちらの 決め：手がかり＝根付の 形・聞きこみは 町の 人 2人目で わかる・落とし主の 名前
 const SAIFU_RYO = 5, SAIFU_MARK = ['鶴の 根付', '亀の 根付', '梅の 根付', '打ち出の 小づちの 根付'], SAIFU_WHO = ['越後屋の だんな', '大黒屋の おかみさん', '伊勢屋の 番頭さん', '紙屋の ご隠居'];
@@ -12459,7 +12461,7 @@ function kyoBuild(R, G2, at) {
 // 入る・出る
 const tabiDry = d => { const w = TB && TB.J.water.find(w => w.how !== 'hashi' && d > w.d0 - 1 && d < w.d1 + 1); return !w ? d : d < (w.d0 + w.d1) / 2 ? w.d0 - 3 : w.d1 + 3; };   // 🏞 12/24 川を 広げた → 前の 版で 岸に いた 人が 水の 中から 始まらない ように
 const tabiPut = (d, back) => { const k = kPoint(d, TB); P.set(k.x, 0, k.z); yaw = k.yaw + (back ? Math.PI : 0); camera.position.set(P.x + Math.sin(yaw) * 6.5, kH(d, TB) + 5, P.z + Math.cos(yaw) * 6.5); };
-if (DEV) window.__sugata = { sugata, sgGeo, SG_OF, matome, geoC }; if (DEV) window.__uma = { UMAS, umaTick, rideMesh, KAGOS, kagoTick };
+if (DEV) window.__sumo = { get S() { return SHOW; }, get T() { return SUMO_T; } }; if (DEV) window.__sugata = { sugata, sgGeo, SG_OF, matome, geoC }; if (DEV) window.__uma = { UMAS, umaTick, rideMesh, KAGOS, kagoTick };
 if (DEV) window.__tabiAt = d => tabiPut(d); if (DEV) window.__momi = { MOMI, tick: momiTick, koyomi: momiKoyomi };   // 🔍 点検用：旅の 道の d に 立つ
 if (DEV) window.__iseAt = (u, v, turn = 0) => { const q = iseXZ(u, v); P.set(q.x, 0, q.z); yaw = ISE.th + Math.PI + turn; camera.position.set(P.x + Math.sin(yaw) * 6.5, ISE.y + 5, P.z + Math.cos(yaw) * 6.5); };   // 🔍 点検用：境内の (u, v) に 立つ
 if (DEV) window.__kyoAt = (u, v, turn = 0) => { tabiUseR('kyo'); const q = kyoXZ(u, v), ly = kyoLift({ u, v }); P.set(q.x, 0, q.z); yaw = KYO.th + Math.PI + turn; camera.position.set(P.x + Math.sin(yaw) * 6.5, KYO.y + ly + 5, P.z + Math.cos(yaw) * 6.5); };   // 🔍 点検用：京の 町の (u, v) に 立つ
@@ -14528,7 +14530,7 @@ window.shibaiShowStart = o => { const R = SHIBAI_R; if (!inRoom || roomShop !== 
   $('act').classList.remove('on'); me.visible = false; if (window.closeSheet) window.closeSheet();
   logEvent('shibai_show', { t: o.t, za: o.za, n: o.ba.length, uri: !!o.uri });
   showScene(SHOW.i0 || 0); return true; };
-function showTick(now, dt) { const S2 = SHOW, R = S2.R, ba = S2.ba[S2.i], el = (now - S2.t0) / 1000, T = SHOW_T, all = T.open + T.act + T.close;
+function showTick(now, dt) { if (SHOW.sumo) return sumoTick(now, dt); const S2 = SHOW, R = S2.R, ba = S2.ba[S2.i], el = (now - S2.t0) / 1000, T = SHOW_T, all = T.open + T.act + T.close;
   // 幕：あく（0→1）・しまる（1→0）。あいた ぶんだけ 上手（右）へ よせる
   const op = ba.soto ? 0 : el < T.open ? el / T.open : el < T.open + T.act ? 1 : Math.max(0, 1 - (el - T.open - T.act) / T.close), w = Math.max(0.05, S2.mw * (1 - op));   // 幕外は 幕を しめた まま
   S2.maku.scale.x = w; S2.maku.position.x = R.ox.x + S2.mw / 2 - w / 2; S2.maku.visible = op < 0.995;
@@ -14547,7 +14549,7 @@ function showTick(now, dt) { const S2 = SHOW, R = S2.R, ba = S2.ba[S2.i], el = (
   camera.position.set(R.ox.x + R.seat.x * 0.4, cy, cz); camera.lookAt(S2.lk.x, 1.3, S2.lk.z);
   if (ba.mv === 'tosan') { camera.position.set(R.ox.x, 3.1, R.ox.z - R.D / 2 + 3.4); camera.lookAt(R.ox.x, 0.9, R.ox.z + R.D / 2 - 1.5); }   // 通さん場：舞台の 前から、しーんと した 客席を 見る
   if (el >= all) { if (S2.i + 1 < S2.ba.length) showScene(S2.i + 1); else showEnd('end'); } }
-function showEnd(why) { const S2 = SHOW; if (!S2) return; SHOW = null; const R = S2.R;
+function showEnd(why) { const S2 = SHOW; if (!S2) return; if (S2.sumo) return sumoEnd(why); SHOW = null; const R = S2.R;
   try { showReset(); } catch (e) {} for (const a of S2.tmp) a.parent && a.parent.remove(a);
   for (const p of R.kyaku) p.rotation.y = 0;
   for (const m of [S2.maku, S2.uriM]) if (m && m.parent) m.parent.remove(m);
@@ -14556,6 +14558,60 @@ function showEnd(why) { const S2 = SHOW; if (!S2) return; SHOW = null; const R =
   if (why !== 'exit' && window.shibaiAfter) window.shibaiAfter(S2, why); }
 window.shibaiShowLeave = () => { if (SHOW && SHOW.ba[SHOW.i] && SHOW.ba[SHOW.i].mv === 'tosan') return; showEnd('leave'); };   // 通さん場の あいだは 出られない
 window.shibaiBentoBuy = () => { if (!SHOW || SHOW.bento || !SHOW.uri || !window.shibaiBento || !window.shibaiBento(SHOW.uri.mon)) return; SHOW.bento = performance.now(); logEvent('shibai_bento', { mon: SHOW.uri.mon, t: SHOW.t, i: SHOW.i }); };
+// ============ 🤼 中で 見る 相撲（監督 12/24 16:41「相撲を歌舞伎みたいにして」・06:26「３ア、イ」＝大広間でも 踊りや 相撲を 見る）============
+// 調べた（edo-gekijo.md 3）：円い 二重土俵 13尺・赤い 四本柱・屋形の 妻が 南北・行司は 北に 控える・裃（edo-shokugyo-fukusou.md）
+// ⚠ こちらの 決め：1日 三番・しこ名（作った 名）・取組の 間・決まり手 三つ（前からの 文の まま）・南から 見る ので 東が 右・応援の ことば。音は まだ ない（パパが えらんでから）
+function rikishi(iro, big = 1) { const G = new THREE.Group(), U = new THREE.Group(), sk = mat(0xe8b48c), mw = mat(iro), hr = mat(0x15120f), add = (p, g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); p.add(o); return o; };
+  const leg = [-1, 1].map(s => { const L = new THREE.Group(); L.position.set(s * .2, .8, 0); add(L, new THREE.CylinderGeometry(.2, .12, .8, 9), sk, 0, -.4, 0); G.add(L); const f = add(G, new THREE.BoxGeometry(.17, .09, .34), sk, s * .2, .045, -.05); return { L, f, s }; });
+  U.position.y = .8; G.add(U); add(U, new THREE.CylinderGeometry(.37, .33, .24, 14), mw, 0, .04, 0); add(U, new THREE.BoxGeometry(.2, .3, .05), mw, 0, -.1, -.33); add(U, new THREE.BoxGeometry(.16, .2, .1), mw, 0, .08, .36);   // まわし・前の たれ・結び目
+  add(U, new THREE.SphereGeometry(1, 14, 10), sk, 0, .3, -.05).scale.set(.41, .34, .4); add(U, new THREE.SphereGeometry(1, 14, 10), sk, 0, .6, 0).scale.set(.42, .28, .3);   // 腹・胸
+  add(U, new THREE.CylinderGeometry(.13, .16, .14, 8), sk, 0, .86, 0); add(U, new THREE.SphereGeometry(.24, 14, 12), sk, 0, 1.05, -.02); const bk = add(U, new THREE.SphereGeometry(.255, 12, 10, 0, Math.PI * 2, 0, Math.PI * .6), hr, 0, 1.06, .01); bk.rotation.x = .7; const mg = add(U, new THREE.CylinderGeometry(.045, .06, .26, 6), hr, 0, 1.3, -.03); mg.rotation.x = Math.PI / 2 - .2;
+  const arm = [-1, 1].map(s => { const A = new THREE.Group(); A.position.set(s * .4, .7, 0); add(A, new THREE.SphereGeometry(.15, 8, 6), sk, 0, 0, 0); add(A, new THREE.CylinderGeometry(.13, .09, .6, 8), sk, 0, -.3, 0); add(A, new THREE.SphereGeometry(.1, 8, 6), sk, 0, -.62, 0); U.add(A); return { A, s }; });
+  G.rotation.order = 'YXZ'; G.scale.setScalar(1.08 * big); G.userData.rk = { U, leg, arm, big }; return G; }
+// sq＝腰を わる・lean＝前へ たおれる・af＝うでを 前へ（0 下・1.57 まっすぐ前）・as＝うでを 横へ・siko＝あげる 足（-1 左・1 右）× 高さ
+function rkPose(G, { sq = 0, lean = 0, af = 0, as = .22, siko = 0, step = 0 } = {}) { const q = G.userData.rk, h = .8 - .3 * sq; q.U.position.y = h; q.U.rotation.x = -lean; q.U.rotation.z = -siko * .32;
+  for (const { L, f, s } of q.leg) { const up = Math.max(0, siko * s), a = .1 + .62 * sq + up * 1.05, st = Math.sin(step + (s > 0 ? Math.PI : 0)), len = up ? .8 : h / Math.cos(a); L.position.y = h; L.scale.y = len / .8; L.rotation.set(up ? 0 : st * .28 * (step ? 1 : 0), 0, s * a); f.position.set(s * .2 + s * Math.sin(a) * len, up ? h - Math.cos(a) * len : .045 + (step ? Math.max(0, -Math.cos(step + (s > 0 ? Math.PI : 0))) * .1 : 0), -.05 - (step && !up ? Math.sin(st * .28) * len : 0)); f.rotation.z = up ? s * a * .7 : 0; }
+  for (const { A, s } of q.arm) A.rotation.set(af, 0, s * as); }
+function gyojiMake() { const g = sugata('gyoji', 0x4a5262, 0x1a1a1a), U = g.userData.cl, V = new THREE.Group(), hand = g.children[g.children.indexOf(U[2]) + 1], K = g.children; V.position.set(-.34, 1.42, 0); for (const o of [U[2], hand, K[K.length - 2], K[K.length - 1]]) { o.position.sub(V.position); V.add(o); } g.add(V); g.userData.ude = V; return g; }
+const SUMO_NA = ['大浪川', '松ヶ峰', '黒雲', '竹の音', '夕立山', '岩ヶ根', '千鳥川', '風車', '釣鐘', '八重波', '虎の尾', '白滝'], SUMO_KM = ['寄り切り', '押し出し', '上手投げ'], SUMO_T = { yobi: 2, siko: 3.6, sikiri: 2.6, tori: 4.6, kime: 1.9, kati: 3.4 };
+let SUMO_R = null; { const st = document.createElement('style'); st.textContent = 'body.sumoMi #next, body.sumoMi #place, body.sumoMi #keyHint { display: none !important; } body.sumoMi #showCap { left: 0 !important; right: 0; transform: none !important; margin: 0 auto; width: fit-content !important; max-width: 96vw !important; bottom: 12px !important; padding: 5px 12px !important; } body.sumoMi #showCap .sd { margin-top: 0 !important; } body.sumoMi #showCap .sb { margin-top: 4px !important; gap: 6px !important; } body.sumoMi #showCap button { padding: 4px 10px; } @media (max-width: 480px) { body.sumoMi #showCap .st { font-size: 16px !important; letter-spacing: 0 !important; } }'; document.head.appendChild(st); }
+// o＝{ ie 家の 大広間 }。R＝{ x, y, z 土俵の まん中, add, rk [西, 東], gy, kyaku, zMax, tmp }
+window.sumoShowStart = o => { if (!inRoom || SHOW) return false; let R = SUMO_R; const s = S();
+  if (o.ie) { const hk = o.ie, [hi, hj, hw, hd] = window.heyaReg(hk), { W, D } = roomDim(), h = window.heyaOf(hk); if (roomShop || !h || h.k !== 'dohyo' || window.uchiRoom() !== 45 && hk > 44) return false; const k = hk > 44 ? 1.4 : 1; if (k === 1) return false;
+    const x = RM.x - W / 2 + (hi + hw / 2) * RM.c, z = RM.z - D / 2 + (hj + hd / 2) * RM.c; R = { x, y: .16 * k, z, rk: [], kyaku: [], zMax: RM.z + D / 2 + 1, tmp: new THREE.Group() }; roomG.add(R.tmp); R.gy = gyojiMake(); R.gy.position.set(x, R.y, z - 1.7); R.gy.rotation.y = Math.PI; R.tmp.add(R.gy); }
+  else if (roomShop !== 'sumo' || !R) return false;
+  let sd0 = ((s.day * 71 + (o.ie ? 5 : 0) + 1) * 48271) % 2147483647; const r = () => (sd0 = sd0 * 16807 % 2147483647) / 2147483647; r(); r(); const N = [...SUMO_NA]; const torikumi = [0, 1, 2].map(i => ({ na: [0, 1].map(() => N.splice(Math.floor(r() * N.length), 1)[0]), iro: [[0x2a3a7a, 0x7a2a3a], [0x3a6a4a, 0x5a3a7a], [0x1c1c24, 0x8a6a2a]][i], big: [.92, 1, 1.14][i], win: r() < .5 ? 0 : 1, km: SUMO_KM[(i + s.day) % 3] }));
+  SHOW = { sumo: 1, o, R, tk: torikumi, i: -1, start: performance.now(), ouen: null }; document.body.classList.add('sumoMi'); $('act').classList.remove('on'); me.visible = false; if (window.closeSheet) window.closeSheet(); logEvent('sumo_show', { ie: !!o.ie }); sumoBout(0); return true; };
+function sumoClear(R) { for (const a of R.rk) { a.parent && a.parent.remove(a); roomDispose(a); } R.rk = []; }
+function sumoBout(i) { const Q = SHOW, R = Q.R, b = Q.tk[i]; Q.i = i; Q.t0 = performance.now(); Q.ph = ''; Q.ouen = null; sumoClear(R); R.rk = [0, 1].map(k => { const a = rikishi(b.iro[k], b.big); roomG.add(a); return a; }); }
+window.sumoOuen = k => { if (!SHOW || !SHOW.sumo || SHOW.ouen != null) return; SHOW.ouen = k; logEvent('sumo_ouen', { k, i: SHOW.i }); sumoCap(true); };
+window.sumoTsugi = () => { if (!SHOW || !SHOW.sumo) return; if (SHOW.i < 2) sumoBout(SHOW.i + 1); else sumoEnd('end'); };
+window.sumoLeave = () => { if (SHOW && SHOW.sumo) sumoEnd('leave'); };
+function sumoCap(force) { const Q = SHOW, b = Q.tk[Q.i], el = showCap(true), k = Q.ph; if (!force && Q.cp === Q.i + k) return; Q.cp = Q.i + k; const [n, e] = b.na, w = b.na[b.win];
+  el.querySelector('.st').textContent = `${['はじめの 取組', '二番目の 取組', 'さいごの 取組'][Q.i]}　西 ${n}　東 ${e}`;
+  el.querySelector('.sd').textContent = { yobi: Q.i === 2 ? 'いちばん 強い 二人が 土俵に 上がった。小屋が しんと なる' : '二人の 力士が 土俵に 上がった', siko: '足を 高く 上げて、四股を ふむ', sikiri: '腰を わって、にらみあう……', tori: Q.ouen != null ? `「${b.na[Q.ouen]}、がんばれ！」` : '行司「はっけよい、のこった、のこった！」', kime: `${b.km}！`, kati: `${b.km}で、${w}の 勝ち！${Q.ouen == null ? '' : Q.ouen === b.win ? '　応援が とどいた！' : `　${b.na[Q.ouen]}は くやしそうに 頭を 下げた`}` }[k] || '';
+  const sb = el.querySelector('.sb'), mae = Q.ouen == null && !['kime', 'kati'].includes(k); sb.dataset.k = 'sumo'; sb.innerHTML = (mae ? `<button style="min-height:48px" onclick="window.sumoOuen(0)">📣 ${n}を 応援</button><button style="min-height:48px" onclick="window.sumoOuen(1)">📣 ${e}を 応援</button>` : '') + (k === 'kati' && Q.i < 2 ? '<button style="min-height:48px" onclick="window.sumoTsugi()">つぎの 取組</button>' : '') + '<button style="min-height:48px" onclick="window.sumoLeave()">🚶 席を 立つ</button>'; }
+function sumoTick(now, dt) { const Q = SHOW, R = Q.R, b = Q.tk[Q.i]; if (Q.la && now - Q.la > 600) Q.t0 += now - Q.la; Q.la = now; let t = (now - Q.t0) / 1000, ph = ''; for (const k in SUMO_T) { ph = k; if (t < SUMO_T[k] || k === 'kati') break; t -= SUMO_T[k]; } if (ph === 'kati' && t >= SUMO_T.kati) return window.sumoTsugi(); Q.ph = ph; sumoCap();
+  const u = Math.min(1, Math.max(0, t / SUMO_T[ph])), ez = v => v * v * (3 - 2 * v), L = 1 - b.win, sd = [-1, 1], ls = sd[L], put = (k, x, z, ry, y = 0, rx = 0) => { const a = R.rk[k]; a.position.set(R.x + x, R.y + y, R.z + z); a.rotation.set(rx, ry, 0); }, muki = k => -sd[k] * -Math.PI / 2;   // 西（左）は 右を 向く
+  const sway = v => Math.sin(v * 2.1) * .34 + Math.sin(v * 3.7 + 1) * .14, gap = .5 * b.big, gy = R.gy, G = (x, z, ry, ud) => { gy.position.x += (R.x + x - gy.position.x) * Math.min(1, dt * 5); gy.position.z += (R.z + z - gy.position.z) * Math.min(1, dt * 5); gy.position.y = R.y; gy.rotation.y += (ry - gy.rotation.y) * Math.min(1, dt * 7); const V = gy.userData.ude; V.rotation.x += (ud - V.rotation.x) * Math.min(1, dt * 9); };
+  if (ph === 'yobi') for (const k of [0, 1]) { put(k, sd[k] * (2.3 - ez(u) * 1.05), 0, muki(k)); rkPose(R.rk[k], { step: u < .9 ? 1 + u * 12 : 0 }); }
+  if (ph === 'siko') for (const k of [0, 1]) { const v = u * 2, n = v < 1 ? 1 : -1, w = v % 1, up = Math.max(0, w < .55 ? Math.sin(w / .55 * Math.PI / 2) : 1 - (w - .55) / .13); put(k, sd[k] * 1.25, 0, muki(k) + sd[k] * 1.25 * Math.min(1, v * 6, (2 - v) * 6)); rkPose(R.rk[k], { sq: .55 - up * .35 + (w > .68 ? .3 * (1 - (w - .68) / .32) : 0), siko: n * up, af: .5, as: .35 }); }
+  if (ph === 'sikiri') for (const k of [0, 1]) { const v = ez(Math.min(1, u * 1.7)); put(k, sd[k] * (1.25 - v * .42), 0, muki(k)); rkPose(R.rk[k], { sq: .55 + v * .45, lean: v * .95, af: v * .75, as: .3 - v * .12 }); }
+  const kumi = (cx, cz, ph2, g, lean, af) => { for (const k of [0, 1]) { const c = Math.cos(ph2), q = Math.sin(ph2); put(k, cx + sd[k] * g * c, cz + sd[k] * g * q, muki(k) - ph2); rkPose(R.rk[k], { sq: .5, lean, af, as: .12, step: 1 + now / 130 + k }); } };
+  if (ph === 'tori') { const d = Math.min(1, t / .22); kumi(sway(t) * d, 0, Math.sin(t * 1.3) * .3 * d, .83 - (.83 - gap) * d, .55, 1.25 + Math.sin(now / 160) * .12); }
+  if (ph === 'kime' || ph === 'kati') { const c0 = sway(SUMO_T.tori), a0 = Math.sin(SUMO_T.tori * 1.3) * .3, v = ph === 'kati' ? 1 : ez(u), W = b.win, after = ph === 'kati' ? ez(Math.min(1, t / 1.1)) : 0;
+    if (b.km === '上手投げ') { const m = Math.min(1, v * 1.15), an = a0 + m * (Math.PI - a0), c = Math.cos(an), q = Math.sin(an), g = gap + m * .3; put(W, c0 * (1 - m) + sd[W] * gap * .8 * c, sd[W] * gap * .8 * q, muki(W) - an); rkPose(R.rk[W], { sq: .55 * (1 - after), lean: .35 * (1 - after), af: 1.2 * (1 - m), as: .3 + m * .6 * (1 - after) });
+      put(L, c0 * (1 - m) + sd[L] * g * c, sd[L] * g * q, muki(L) - an, Math.sin(m * Math.PI) * .3 + m * .3 * b.big, m * 1.5); rkPose(R.rk[L], { sq: .35 * (1 - m), lean: .2 * (1 - m), af: 1.6 * m + 1 * (1 - m), as: .5 }); }
+    else { const osi = b.km === '押し出し', X = 2.42 * ls, x1 = (c0 + ls * gap) + (X - c0 - ls * gap) * v, g = osi ? gap * 2 + .16 * Math.sin(v * 9) : gap * 2, wx = x1 - ls * g, back = after * .5; put(L, x1, 0, muki(L), 0, osi ? v * .16 * (1 - after) : 0); rkPose(R.rk[L], { sq: .4 * (1 - after), lean: osi ? -.25 * v * (1 - after) + after * .3 : .35 * (1 - v), af: osi ? .5 + v * .9 * (1 - after) : 1.2 * (1 - v), as: .2 + v * .5 * (1 - after), step: v < 1 ? 1 + now / 90 : 0 });
+      put(W, wx - ls * back, 0, muki(W)); rkPose(R.rk[W], { sq: .5 * (1 - after), lean: .5 * (1 - after), af: (osi ? 1.55 : 1.25) * (1 - after), as: .12 + after * .1, step: v < 1 ? 1 + now / 90 : 0 }); } }
+  if (ph === 'kati') G(0, -1.55, Math.PI + (b.win ? -1 : 1) * -.9, 2.7); else if (ph === 'tori' || ph === 'kime') G(Math.sin(t * .9) * .7, -1.6, Math.PI, .9 + Math.sin(now / 150) * .3); else if (ph === 'sikiri') G(0, -1.35, Math.PI, 1.35); else G(0, -1.7, Math.PI, .25);   // 行司：立ち合いで 軍配を かえし、勝った ほうを さす
+  const waku = ph === 'kime' ? .5 : ph === 'kati' ? Math.max(0, 1 - t / 3) : Q.ouen != null && ph === 'tori' ? .25 : 0; for (const p of R.kyaku) { const n = p.userData.n; p.position.y = p.userData.y0 + Math.abs(Math.sin(now / 130 + n * 1.7)) * .28 * waku; p.rotation.z = Math.sin(now / 420 + n) * (ph === 'tori' ? .07 : .02); }
+  // カメラ：南の 席から。せまい 画面は うしろへ さがる。勝負の 時は すこし 寄る
+  const hf = Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect), d = Math.min(9, Math.max(4.5, 2.75 / Math.tan(hf))) - (ph === 'tori' || ph === 'kime' ? .45 : 0); Q.d = Q.d == null ? d : Q.d + (d - Q.d) * Math.min(1, dt * 1.6); const mx = (R.rk[0].position.x + R.rk[1].position.x) / 2 - R.x, cx = mx * (camera.aspect < 1 ? .75 : .2); Q.cx = Q.cx == null ? 0 : Q.cx + (cx - Q.cx) * Math.min(1, dt * 3); camera.position.set(R.x + Q.cx, R.y + 1.75 + Q.d * .18, R.z + Q.d); camera.lookAt(R.x + Q.cx, R.y + (camera.aspect < 1 ? .5 : .35), R.z); }
+function sumoEnd(why) { const Q = SHOW; if (!Q) return; SHOW = null; document.body.classList.remove('sumoMi'); const R = Q.R; try { sumoClear(R); if (R.tmp) { R.tmp.parent && R.tmp.parent.remove(R.tmp); roomDispose(R.tmp); } else if (roomShop === 'sumo') sumoTatsu(R); } catch (e) {}
+  for (const p of R.kyaku) { p.position.y = p.userData.y0; p.rotation.z = 0; } showCap(false); me.visible = true; if (inRoom) roomCam(1); logEvent('sumo_show_end', { why, i: Q.i, ouen: Q.ouen, s: Math.round((performance.now() - Q.start) / 1000) }); if (why !== 'exit' && window.sumoAfter) window.sumoAfter(Q.o, why, Q.tk[2].na[Q.tk[2].win]); }
+// 見て いない ときの 土俵：二人が にらみあって いる
+function sumoTatsu(R) { R.rk = [0, 1].map(k => { const a = rikishi([0x2a3a7a, 0x7a2a3a][k]); a.position.set(R.x + [-.85, .85][k], R.y, R.z); a.rotation.y = [-1, 1][k] * Math.PI / 2; rkPose(a, { sq: 1, lean: .95, af: .75, as: .18 }); roomG.add(a); return a; }); R.gy.position.set(R.x, R.y, R.z - 1.6); R.gy.rotation.y = Math.PI; }
 // 🤼 相撲小屋の 中：まん中に 土俵（江戸は まるい 二重土俵・13尺）、四本柱は 赤（1858年までの 錦絵）、柱の 上に 屋形（妻が 南北）、土俵の まわりに 土間の 客、それを よしず張りの 桟敷（3階）が かこむ。⚠ 広さ・人数は こちらの 決め
 function sumoBuild({ add, bx, W, D, c }) { const cz = -0.6;
   add(bx(5.2, 0.6, 5.2, 0xb8a070), 0, 0.3, cz);   // 土俵の 土台
@@ -14563,9 +14619,8 @@ function sumoBuild({ add, bx, W, D, c }) { const cz = -0.6;
   for (const [x, z] of [[-2.3, -2.3], [2.3, -2.3], [-2.3, 2.3], [2.3, 2.3]]) add(bx(0.22, 3.6, 0.22, 0xb02a22), x, 2.4, cz + z);   // 四本柱（赤）
   const yk = rmat(0x3a3530, { transparent: true, opacity: 0.28, depthWrite: false }); add(new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.3, 5.4), yk), 0, 4.3, cz); const rf = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 3.9, 1.3, 4, 1), yk);   // ⚠ 上から 見る 部屋なので 屋形は すける（土俵が かくれた 12/13 写真）
   rf.rotation.y = Math.PI / 4; add(rf, 0, 5.1, cz);   // 屋形
-  for (const [x, cc] of [[-0.45, 0xe8bc94], [0.45, 0xe8bc94]]) { const r = person(cc, 0x1a1a1a, 0x2a1a6a); r.scale.set(1.25, 1.1, 1.25); r.rotation.y = x < 0 ? -Math.PI / 2 : Math.PI / 2; add(r, x, 0.6, cz); }   // 力士（まわし）
-  const gy = person(0x5a3a7a, 0x1a1a1a); gy.rotation.y = Math.PI; add(gy, 0, 0.6, cz - 1.5);   // 行司
-  for (let k = 0; k < 18; k++) { const an = k / 18 * Math.PI * 2, rr = 3.6 + (k % 2) * 0.7, p = person([0x2e4a7a, 0x4a5262, 0x8a6a44, 0x26262e][k % 4], 0x1a1a1a); p.scale.set(0.9, 0.62, 0.9); p.rotation.y = Math.PI / 2 - an; const x = Math.cos(an) * rr, z = cz + Math.sin(an) * rr; if (Math.abs(x) < W / 2 - 1.2 && Math.abs(z) < D / 2 - 0.8) add(p, x, 0, z); }   // 土間の 客（男だけ）
+  const R = SUMO_R = { x: RM.x, y: 0.6, z: RM.z + cz, rk: [], kyaku: [], gy: gyojiMake() }; roomG.add(R.gy); sumoTatsu(R);
+  for (let k = 0; k < 18; k++) { const an = k / 18 * Math.PI * 2, rr = 3.6 + (k % 2) * 0.7, p = person([0x2e4a7a, 0x4a5262, 0x8a6a44, 0x26262e][k % 4], 0x1a1a1a); p.scale.set(0.9, 0.62, 0.9); p.rotation.y = Math.PI / 2 - an; const x = Math.cos(an) * rr, z = cz + Math.sin(an) * rr; if (Math.abs(x) < W / 2 - 1.2 && Math.abs(z) < D / 2 - 0.8) { add(p, x, 0, z); p.userData.y0 = 0; p.userData.n = k; R.kyaku.push(p); } }   // 土間の 客（男だけ）
   for (let t = 0; t < 3; t++) for (const s2 of [-1, 1]) add(bx(1.0, 0.12, D - 1, 0x9a8a5a), s2 * (W / 2 - 0.5), 0.9 + t * 0.9, 0);   // 桟敷（よしず張り 3階）
   for (const s2 of [-1, 1]) add(bx(0.08, 3.4, D, 0xc8b07a), s2 * (W / 2 - 0.05), 1.7, 0); }
 function shopBuild() {
@@ -14699,7 +14754,8 @@ function heyaDraw(add, h, cx, cz, k) { const B = (w, hh, d, c, x, y, z, e) => { 
     utage: () => { for (const x of [-0.9, 0.9]) for (let i = 0; i < 4; i++) { const z = -1.2 + i * 0.8; B(0.5, 0.05, 0.5, 0x7a1a14, x, 0.3, z); for (const q of [-0.18, 0.18]) B(0.05, 0.28, 0.4, 0x5a120e, x + q, 0.14, z); C(0.08, 0.05, 0.07, 0xf0ece0, x - 0.1, 0.36, z - 0.1); C(0.08, 0.05, 0.07, 0x1e1614, x + 0.1, 0.36, z - 0.1); B(0.26, 0.05, 0.1, 0xd87a5a, x, 0.35, z + 0.12); if (i % 2) sake(x + 0.18, z + 0.02); zabu(x + (x < 0 ? -0.62 : 0.62), z, i); } andon(0, -1.55); },
     dohyo: () => { C(1.75, 1.85, 0.16, 0xb08a5a, 0, 0.08, 0, 0, 32); const t = add(new THREE.Mesh(new THREE.TorusGeometry(1.45 * k, 0.07 * k, 8, 40), rmat(0xd8c48a)), cx, 0.18 * k, cz); t.rotation.x = Math.PI / 2; for (const x of [-0.25, 0.25]) B(0.07, 0.02, 0.55, 0xf4f0e4, x, 0.17, 0); } })[h.k]?.();
   const l = label(`${window.HEYA[h.k].e} ${window.HEYA[h.k].n}`, 2.4); l.position.set(RM.x + cx, 2.35 * (k > 1 ? 1.25 : 1), RM.z + cz - 1.4 * k); roomG.add(l); }
-function roomBuild() {
+function roomBuild() { if (SHOW) showEnd('exit');   // 見て いる とちゅうで 部屋を 作り直す ときは おわらせる
+ 
   if (roomG) { scene.remove(roomG); roomDispose(roomG); }
   if (roomShop) return shopBuild();
   if (inHall) return hallBuild();
