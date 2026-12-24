@@ -517,7 +517,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261224e';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261224f';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -528,7 +528,7 @@ const LOG_TAG = URLQ.get('tag') || (WATCH ? 'watch' : 'edo');   // 📺 眺め�
 const STARTED = new Date().toISOString();
 const LOG_KEY = 'yuujinGameLog_' + STARTED.replace(/[:.]/g, '-') + '_' + LOG_TAG;
 const gameLog = [];
-function logEvent(type, data) { gameLog.push({ t: Math.round(performance.now()), type, data }); if (window.edoDeed) window.edoDeed(type, data); if (window.KAWARA) window.KAWARA.note(type, data); }   // 🌸 行動で 評判・粋・徳が 動く（下の DEEDS）
+function logEvent(type, data) { gameLog.push({ t: Math.round(performance.now()), type, data }); if (window.edoDeed) window.edoDeed(type, data); if (window.KAWARA) window.KAWARA.note(type, data); if (window.edoAto && S) window.edoAto.note(type, data); }   // 🌸 行動で 評判・粋・徳が 動く（下の DEEDS）
 function saveLog() {
   try { localStorage.setItem(LOG_KEY, JSON.stringify({ ver: location.pathname, tag: LOG_TAG, build: BUILD, started: STARTED, events: gameLog.slice(-3000) })); }
   catch (e) { console.warn('⚠ ログを保存できなかった', e); }
@@ -621,21 +621,21 @@ const JG = {
   大工:       { t: 'whack', e: '🔨', what: '家の 枠を たたく', h: '出て きた 枠（🪵）を 道具箱で たたこう', tgt: '🪵' , sc: 'wood' },
   奉行:       { t: 'whack', e: '🚨', what: '十手で 泥棒を たたく', h: '泥棒（🥷）だけ たたこう。町の 人（🧑）を たたくと へる', tgt: '🥷', bad: '🧑', bonus: 7 , sc: 'street' },
   植木屋:     { t: 'whack', e: '✂', what: '木の 前で ハサミを ふる', h: 'のびた 枝（🌿）を ハサミで 切ろう', tgt: '🌿' , sc: 'garden' },
-  魚屋:       { t: 'whack', e: '🐟', what: '魚を 売る', h: '呼んで いる お客（🙋）に 魚を 売ろう', tgt: '🙋' , sc: 'street' },
+  魚屋:       { t: 'erabu', e: '🐟', what: '魚を 売る', h: 'お客の ほしい 魚を 渡そう。ふき出しが 消えても 覚えて いて おくれ' , sc: 'street' },
   力士:       { t: 'mash', e: '🤼', what: '相撲を とる', h: 'どこでも いいから 連打して 相手を おし出そう', per: 8 , sc: 'dohyo' },
   駕籠屋:     { t: 'mash', e: '👣', what: 'かごを かつぐ', h: '左と 右を かわりばんこに 押そう（えっさ ほいさ）', per: 6, alt: true , sc: 'street' },
   行司:       { t: 'timing', e: '🤼', what: '軍配を ふる', h: '力士が 赤い 所に 来たら 押して 軍配を ふろう', mv: '🤼' , sc: 'dohyo' },
-  茶人:       { t: 'timing', e: '🍵', what: 'お湯を わかして 客を 呼ぶ', h: '湯気が 赤い 所に 来たら 押して お客を 呼ぼう', mv: '♨' , sc: 'tatami' },
-  船頭:       { t: 'timing', e: '🛶', what: 'さおを さして 船を 進める', h: '船が 赤い 所に 来たら 押して さおを さそう', mv: '🛶' , sc: 'water' },
-  油屋:       { t: 'timing', e: '🛢', what: '升に 油を はかる', h: '油が 赤い 所に 来たら 押して 止めよう', mv: '💧' , sc: 'wood' },
-  くず屋:     { t: 'whack', e: '🧺', what: '反古を 買って まわる', h: '紙くずを 出す 家（📜）を 回ろう。古い 器（🏺）は 買っちゃ いけない きまり', tgt: '📜', bad: '🏺', badW: 'を 買った', sc: 'street' },   // 🧺 町触は「紙屑の 外 一切 買い取るな」（工藤 2015・天保14）。⚠ ゲームの 形は こちらの 決め
-  鍛冶屋:     { t: 'timing', e: '🔨', what: '赤く やいた 鉄を 打つ', h: '鉄が 赤い 所に 来たら 押して 金槌で トンテンカン！', mv: '🔥' , sc: 'wood' },
+  茶人:       { t: 'hikagen', e: '🍵', what: 'お湯を わかして 客を 呼ぶ', h: '押して いる あいだ 火が 強く なる。湯かげんを 赤い 所に 合わせ つづけよう' , sc: 'tatami' },
+  船頭:       { t: 'yokeru', e: '🛶', what: 'さおを さして 川を 下る', h: '左と 右を 押して さおを さし、杭の すきまを 抜けよう' , sc: 'water' },
+  油屋:       { t: 'sosogu', e: '🛢', what: '升に 油を はかる', h: '押して いる あいだ 油が 出る。赤い 線で はなそう' , sc: 'wood' },
+  くず屋:     { t: 'wakeru', e: '🧺', what: '反古を 買って まわる', h: 'ゆびで はらって 分けよう。紙くずは 左へ、ほかの 物は 右へ。紙くずの ほかは 買っちゃ いけない きまり', sc: 'street' },   // 🧺 町触は「紙屑の 外 一切 買い取るな」（工藤 2015・天保14）。⚠ ゲームの 形は こちらの 決め
+  鍛冶屋:     { t: 'kitaeru', e: '🔨', what: '赤く やいた 鉄を 打つ', h: '左の ふいごで 鉄を 赤くして、冷めない うちに 右の 金槌で トンテンカン！' , sc: 'wood' },
   // 👷 12/19 史実（research/edo-shigoto-mizuuri-tatami.md）：冷水売り＝夏・砂糖と 白玉・一椀 四文・「ひやっこい」（守貞謾稿・松下の 読み下し）／畳刺＝床に 表を かぶせ 長い ほうの 縁を 麻糸で 縫う（ニッポニカ）
   //   籠編み＝竹細工の 職人（ニッポニカ）／読売＝大声で 読みながら 売る・お上の 目を さける（マイペディア・森田）。⚠ ミニゲームの 形は こちらの 決め。水売りを 夏 だけに するのは まだ（一年 できる）
-  水売り:     { t: 'whack', e: '🪣', what: '冷や水を 売る', h: '「ひやっこい、ひやっこい」。手を あげた お客（🙋）に 一杯 売ろう', tgt: '🙋', sc: 'street' },
-  読売:       { t: 'whack', e: '📰', what: '読みながら 売る', h: '大きな 声で 読んで、集まった 人（🙋）に 売ろう。お役人（👮）には 見つかるな', tgt: '🙋', bad: '👮', badW: 'に 見つかった', sc: 'street' },
-  落語家:     { t: 'whack', e: '🪭', what: '中入りの くじ売り・高座で 噺を かける', h: '中入りに 手を あげた お客（🙋）へ くじを 売ろう（前座の つとめ）', tgt: '🙋', sc: 'tatami' },   // 🪭 12/20（edo-hanashika.md：天保初期に 中入りに前座がくじを売る習慣が完成）
-  按摩:       { t: 'timing', e: '🪈', what: '肩の つぼを もみほぐす', h: '印が 赤い 所に 来たら 押して、肩の つぼを ゆっくり 押そう', mv: '✋', sc: 'tatami' },   // 🪈 12/20 監督 21:27「あんまさん」。⚠ ミニゲームの 形は こちらの 決め
+  水売り:     { t: 'tsuriai', e: '🪣', what: '冷や水を 売る', h: 'てんびん棒の 上がった ほうを 押して つりあいを とり、水を こぼさず お客の 所まで 行こう', sc: 'street' },
+  読売:       { t: 'damaru', e: '📰', what: '読みながら 売る', h: '押して いる あいだ 読んで 売る。「！」が 出たら はなして、お役人が 見て いる あいだは だまって いよう', sc: 'street' },
+  落語家:     { t: 'junban', e: '🪭', what: '中入りの くじ売り・高座で 噺を かける', h: '中入りに 手を あげた 順を おぼえて、その 順に くじを 売ろう（前座の つとめ）', sc: 'tatami' },   // 🪭 12/20（edo-hanashika.md：天保初期に 中入りに前座がくじを売る習慣が完成）
+  按摩:       { t: 'saguru', e: '🪈', what: '肩の つぼを もみほぐす', h: '背中を ゆびで さぐって、お客の 声を たよりに つぼを 見つけよう', sc: 'tatami' },   // 🪈 12/20 監督 21:27「あんまさん」。⚠ ミニゲームの 形は こちらの 決め
   籠編み:     { t: 'mash', e: '🧺', what: '竹で 籠を 編む', h: '竹ひごを 上、下、上、下…。左と 右を かわりばんこに 押そう', per: 6, alt: true, lr: ['上（左）', '下（右）'], sc: 'wood' },
   畳刺:       { t: 'trace', e: '🪡', what: '畳の 縁を 縫う', h: '畳の 長い へりを 針（ゆび）で なぞって 縫いつけよう', box: [.04, .40, .92, .18], rows: 1, cols: 14, bg: '#9aa25a', todo: '#d8cfa0', done: '#2a2440', sc: 'tatami' },
   絵師:       { t: 'trace', e: '🖌', what: '筆で なぞる', h: 'うすい 線を 筆（ゆび）で なぞろう', box: [.06, .44, .88, .12], rows: 1, cols: 16, bg: '#efe6d0', todo: '#cfc6b2', done: '#141414' , sc: 'paper' },
@@ -811,7 +811,7 @@ function newGame() {
   S = { name: $('nm').value.trim() || 'ななし', sex, age, mon: START_MON, day: 1, hungry: 0, house: null, job: null, tool: null, lent: false, bowls: 0, wear: ['futsu'], clothes: ['futsu'], know: {}, tabiAto: {} };
   $('news').innerHTML = '';
   logEvent('start', { sex: S.sex, nameLen: S.name.length, age, raw: $('ageW').value });
-  news(`${S.name}は 五文 持って 江戸に やって来た。まず 家を 買おう。`, 'k');
+  window.edoAto.start(); news(`${S.name}は 五文 持って 江戸に やって来た。まず 家を 買おう。`, 'k');
   save(); show('town'); refresh();
 }
 $('cont').onclick = () => { S = readSave(); if (!S) return;
@@ -819,7 +819,7 @@ $('cont').onclick = () => { S = readSave(); if (!S) return;
   // ⚠ 12/19 上の 2つの メモ書きが 同じ 行の うしろの 文まで 飲みこんで いた（12/15 edo-1215i から roomsFix・お知らせの 掃除・continue の 記録が 動いて いなかった）→ 行を 分けた
   if (!S.tabiAto) tabiAtoHiroi();
   if (S.house) roomsFix(); $('news').innerHTML = ''; logEvent('continue', { day: S.day, mon: S.mon });
-  news(`${S.name}は 江戸の 町に もどって来た。`, 'k'); restoreLost(); show('town'); bgmStart(); refresh(); if (S.kami === 1) kamiSheet(); };
+  news(`${S.name}は 江戸の 町に もどって来た。`, 'k'); restoreLost(); window.edoAto.start(); show('town'); bgmStart(); refresh(); if (S.kami === 1) kamiSheet(); };
 if (readSave()) $('cont').style.display = '';
 // ============ 🎬 れんしゅう（12/19 パパ「Yu's Gamesのラインナップで まだチュートリアルがないものがあったら、つけとこう」）============
 // 形は v6・群雄合戦の れんしゅうと 同じ（監督の 設計 8/18「自動的に うごいて、文字で 説明が でる」「小学生でも わかる ことばで」）。
@@ -1559,7 +1559,7 @@ const MAIRI_N = 10;
 function jinjaSheet() {
   const due = tomiDue(), wait = (S.tomi || []).filter(t => !t.seen && S.day < t.d), done = S.mairiDay === S.day;
   logEvent('jinja', { day: S.day, due: due.length, wait: wait.length, done });
-  const b = [`<button ${done ? 'disabled' : ''} onclick="mairi()">🙏 お参り する${done ? '（きょうは もう した）' : ''}</button>`, `<button onclick="kuSheet('jinja','haiku')">🖌 句を 詠んで 奉納する（俳句・川柳）</button>`];
+  const b = [`<button ${done ? 'disabled' : ''} onclick="mairi()">🙏 お参り する${done ? '（きょうは もう した）' : ''}</button>`, `<button onclick="kuSheet('jinja','haiku')">🖌 句を 詠んで 奉納する（俳句・川柳）</button>`, `<button onclick="emaSheet()">🐎 絵馬を 見る・掛ける</button>`];
   if (due.length) b.unshift(`<button onclick="tomiSee()">🎫 富くじの 当たりを 見る（${due.length}枚）</button>`);
   if (window.sakeHave && window.sakeHave()) b.push(`<button onclick="sakeSheet('jinja')">🍶 お酒を お供え する</button>`);
   sheet(`<h2>⛩ 杉森神社</h2><p class="hint say">お祭り広場の 神社。いつでも お参り できる。境内には 奉納句額も 掛かって いる。${wait.length ? `<br>🎫 富くじ ${wait.length}枚の 当たりは ${dateTxt(wait[0].d)}（四月一日）に ここで 決まる。` : '<br>富くじの 当たりは、毎年 四月一日に ここで 決まる。'}</p><div class="row">${b.join('')}</div>${okBtn2}`);
@@ -3880,6 +3880,7 @@ function bowlEnd() {
   const per = W.per.map((v, k) => (k + 1 < W.per.length ? W.per[k + 1] : W.n) - v);
   logEvent('bowl', { k: W.k, i: W.i, cov: +cov.toFixed(2), ms, limit: W.limit, ok, strokes: W.strokes, first: W.first, per: per.slice(0, 30) });
   $('wMsg').textContent = ok ? (cov >= UN.done ? '◎ きれいに できた！ +1文' : '○ よし！ +1文') : (W.g ? '× まだ ぬれて いない 所が 多い…' : '× タレが たりない…');
+  if (ok) { cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = 'bold 72px serif'; cx.lineWidth = 8; cx.strokeStyle = '#fff3d0'; cx.strokeText('◎', cv.width / 2, cv.height / 2); cx.fillStyle = '#b33a2a'; cx.fillText('◎', cv.width / 2, cv.height / 2); pxShow(); }   // 💮 できた 印
   W.i++;
   setTimeout(() => (W.i < UN.bowls ? bowlStart() : workEnd()), 800);
 }
@@ -3899,6 +3900,7 @@ function workEnd() {
 // 1日 はたらいた あと（おなか・セーブ）。ウナギ屋・屋台・ほかの 仕事 ぜんぶ ここを 通る
 function dayAfter() {
   S.clk = 0;   // 🕰 朝から
+  if (window.edoAto) { window.edoAto.asa(); window.edoAto.pull(); }   // 🐎 だれかの 跡
   miseDay();
   if (S.hungry >= STARVE_DAYS) return starve();
   if (S.hungry >= 3) news(`⚠ もう ${S.hungry}日 食べていない。${STARVE_DAYS}日で たおれる。`, 'bad');
@@ -3936,7 +3938,7 @@ function jobGo(k, help) {
   $('sheet').classList.remove('on');
   const w = Math.min(innerWidth - 24, 420), h = 260; pxSize(w, h);
   $('wT').textContent = `${g.e} ${k}：${g.what}`; $('wHint').textContent = g.h; $('wMsg').textContent = g.t === 'timing' ? `1かい目（${JT.tries}かい中）` : '';
-  J = { k, g, t0: performance.now(), hits: 0, miss: 0, n: 0, taps: [], holes: [], next: 0, i: 0, last: -1, wait: 0, zc: 50 };
+  J = { k, g, t0: performance.now(), hits: 0, miss: 0, n: 0, taps: [], holes: [], next: 0, i: 0, last: -1, wait: 0, zc: 50, held: 0 };
   logEvent('jg_start', { k, t: g.t, day: S.day, mon: S.mon, hungry: S.hungry });
   show('work'); J.raf = requestAnimationFrame(jgLoop); return true;
 }
@@ -3988,10 +3990,25 @@ function tempuraStart() {
   logEvent('tempura_start', { day: S.day, fresh: skewers.filter(q => q.fresh).length, windB });
   show('work'); J.raf = requestAnimationFrame(jgLoop); return true;
 }
+// 💥 12/24 パパ「ミニゲーム集も桜井れびゅでブラッシュアップ」：押した 手ごたえ（全部の 仕事で 使う）
+//   記録（11/22〜12/23）：植木屋は 押した 274回の 半分が 空振りで、当たりも 外れも 画面の 返事が なかった／力士・駕籠屋は 満点に 届いても 10秒 たつまで 連打が つづいた
+//   もと：D006（当たった 側を 大きく 小きざみに 震わせる）・H019（つづけて 当たる 印は 短く）・D005（何が 当たったか わかる）。⚠ 時間・色・粒の 数は こちらの 決め。音は 足して いない
+const FXC = { wood: ['#e2bd86', '#8a5f38'], garden: ['#9cc25e', '#4e6c2e'], street: ['#efdcb0', '#8f6c40'], water: ['#dff0fa', '#5f8fba'], dohyo: ['#f0dcae', '#b08a5a'], tatami: ['#ece3a8', '#8a8650'], night: ['#ffd98a', '#c9762a'] };
+const FX_YURE = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const fxAdd = (k, x, y, o) => { if (!J) return; const L = J.fx || (J.fx = []); if (L.length > 14) L.shift(); L.push(Object.assign({ k, x, y, t: performance.now(), sd: (L.length * 5 + J.taps.length) % 7 }, o)); };
+function fxDraw(now) { const L = J.fx; if (!L || !L.length) return; const C = FXC[J.g.sc] || FXC.street; J.fx = L.filter(f => now - f.t < f.ms);
+  for (const f of J.fx) { const e = Math.max(0, now - f.t), q = e / f.ms;
+    if (f.s) { const yu = f.hop ? 0 : (FX_YURE && e < 130 ? (Math.floor(e / 26) % 2 ? 5 : -5) : 0), up = f.hop ? Math.sin(Math.min(1, q) * Math.PI) * 16 : 0; spr(f.s, f.x + yu, f.y - up, f.z || 50); }
+    if (f.k === 'hit') for (let i = 0; i < 8; i++) { const a = i * .785 + f.sd, d = 18 + 40 * (1 - (1 - q) * (1 - q)), z = q < .6 ? 6 : 4; cx.fillStyle = C[i & 1]; cx.fillRect(Math.round(f.x + Math.cos(a) * d) & ~1, Math.round(f.y + Math.sin(a) * d * .7 + q * q * 16) & ~1, z, z); }
+    else if (f.k === 'miss') { cx.strokeStyle = 'rgba(255,255,255,.75)'; cx.lineWidth = 2; cx.beginPath(); cx.arc(f.x, f.y, 6 + 14 * q, 0, 7); cx.stroke(); }
+    else if (f.k === 'bad') { cx.strokeStyle = '#c0392b'; cx.lineWidth = 10; cx.strokeRect(5, 5, cv.width - 10, cv.height - 10); } } }
+const jgOwari = (now, t) => { J.owari = now + 750; J.owariT = t; $('wMsg').textContent = t; };   // おしまいの ひと呼吸
+const MASH_OWARI = { 力士: '押し出し！', 駕籠屋: '着いた！', 籠編み: '編みあがった！' };
 function jgLoop(now) {
-  if (!J) return; const g = J.g, w = cv.width, h = cv.height, e = now - J.t0;
+  if (!J) return; if (J.owari && now >= J.owari) return jgEnd(); const g = J.g, w = cv.width, h = cv.height, e = now - J.t0;
   cx.clearRect(0, 0, w, h); scene(g.sc); cx.textAlign = 'center'; cx.textBaseline = 'middle';
-  if (g.t === 'karuwaza') {
+  if (MG[g.t]) { const dt = Math.min(.1, Math.max(0, (now - (J.pt || now)) / 1000)); J.pt = now; MG[g.t].draw(now, dt, w, h); if (!J) return; }
+  else if (g.t === 'karuwaza') {
     const N = KARU_WAZA.length; $('barIn').style.width = (100 - J.i / N * 100) + '%';
     const cx0 = w / 2, topY = h * .28, botY = h * .95;
     // 6.5m 青竹の 梯子 と 下で 支える 鳶口
@@ -4041,9 +4058,9 @@ function jgLoop(now) {
     if (J.wait && now >= J.wait) { J.wait = 0; J.zc = 20 + Math.random() * 60; }
   } else {
     const lim = JGT[g.t]; $('barIn').style.width = Math.max(0, 100 - e / lim * 100) + '%';
-    if (e >= lim) return jgEnd();
+    if (e >= lim && !J.owari) jgOwari(now, 'そこまで！');
     if (g.t === 'whack') {
-      if (now >= J.next) { const free = [...Array(HOLES).keys()].filter(i => !J.holes[i]);
+      if (now >= J.next && !J.owari) { const free = [...Array(HOLES).keys()].filter(i => !J.holes[i] && !(J.lock && J.lock[i] > now));
         if (free.length) J.holes[free[Math.floor(Math.random() * free.length)]] = { bad: !!g.bad && Math.random() < .3, t: now, life: Math.max(700, 1300 - e / 30) };
         J.next = now + Math.max(380, 750 - e / 40); }
       if (g.bg) { cx.font = '120px sans-serif'; cx.globalAlpha = .35; cx.fillText(g.bg, w / 2, h / 2); cx.globalAlpha = 1; }
@@ -4052,42 +4069,162 @@ function jgLoop(now) {
         cx.fillStyle = '#1b130c'; cx.beginPath(); cx.ellipse(c.x, c.y + 22, 40, 12, 0, 0, 7); cx.fill();
         if (o && now - o.t > o.life) J.holes[i] = null;
         else if (o) spr(o.bad ? g.bad : g.tgt, c.x, c.y, 50); }
-      $('wMsg').textContent = `${g.tgt} ${J.hits}こ` + (g.bad ? `　${g.bad}${g.badW || 'を たたいた'} ${J.miss}` : '');
+      if (!J.owari) $('wMsg').textContent = `${g.tgt} ${J.hits}こ` + (g.bad ? `　${g.bad}${g.badW || 'を たたいた'} ${J.miss}` : '');
     } else {   // 連打：相手（右）を おし出す／かごを はこぶ
       const v = Math.min(1, J.n / (g.per * 6)), x = w * (.15 + .7 * v);
       cx.fillStyle = '#5a4430'; cx.fillRect(w * .08, h * .62, w * .84, 10);
       if (g.alt) { cx.fillStyle = J.last === 0 ? '#c0392b' : '#3b2a1c'; cx.fillRect(4, 4, w / 2 - 8, h * .25); cx.fillStyle = J.last === 1 ? '#c0392b' : '#3b2a1c'; cx.fillRect(w / 2 + 4, 4, w / 2 - 8, h * .25);
         cx.font = 'bold 24px sans-serif'; cx.fillStyle = '#fff'; const LR = g.lr || ['えっさ（左）', 'ほいさ（右）']; cx.fillText(LR[0], w / 4, h * .13); cx.fillText(LR[1], w * .75, h * .13); }
-      spr(g.e, x, h * .5, 56);
-      $('wMsg').textContent = `${J.n}かい`;
+      { const b = now - (J.bump || -999); spr(g.e, x + (FX_YURE && b < 70 ? (J.n & 1 ? 5 : -5) : 0), h * .5 - (b < 90 ? 5 : 0), 56); }
+      if (!J.owari) $('wMsg').textContent = v > .75 ? 'あと すこし！' : `${J.n}かい`;
     }
   }
+  fxDraw(now);
+  if (J.owari) { cx.font = 'bold 40px "Yuji Boku","Hiragino Mincho ProN",serif'; cx.lineWidth = 8; cx.strokeStyle = '#1e1410'; cx.strokeText(J.owariT, w / 2, h * .3); cx.fillStyle = '#fff3d0'; cx.fillText(J.owariT, w / 2, h * .3); }
   pxShow(); J.raf = requestAnimationFrame(jgLoop);
 }
 function jgTap(e) {
-  if (!J) return;
+  if (!J || J.owari) return;
   const rc = cv.getBoundingClientRect(), px = (e.clientX - rc.left) * cv.width / rc.width, py = (e.clientY - rc.top) * cv.height / rc.height, now = performance.now(), g = J.g;
   let r = 0;
-  if (g.t === 'whack') { let best = -1, bd = 52; for (let i = 0; i < HOLES; i++) { const c = holeXY(i), d = Math.hypot(c.x - px, c.y - py); if (J.holes[i] && d < bd) { bd = d; best = i; } }
-    const o = best >= 0 && J.holes[best]; if (o) { J.holes[best] = null; if (o.bad) { J.miss++; r = -1; } else { J.hits++; r = 1; } } }
-  else if (g.t === 'mash') { const side = px < cv.width / 2 ? 0 : 1; if (!g.alt || side !== J.last) { J.n++; r = 1; } J.last = side; }
+  if (MG[g.t]) { e.preventDefault(); if (e.button > 0) return; J.pid = e.pointerId; (J.ps || (J.ps = {}))[e.pointerId] = [px, py]; r = MG[g.t].down(px, py, now) || 0; }
+  else if (g.t === 'whack') { let best = -1, bd = 52; for (let i = 0; i < HOLES; i++) { const c = holeXY(i), d = Math.hypot(c.x - px, c.y - py); if (J.holes[i] && d < bd) { bd = d; best = i; } }
+    const o = best >= 0 && J.holes[best]; if (o) { const c = holeXY(best), hop = g.tgt === '🙋' || g.tgt === '📜'; J.holes[best] = null; (J.lock || (J.lock = {}))[best] = now + 200; if (o.bad) { J.miss++; r = -1; fxAdd('bad', c.x, c.y, { s: g.bad, ms: 240 }); } else { J.hits++; r = 1; fxAdd('hit', c.x, c.y, { s: g.tgt, hop, ms: 220 }); } } else fxAdd('miss', px, py, { ms: 200 }); }
+  else if (g.t === 'mash') { const side = px < cv.width / 2 ? 0 : 1; if (!g.alt || side !== J.last) { J.n++; r = 1; J.bump = now; const v = Math.min(1, J.n / (g.per * 6)); fxAdd('hit', cv.width * (.15 + .7 * v) - 14, cv.height * .6, { ms: 160 }); if (J.n >= g.per * 6) jgOwari(now, MASH_OWARI[J.k] || 'できた！'); } else fxAdd('miss', px, py, { ms: 200 }); J.last = side; }
   else if (g.t === 'karuwaza') { if (J.wait || J.i >= KARU_WAZA.length) return;
     const per = Math.max(850, 1650 - J.i * 170), ph = ((now - J.t0) % per) / per, p = (ph < .5 ? ph * 2 : 2 - ph * 2) * 100;
-    r = Math.abs(p - 50) <= 13 ? 1 : 0; if (r) J.hits++; const wz = KARU_WAZA[J.i], tip = J.dezome ? 6 : 3; J.i++; J.stop = p; J.wait = now + 750;
+    r = Math.abs(p - 50) <= 13 ? 1 : 0; if (r) J.hits++; const wz = KARU_WAZA[J.i], tip = J.dezome ? 6 : 3; J.i++; J.stop = p; J.wait = now + 750; fxAdd(r ? 'hit' : 'miss', cv.width / 2 + (p - 50) * .7, cv.height * .24, { ms: r ? 420 : 260 });
     $('wMsg').textContent = (r ? `◎ ${wz.n} きまった！ 「粋だねえ！」 +${tip}文` : `× おっとっと！ ふらついた…`) + (J.i < KARU_WAZA.length ? `　つぎ：${KARU_WAZA[J.i].n}` : '');
     if (J.i >= KARU_WAZA.length) setTimeout(jgEnd, 900); }
   else if (g.t === 'tempura') { const L2 = J.skewers || TEMPURA_NETA; if (J.wait || J.i >= L2.length) return;
     const neta = L2[J.i], pct = Math.min(100, (now - J.s0) / neta.ms * 100), full = neta.pay || 4;
     const get = pct >= 58 && pct <= 82 ? full : (pct >= 45 && pct < 58) || (pct > 82 && pct <= 90) ? Math.floor(full / 2) : 0;
-    if (get === full) J.hits++; J.earned += get; r = get; J.i++; J.stopP = pct; J.wait = now + 750;
+    if (get === full) J.hits++; J.earned += get; r = get; J.i++; J.stopP = pct; J.wait = now + 750; fxAdd(get === full ? 'hit' : 'miss', cv.width / 2 - 4, cv.height * .56, { ms: get === full ? 420 : 260 });
     $('wMsg').textContent = (get === full ? `◎ きつね色！ ${neta.fresh ? '新鮮で絶品！ ' : 'サクッと揚がった！ '}+${get}文` : get > 0 ? `○ まあまあ！ +${get}文` : pct < 45 ? `× まだ 生っぽい… 0文` : `× 焦げちゃった… 0文`) + (J.i < L2.length ? `　つぎ：${L2[J.i].e}` : '');
     if (J.i >= L2.length) setTimeout(jgEnd, 900); }
-  else { if (J.wait || J.i >= JT.tries) return; const p = jtPos(now); r = Math.abs(p - J.zc) <= JT.zone ? 1 : 0; if (r) J.hits++; if (r && J.forge) J.kire += 1 - Math.abs(p - J.zc) / JT.zone; J.i++; J.stop = p; J.wait = now + 700;
+  else { if (J.wait || J.i >= JT.tries) return; const p = jtPos(now); r = Math.abs(p - J.zc) <= JT.zone ? 1 : 0; if (r) J.hits++; if (r && J.forge) J.kire += 1 - Math.abs(p - J.zc) / JT.zone; J.i++; J.stop = p; J.wait = now + 700; { const X = cv.width * .08 + cv.width * .84 * p / 100, Y = cv.height * .55 - 2; if (r) fxAdd('hit', X, Y, { s: g.mv, z: 44, ms: 420 }); else fxAdd('miss', X, Y, { ms: 260 }); }
     $('wMsg').textContent = (r ? '◎ ぴったり！ +1文' : '× ずれた…') + (J.i < JT.tries ? `　つぎは ${J.i + 1}かい目` : '');
     if (J.i >= JT.tries) setTimeout(jgEnd, 900); }
   if (J.taps.length < 150) J.taps.push([Math.round(now - J.t0), Math.round(px), Math.round(py), r]);
 }
 cv.addEventListener('pointerdown', jgTap);
+// ============ 🎲 仕事ごとに ちがう 遊び（12/24 パパ「ミニゲームの内容ももっと多様化差別化して再考して」）============
+// 前は 22の 仕事が たたく・連打・止める・なぞる・走る の 5つを 使い回して いた。まず こちらの 決めの 形だった 4つを、手の 使い方から 変える
+//   油屋＝押しつづけて 注ぎ、線で 放す／魚屋＝お客の ほしい 魚を えらぶ（後の お客は ふき出しが 消える）／船頭＝左右に 寄せて 杭を よける／読売＝押す あいだ 売れる、役人が ふり向く 前に 放す
+// ⚠ 遊びの 形・早さ・数は ぜんぶ こちらの 決め。監督が 11/4 に 決めた 動き（道具箱で たたく・十手・連打・軍配・ハサミ・筆・化粧）の 仕事は さわって いない
+const jgMsg = t => { $('wMsg').textContent = t; }, jgBar = v => { $('barIn').style.width = Math.max(0, Math.min(100, v * 100)) + '%'; };
+const jgRect = (c, x, y, w, h) => { cx.fillStyle = c; cx.fillRect(Math.round(x) & ~1, Math.round(y) & ~1, Math.round(w), Math.round(h)); };
+const SAKANA = ['🐟', '🦐', '🦑', '🐙', '🐡', '🐚'];
+const MG = {
+  sosogu: { N: 6,
+    neu() { return { lv: 0, tg: .5 + Math.random() * .36, v: 0, drip: 0, st: 'mae' }; },
+    draw(now, dt, w, h) { const m = J.m || (J.m = this.neu()), x = w * .3, y = h * .42, mw = w * .4, mh = h * .46;
+      if (m.st === 'tsugi' && now >= J.wait) { J.wait = 0; if (J.i >= this.N) return jgEnd(); J.m = this.neu(); jgMsg(`${J.i + 1}杯目`); }
+      if (m.st === 'sosogi') { m.v += dt; m.lv += dt * (.3 + m.v * .28); if (m.lv >= 1.04) this.tome(now, true); }
+      else if (m.st === 'tare') { m.lv += dt * .16; m.drip -= dt; if (m.drip <= 0) this.tome(now); }
+      const L = Math.min(1, m.lv), on = m.st === 'sosogi', ty = y + mh * (1 - m.tg);
+      cx.save(); cx.translate(w * .5 + 58, h * .17); cx.rotate(on ? -.75 : -.15); jgRect('#5c3a1d', -34, -20, 68, 40); jgRect('#7b5230', -34, -20, 68, 8); jgRect('#3b2412', -44, -8, 12, 14); cx.restore();   // 油の 樽
+      if (on) jgRect('#e0a93a', w * .5 - 3, h * .2, 6 + Math.min(6, m.v * 5), y + mh * (1 - L) - h * .2); else if (m.st === 'tare') for (let i = 0; i < 3; i++) jgRect('#e0a93a', w * .5 - 1, h * .24 + ((now / 3 + i * 40) % 120) * (h / 260), 4, 6);
+      jgRect('#c79a62', x - 10, y - 4, mw + 20, mh + 14); jgRect('#2b1c10', x, y, mw, mh); jgRect('#d99a2b', x, y + mh * (1 - L), mw, mh * L); if (L > .02) jgRect('#f3c768', x, y + mh * (1 - L), mw, 4);   // 升と 油
+      jgRect('#c0392b', x - 16, ty - 2, mw + 32, 4); spr('👈', x + mw + 34, ty, 30); jgBar(1 - J.i / this.N); },
+    down(px, py, now) { if (J.m && J.m.st === 'mae') { J.m.st = 'sosogi'; jgMsg('とくとく……'); } else fxAdd('miss', px, py, { ms: 200 }); return 0; },
+    up() { if (J.m && J.m.st === 'sosogi') { J.m.st = 'tare'; J.m.drip = .22; } },
+    tome(now, koboshi) { const m = J.m, d = m.lv - m.tg, ok = !koboshi && d >= -.065 && d <= .1; m.st = 'tsugi'; J.i++; J.wait = now + 800; if (ok) J.hits++; (J.log || (J.log = [])).push([+m.tg.toFixed(2), +m.lv.toFixed(2)]);
+      fxAdd(ok ? 'hit' : koboshi ? 'bad' : 'miss', cv.width / 2, cv.height * (.42 + .46 * (1 - Math.min(1, m.lv))), { ms: ok ? 420 : 260 }); jgMsg(ok ? '◎ ぴったり！ +1文' : koboshi ? '× あふれた！' : d > 0 ? '× ちょっと 多い…' : '× ちょっと 足りない…'); } },
+  erabu: { N: 8,
+    neu(now) { const L = SAKANA.slice().sort(() => Math.random() - .5).slice(0, 3); return { L, a: Math.floor(Math.random() * 3), t: now + (J.i ? 0 : 1100), ms: Math.max(2200, 4200 - J.i * 260), st: 'matsu' }; },
+    draw(now, dt, w, h) { const m = J.m || (J.m = this.neu(now)), e = Math.max(0, now - m.t); if (m.st === 'tsugi' && now >= J.wait) { J.wait = 0; if (J.i >= this.N) return jgEnd(); J.m = this.neu(now); jgMsg(`${J.i + 1}人目の お客`); return this.draw(now, dt, w, h); }
+      if (m.st === 'matsu' && e > m.ms) this.kotae(-1, now, w / 2, h * .3);
+      const mie = J.i < 3 || e < 1000 || m.st === 'tsugi', hop = m.st === 'tsugi' && m.ok ? Math.abs(Math.sin((now - m.t2) / 90)) * 10 : 0, inn = Math.min(1, e / 180);
+      if (!(m.st === 'tsugi' && !m.ok && now - m.t2 > 350)) { spr('🙋', w * (.2 + .16 * inn), h * .3 - hop, 64); jgRect('#1e1410', w * .5, h * .1, 92, 66); jgRect('#fffaf0', w * .5 + 3, h * .1 + 3, 86, 60); jgRect('#fffaf0', w * .5 - 8, h * .25, 14, 8); if (mie) spr(m.L[m.a], w * .5 + 46, h * .1 + 33, 48); else { cx.fillStyle = '#6a5a48'; cx.font = 'bold 30px serif'; cx.fillText('……', w * .5 + 46, h * .1 + 33); } }
+      if (m.st === 'matsu') { const v = 1 - e / m.ms; jgRect('#3a2a1c', w * .5, h * .4, 92, 8); jgRect(v < .3 ? '#c0392b' : '#5e8a3c', w * .5, h * .4, 92 * Math.max(0, v), 8); }
+      jgRect('#5c3a1d', 0, h * .55, w, h * .45); jgRect('#7b5230', 0, h * .55, w, 6); m.L.forEach((f, i) => { const X = w * (.18 + .32 * i); cx.fillStyle = '#d8c7a0'; cx.beginPath(); cx.ellipse(X, h * .79, w * .135, h * .16, 0, 0, 7); cx.fill(); if (J.i >= 3 && e < 1000 && m.st === 'matsu') { cx.fillStyle = '#a07c48'; cx.beginPath(); cx.ellipse(X, h * .77, w * .125, h * .14, 0, 0, 7); cx.fill(); for (let q = -2; q < 3; q++) jgRect('#7d5e34', X + q * 16 - 1, h * .66, 3, h * .22); } else spr(f, X, h * .77, 62); }); jgBar(1 - J.i / this.N); },
+    down(px, py, now) { const m = J.m; if (!m || m.st !== 'matsu' || py < cv.height * .55 || (J.i >= 3 && now - m.t < 1000)) { fxAdd('miss', px, py, { ms: 200 }); return 0; } return this.kotae(Math.max(0, Math.min(2, Math.floor((px / cv.width - .02) / .32))), now, px, py); },
+    kotae(i, now, px, py) { const m = J.m, ok = i === m.a; m.st = 'tsugi'; m.ok = ok; m.t2 = now; J.i++; J.wait = now + (ok ? 480 : 750); if (ok) J.hits++; else J.miss++; (J.log || (J.log = [])).push([m.a, i, Math.round(now - m.t)]); fxAdd(ok ? 'hit' : i < 0 ? 'miss' : 'bad', px, py, { ms: ok ? 300 : 260 }); jgMsg(ok ? 'お客「これこれ、ありがとよ！」' : i < 0 ? 'お客「もう いいや……」' : 'お客「そいつじゃ ないよ」'); return ok ? 1 : -1; } },
+  yokeru: { N: 9,
+    draw(now, dt, w, h) { const m = J.m || (J.m = { x: .5, d: 0, L: [], n: 0, yu: 0 }); if (!J.owari) { m.d += dt; if (J.held && now > m.yu) m.x = Math.max(.1, Math.min(.9, m.x + J.held * dt * .78)); }
+      const T = 1.9, v = .52;   // 列の あいだ（秒）・流れる 早さ（画面の 高さ／秒）
+      while (m.n < this.N && m.d >= m.n * T) { const p = m.n ? m.g : .5; m.g = (m.n ? p < .5 : Math.random() < .5) ? .68 + Math.random() * .1 : .22 + Math.random() * .1; m.L.push({ y: -.12, g: m.g, k: 0 }); m.n++; }
+      for (let i = 0; i < 9; i++) { const yy = ((i * 37 % 100) / 100 + m.d * v) % 1; jgRect('rgba(210,232,246,.55)', w * ((i * 53 % 97) / 97), h * yy, 26, 3); }
+      for (const o of m.L) { if (!J.owari) o.y += dt * v; const Y = o.y * h, q = w * .17; for (let X = 12; X < w; X += 26) if (Math.abs(X - o.g * w) > q + 18) { jgRect('#2a1a0e', X - 7, Y - 16, 14, 34); jgRect('#8b5a2f', X - 5, Y - 14, 10, 30); jgRect('#d8b483', X - 5, Y - 14, 10, 5); }
+        if (!o.k && o.y > .74) { o.k = 1; if (Math.abs(m.x - o.g) * w < q - 8) { J.hits++; fxAdd('hit', m.x * w, h * .72, { ms: 260 }); jgMsg(['すいっと 抜けた！', 'うまい！', 'いい さおさばき！'][J.hits % 3]); } else { J.miss++; m.yu = now + 420; fxAdd('bad', m.x * w, h * .74, { ms: 260 }); jgMsg('ごつん！ 杭に あたった'); } J.i++; (J.log || (J.log = [])).push([+o.g.toFixed(2), +m.x.toFixed(2)]); if (J.i >= this.N) jgOwari(now, '岸に 着いた！'); } }
+      m.L = m.L.filter(o => o.y < 1.2); spr('🛶', m.x * w + (now < m.yu && FX_YURE ? (Math.floor(now / 40) % 2 ? 6 : -6) : 0), h * .78, 44);
+      cx.font = 'bold 30px serif'; cx.fillStyle = J.held < 0 ? '#fff3d0' : 'rgba(255,255,255,.45)'; cx.fillText('◀', 26, h * .9); cx.fillStyle = J.held > 0 ? '#fff3d0' : 'rgba(255,255,255,.45)'; cx.fillText('▶', w - 26, h * .9); jgBar(1 - J.i / this.N); },
+    down(px) { J.held = px < cv.width / 2 ? -1 : 1; return 1; }, move(px) { J.held = px < cv.width / 2 ? -1 : 1; } },
+  damaru: { LIM: 20000,
+    draw(now, dt, w, h) { const m = J.m || (J.m = { st: 'ura', next: now + 2200, s: 0, lock: 0 }), e = now - J.t0; jgBar(1 - e / this.LIM); if (e >= this.LIM && !J.owari) jgOwari(now, J.hits ? '売り切った！' : 'そこまで！');
+      if (!J.owari && now >= m.next) { if (m.st === 'ura') { m.st = 'kehai'; m.next = now + Math.max(420, 700 - e / 70); } else if (m.st === 'kehai') { m.st = 'omote'; m.next = now + 900 + Math.random() * 700; } else { m.st = 'ura'; m.next = now + 1100 + Math.random() * 2000; } }
+      const uru = J.held && now > m.lock && !J.owari; if (uru && m.st === 'omote') { J.miss++; J.held = 0; m.lock = now + 1100; m.s = 0; (J.log || (J.log = [])).push(Math.round(e)); fxAdd('bad', w * .8, h * .3, { ms: 320 }); jgMsg('役人「こら、何を 売って おる！」'); }
+      else if (uru) { m.s += dt; if (m.s >= .5) { m.s -= .5; J.hits++; fxAdd('hit', w * (.3 + Math.random() * .3), h * .74, { ms: 240 }); jgMsg('「さあさあ、摺り物だよ！」'); } }
+      const kao = m.st === 'omote', n = now < m.lock ? 0 : Math.min(5, 1 + Math.floor(J.hits / 4));
+      { const X = w * .83, Y = h * .34; spr('🧑', X, Y, 62); jgRect('#23262e', X - 36, Y + 14, 72, 34); jgRect('#4a4f5c', X - 4, Y + 14, 8, 34); jgRect('#4a4f5c', X - 26, Y + 20, 8, 8); jgRect('#4a4f5c', X + 18, Y + 20, 8, 8); if (!kao) { jgRect('#1e1410', X - 20, Y - 30, 40, 34); jgRect('#3b2a22', X - 4, Y - 36, 8, 10); } else { jgRect('#1e1410', X - 40, Y - 14, 8, 44); jgRect('#c9d0d6', X - 38, Y - 12, 4, 40); jgRect('#c9d0d6', X - 34, Y + 6, 8, 4); jgRect('#c9d0d6', X - 28, Y - 4, 3, 12); } }   // 役人：うしろ向き＝髷だけ・ふり向くと 十手
+      if (m.st === 'kehai') { cx.font = 'bold 44px serif'; cx.lineWidth = 6; cx.strokeStyle = '#1e1410'; cx.strokeText('！', w * .7, h * .2); cx.fillStyle = '#ffd34d'; cx.fillText('！', w * .7, h * .2); }
+      spr('📰', w * .2 + 26, h * .4 - (uru ? Math.abs(Math.sin(now / 90)) * 8 : 0), 40); spr('🧑', w * .2, h * .42, 62); for (let i = 0; i < n; i++) spr('🙋', w * (.2 + .15 * i), h * .8 - (uru ? Math.abs(Math.sin(now / 120 + i)) * 6 : 0), 50);
+      if (now < m.lock) { cx.font = 'bold 22px sans-serif'; cx.fillStyle = '#fff'; cx.fillText('みんな にげた！', w * .42, h * .8); } },
+    down() { J.held = 1; return 1; } } };
+// 押して いる 指を ぜんぶ 覚える：1本 はなしても、のこった 指が つづきを 押す（左右の 親指で 遊ぶ ため）
+// （水売りの 強さは 計算で えらんだ：0.3秒 おくれて 押して 6人中 3〜6人・でたらめと なにもしないは 1人くらい）
+// 🎲 第2弾：まだ 同じ 遊び方だった 6つ。茶人＝火加減／鍛冶屋＝ふいごと 金槌／按摩＝つぼを さぐる／くず屋＝左右に 分ける／水売り＝つりあい／落語家＝手を あげた 順を おぼえる
+//   監督 11/4「かまを ひに かけて 人を 呼べば いい」＝茶人は そのまま 火に かける。くず屋の 紙だけ 買う 決まり・中入りの くじ・ひやっこいは 前からの 史実の まま。⚠ 遊びの 形・早さ・数は こちらの 決め
+const mgLog = a => (J.log || (J.log = [])).push(a), mgTxt = (t, x, y, s, c) => { cx.font = `bold ${s}px "Yuji Boku","Hiragino Mincho ProN",serif`; cx.lineWidth = 5; cx.strokeStyle = '#1e1410'; cx.strokeText(t, x, y); cx.fillStyle = c || '#fff3d0'; cx.fillText(t, x, y); };
+Object.assign(MG, {
+  hikagen: { LIM: 22000,
+    draw(now, dt, w, h) { const m = J.m || (J.m = { v: .1, s: 0, koge: 0 }), e = now - J.t0; jgBar(1 - e / this.LIM); if (e >= this.LIM && !J.owari) jgOwari(now, 'お開き！');
+      const c = .6 + Math.sin(e / 2600) * .16, hw = .13; if (!J.owari) m.v = Math.max(0, m.v + (J.held && now > m.koge ? .42 : -.2) * dt);
+      if (m.v > 1 && !J.owari) { m.v = .3; m.s = 0; m.koge = now + 700; J.miss++; mgLog([Math.round(e), 'x']); fxAdd('bad', w * .36, h * .4, { ms: 280 }); jgMsg('ふきこぼれた！'); }
+      const ii = Math.abs(m.v - c) < hw; if (ii && !J.owari) { m.s += dt; if (m.s >= 2) { m.s = 0; J.hits++; mgLog([Math.round(e), 1]); fxAdd('hit', w * .36, h * .3, { ms: 320 }); jgMsg('お客「いい 湯かげんですな」'); if (J.hits >= 6) jgOwari(now, '満席に なった！'); } }
+      const X = w * .36, f = .35 + m.v; for (let i = 0; i < 5; i++) { const H = 34 * f * (.7 + .3 * Math.sin(now / 90 + i * 2)); jgRect(i % 2 ? '#ffb43a' : '#e2542a', X - 34 + i * 14, h * .82 - H, 12, H); }
+      jgRect('#3a3a40', X - 60, h * .82, 120, 12); jgRect('#3a3a40', X - 44, h * .6, 7, h * .24); jgRect('#3a3a40', X + 37, h * .6, 7, h * .24); jgRect('#23232a', X - 46, h * .42, 92, 54); jgRect('#35353e', X - 38, h * .36, 76, 18); jgRect('#5a4632', X - 8, h * .32, 16, 10);
+      if (m.v > .3) for (let i = 0; i < Math.ceil(m.v * 6); i++) { const q = ((now / 900 + i / 6) % 1); jgRect(`rgba(255,255,255,${(.6 * (1 - q)).toFixed(2)})`, X - 30 + i * 11 + Math.sin(now / 200 + i) * 5, h * .3 - q * 50, 10, 8); }
+      const gx = w * .74, gy = h * .1, gh = h * .78, yy = v => gy + gh * (1 - Math.min(1, v)); jgRect('#1e1410', gx - 4, gy - 4, 38, gh + 8); jgRect('#4a3526', gx, gy, 30, gh); jgRect(ii ? '#7fae4a' : '#c0392b', gx, yy(c + hw), 30, gh * hw * 2); jgRect('#fff3d0', gx - 8, yy(m.v) - 3, 46, 6);
+      for (let i = 0; i < J.hits; i++) spr('🙋', w * .9, h * (.86 - i * .13), 34); },
+    down() { J.held = 1; return 1; } },
+  kitaeru: { LIM: 22000,
+    draw(now, dt, w, h) { const m = J.m || (J.m = { a: .2, n: 0, f: 0, t: 0 }), e = now - J.t0; jgBar(1 - e / this.LIM); if (e >= this.LIM && !J.owari) jgOwari(now, 'そこまで！'); if (!J.owari) m.a = Math.max(0, m.a - .16 * dt);
+      const v = Math.min(1, m.a), col = v < .3 ? '#4c4a50' : v < .55 ? '#8c3626' : v < .8 ? '#e2542a' : '#ffb43a', fu = Math.max(0, 1 - (now - m.f) / 160), ti = Math.max(0, 1 - (now - m.t) / 140);
+      jgRect('#2a1a10', 0, 0, w * .5 - 3, h); for (let i = 0; i < 6; i++) { const H = (20 + 50 * v + 30 * fu) * (.7 + .3 * Math.sin(now / 80 + i * 2)); jgRect(i % 2 ? '#ffb43a' : '#d9482a', w * .1 + i * w * .05, h * .52 - H, w * .045, H); } jgRect('#6b4528', w * .08 + fu * 14, h * .56, w * .34 - fu * 14, h * .16); jgRect('#8b5e38', w * .08 + fu * 14, h * .56, w * .34 - fu * 14, 6);
+      jgRect('#2f2f36', w * .6, h * .56, w * .3, h * .1); jgRect('#2f2f36', w * .68, h * .64, w * .14, h * .14); jgRect(col, w * .57, h * .5, w * (.2 + .04 * m.n), h * .07); { const Y = h * (.18 + .24 * ti); jgRect('#8b5a2f', w * .76, Y + 8, w * .2, 10); jgRect('#55565e', w * .69, Y, 34, 28); }
+      mgTxt('ふいご', w * .25, h * .88, 26, v < .55 ? '#ffd34d' : '#fff3d0'); mgTxt('金槌', w * .75, h * .88, 26, v >= .55 ? '#ffd34d' : '#fff3d0'); },
+    down(px, py, now) { const m = J.m, w = cv.width, h = cv.height; if (!m) return 0; if (px < w / 2) { m.f = now; m.a += .19; if (m.a > 1.12) { m.a = .35; m.n = 0; J.miss++; mgLog('x'); fxAdd('bad', px, py, { ms: 280 }); jgMsg('熱しすぎた！ 鉄が 駄目に なった'); return -1; } jgMsg('ごうっ……'); return 1; }
+      m.t = now; if (now - m.f < 300) { fxAdd('miss', w * .72, h * .52, { ms: 200 }); jgMsg('まだ 火の 中'); return 0; } if (m.a < .55) { mgLog(0); m.n = Math.max(0, m.n - 1); fxAdd('miss', w * .72, h * .52, { ms: 200 }); jgMsg('かちん。冷えて いて 形が くずれた'); return 0; } m.a -= .14; m.n++; mgLog(1); fxAdd('hit', w * .72, h * .52, { ms: 240 }); jgMsg(['トン', 'テン', 'カン', 'カン！'][m.n - 1]); if (m.n >= 4) { m.n = 0; J.hits++; jgMsg('カン！ 一つ できた'); if (J.hits >= 6) jgOwari(now, 'みごとな 出来！'); } return 1; } },
+  saguru: { N: 6, LIM: 26000, neu(o) { let x, y; do { x = .26 + Math.random() * .48; y = .34 + Math.random() * .46; } while (o && Math.hypot(x - o.x, y - o.y) < .22); return { x, y, s: 0, px: o ? o.px : .5, py: o ? o.py : .55, m: -1 }; },
+    draw(now, dt, w, h) { const m = J.m || (J.m = this.neu()), e = now - J.t0; jgBar(1 - e / this.LIM); if (e >= this.LIM && !J.owari) jgOwari(now, 'そこまで！');
+      jgRect('#1e1410', w * .27, h * .23, w * .46, h * .2); jgRect('#1e1410', w * .2, h * .27, w * .6, h * .2); jgRect('#1e1410', w * .15, h * .33, w * .7, h * .67); jgRect('#5a7a94', w * .28, h * .25, w * .44, h * .2); jgRect('#5a7a94', w * .21, h * .29, w * .58, h * .2); jgRect('#5a7a94', w * .16, h * .35, w * .68, h * .65); jgRect('#4d6a82', w * .49, h * .25, w * .02, h * .75); jgRect('#f0c8a0', w * .4, h * .1, w * .2, h * .06); jgRect('#1e1410', w * .43, h * .03, w * .14, h * .17); jgRect('#1e1410', w * .415, h * .06, w * .17, h * .11); jgRect('#4a3a30', w * .485, 0, w * .03, h * .09); jgRect('#f0c8a0', w * .44, h * .2, w * .12, h * .07); jgRect('#fbf6e8', w * .4, h * .25, w * .2, 6);
+      const d = Math.hypot((m.px - m.x) * w, (m.py - m.y) * h), k = d < 26 ? 3 : d < 60 ? 2 : d < 110 ? 1 : 0;
+      if (J.held && !J.owari) { if (k !== m.m && !(now < m.w)) { m.m = k; jgMsg(['「うーん、そこじゃ ない」', '「おっ、近い」', '「もう ちょい……」', '「そこ、そこ！」'][k]); } if (k === 3) { m.s += dt; if (m.s > .65) { J.hits++; J.i++; mgLog(Math.round(e)); fxAdd('hit', m.x * w, m.y * h, { ms: 420 }); jgMsg('「はあ……、ほぐれた」'); if (J.i >= this.N) jgOwari(now, '肩が 軽く なった！'); else { J.m = this.neu(m); J.m.w = now + 900; } } } else m.s = Math.max(0, m.s - dt); } else m.m = -1;
+      const q = J.m; if (J.held) { const c = ['rgba(255,255,255,.35)', 'rgba(255,225,140,.55)', 'rgba(255,170,80,.7)', 'rgba(235,90,50,.85)'][k]; cx.strokeStyle = c; cx.lineWidth = 6; cx.beginPath(); cx.arc(q.px * w, q.py * h, 30 - Math.min(1, q.s / .65) * 14, 0, 7); cx.stroke(); } spr('✋', q.px * w, q.py * h, 50); },
+    down(px, py) { J.held = 1; this.move(px, py); return 1; }, move(px, py) { if (J.m) { J.m.px = px / cv.width; J.m.py = py / cv.height; } } },
+  wakeru: { N: 12, KAMI: ['📜', '📃'], HOKA: ['🏺', '🍶', '🔔', '🎎'],
+    neu(now) { const k = Math.random() < .55, L = k ? this.KAMI : this.HOKA; return { k, s: L[Math.floor(Math.random() * L.length)], t: now + (J.i ? 0 : 1100), ms: Math.max(1300, 2800 - J.i * 130), x: 0, st: 'mae' }; },
+    draw(now, dt, w, h) { const m = J.m || (J.m = this.neu(now)), e = Math.max(0, now - m.t); if (m.st === 'tonda' && now >= J.wait) { J.wait = 0; if (J.i >= this.N) return jgEnd(); J.m = this.neu(now); return this.draw(now, dt, w, h); }
+      if (m.st === 'mae' && !J.held && e > m.ms) this.kime(0, now);
+      const v = 1 - e / m.ms, X = m.st === 'tonda' ? w * .5 + m.d * w * .36 * Math.min(1, (now - m.t2) / 150) : w * .5 + m.x; jgRect('#8a6a3c', w * .03, h * .66, w * .26, h * .24); jgRect('#a98450', w * .03, h * .66, w * .26, 8); jgRect('#5c4a3a', w * .71, h * .4, w * .26, h * .5); jgRect('#e9e0c8', w * .74, h * .45, w * .2, h * .3);
+      mgTxt('◀ 買う', w * .17, h * .56, 26); mgTxt('返す ▶', w * .84, h * .32, 26); if (m.st === 'mae') { jgRect('#3a2a1c', w * .35, h * .14, w * .3, 8); jgRect(v < .3 ? '#c0392b' : '#5e8a3c', w * .35, h * .14, w * .3 * Math.max(0, v), 8); } if (!(m.st === 'tonda' && !m.d)) spr(m.s, X, h * .5, 72); jgBar(1 - J.i / this.N); },
+    down(px, py) { const m = J.m; J.held = 1; if (!m || m.st !== 'mae') return 0; m.x0 = px; return 1; }, move(px) { const m = J.m; if (m && m.st === 'mae') { if (m.x0 === undefined) m.x0 = px; m.x = px - m.x0; } },
+    up() { const m = J.m; if (!m || m.st !== 'mae' || m.x0 === undefined) return; const w = cv.width, d = Math.abs(m.x) > w * .1 ? Math.sign(m.x) : m.x0 < w * .36 ? -1 : m.x0 > w * .64 ? 1 : 0; m.x0 = undefined; if (d) this.kime(d, performance.now()); else m.x = 0; },
+    kime(d, now) { const m = J.m, ok = d && (d < 0) === m.k; m.st = 'tonda'; m.d = d; m.t2 = now; J.i++; J.wait = now + (ok ? 330 : 800); mgLog([m.k ? 1 : 0, d]); if (ok) J.ok = (J.ok || 0) + 1; else J.miss++; J.hits = Math.max(0, Math.floor(((J.ok || 0) - J.miss) / 2)); fxAdd(ok ? 'hit' : 'bad', cv.width * (.5 + d * .33), cv.height * .6, { ms: 280 }); jgMsg(ok ? (d < 0 ? 'よし、買った！' : '「紙くずの ほかは 買えねえんで」') : !d ? '家の 人「もう いいよ」' : m.k ? 'しまった、紙くずだった' : 'おっと、これは 買えない 決まり'); } },
+  tsuriai: { N: 6,
+    draw(now, dt, w, h) { const m = J.m || (J.m = { a: 0, v: 0, d: -.4, k: 0, kz: 0, nx: 0, koboshi: 0 }), T = 2.9; if (!J.owari) { m.d += dt; if (now > m.nx) { m.nx = now + 700 + Math.random() * 800; m.kz = (Math.random() < .5 ? -1 : 1) * (.6 + Math.random() * .6 + J.i * .07); } m.v += (m.a * 2.4 + m.kz + J.held * 1.8) * dt; m.v *= Math.exp(-3 * dt); m.a += m.v * dt; }
+      if (Math.abs(m.a) > .52 && !J.owari) { m.koboshi = 1; J.miss++; m.a = 0; m.v = 0; m.kz = 0; m.nx = now + 900; fxAdd('bad', w * .5, h * .5, { ms: 260 }); jgMsg('ばしゃっ！ こぼれた'); }
+      const p = (m.d / T) % 1; if (m.d >= (J.i + 1) * T && !J.owari) { J.i++; const ok = !m.koboshi; mgLog([ok ? 1 : 0, +m.a.toFixed(2)]); if (ok) { J.hits++; fxAdd('hit', w * .5, h * .5, { ms: 320 }); jgMsg('「ひやっこい、ひやっこい」一杯 売れた！'); } else jgMsg('お客「なんだ、水が ないのかい」'); m.koboshi = 0; if (J.i >= this.N) jgOwari(now, J.hits ? '売り切れ！' : 'そこまで！'); }
+      if (m.d > 0) spr('🙋', w * (1.05 - .62 * p) + 0, h * .3, 46); const Y = h * .5, up = Math.abs(Math.sin(now / 160)) * 4, L = w * .3, c = Math.cos(m.a), s = Math.sin(m.a);
+      spr('🧑', w * .5, h * .53 - up, 66); cx.strokeStyle = '#1e1410'; cx.lineWidth = 10; cx.beginPath(); cx.moveTo(w * .5 - L * c, Y - up - L * s); cx.lineTo(w * .5 + L * c, Y - up + L * s); cx.stroke(); cx.strokeStyle = '#c79a62'; cx.lineWidth = 5; cx.stroke();
+      for (const q of [-1, 1]) { const bx = w * .5 + q * L * c, by = Y - up + q * L * s; jgRect('#c9b28a', bx - 1, by, 3, 34); jgRect('#8b5a2f', bx - 24, by + 32, 48, 36); jgRect('#6b4022', bx - 24, by + 44, 48, 5); jgRect(m.koboshi ? '#4a3526' : '#8fc4e8', bx - 20, by + 32, 40, 6); }
+      cx.font = 'bold 30px serif'; cx.fillStyle = J.held < 0 ? '#fff3d0' : 'rgba(255,255,255,.5)'; cx.fillText('◀', 26, h * .92); cx.fillStyle = J.held > 0 ? '#fff3d0' : 'rgba(255,255,255,.5)'; cx.fillText('▶', w - 26, h * .92); jgBar(1 - J.i / this.N); },
+    down(px) { J.held = px < cv.width / 2 ? -1 : 1; return 1; }, move(px) { J.held = px < cv.width / 2 ? -1 : 1; } },
+  junban: { N: 6, XY: [[.2, .34], [.5, .28], [.8, .34], [.32, .74], [.68, .74]],
+    neu(now) { const n = [2, 3, 3, 4, 4, 5][J.i], L = [0, 1, 2, 3, 4].sort(() => Math.random() - .5).slice(0, n); return { L, p: 0, st: 'miru', t: now + (J.i ? 350 : 1300), ms: 620 - J.i * 30 }; },
+    draw(now, dt, w, h) { const m = J.m || (J.m = this.neu(now)); if (m.st === 'tsugi' && now >= J.wait) { J.wait = 0; if (J.i >= this.N) return jgEnd(); J.m = this.neu(now); jgMsg('よく 見て……'); return this.draw(now, dt, w, h); }
+      let te = -1; if (m.st === 'miru') { const q = (now - m.t) / m.ms, i = Math.floor(q); if (i >= m.L.length) { m.st = 'osu'; m.t2 = now; jgMsg('手を あげた 順に くじを 渡そう'); } else if (q >= 0 && q - i < .72) te = m.L[i]; }
+      if (m.st === 'osu' && now - m.t2 > 9000) this.kime(false, now, w / 2, h / 2);
+      this.XY.forEach(([x, y], i) => { const on = te === i, z = m.L.slice(0, m.p).includes(i) && m.st !== 'miru'; jgRect('#7a5a8a', x * w - 34, y * h + 24, 68, 14); spr(on ? '🙋' : '🧑', x * w, y * h - (on ? 8 : 0), 58); if (z) { jgRect('#1e1410', x * w + 14, y * h - 6, 18, 30); jgRect('#fbf6e8', x * w + 16, y * h - 4, 14, 26); jgRect('#c0392b', x * w + 19, y * h, 8, 8); } }); jgBar(1 - J.i / this.N); },
+    down(px, py, now) { const m = J.m; if (!m || m.st !== 'osu') { if (m && m.st === 'miru') fxAdd('miss', px, py, { ms: 200 }); return 0; } let b = -1, bd = 58; this.XY.forEach(([x, y], i) => { const d = Math.hypot(x * cv.width - px, y * cv.height - py); if (d < bd) { bd = d; b = i; } }); if (b < 0) { fxAdd('miss', px, py, { ms: 200 }); return 0; } if (m.L.slice(0, m.p).includes(b)) return 0;
+      if (b !== m.L[m.p]) { this.kime(false, now, px, py); return -1; } m.p++; fxAdd('hit', px, py, { ms: 220 }); if (m.p >= m.L.length) this.kime(true, now, px, py); return 1; },
+    kime(ok, now, x, y) { const m = J.m; m.st = 'tsugi'; J.i++; J.wait = now + 800; mgLog([m.L.length, m.p]); if (ok) J.hits++; else { J.miss++; fxAdd('bad', x, y, { ms: 280 }); } jgMsg(ok ? '「当たりますように！」' : 'お客「あたしが 先だよ」'); } },
+});
+const mgHanasu = e => { if (!J || !MG[J.g.t]) return; const q = MG[J.g.t], ps = J.ps || (J.ps = {}); if (e.pointerId === undefined) J.ps = {}; else { if (!ps[e.pointerId]) return; delete ps[e.pointerId]; const n = Object.keys(ps).pop(); if (n) { J.pid = +n; if (q.move) q.move(...ps[n]); return; } } if (q.up) q.up(); J.held = 0; };
+for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, mgHanasu);
+cv.addEventListener('pointermove', e => { if (!J || !J.held || e.pointerId !== J.pid) return; const q = MG[J.g.t]; if (q && q.move) { const rc = cv.getBoundingClientRect(); q.move(...((J.ps || (J.ps = {}))[e.pointerId] = [(e.clientX - rc.left) * cv.width / rc.width, (e.clientY - rc.top) * cv.height / rc.height])); } });
 function jgEnd() {
   if (!J) return; cancelAnimationFrame(J.raf); const j = J, g = j.g; J = null;
   if (j.forge) { show('town'); return forgeNameSheet(j.forge.kind, j.hits, j.kire); }   // ⚔ 刀・槍・南部鉄器 → 名前をつける
@@ -4097,8 +4234,9 @@ function jgEnd() {
   if (g.t === 'tempura') { const e = j.earned || 0, plus = workBasePay(); S.mon += e + plus; logEvent('tempura_end', { hits: j.hits, earned: e, plus, windB: j.windB || 0, mon: S.mon }); show('town');
     news(`🍤 天ぷらを 5本 揚げた！ 売上 ${e}文${plus ? ` ＋ きょうの 給料 ${plus}文 ＝ ${e + plus}文` : ''} もらった。`, e || plus ? 'good' : 'bad'); save(); refresh();
     return sheet(`<h2>🍤 天ぷら屋台 おしまい！</h2><p class="hint say">お客さん「${j.hits >= 4 ? 'ごま油の いい 匂い！ サクサクで うめえや！' : j.hits >= 2 ? 'あつあつで うまいね、また 来るよ！' : 'つぎは きつね色で 揚げて くれよな！'}」</p><p class="hint">きつね色 ${j.hits}本・売上 ${e}文${plus ? ` ＋ 給料 ${plus}文 ＝ ${e + plus}文` : ''} もらった。</p><div class="row"><button onclick="tempuraStart()">🍤 もう 一回 揚げる</button></div>${okBtn2}`); }
+  if (j.log) logEvent('mg_log', { k: j.k, t: g.t, L: j.log.slice(0, 40) });   // 🎲 1回ごとの 中身（むずかしさを 直す ため）
   if (helpShop) { logEvent('jg_end', { k: j.k, t: g.t, hits: j.hits, miss: j.miss, n: j.n, help: 1, taps: j.taps }); return helpEnd(j.hits); }   // 🙋 熟練（手伝い）
-  const e = g.t === 'whack' ? Math.max(0, Math.min(6, Math.floor((j.hits - 2 * j.miss) / 3))) : g.t === 'mash' ? Math.min(6, Math.floor(j.n / g.per)) : Math.min(6, j.hits), kb = (j.k === '大工' && S.kaji && S.kaji.kugi ? 2 : 0) + (j.k === '駕籠屋' && araHas('waraji') ? 2 : 0), wb = weatherOf(S.day) === 'rain' && (j.k === '和傘職人' || j.k === '駕籠屋') ? 3 : 0, plus = workBasePay((g.bonus || 0) + kb + wb);
+  const e = g.t === 'whack' || g.t === 'damaru' ? Math.max(0, Math.min(6, Math.floor((j.hits - 2 * j.miss) / 3))) : g.t === 'mash' ? Math.min(6, Math.floor(j.n / g.per)) : Math.min(6, j.hits), kb = (j.k === '大工' && S.kaji && S.kaji.kugi ? 2 : 0) + (j.k === '駕籠屋' && araHas('waraji') ? 2 : 0), wb = weatherOf(S.day) === 'rain' && (j.k === '和傘職人' || j.k === '駕籠屋') ? 3 : 0, plus = workBasePay((g.bonus || 0) + kb + wb);
   S.mon += e + plus;
   logEvent('jg_end', { k: j.k, t: g.t, hits: j.hits, miss: j.miss, n: j.n, earned: e, kb, wb, plus, mon: S.mon, day: S.day, hungry: S.hungry, taps: j.taps });
   show('town');
@@ -8695,13 +8833,77 @@ if (NETW) { NETW.onStatus = netBadge; NETW.onJoin(netBadge); NETW.onLeave(netBad
 function roomSheet() {
   if (!NETW) return sheet(`<h2>👥 みんなで あそぶ</h2><p class="hint say c">この ブラウザでは みんなで あそべない。</p>${okBtn2}`);
   logEvent('room_open', { on: NETW.on });
-  sheet(`<h2>👥 みんなで あそぶ</h2><p class="hint say">おなじ <b>あいことば</b>（数字）を 入れた 人どうしで、おなじ 町を 歩ける。いちどに 10人まで。</p>` +
-    `<input type="text" id="roomW" inputmode="numeric" maxlength="8" placeholder="れい：1234" value="${esc(NETW.word || roomWord())}">` +
+  sheet(`<h2>👥 みんなで あそぶ</h2><p class="hint say">おなじ <b>あいことば</b>（数字）を 入れた 人どうしで、おなじ 町を 歩ける。いちどに 10人まで。<br>いっしょに いない 日も、した ことが うわさや 絵馬に なって、おなじ あいことばの 人の 町に のこる（4けた からの あいことば）。<br><b>名前も 伝わる。</b>ほんとうの 名は 使わず、あいことばは 友だちだけに 教えて。</p>` +
+    `<input type="text" id="roomW" inputmode="numeric" maxlength="8" placeholder="4けたから 8けたの 数字" value="${esc(NETW.word || roomWord())}">` +
     `<p class="hint" id="roomSt">${esc(NETW.status)}</p>` +
-    `<div class="row two"><button id="roomIn" onclick="roomJoin()">はいる</button><button id="roomOut" onclick="roomLeave()" ${NETW.on ? '' : 'disabled'}>でる</button></div>${okBtn2}`);
+    `<div class="row two"><button id="roomIn" onclick="roomJoin()">はいる</button><button id="roomOut" onclick="roomLeave()" ${NETW.on || ATO.word() ? '' : 'disabled'}>でる</button></div>${okBtn2}`);
 }
-function roomJoin() { const w = $('roomW').value; if (NETW.join(w)) { try { localStorage.setItem('edoRoom', w.trim()); } catch (e) {} } $('roomOut').disabled = !NETW.on; netBadge(); }
-function roomLeave() { NETW.leave(); roomSheet(); netBadge(); }
+// ============ 🐎 だれかの 跡（12/24 パパ「同時につないでなくても、誰かの痕跡が江戸にのこれば 一緒に暮らしてる感じができる」「うわさと絵馬の試し版」「伝言板てきにつかえるしくみ」）============
+// おなじ あいことばの 人の した ことが、うわさ・絵馬・伝言の 紙に なって のこる。日づけは 人ごとに ちがうので「いつ」は 言わない（町に つぎの 朝が 来た とき・はじめた ときに ふえる）
+// 史実：一石橋の「満よひ子の志るべ」＝左が たづぬる方・右が 志らす類方、紙を 貼って 知らせ合う 石（中央区教育委員会の 解説・安政4年 1857年2月・高さ 約161cm）。絵馬は 名でなく「寅歳の 女」のように 書く ことが 多かった（⚠ 二次の 資料だけ）
+// ⚠ こちらの 決め：町の 年（嘉永3年 1850）より 7年 早い 石を 立てる・まよい子でなく 待ち合わせに 使う・自由な 文は 書けない・絵馬は 1日 1枚
+const ATO_ETO = [...'子丑寅卯辰巳午未申酉戌亥'], EMA_W = ['旅が 無事に すみますように', '家の みんなが 達者で ありますように', '商いが うまく いきますように', 'よい 縁が ありますように', '芸が 上がりますように', '友だちと また 会えますように'];
+const EMA_MACHI = [[2, 1, 1], [7, 0, 3], [10, 0, 2], [0, 1, 4]];   // 町の 人の 絵馬 [干支, 女なら1, ねがい]
+const DEN_A = ['いっしょに 町を 歩こう', 'いっしょに 旅へ 出よう', '長屋へ 遊びに おいで', '見せたい ものが ある'], DEN_T = ['朝', '昼', '夕方', '夜'], DEN_P = ['日本橋', '杉森神社', '魚河岸', '一石橋'], DEN_H = ['行くよ！', 'その日は 行けない', 'おくれて 行く'];
+const ATO = (() => {
+  let uid = ''; try { uid = localStorage.getItem('edoUid') || ''; if (!/^u[a-z0-9]{6,16}$/.test(uid)) { uid = 'u' + Math.random().toString(36).slice(2, 12).padEnd(8, '0'); localStorage.setItem('edoUid', uid); } } catch (e) { uid = 'u' + Date.now().toString(36); }
+  const A = { uid, L: [], V: [], ok: null, busy: null };
+  // 🔑 跡は「はいる」を 押した 人だけ（edoAtoRoom）。前から あいことばを 入れて いただけの 人の ことは 送らない・「でる」で 止まる。かんたんに 当たる 3けたまでは 使わない
+  const word = () => { let w = ''; try { w = localStorage.getItem('edoAtoRoom') || ''; } catch (e) {} return /^\d{4,8}$/.test(w) ? w : ''; };
+  const na = s => String(s || '').replace(/[0-9０-９][0-9０-９ー－\-\s]{2,}/g, '').slice(0, 12) || 'だれか';   // 名前に 長い 番号（電話など）が あっても 送らない・出さない
+  const N0 = { den: [4, 3, 4, 4], hen: [1e6, 3], ema: [12, 2, 6], ie: [HOUSES.length] };   // 決まった 数の 外は 見ない
+  const call = b => { const body = JSON.stringify(Object.assign({ key: CLOUD_KEY, sig: 1, room: 'edo-a' + word(), me: uid }, b));   // sig:1＝受け口が 古い ままでも ログの 表を よごさない
+    if (DEV) return window.__atoCall ? window.__atoCall(body).then(JSON.parse) : Promise.reject(new Error('dev'));
+    const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac && setTimeout(() => ac.abort(), 12000);
+    return fetch(CLOUD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body, signal: ac ? ac.signal : undefined }).then(r => r.json()).finally(() => clearTimeout(tm)); };
+  const take = r => { A.ok = !!(r && Array.isArray(r.ato)); if (A.ok) A.L = r.ato.filter(q => q && Array.isArray(q.v) && typeof q.k === 'string' && (N0[q.k] || []).every((n, i) => q.v[i] >= 0 && q.v[i] < n)).map(q => ({ ...q, n: na(q.n) })); return A.ok; };
+  const onaji = p => { const w = word(); return p.then(r => { if (w !== word()) throw new Error('room'); return r; }); };   // 待つ あいだに 部屋を かえたら 捨てる
+  A.word = word;
+  A.pull = () => { if (!word() || WATCH) return Promise.resolve(false); return A.busy || (A.busy = onaji(call({ action: 'ato_get' })).then(take).catch(e => { A.ok = false; logEvent('ato_err', { m: String(e.message || e).slice(0, 60) }); return false; }).finally(() => { A.busy = null; })); };
+  A.put = (k, v) => { if (!word() || WATCH || !S) return Promise.resolve(false); return onaji(call({ action: 'ato_put', k, n: k === 'ema' ? '' : na(S.name), v })).then(r => { const ok = take(r); logEvent('ato_put', { k, ok }); return ok; }).catch(e => { logEvent('ato_err', { m: String(e.message || e).slice(0, 60), k }); return false; }); };
+  A.asa = () => { A.V = A.L.slice(); if (window.edoAtoDraw) window.edoAtoDraw(); };   // 🌅 朝＝届いて いた 跡が 町に 出る
+  A.start = () => { A.L = []; A.V = []; A.busy = null; if (window.edoAtoDraw) window.edoAtoDraw(); A.pull().then(ok => { if (ok) A.asa(); }); };
+  A.other = k => A.V.filter(q => q.u !== uid && (!k || q.k === k));
+  // 🏮 うわさ：まだ 聞いて いない ものを 1つ（同じ ものは 二度 言わない）
+  const U = { kyo: n => [`${n}さんって 人が、京まで 行って 来たそうだ`, 'へええ、京まで！ いちど 話を 聞いて みたいねえ'], ise: n => [`${n}さんって 人が、お伊勢さんへ お参りして 来たってよ`, 'そいつは ありがてえ 話だ'],
+    wed: n => [`${n}さんって 人が、祝言を あげたんだとさ`, 'そいつは めでてえや！'], ie: (n, v) => [`${n}さんって 人が、${(HOUSES[v[0]] || HOUSES[0]).k}を 手に 入れたそうだよ`, 'ほう、どの あたりだろうねえ'] };
+  A.uwasa = () => { if (!S) return null; const T = S.atoT = S.atoT || [], q = A.other().find(q => U[q.k] && q.n && !T.includes(q.at)); if (!q) return null; T.push(q.at); if (T.length > 80) T.splice(0, T.length - 80); logEvent('ato_uwasa', { k: q.k }); return U[q.k](q.n, q.v); };
+  A.note = (type, d) => { const k = { kyo_tsuki: 'kyo', ise_mairi: 'ise', wed: 'wed', house: 'ie' }[type]; if (k) A.put(k, k === 'ie' ? [Math.max(0, HOUSES.findIndex(h => h.k === (d || {}).k))] : []); };
+  return A; })();
+window.edoAto = ATO;
+const denDay = q => { const a = new Date(q.at), b = new Date(); return Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate() + q.v[1]) - new Date(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5); };   // 待ち合わせの 日まで あと 何日（ほんとうの 日）
+const denList = () => ATO.L.filter(q => q.k === 'den' && denDay(q) >= 0).slice(-8).reverse();
+const denTxt = q => `${['今日', 'あした', 'あさって'][denDay(q)] || ''}の ${DEN_T[q.v[2]] || ''}、${DEN_P[q.v[3]] || ''}で。${DEN_A[q.v[0]] || ''}`;
+const atoNoWord = t => sheet(`<h2>${t}</h2><p class="hint say">仲間の あいことばを 決めると、おなじ あいことばの 人と 使える。</p><div class="row"><button onclick="roomSheet()">👥 あいことばを 決める</button></div>${okBtn2}`);
+const denKami = (who, t) => `<p class="hint" style="background:#fbf3dc;color:#2a211a;border:1px solid #c9b48a;padding:8px 12px;margin:6px 0;text-align:left"><b>${esc(who)}</b><br>${esc(t)}</p>`;
+const denAku = () => $('sheet').classList.contains('on');   // とじた あとに 返事が とどいても 開きなおさない
+function denSheet(msg) {
+  const T = '🪨 一石橋の しるべ石'; if (!ATO.word()) return atoNoWord(T);
+  logEvent('den_open', { n: denList().length }); const at = document.createElement('i'); at.id = 'denOn';
+  const draw = m => { const L = denList();
+    sheet(`<h2>${T}</h2><p class="hint say">紙を 貼って おけば、会えない 人にも 伝わる。</p>${m ? `<p class="hint c">${esc(m)}</p>` : ''}` +
+      (L.length ? L.map(q => denKami(q.u === ATO.uid ? `${q.n}（じぶん）` : q.n, denTxt(q)) + ATO.L.filter(h => h.k === 'hen' && h.v[0] === q.i).slice(-6).map(h => denKami(`→ ${h.n}`, DEN_H[h.v[1]] || '')).join('') +
+        (q.u !== ATO.uid && !ATO.L.some(h => h.k === 'hen' && h.v[0] === q.i && h.u === ATO.uid) ? `<div class="row">${DEN_H.map((t, i) => `<button onclick="denHen(${+q.i},${i})">${t}</button>`).join('')}</div>` : '')).join('') : '<p class="hint">いまは 何も 貼って いない。</p>') +
+      `<div class="row"><button onclick="denKaku()">🖌 紙を 貼る</button></div>${okBtn2}`); $('sheetBox').appendChild(at); };
+  draw(msg || (ATO.ok ? '' : 'いま 見に 行って いる……'));
+  ATO.pull().then(ok => { if (at.isConnected && denAku()) draw(ok ? msg : 'いまは 紙が 見えない。あとで また 来よう。'); });
+}
+function denKaku() {
+  const se = (id, L, lb) => `<label class="hint" style="display:block;margin:8px 0">${lb} <select id="${id}" style="font:inherit;font-size:18px;min-height:44px;padding:4px 10px">${L.map((t, i) => `<option value="${i}">${t}</option>`).join('')}</select></label>`;
+  sheet(`<h2>🖌 紙を 貼る</h2>${se('dA', DEN_A, 'なにを する')}${se('dD', ['今日', 'あした', 'あさって'], '日')}${se('dT', DEN_T, 'とき')}${se('dP', DEN_P, '場所')}<p class="hint">日と ときは、町の 暦では なく、ほんとうの 暮らしの 日と とき。</p><div class="row two"><button id="dGo" onclick="denHaru()">貼る</button><button onclick="denSheet()">やめる</button></div>`); }
+function denHaru() { const v = ['dA', 'dD', 'dT', 'dP'].map(i => +$(i).value); $('dGo').disabled = true; ATO.put('den', v).then(ok => { if (ok && window.edoAtoDraw) window.edoAtoDraw(); if ($('dGo') && denAku()) denSheet(ok ? '紙を 貼った。' : '紙が 貼れなかった。あとで また 来よう。'); }); }
+function denHen(i, h) { document.querySelectorAll('#sheetBox button[onclick^="denHen"]').forEach(b => { b.disabled = true; }); ATO.put('hen', [i, h]).then(ok => { if ($('denOn') && denAku()) denSheet(ok ? '返事の 紙を 貼った。' : '紙が 貼れなかった。あとで また 来よう。'); }); }
+// 🐎 絵馬
+const emaMe = () => [(((10 + calOf(S.day).y - (S.age || 20)) % 12) + 12) % 12, S.sex === '女' ? 1 : 0];   // 町の 1年目＝嘉永3年（戌）・数え年
+const emaAll = () => [...(S.ema || []).map(v => [...v, 1]), ...ATO.other('ema').slice(-14).reverse().map(q => q.v.slice(0, 3)), ...EMA_MACHI];
+window.edoEmaN = () => (S ? emaAll().length : EMA_MACHI.length);
+function emaSheet() { const done = S.emaDay === S.day; logEvent('ema_open', { n: emaAll().length });
+  sheet(`<h2>🐎 絵馬</h2><p class="hint say">だれの 絵馬かは、神様だけが 知って いる。</p><div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0">` +
+    emaAll().slice(0, 18).map(v => `<div style="width:136px;padding:22px 10px 10px;background:#d9ad6c;color:#2a1c10;clip-path:polygon(50% 0,100% 18%,100% 100%,0 100%,0 18%);font-size:15px;line-height:1.45;text-align:center">${EMA_W[v[2]] || EMA_W[0]}<br><b>${ATO_ETO[v[0]] || '子'}歳の ${v[1] ? '女' : '男'}</b>${v[3] ? '<br>（じぶん）' : ''}</div>`).join('') +
+    `</div>${done ? '<p class="hint c">きょうは もう 掛けた。</p>' : `<h3>ねがいを えらんで 掛ける</h3><div class="row">${EMA_W.map((t, i) => `<button onclick="emaKake(${i})">${t}</button>`).join('')}</div>`}<div class="row two"><button onclick="jinjaSheet()">もどる</button></div>`); }
+function emaKake(i) { if (S.emaDay === S.day) return; S.emaDay = S.day; const v = [...emaMe(), i]; S.ema = [v, ...(S.ema || [])].slice(0, 4); logEvent('ema_kake', { w: i }); { const h = new Date().toDateString(); if (S.emaPut !== h) { S.emaPut = h; ATO.put('ema', v); } } save(); news('🐎 絵馬を 掛けた。からん、と 木の 鳴る 音が した。', 'good'); if (window.edoAtoDraw) window.edoAtoDraw(); emaSheet(); }
+function roomJoin() { const w = $('roomW').value; if (NETW.join(w)) { try { localStorage.setItem('edoRoom', w.trim()); localStorage.setItem('edoAtoRoom', w.trim()); } catch (e) {} ATO.start(); } $('roomOut').disabled = !NETW.on; netBadge(); }
+function roomLeave() { try { localStorage.removeItem('edoAtoRoom'); } catch (e) {} ATO.start(); NETW.leave(); roomSheet(); netBadge(); }
 
 if (DEV) window.__e = { get N() { return N; }, get C() { return C; }, get SP() { return SP; }, get MX() { return MX; }, get TK() { return TK; }, CH, TAKE, SG,candlePos, sobaStart, sobaEnd, SB, UDON, get S() { return S; }, set S(v) { S = v; }, get W() { return W; }, UN, HOUSES, FOODS, JOBS, STARVE_DAYS, SAVE_KEY, refresh, workEnd, bowlEnd, save, get J() { return J; }, jgEnd, jtPos, myJobs, RQ, STARS, get helpShop() { return helpShop; }, npcTell };
 // ⬆ 12/15 パパ「プレイ時にも やじるしは ON OFF できると いいかも」「あれが 便利な 瞬間も たしかに ある」→「つぎは」の 札を 押すと 頭の 上の 矢じるしを 出す／しまう（はじめは 出す・覚えて おく）
@@ -10646,6 +10848,23 @@ if (KD) { const a = kPoint(30), e = kPoint((KD.p.length - 1) * KD.step - 60), y 
   SPOTS.push({ k: 'kago_nb', free: true, x: a.x, z: a.z, hw: 6, hz: 6, txt: () => '🛺 駕籠屋', go: () => window.kagoSheet('nb') },
     { k: 'kago_ns', free: true, x: e.x, z: e.z, hw: 6, hz: 6, txt: () => '🛺 駕籠屋（内藤新宿）', go: () => window.kagoSheet('ns') },
     { k: 'yado', free: true, x: y.x, z: y.z, hw: 6, hz: 6, txt: () => '🏮 旅籠に 入る', go: () => window.yadoSheet() }); }   // 🛤 街道の 足と 宿
+// 🪨 一石橋の しるべ石・🐎 杉森神社の 絵馬掛け（12/24・ato_ の 立体）
+const ISHI = [-282, -25, 0], EMAKAKE = [319, -41.2, -Math.PI / 2];   // ⚠ 石の 場所は 町の 一石橋の 字の そば（橋は 町に まだ ない）
+{ const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const d = () => { f(c.getContext('2d'), w, h); t.needsUpdate = true; }; d(); return { d, m: new THREE.MeshLambertMaterial({ map: t }) }; };
+  const FT = '"Yuji Syuku","Hiragino Mincho ProN","Yu Mincho",serif', tate = (c, s, x, y, px) => { c.font = `${px}px ${FT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; [...s].forEach((ch, i) => c.fillText(ch, x, y + i * px * 1.04)); };
+  const men = (c, w, h) => { c.fillStyle = '#a9a59b'; c.fillRect(0, 0, w, h); for (let i = 0; i < 260; i++) { c.fillStyle = i % 2 ? 'rgba(70,68,64,.16)' : 'rgba(235,232,224,.2)'; c.fillRect((i * 73) % w, (i * 191) % h, 3, 3); } };
+  const kami = k => window.edoAto ? (k === 'den' ? denList() : window.edoAto.L.filter(q => q.k === k && denList().some(d => d.i === q.v[0]))).length : 0;
+  const soba = (t, k) => (c, w, h) => { men(c, w, h); c.fillStyle = '#7d7a72'; c.fillRect(24, 34, w - 48, 176); c.fillStyle = '#8f8b82'; c.fillRect(16, 24, w - 32, 12); if (kami(k)) { c.fillStyle = '#f3ead2'; c.fillRect(34, 50, w - 68, 144); c.fillStyle = '#4a4038'; for (let i = 0; i < 4; i++) c.fillRect(w - 56 - i * 20, 62, 4, 70 + (i * 37) % 50); } c.fillStyle = '#2a2724'; tate(c, t, w / 2, 262, 52); };
+  const mae = cv(144, 640, (c, w, h) => { men(c, w, h); c.fillStyle = '#9a2f22'; tate(c, '満よひ子の志るべ', w / 2, 70, 66); }), hi = cv(144, 640, soba('たづぬる方', 'den')), mi = cv(144, 640, soba('志らす類方', 'hen')), ishi = mat(0xa9a59b);
+  const g = new THREE.Group(), st = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.61, 0.345), [mi.m, hi.m, ishi, ishi, mae.m, ishi]), dai = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.13, 0.69), ishi);   // +x＝向かって 右「志らす類方」・−x＝左「たづぬる方」・+z＝正面
+  st.position.y = 0.935; dai.position.y = 0.065; g.add(st, dai); const [ix, iz, iy] = ISHI; g.position.set(ix, 0, iz); g.rotation.y = iy; scene.add(g); boxes.push({ x: ix, z: iz, w: 0.7, d: 0.69 });
+  SPOTS.push({ k: 'shirube', free: true, x: ix + Math.sin(iy) * 1.1, z: iz + Math.cos(iy) * 1.1, hw: 1.9, hz: 1.9, txt: () => '🪨 しるべ石を 見る', go: () => window.denSheet() });
+  // 絵馬掛け：柱 2本・横木 2本・屋根。絵馬は 1つの 形を くり返して 描く（1回で 描ける）
+  const e = new THREE.Group(); e.position.set(EMAKAKE[0], 0, EMAKAKE[1]); e.rotation.y = EMAKAKE[2]; for (const px of [-0.95, 0.95]) { const p = box(0.1, 1.9, 0.1, 0x4a2e16); p.position.set(px, 0.95, 0); e.add(p); } for (const y of [1.62, 1.1]) { const q = box(2.0, 0.07, 0.07, 0x5a3a1e); q.position.set(0, y, 0); e.add(q); } { const y = box(2.3, 0.1, 0.6, 0x3a322c); y.position.set(0, 1.95, 0); e.add(y); }
+  const sh = new THREE.Shape([[-0.13, 0], [0.13, 0], [0.13, 0.17], [0, 0.24], [-0.13, 0.17]].map(p => new THREE.Vector2(p[0], p[1]))), im = new THREE.InstancedMesh(new THREE.ExtrudeGeometry(sh, { depth: 0.02, bevelEnabled: false }), mat(0xd9ad6c), 24), M4 = new THREE.Matrix4(); im.frustumCulled = false;
+  e.add(im); scene.add(e); boxes.push({ x: EMAKAKE[0], z: EMAKAKE[1], w: 0.3, d: 2.1 });
+  window.edoAtoDraw = () => { hi.d(); mi.d(); const n = Math.min(24, window.edoEmaN()); for (let i = 0; i < n; i++) { const r = Math.floor(i / 6) % 2, b = i >= 12 ? -0.07 : 0.05; im.setMatrixAt(i, M4.makeRotationZ(((i * 37) % 7 - 3) * 0.02).setPosition(-0.72 + (i % 6) * 0.288, (r ? 0.84 : 1.36), b)); } im.count = n; im.instanceMatrix.needsUpdate = true; };
+  window.edoAtoDraw(); if (document.fonts && document.fonts.load) document.fonts.load(`40px "Yuji Syuku"`, '満よひ子の志るべたづぬ方らす類').then(() => { mae.d(); hi.d(); mi.d(); }).catch(() => {}); }
 for (const q of window.__matsuriSp || []) SPOTS.push(q);   // 🏮 12/21 お祭りの 屋台（広場は SPOTS より 前に 作る）
 for (const p of STAR_P) SPOTS.push({ k: 'star_' + p.k, free: true, x: p.x, z: p.z, hw: 1.8, hz: 1.8, when: () => !p.need || p.need(S()), txt: () => `🎭 ${p.n}と 話す`, go: () => window.starSheet(p.k) });   // 🎭 落語の スター（うどん屋は 秘密を 聞いてから）
 
@@ -12754,7 +12973,7 @@ const AMB = (() => {
     morn: ['今朝の 井戸水、きゅっと 冷たくて 目が さめたよ', 'さあ、きょうも ひと稼ぎ するか'],
     day:  ['ぐうっと 腹が へった…… そばでも たぐるか', 'あっちの 通り、きょうは にぎやかだなあ', 'やれやれ、もう ひと歩き だ', 'おっと、財布の ひも ゆるめねえように しなきゃ'],
   };
-  let items = [], queued = [], lastRumorAt = -99999, lastRumorKey = '', nextSoloAt = performance.now() + 5500, pIdx = 0;
+  let items = [], queued = [], lastRumorAt = -99999, lastRumorKey = '', atoN = 0, nextSoloAt = performance.now() + 5500, pIdx = 0;
   const v3 = new THREE.Vector3();
   const rumorPair = (a, b, now) => {
     const s = window.edoS && window.edoS(); if (!s || !s.name) return null;
@@ -12762,6 +12981,7 @@ const AMB = (() => {
       ise: [[`${nm}さん、お伊勢さんへ お参りして 来たってよ`, 'そいつは ありがてえ。こっちまで いい ことが ありそうだ'], [`${nm}さんは 伊勢まで 行ったんだって？`, '遠い 道だよ。よく ぶじに 帰って 来たねえ']] };
     const tabiL = k => { const q = TL[k][TA[k].said++ % 2]; lastRumorAt = now; lastRumorKey = 'tabi_' + k + (TA[k].said % 2); return q; };
     if (now - lastRumorAt > 12000) for (const k of ['kyo', 'ise']) if (TA[k] && !TA[k].said) { hideAll(); return tabiL(k); }   // 🏮 帰って さいしょの 立ち話は かならず 旅の 話
+    if (now - lastRumorAt > (atoN ? 60000 : 12000) && window.edoAto && (P.x - a.x) * Math.sin(yaw) + (P.z - a.z) * Math.cos(yaw) > 2) { const q = window.edoAto.uwasa(); if (q) { atoN++; hideAll(); lastRumorAt = now; lastRumorKey = 'ato'; return q; } }   // 🐎 ほかの 人の うわさ（はじめの 1つは すぐ・あとは 1分 あける）
     if (now - lastRumorAt < 35000 || Math.random() > 0.22) return null;
     const cands = [];
     for (const k of ['kyo', 'ise']) if (TA[k] && s.day - TA[k].d < 40) cands.push(['tabi_' + k + ((TA[k].said + 1) % 2), null]);
@@ -14025,7 +14245,7 @@ const DOBU = { L: [], next: 0, yoko: 0, on: false };
       tatsu: one([[SPH, 'ke', 0, 0.425, -0.14, 0.15, 0.17, 0.2], [SPH, 'ke', 0, 0.43, 0.12, 0.135, 0.145, 0.22], [SPH, 'hara', 0, 0.36, -0.04, 0.11, 0.11, 0.24], [SPH, 'ke', 0, 0.56, -0.3, 0.095, 0.14, 0.105, -0.6], [SPH, 'ke', 0, 0.685, -0.395, 0.104, 0.098, 0.108], [SPH, 'hara', 0, 0.655, -0.49, 0.052, 0.046, 0.075], [SPH, K, 0, 0.67, -0.56, 0.017, 0.015, 0.014],
         [SPH, K, -0.046, 0.712, -0.487, 0.014, 0.015, 0.01], [SPH, K, 0.046, 0.712, -0.487, 0.014, 0.015, 0.01], [CON, 'ke', -0.066, 0.79, -0.37, 0.042, 0.095, 0.022, 0, 0, 0.2], [CON, 'ke', 0.066, 0.79, -0.37, 0.042, 0.095, 0.022, 0, 0, -0.2]], paint),
       neru: one([[SPH, 'ke', 0, 0.115, -0.12, 0.145, 0.115, 0.19], [SPH, 'ke', 0, 0.105, 0.13, 0.125, 0.105, 0.21], [SPH, 'hara', -0.07, 0.085, 0, 0.09, 0.08, 0.24], [SPH, 'ke', -0.02, 0.09, -0.34, 0.08, 0.075, 0.12], [SPH, 'ke', -0.04, 0.082, -0.46, 0.082, 0.08, 0.095], [SPH, 'hara', -0.07, 0.06, -0.55, 0.045, 0.04, 0.07, 0, 0.3], [SPH, K, -0.092, 0.066, -0.612, 0.015, 0.014, 0.014], [SPH, K, -0.1, 0.105, -0.51, 0.012, 0.004, 0.018], [CON, 'ke', 0.02, 0.15, -0.42, 0.034, 0.08, 0.022, 0.5, 0, -0.5],
-        [CYL, 'ke', -0.24, 0.035, -0.24, 0.03, 0.33, 0.03, 0, 0.2, 1.52], [CYL, 'ke', -0.22, 0.08, -0.17, 0.03, 0.3, 0.03, 0, -0.1, 1.4], [CYL, 'ke', -0.24, 0.035, 0.22, 0.032, 0.35, 0.032, 0, -0.25, 1.52], [CYL, 'ke', -0.22, 0.08, 0.28, 0.032, 0.32, 0.032, 0, -0.1, 1.4], [SPH, 'ke', -0.03, 0.04, 0.4, 0.035, 0.035, 0.13, 0, -0.4]], paint) }; };
+        [SPH, 'ke', -0.125, 0.058, -0.185, 0.08, 0.036, 0.044, 0, -0.27], [SPH, 'ke', -0.215, 0.038, -0.245, 0.079, 0.028, 0.03, 0, -0.91], [SPH, 'hara', -0.254, 0.028, -0.29, 0.028, 0.022, 0.034], [SPH, 'ke', -0.12, 0.092, -0.12, 0.075, 0.034, 0.042, 0, -0], [SPH, 'ke', -0.203, 0.062, -0.16, 0.075, 0.028, 0.03, 0, -0.89], [SPH, 'hara', -0.239, 0.046, -0.2, 0.028, 0.022, 0.034], [SPH, 'ke', -0.115, 0.062, 0.195, 0.089, 0.046, 0.054, 0, -0.08], [SPH, 'ke', -0.2, 0.038, 0.245, 0.081, 0.028, 0.03, 0, 1.22], [SPH, 'hara', -0.224, 0.028, 0.3, 0.028, 0.022, 0.034], [SPH, 'ke', -0.103, 0.1, 0.26, 0.079, 0.042, 0.05, 0, 0.19], [SPH, 'ke', -0.167, 0.065, 0.32, 0.076, 0.028, 0.03, 0, 1.33], [SPH, 'hara', -0.184, 0.046, 0.37, 0.028, 0.022, 0.034], [SPH, 'ke', -0.03, 0.04, 0.4, 0.035, 0.035, 0.13, 0, -0.4]], paint) }; };
   const neko = (paint, mijika) => { const leg = one([[CYL, 'ashi', 0, -0.07, 0, 0.025, 0.17, 0.027], [SPH, 'hara', 0, -0.158, -0.01, 0.021, 0.013, 0.028]], paint);
     return { leg, lp: [[-0.042, 0.17, -0.115], [0.042, 0.17, -0.115], [-0.042, 0.17, 0.115], [0.042, 0.17, 0.115]], h: 0.36, r: 0.2,
       tail: one(mijika ? [[SPH, 'ke', 0, 0.02, 0.02, 0.025, 0.025, 0.035]] : [[SPH, 'ke', 0, 0.05, 0.04, 0.016, 0.075, 0.016, 0.6], [SPH, 'ke', 0, 0.14, 0.07, 0.015, 0.07, 0.015, -0.1]], paint), tp: [0, 0.235, 0.17],
@@ -14098,7 +14318,7 @@ function mapBaseDraw() {                              // 町の 絵（1回だけ
   // 🛤 甲州街道（町の 中の ぶん）＝道の 色の 帯
   for (const R of KDS) { g.strokeStyle = '#d9b860'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); let on = false; R.p.forEach(q => { if (Math.hypot(q[0], q[1]) > MAP.half + 10 || !kIn(R, q[0], q[1])) return; const x = q[0] + MAP.half, z = q[1] + MAP.half; on ? g.lineTo(x, z) : g.moveTo(x, z); on = true; }); g.stroke(); }
   return cv; }
-const SPOT_NAME = { home: () => (S().house ? '🏠 じぶんの 家' : '🏷 売り家'), yatai: () => '🍜 屋台', jii: () => '👴 じいさん', sakana: () => '🐟 魚屋', meshi: () => '🍚 飯屋',
+const SPOT_NAME = { home: () => (S().house ? '🏠 じぶんの 家' : '🏷 売り家'), yatai: () => '🍜 屋台', jii: () => '👴 じいさん', sakana: () => '🐟 魚屋', meshi: () => '🍚 飯屋', shirube: () => '🪨 しるべ石',
   unagi: () => (S().job ? '🍱 ウナギ屋（仕事場）' : '🍱 ウナギ屋'), shini: () => '🧓 つえの じいさん', byo: () => '🩺 病人の 家', chiri: () => '🎂 旦那', kagu: () => '🪑 家具屋', kimono: () => '👘 着物屋', ido: () => '🪣 井戸', jinja: () => '⛩ 杉森神社', saka: () => '🍶 酒屋', honya: () => '📚 本屋', kodogu: () => '🏮 小道具屋', aramono: () => '🧺 荒物屋', eki: () => '☯ 易者', anma: () => '🪈 あんまの 弥市', kagoya: () => '🧺 籠屋', yoshi_koshi: () => '🏮 吉原の 張り見世（格子）', fune_nb: () => '🚣 船宿', baku_buke: () => '🎲 中間部屋（ばくち）', baku_tera: () => '🎲 荒れ寺（ばくち）', baku_shuku: () => '🎲 品川の 賭場（ばくち）', kashi: () => '🍡 菓子屋', nabeya: () => '🍲 鍋屋', kajiya: () => '🔨 鍛冶屋', terako: () => '✍ 手習所', yuya: () => '♨ 風呂屋', yose: () => '🎙 寄席', shibai: () => '🎭 芝居小屋（猿若町）', sumo: () => '🤼 相撲小屋（回向院）', yoshi_cha: () => '🏮 吉原の 引手茶屋', shina_cha: () => '🏮 品川宿の 旅籠', senju_cha: () => '🏮 千住宿の 旅籠（芸者）', senju_cha1: () => '🏮 ' + YUK.senju.houses[1], senju_cha2: () => '🏮 ' + YUK.senju.houses[2], yado_sj: () => '🛏 千住宿の 旅籠', kago_sj: () => '🛺 駕籠屋（千住宿）', kago_eko: () => '🛺 駕籠屋（回向院）', kago_saru: () => '🛺 駕籠屋（猿若町）', edojo_mon: () => '🏯 江戸城 大手門', kago_edojo: () => '🛺 駕籠屋（大手前）', yoshi_cha1: () => '🏮 ' + YUK.yoshiwara.houses[1], kago_yo2: () => '🛺 駕籠屋（吉原）', tsuri_shi: () => '🎣 品川の 釣り場', haze: () => '🎣 ハゼ釣り（日本橋の 川）', nori: () => '🟫 品川の 海苔干し', yoshi_cha2: () => '🏮 ' + YUK.yoshiwara.houses[2], shina_cha1: () => '🏮 ' + YUK.shinagawa.houses[1], shina_cha2: () => '🏮 ' + YUK.shinagawa.houses[2] };
 for (const q of KAGO_YA) SPOT_NAME['kago_' + q.k] = () => `🛺 駕籠屋（${q.n}）`;
 for (const q of SHIBAI_YA) SPOT_NAME['shibai_' + q.k] = () => `🎭 芝居小屋（${q.n}）`;   // 🎭 12/18   // 🛺 12/7
