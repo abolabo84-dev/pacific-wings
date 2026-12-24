@@ -541,7 +541,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261225k';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261225l';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -786,9 +786,9 @@ function sheet(html, kind) {
 // ⚠ たおれた あと（S が ない）に ふだの 外を 押しても、町に 残らず はじめの 画面へ（町の ボタンは S が ないと 動かない）
 // 📜 地図の 出典（CC BY 4.0 の クレジット・何が データで 何が 作りか）
 function mapInfo() { const m = window.edoMap; if (!m) return;
-  sheet(`<h2>📜 この 町の 地図に ついて</h2><p class="hint say">日本橋を まんなかに、半径 500m の 町。<br>${esc(m.note)}。<br><br>${m.credit.map(esc).join('<br>')}<br><br>🧳 東海道・伊勢街道の 旅（品川〜伊勢）：道の 形と 宿場の 位置は データを 横 60分の1・高さ 20分の1に 縮めた もの（高さと 海岸は 今の 地面 ⚠）。川の 渡り方・関所は 調べた ことから。家と 松並木は こちらの 作り<br>道の 形：ROIS-DS 人文学オープンデータ共同利用センター（CODH）「江戸主要街道」CC BY 4.0（doi:10.20676/00000452）<br>宿場の 位置：CODH「江戸宿場」CC BY 4.0（doi:10.20676/00000477）<br>高さ・海：国土地理院 標高タイル（地理院タイル）を 加工${window.edoKaidoCredit ? '<br><br>甲州街道（日本橋〜内藤新宿）：道の 形は データ、高さは 今の 地面（明治より あとの 盛り土や 沈みも 入る ⚠）。道ばたの 木と 家は こちらの 作り<br>' + window.edoKaidoCredit.map(esc).join('<br>') : ''}<br><br>🌌 夜の 空：星の 場所は イェール 輝星表 第5版（Hoffleit・Warren 1991）。1850年ごろの 江戸から 見た 向きに 計算。月の 満ち欠けは 暦の 日から。惑星の 場所は NASA JPL の 近似式（1800〜2050年用）。星と 惑星の 明るさ・天の川の もよう・月の 大きさは 作り<br><br>🌳 セミの 声（録音を 短く 切って、風の 音を けずった もの。Wikimedia Commons より）：アブラゼミ ISAKA Yoji（CC BY 2.1 JP）／ニイニイゼミ・ツクツクボウシ Σ64（CC BY 3.0）／ヒグラシ Σ64（CC BY 4.0）／ミンミンゼミ Fg2<br><br>🦗 秋の 虫の 声（録音を 短く 切って、虫の 声の 高さだけを 取りだし、大きさを そろえた もの。iNaturalist より・CC BY 4.0 creativecommons.org/licenses/by/4.0）：スズムシ・マツムシ・エンマコオロギ・カネタタキ・クツワムシ 岸本年郎／カンタン・キリギリス Yoshihiro Tokue</p>${okBtn2}`); }
+  sheet(`<h2>📜 この 町の 地図に ついて</h2><p class="hint say">日本橋を まんなかに、半径 500m の 町。<br>${esc(m.note)}。<br><br>${m.credit.map(esc).join('<br>')}<br><br>🧳 東海道・伊勢街道の 旅（品川〜伊勢）：道の 形と 宿場の 位置は データを 横 60分の1・高さ 20分の1に 縮めた もの（高さと 海岸は 今の 地面 ⚠）。川の 渡り方・関所は 調べた ことから。家と 松並木は こちらの 作り<br>道の 形：ROIS-DS 人文学オープンデータ共同利用センター（CODH）「江戸主要街道」CC BY 4.0（doi:10.20676/00000452）<br>宿場の 位置：CODH「江戸宿場」CC BY 4.0（doi:10.20676/00000477）<br>高さ・海：国土地理院 標高タイル（地理院タイル）を 加工${window.edoKaidoCredit ? '<br><br>甲州街道（日本橋〜内藤新宿）：道の 形は データ、高さは 今の 地面（明治より あとの 盛り土や 沈みも 入る ⚠）。道ばたの 木と 家は こちらの 作り<br>' + window.edoKaidoCredit.map(esc).join('<br>') : ''}<br><br>🌌 夜の 空：星の 場所は イェール 輝星表 第5版（Hoffleit・Warren 1991）。1850年ごろの 江戸から 見た 向きに 計算。月の 満ち欠けは 暦の 日から。惑星の 場所は NASA JPL の 近似式（1800〜2050年用）。星と 惑星の 明るさ・天の川の もよう・月の 大きさは 作り<br><br>🌳 セミの 声（録音を 短く 切って、風の 音を けずった もの。Wikimedia Commons より）：アブラゼミ ISAKA Yoji（CC BY 2.1 JP）／ニイニイゼミ・ツクツクボウシ Σ64（CC BY 3.0）／ヒグラシ Σ64（CC BY 4.0）／ミンミンゼミ Fg2<br><br>🦗 秋の 虫の 声（録音を 短く 切って、虫の 声の 高さだけを 取りだし、大きさを そろえた もの。iNaturalist より・CC BY 4.0 creativecommons.org/licenses/by/4.0）：スズムシ・マツムシ・エンマコオロギ・カネタタキ・クツワムシ 岸本年郎／カンタン・キリギリス Yoshihiro Tokue<br><br>🪭 寄席の 笑い声：だれでも 使って よい 録音（CC0）を 重ねて 作った</p>${okBtn2}`); }
 const okBtn2 = '<div class="row two"><button onclick="closeSheet()">とじる</button></div>';
-function closeSheet() { $('sheet').classList.remove('on'); story = null; SP = null; MX = null; TK = null; if (!S) return show('start'); refresh(); while (LATER.length && !$('sheet').classList.contains('on')) LATER.shift()(); }
+function closeSheet() { ykStop(); $('sheet').classList.remove('on'); story = null; SP = null; MX = null; TK = null; if (!S) return show('start'); refresh(); while (LATER.length && !$('sheet').classList.contains('on')) LATER.shift()(); }
 let sheetLock = false;   // 🕯 ろうそくの 場面は、札の 外を 押しても 閉じない（逃げられない・裏で 時間だけ 進まない）
 $('sheet').addEventListener('pointerdown', e => { if (e.target === $('sheet') && !sheetLock) closeSheet(); });
 function news(text, cls) { const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = text; $('news').prepend(d); setTimeout(() => d.classList.add('old'), 4500); }
@@ -2311,7 +2311,7 @@ function bgmStart() { if (!BGM.on) return; try {
       BGM.vol.connect(lim); lim.connect(BGM.ctx.destination); }
     if (BGM.ctx.state !== 'running') { const pr = BGM.ctx.resume(); if (pr && pr.catch) pr.catch(e => logEvent('bgm_err', { msg: String(e && e.message || e), at: 'resume' })); } clearTimeout(BGM.tm); bgmTick(); logEvent('bgm', { on: true, state: BGM.ctx.state });
   } catch (e) { logEvent('bgm_err', { msg: String(e && e.message || e) }); } }
-function bgmToggle() { BGM.on = !BGM.on; localStorage.setItem('edoBgm', BGM.on ? 'on' : 'off'); $('bgmB').classList.toggle('off', !BGM.on); $('bgmB').textContent = BGM.on ? '🎵' : '🔇';
+function bgmToggle() { BGM.on = !BGM.on; if (!BGM.on) ykStop(); localStorage.setItem('edoBgm', BGM.on ? 'on' : 'off'); $('bgmB').classList.toggle('off', !BGM.on); $('bgmB').textContent = BGM.on ? '🎵' : '🔇';
   if (BGM.on) bgmStart(); else { clearTimeout(BGM.tm); if (BGM.ctx) BGM.ctx.suspend(); logEvent('bgm', { on: false }); } }
 function volDraw() { const b = $('volBox'); if (!b) return; const n = BGM_LV(); b.querySelector('.bars').innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${BGM.on && i < n ? 'on' : ''}" style="height:${30 + i * 7}%"></i>`).join('');
   b.querySelector('.off').textContent = BGM.on ? '🔇 音楽を けす' : '🎵 音楽を ならす'; }
@@ -3240,7 +3240,7 @@ function debaSheet(k, t, say, go) { logEvent('deba', { k, on: BGM.on });
   sheet(`<h2>🪭 ${t}</h2><p class="hint say">${say}</p><div class="row"><button onclick="${go}">つづき ▶</button></div><i id="debaOn" data-k="${k}"></i>`); if (BGM.lp && BGM.on && BGM.cur !== k) bgmSwap(k, 0.15); }
 function yoseDeba() { if (S.yoseDay === S.day || S.mon < YOSE_MON) return; debaSheet(debaKyaku(), '高座', 'お囃子が 鳴りだした。客席の おしゃべりが、すうっと やむ。', 'yoseGo()'); }
 function rakugoDeba(i) { if (!RKOZA || !RKOZA.picks[i]) return; debaSheet(debaMine(), `高座：「${esc(RKOZA.picks[i].q.t)}」`, '前座「お囃子が 入りました。さあ、出番です！」', `rakugoOpen(${i})`); }
-function yoseSheet() { const done = S.yoseDay === S.day, isR = hasJob('落語家'); if (BGM.on && !done) bgmFetch(debaKyaku());
+function yoseSheet() { ykLoad(); const done = S.yoseDay === S.day, isR = hasJob('落語家'); if (BGM.on && !done) bgmFetch(debaKyaku());
   sheet(`<h2>🎙 寄席</h2><p class="hint say">下足番「${done ? 'へい、きょうの 高座は もう はねやした。また あした おいでなさいまし——ことば遊びなら まだ 付き合えますぜ' : `へい、いらっしゃい、いらっしゃい！ 木戸銭 ${YOSE_MON}文、二階へ どうぞ！`}」</p><div class="row"><button ${done || S.mon < YOSE_MON ? 'disabled' : ''} onclick="yoseDeba()">🪭 噺を 一席 聞く　<span class="cost">${YOSE_MON}文</span></button>` +
     (isR ? `<button onclick="rakugoWorkSheet()">🪭 落語家の 仕事を する（${esc(S.kozaName || S.name)}）</button>` : `<button ${S.mon >= JOB_FEE ? '' : 'disabled'} onclick="rakugoJoin()">🪭 寄席の 師匠に 入門する（落語家に なる）　<span class="cost">${JOB_FEE}文</span></button>`) +
     `<button onclick="kuSheet('yose','jiguchi')">🎤 ことば遊び（地口・俳句・折句）</button></div>${okBtn2}`); }
@@ -3272,6 +3272,23 @@ o+=`<i class="${[...c.k].join(' ')}" style="animation-delay:${c.t}ms">${esc(c.c)
 let HC_T = [];
 function hanashiHtml(pages, hon, ans) { const r = chousi(pages, hon), d = r.L.some(l => l.C.some(c => c.k.includes('d')));
   return { r, h: `<div class="hc-st" aria-hidden="true"><svg viewBox="0 0 200 180"><ellipse cx="100" cy="170" rx="86" ry="12" fill="#5a2a6a"/><g class="hc-karada" style="transform-origin:100px 170px"><path d="M40 168 Q46 92 82 84 L118 84 Q154 92 160 168Z" fill="#26364e"/><path d="M84 84 L100 122 L116 84Z" fill="#f2ecdc"/><path d="M58 150 L142 150 L150 168 L50 168Z" fill="#1c2738"/><rect x="118" y="146" width="34" height="5" rx="2" fill="#f2ecdc"/><g class="hc-atama" style="transform-origin:100px 80px"><circle cx="100" cy="56" r="27" fill="#e8c09a"/><path d="M73 50 Q76 26 100 26 Q124 26 127 50 Q114 38 100 38 Q86 38 73 50Z" fill="#1a1a1a"/><rect x="94" y="17" width="12" height="14" rx="5" fill="#1a1a1a"/><g class="hc-kao"><circle cx="90" cy="57" r="2.8"/><circle cx="110" cy="57" r="2.8"/><path class="hc-kuchi" d="M93 69 Q100 73 107 69" stroke="#8a3a2a" stroke-width="2.6" fill="none"/></g></g></g></svg></div><div class="hc${d ? '' : ' sdon'}" data-don="${d ? 1 : 0}">${r.L.map(l => `<p class="ln ${l.side}">${gyoHtml(l.C)}</p>`).join('')}${ans ? `<p class="sg" style="animation-delay:${r.sage}ms">——${ans}。</p>` : ''}<p class="ow" style="animation-delay:${r.sage + 1100}ms">……おあとが よろしいようで。客席が どっと わいた。</p></div>` }; }
+// 🪭 12/25 高座の 音（パパ「おｋ」：見本/噺の調子3）。笑い＝Freesound の CC0 の 録音を 重ねた もの・かっ と ポン＝作った 音（音程の ない 打つ音＋木の 小屋の ひびき）。bgm/yose_*.m4a を 寄席で 1度だけ 読む
+//   パパ「たたく音は使い分け」「もっと かっ！と威勢がいい音」「劇場の響きが入ってる音」→ 見本/かっの見本3 の「２」（はじめ「３」→「2の方がリアルなんかな」→ 江戸の 寄席は 町家の 二階が 多い ので 2。3 は 芝居小屋 用に 見本/芝居小屋のかっ_3番）：場面の 変わり目＝軽く かっ・戸を たたく 所＝かっ、かっ・ここぞ＝かっ！・さいごの ここぞ＝カカッ！・さげ＝ポン
+//   パパ「2回鳴らす音は 桜井レビュー」＝音3：続けて 鳴る 音は ばらつかせる → 強い 5つ（ka）・軽い 3つ（kal）を 同じ 物が 続かない ように・間も すこし ゆらす
+//   ⚠ こちらの 決め：割りふり・笑いの 場所。拍手は 入れない（芸を ほめる 拍手は 明治からと いう 説が 多い）
+var YK = { B: {}, n: {}, src: [], on: false };
+function ykLoad() { const c = BGM.ctx; if (!c || YK.on) return; YK.on = true; for (const k of ['ka0', 'ka1', 'ka2', 'ka3', 'ka4', 'kal0', 'kal1', 'kal2', 'pon', 'sho', 'sho3', 'sho5', 'chu', 'chu5', 'chu7', 'dai'])
+  fetch(`bgm/yose_${k}.m4a`).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); }).then(a => new Promise((ok, ng) => c.decodeAudioData(a, ok, ng))).then(b => { YK.B[k] = b; }).catch(e => { YK.on = false; logEvent('yose_oto_err', { k, m: String(e && e.message || e).slice(0, 60) }); }); }
+function ykStop() { if (!YK || !YK.src.length) return; const t = BGM.ctx.currentTime; for (const [s, g] of YK.src) try { g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.15); s.stop(t + 0.16); } catch (e) {} YK.src = []; }   // 札を とじた・さわって 全部 出した・音を 切った 時（var：起動の 途中で closeSheet から 呼ばれても よい）
+function yk(k, v = 1, dt = 0) { const c = BGM.ctx; if (!c || !BGM.on || c.state !== 'running' || document.hidden || !$('sheet').classList.contains('on')) return; const L = { sho: ['sho', 'sho3', 'sho5'], chu: ['chu', 'chu5', 'chu7'], ka: ['ka0', 'ka1', 'ka2', 'ka3', 'ka4'], kal: ['kal0', 'kal1', 'kal2'] }[k]; if (L) { const n0 = YK.n[k] ?? Math.floor(Math.random() * L.length); k = L[YK.n[k] = (n0 + 1 + Math.floor(Math.random() * (L.length - 1))) % L.length]; }
+  const b = YK.B[k]; if (!b) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = Math.min(1.15, v) * 0.8; s.connect(g); g.connect(BGM.vol || c.destination); s.start(c.currentTime + dt * (0.96 + Math.random() * 0.08)); YK.src.push([s, g]); YK.last = (YK.last || []).concat(k).slice(-40); }
+function ykPlan(r) { const P = []; let last = -9e9, pi = 0; const don = [];
+  for (const l of r.L) { if (!l.C.length) continue; const t0 = l.C[0].t; if (l.pi !== pi) { pi = l.pi; P.push([t0 - 260, () => yk('kal', 0.6)]); if (t0 - last > 7000) { P.push([t0 - 900, () => yk('sho', 0.6)]); last = t0; } }
+    const a = l.C.map(c => c.c).join('').search(/トントン|とんとん|ドンドン|どんどん たた/); if (a >= 0 && l.C[a]) P.push([l.C[a].t + 60, () => { yk('kal', 0.9); yk('ka', 0.75, 0.23); }]);
+    l.C.forEach((c, i) => { const p = l.C[i - 1]; if (c.k.includes('d') && !(p && p.k.includes('d'))) { don.push(c.t + 150); let e = i; while (l.C[e + 1] && l.C[e + 1].k.includes('d')) e++; P.push([l.C[e].t + 500, () => yk('chu', 0.9)]); last = c.t; }
+      else if (c.c === '！' && !c.k.includes('d') && c.t - last > 5000) { P.push([c.t + 220, () => yk('sho', 0.9)]); last = c.t; } }); }
+  don.forEach((t, i) => P.push([t, i < don.length - 1 ? () => yk('ka', 1) : () => { yk('kal', 0.9); yk('ka', 1.1, 0.13); }]));
+  P.push([r.sage + 90, () => yk('pon', 0.8)], [r.sage + 800, () => yk('dai', 1)]); return P; }
 function hanashiGo(r, id) { HC_T.forEach(clearTimeout); HC_T = []; const box = $('sheetBox'), K = box.querySelector('.hc'), st = box.querySelector('.hc-st'); if (!K) return; const q = c => st.querySelector('.hc-' + c), t0 = performance.now();
   const at = (t, f) => HC_T.push(setTimeout(() => { if (K.isConnected) f(); }, t)), ds = e => parseFloat(e.style.animationDelay) || 0;   // 札を とじたら 何も しない
   const muki = s => { const d = s === 'l' ? -1 : s === 'r' ? 1 : 0; q('kao').style.transform = `translateX(${d * 11}px)`; q('atama').style.transform = `rotate(${d * 5}deg)`; q('karada').style.transform = `rotate(${d * 3}deg)`; }, kuchi = o => q('kuchi').setAttribute('d', o ? 'M94 68 Q100 82 106 68Z' : 'M93 69 Q100 73 107 69');
@@ -3279,10 +3296,11 @@ function hanashiGo(r, id) { HC_T.forEach(clearTimeout); HC_T = []; const box = $
   let cur = 'c'; for (const l of r.L) for (const c of l.C) { const s = c.k.includes('m') ? 'l' : c.k.includes('n') ? 'r' : l.side; if (s !== cur) { cur = s; at(c.t, () => muki(s)); } } at(r.T + 300, () => muki('c'));
   K.querySelectorAll('.ln').forEach(p => { let y = -1; p.querySelectorAll('i').forEach(e => { if (e.offsetTop > y + 8) { y = e.offsetTop; at(Math.max(0, ds(e) - (e.classList.contains('don') ? 600 : 200)), () => okuri(e)); } }); }); K.querySelectorAll('.sg, .ow').forEach(e => at(ds(e) - 500, () => okuri(e)));
   K.querySelectorAll('i.don').forEach(e => at(ds(e) + 120, () => { K.classList.add('yure'); st.classList.add('don'); q('karada').style.transform = 'scale(1.16)'; kuchi(1); at(700, () => { K.classList.remove('yure'); st.classList.remove('don'); muki('c'); kuchi(0); }); }));
+  ykStop(); ykPlan(r).forEach(([t, f]) => at(Math.max(0, t), f));
   at(r.sage + 1500, () => logEvent('yose_end', { id, skip: false, ms: Math.round(performance.now() - t0) }));
-  K.onclick = () => { if (K.classList.contains('zenbu')) return; HC_T.forEach(clearTimeout); HC_T = []; muki('c'); kuchi(0); st.classList.remove('don'); K.classList.remove('yure'); K.classList.add('zenbu'); if (performance.now() - t0 < r.sage + 1500) logEvent('yose_end', { id, skip: true, ms: Math.round(performance.now() - t0) }); }; }
-if (DEV) window.__hc = { chousi, hanashiHtml, RQ: () => RQ };
-function yoseGo() { if (S.yoseDay === S.day || S.mon < YOSE_MON) return; debaOff();
+  K.onclick = () => { if (K.classList.contains('zenbu')) return; HC_T.forEach(clearTimeout); HC_T = []; ykStop(); muki('c'); kuchi(0); st.classList.remove('don'); K.classList.remove('yure'); K.classList.add('zenbu'); if (performance.now() - t0 < r.sage + 1500) logEvent('yose_end', { id, skip: true, ms: Math.round(performance.now() - t0) }); }; }
+if (DEV) window.__hc = { YK, ykPlan, chousi, hanashiHtml, RQ: () => RQ };
+function yoseGo() { if (S.yoseDay === S.day || S.mon < YOSE_MON) return; ykLoad(); debaOff();
   const L = RQ.filter(q => q.steps && q.steps.some(st => st.k === 'say')), q = L[(S.day * 13 + (S.yoseN || 0) * 7) % L.length]; if (!q) return closeSheet();
   S.mon -= YOSE_MON; S.yoseDay = S.day; S.yoseN = (S.yoseN || 0) + 1; logEvent('yose', { id: q.id, mon: YOSE_MON, left: S.mon }); save(); refresh();
   const pages = q.steps.filter(st => st.k === 'say').flatMap(st => st.pages).slice(0, 3);
