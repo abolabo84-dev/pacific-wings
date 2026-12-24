@@ -541,7 +541,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261225p';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261225q';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -12107,6 +12107,10 @@ function tabiBuild(J, from = 0) {   // from＞0＝京への 道：分かれ目�
       const lo = Float32Array.from(ys, y => Math.min(y, 0.15));
       for (let it = 0; it < 40; it++) { let mxv = 0; for (const [a, b, c, wa, wb, wc, y] of CS) { const v = wa * ys[a] + wb * ys[b] + wc * ys[c] - y; if (v <= 0.005) continue; const la = LOCK[a] ? 0 : wa, lb = LOCK[b] ? 0 : wb, lc = LOCK[c] ? 0 : wc, s = la * la + lb * lb + lc * lc; if (s < 1e-4) continue; mxv = Math.max(mxv, v); const f = v / s; ys[a] = Math.max(lo[a], ys[a] - f * la); ys[b] = Math.max(lo[b], ys[b] - f * lb); ys[c] = Math.max(lo[c], ys[c] - f * lc); } if (mxv < 0.02) break; }
       for (let k = 0; k < nx * nz; k++) { const x = g.x0 + (k % nx) * g.c, z = g.z0 + Math.floor(k / nx) * g.c; pos.setY(k, KAWA_L.some(K => Math.abs(x - K.box[0]) < 280 && Math.abs(z - K.box[1]) < 280 && K.inS(x, z)) ? Math.min(ys[k], -2.5) : ys[k]); } }
+    // 🗻 12/25 パパ「富士山 なんか2個にわかれてる」：地面の 富士山は 低く ならす（上に かぶせる 大きい 山の、かすんだ すそから 下の 山が のぞいて いた）。高さの データ hh は そのまま
+    { let q = 0; for (let k = 0; k < nx * nz; k++) if (hh[k] > hh[q]) q = k; const fx = g.x0 + (q % nx) * g.c, fz = g.z0 + Math.floor(q / nx) * g.c;
+      for (let k = 0; k < nx * nz; k++) { const e = Math.hypot(g.x0 + (k % nx) * g.c - fx, g.z0 + Math.floor(k / nx) * g.c - fz); if (e > 280 || ys[k] <= 22) continue; const t = Math.min(1, (280 - e) / 90), w = t * t * (3 - 2 * t), y = ys[k] + (22 + 13 * (1 - Math.exp(-(ys[k] - 22) / 13)) - ys[k]) * w; ys[k] = y; pos.setY(k, y);
+        let a = 1; while (a < STOP.length - 1 && STOP[a][0] < y) a++; const [ya, ca] = STOP[a - 1], [yb, cb] = STOP[a]; c3.setHex(ca).lerp(c4.setHex(cb), Math.max(0, Math.min(1, (y - ya) / (yb - ya)))); col[k * 3] = c3.r; col[k * 3 + 1] = c3.g; col[k * 3 + 2] = c3.b; } }
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, momiYama(new THREE.MeshLambertMaterial({ vertexColors: true }))); G2.add(m); kawaDraw(G2, g, ys, col);
     const sw = W + 3000, shh = H + 3000, sea = new THREE.Mesh(waterUV(new THREE.PlaneGeometry(sw, shh, Math.ceil(sw / 150), Math.ceil(shh / 150)), sw, shh), waterMat()); sea.rotation.x = -Math.PI / 2; sea.position.set(g.x0 + W / 2, 0, g.z0 + H / 2); G2.add(sea);
@@ -12512,46 +12516,53 @@ const tabiPlaceTxt = k => { if (k.ise) return isePlace(k.ise); if (k.kyo) return
   return Math.abs(k.d - a.d) < 30 ? `🧳 ${road}・${tabiShukuName(a)}` : b && Math.abs(b.d - k.d) < 30 ? `🧳 ${road}・${tabiShukuName(b)}` : `🧳 ${road}（${tabiShukuName(a)}と ${b ? tabiShukuName(b) : TB.from ? '京' : '伊勢'}の 間）`; };
 // 🗻 12/25 富士山（パパ「もっと 雄大かつ 神々しく」→ 見本を 見て「見本の 見た目で 本番に」）：地面の 20m ますは そのままで、なめらかな 山を 上から かぶせる。
 //   雪と 谷すじ・すそは かすみに とけて 空に 浮く・頂上の うしろは 雲を はらって 空を 深く・中ほどに 雲・明け方と 夕方は 赤く。遠い ほど かすむ
+//   12/25 パパ「7,8両方」：8＝大きく（FQ 1.35倍・WD＝横だけ さらに 1.45倍。「細長くみえる」→ 地図は 横 1/60・高さ 1/20 なので 縦に 3倍、そこへ SY 1.32倍で 約4倍 のびて いた → 約2.7倍に（パパが 3案から 1を 選んだ）。近い 吉原で いちばん 大きく、由比の 先で ふり返ると どんと 見える）／7＝雲に かくれる 日（5日に 1日ほど・雨と 雪の 日）。朝の うちは 見えて いて、朝の おわりに 雲が かかる。いちども 見て いない 人には かくさない
 //   ⚠ こちらの 決め：高さは 地面の 1.32倍・雪の 線・谷の 数・色・雲の 数と 高さ。山の 場所と 裾の 形は 地図の 高さの データの まま
 let FUJI = null;
-function fujiMake(R, G2) { const F = R.fuji, g = R.g, h0 = 22, SY = 1.32, NA = 160, NR = 46, RM = 300, pos = [], idx = [], uv = [];
+function fujiMake(R, G2) { const F = R.fuji, g = R.g, h0 = 22, SY = 1.32, FQ = 1.35, WD = 1.45, NA = 160, NR = 46, RM = 300, pos = [], idx = [], uv = [];
   const hq = (i, j) => g.hh[Math.max(0, Math.min(g.nx - 1, i)) + g.nx * Math.max(0, Math.min(g.nz - 1, j))] / 10, cr = (a, b, c, d, t) => b + .5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)));
   const H = (x, z) => { const u = (x - g.x0) / g.c, w = (z - g.z0) / g.c, i = Math.floor(u), j = Math.floor(w), a = u - i, r = k => cr(hq(i - 1, j + k), hq(i, j + k), hq(i + 1, j + k), hq(i + 2, j + k), a); return cr(r(-1), r(0), r(1), r(2), w - j); };
+  const HM = r => { let s = 0; for (let a = 0; a < 40; a++) s += H(F.x + Math.cos(a / 40 * Math.PI * 2) * r, F.z + Math.sin(a / 40 * Math.PI * 2) * r) / 40; return s; }, SM = [HM(40), 0]; SM[1] = Math.max(45, Math.min(80, (SM[0] + 6) * 20 / Math.max(1, HM(30) - HM(50)))); if (DEV) window.__fujiSM = [SM, [0, 20, 30, 40, 60, 80, 100, 140, 180, 220, 260, 300].map(r => Math.round(HM(r)))];
   for (let k = 0; k <= NR; k++) { const r = RM * Math.pow(k / NR, 1.45); for (let a = 0; a <= NA; a++) { const th = a / NA * Math.PI * 2; let y = 0; for (let q = -3; q <= 3; q++) y += H(F.x + Math.cos(th + q * .05) * r, F.z + Math.sin(th + q * .05) * r) / 7;
     if (r < 30) { const t = r / 30; y = Math.max(y, F.y - 2.6 - Math.max(0, r - 5.5) * 1.9) * (1 - t * t) + y * t * t; if (r < 6) y = F.y - 4.6 + 2.2 * Math.sin(th * 3 + 1) * (r / 6) - (1 - r / 6) * 3; }   // 頂上は 平らで すこし くぼむ
+    if (r > 34) { const t = Math.min(1, (r - 34) / 50), c = -6 + (SM[0] + 6) * Math.exp(-(r - 40) / SM[1]); y += (c - y) * t * t * (3 - 2 * t); }   // すそは 1本の なめらかな 曲線（地図の 高さは とちゅうで いちど 平らに なり、山の 下に 台が ある ように 2段に 見えた）
     y += (Math.sin(th * 23 + Math.sin(th * 7) * 2) * .6 + Math.sin(th * 41 + 1.7) * .4) * 1.5 * Math.min(1, r / 22) * Math.max(0, 1 - r / 210);   // 谷すじ
-    pos.push(F.x + Math.cos(th) * r, h0 + (y - h0) * SY + 2.2, F.z + Math.sin(th) * r); uv.push(th / (Math.PI * 2), (y - h0) / (F.y - h0)); if (k < NR && a < NA) { const i = k * (NA + 1) + a; idx.push(i, i + 1, i + NA + 1, i + 1, i + NA + 2, i + NA + 1); } } }
+    pos.push(F.x + Math.cos(th) * r * FQ * WD, h0 + ((y - h0) * SY + 2.2) * FQ, F.z + Math.sin(th) * r * FQ * WD); { const t = Math.max(0, r / RM - .42) / .58; const q = Math.min(1, Math.max(0, (r * FQ * WD - 190) / 190)); pos[pos.length - 2] -= t * t * 95 + 75 * q * q * (3 - 2 * q); }   // すそは 地面の 下へ しずめる（近くで ふちが 円ばんに 見えた）
+    uv.push(th / (Math.PI * 2), (y - h0) / (F.y - h0)); if (k < NR && a < NA) { const i = k * (NA + 1) + a; idx.push(i, i + 1, i + NA + 1, i + 1, i + NA + 2, i + NA + 1); } } }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
   { const N = geo.attributes.normal; for (let k = 0; k <= NR; k++) { const i = k * (NA + 1), j = i + NA, v = [N.getX(i) + N.getX(j), N.getY(i) + N.getY(j), N.getZ(i) + N.getZ(j)], l = Math.hypot(...v) || 1; for (const q of [i, j]) N.setXYZ(q, v[0] / l, v[1] / l, v[2] / l); } }   // ひとまわりの 継ぎ目の 陰を なくす
-  const u = { uH: { value: scene.fog.color }, uS: { value: new THREE.Vector3(.4, .8, .3) }, uB: { value: 1 }, uA: { value: 0 }, uF: { value: 0 }, uG: { value: 1 }, uO: { value: new THREE.Vector3(F.x, RM, F.z) } };
+  const u = { uH: { value: scene.fog.color }, uS: { value: new THREE.Vector3(.4, .8, .3) }, uB: { value: 1 }, uA: { value: 0 }, uF: { value: 0 }, uG: { value: 1 }, uK: { value: 0 }, uO: { value: new THREE.Vector3(F.x, RM * FQ * WD, F.z) } };
   const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: u, transparent: true, fog: false,
     vertexShader: `uniform vec3 uO; varying float vR; varying vec2 vU; varying vec3 vN; void main(){ vU = uv; vN = normal; vR = length(position.xz - uO.xz) / uO.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
       if (gl_Position.w > 900.0) gl_Position.z = min(gl_Position.z, gl_Position.w * 0.99999); }   // 品川の ような 遠い 所でも 切れない`,
-    fragmentShader: `varying float vR; varying vec2 vU; varying vec3 vN; uniform vec3 uH, uS; uniform float uB, uA, uF, uG;
+    fragmentShader: `varying float vR; varying vec2 vU; varying vec3 vN; uniform vec3 uH, uS; uniform float uB, uA, uF, uG, uK;
     float n1(float x){ return fract(sin(x * 127.1) * 43758.5); } float ns(float x, float n){ float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(n1(mod(i, n)), n1(mod(i + 1.0, n)), f); }   // n＝ひとまわりの 数（継ぎ目を 作らない）
-    void main(){ float h = vU.y, al = smoothstep(0.0, 0.26, h) * (1.0 - smoothstep(0.72, 1.0, vR)) * uG; if (al < 0.01) discard; vec3 N = normalize(vN);
+    void main(){ float h = vU.y, al = smoothstep(mix(0.0, -0.30, uK), mix(0.26, -0.12, uK), h) * (1.0 - smoothstep(mix(0.72, 0.86, uK), 1.0, vR)) * uG; if (al < 0.01) discard; vec3 N = normalize(vN);
       float jag = (ns(vU.x * 46.0, 46.0) - 0.5) * 0.17 + (ns(vU.x * 120.0 + 9.0, 120.0) - 0.5) * 0.09, sn = smoothstep(0.57, 0.63, h + jag);
       float L = clamp(dot(N, normalize(vec3(uS.x, max(uS.y, 0.25) * 0.7, uS.z))), 0.0, 1.0);
       vec3 c = mix(mix(vec3(0.13, 0.20, 0.31), vec3(0.20, 0.24, 0.33), h) * (0.55 + 0.8 * L), mix(vec3(0.55, 0.66, 0.84), vec3(0.97, 0.98, 1.0), smoothstep(0.25, 0.75, L)), sn);
       c *= mix(vec3(0.72, 0.84, 1.12), vec3(1.0), uB) * uB;
       c = mix(c, mix(vec3(0.45, 0.13, 0.12), vec3(1.0, 0.60, 0.50), sn) * (0.62 + 0.6 * L), uA * smoothstep(0.15, 0.6, h));
-      c = mix(c, uH, max(uF, mix(0.97, 0.10, smoothstep(0.06, 0.62, h))));
+      c = mix(c, uH, max(uF, mix(mix(0.97, 0.74, uK), 0.10, smoothstep(mix(0.06, -0.02, uK), mix(0.62, 0.58, uK), h))));
       gl_FragColor = vec4(c, al);
       #include <colorspace_fragment>
     }` })); m.renderOrder = -5; m.frustumCulled = false; G2.add(m);   // ⚠ -5：すける ものの 中で いちばん 先に 描く（あとに 描くと 手前の 名札を ぬりつぶす）
   const tx = ctex(512, 128, (c, w, h) => { c.clearRect(0, 0, w, h); let r = 77; const Q = () => (r = r * 16807 % 2147483647) / 2147483647;
     for (let k = 0; k < 60; k++) { const v = Q() * 2 - 1, x = 256 + v * 190, e = 1 - v * v, rad = 14 + 34 * e * Q() + 8 * e, y = 78 - rad * .35 * e + (Q() - .5) * 12, q = c.createRadialGradient(x, y, 0, x, y, rad); q.addColorStop(0, `rgba(255,255,255,${.16 + .16 * e})`); q.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = q; c.fillRect(x - rad, y - rad, rad * 2, rad * 2); } });
   const km = new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, fog: false, opacity: .85 }); km.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\n if (gl_Position.w > 900.0) gl_Position.z = min(gl_Position.z, gl_Position.w * 0.99999);'); };
-  const KS = []; for (const [a, hy, w] of [[-.9, 58, 170], [-.35, 50, 120], [.25, 66, 150], [.85, 54, 190], [1.5, 70, 110], [2.3, 60, 170], [3.2, 66, 150], [4.2, 56, 180]]) { const s = new THREE.Sprite(km); s.position.set(F.x + Math.cos(a) * 118, h0 + hy * SY, F.z + Math.sin(a) * 118); s.scale.set(w, w * .22, 1); s.renderOrder = -4; s.frustumCulled = false; KS.push(s); G2.add(s); }
-  FUJI = { x: F.x, z: F.z, top: h0 + (F.y - h0) * SY, m, u, km, KS, mie: false, lt: -1e9 }; if (DEV) window.__fuji = FUJI; }
+  const KS = []; for (const [a, hy, w] of [[-.9, 58, 170], [-.35, 50, 120], [.25, 66, 150], [.85, 54, 190], [1.5, 70, 110], [2.3, 60, 170], [3.2, 66, 150], [4.2, 56, 180]]) { const s = new THREE.Sprite(km); s.position.set(F.x + Math.cos(a) * 118 * FQ * 1.25, h0 + hy * SY * FQ, F.z + Math.sin(a) * 118 * FQ * 1.25); s.scale.set(w * FQ * 1.25, w * .22 * FQ * 1.25, 1); s.userData = { x: w * FQ * 1.25, y: w * .22 * FQ * 1.25, h: s.position.y }; s.renderOrder = -4; s.frustumCulled = false; KS.push(s); G2.add(s); }
+  FUJI = { x: F.x, z: F.z, top: h0 + (F.y - h0) * SY * FQ, kk: 0, m, u, km, KS, mie: false, lt: -1e9 }; if (DEV) window.__fuji = FUJI; }
+const fujiKumo = () => { const s = S(); if (!s || !s.fujiMita || s.fujiMita === s.day) return 0; if (window.__fujiKumo != null) return window.__fujiKumo; const w = (window.edoWeather ? window.edoWeather() : 'sun'); if (w === 'rain' || w === 'snow') return 1; let r = s.day * 7919 % 2147483647; for (let i = 0; i < 3; i++) r = r * 48271 % 2147483647; return (r >> 8) % 5 === 2 ? Math.max(0, Math.min(1, ((s.clk || 0) - 70) / 50)) : 0; };
 const FUJI_W = new THREE.Color(1, 1, 1), FUJI_P = new THREE.Color(1, .72, .6);
 function fujiTick(on) { if (!FUJI) return; const F = FUJI, dx = F.x - camera.position.x, dy = F.top * .8 - camera.position.y, dz = F.z - camera.position.z, d = Math.hypot(dx, dz) || 1, L = Math.hypot(d, dy); let mie = false;
   if (on) { const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, ad = DUSK && DUSK.on ? DUSK.ad : null;
     F.u.uS.value.copy(sun.position).sub(sun.target.position).normalize(); const A = ad == null ? 0 : (DUSK.hd >= 28 ? sm(-9.5, -7, ad) : sm(-7, -3, ad)) * (1 - sm(5, 15, ad)); F.u.uA.value = A;   // 明け方は 日の 出る すこし 前から 赤く・夕方は 日が しずむと さめる
     const B = Math.max(.22, Math.min(1, (sun.intensity + amb.intensity) / 3.1));   // 夜も 雪が ほのかに 見える（下限は こちらの 決め）
-    F.u.uB.value = B; F.u.uF.value = .1 + .5 * sm(600, 2200, d); F.u.uG.value = 1 - sm(2300, 2700, d); F.m.visible = d < 2700;   // 遠い ほど かすむ
+    F.u.uB.value = B; F.u.uF.value = .1 + .5 * sm(600, 2200, d); F.u.uK.value = 1 - sm(420, 760, d); F.u.uG.value = 1 - sm(2300, 2700, d); F.m.visible = d < 2700;   // 遠い ほど かすむ
     F.km.color.copy(FUJI_W).lerp(scene.fog.color, .15).lerp(FUJI_P, A * .8).multiplyScalar(Math.max(B, A * .9)); F.km.opacity = .85 * (1 - .6 * sm(600, 1600, d)) * F.u.uG.value; if (F.kv !== d < 2700) { F.kv = d < 2700; for (const k of F.KS) k.visible = F.kv; }
     const a = Math.abs(((Math.atan2(-dx, -dz) - yaw) % 6.2831853 + 9.4247780) % 6.2831853 - 3.1415927); mie = F.top / d > (F.mie ? .115 : .125) && a < (F.mie ? .46 : .36); }   // 正面に 大きく 見える ときだけ 札が よける
+  if (on) { const k0 = fujiKumo(); const tn = performance.now(); F.kk += (k0 - F.kk) * (F.k1 && F.k3 === S().day ? 1 - Math.exp(-Math.min(100, tn - F.k4) / 1400) : 1); F.k1 = true; F.k3 = S().day; F.k4 = tn; const k = F.kk < .003 ? 0 : F.kk; if (k || F.k2) { F.k2 = k; const e = k * k * (3 - 2 * k); F.u.uG.value *= 1 - e; F.m.material.depthWrite = k < .4; F.u.uF.value += (.9 - F.u.uF.value) * e; F.km.opacity *= 1 - .35 * e; F.KS.forEach((c, i) => { const q = c.userData; c.scale.set(q.x * (1 + .9 * e), q.y * (1 + 1.6 * e), 1); c.position.y = q.h + (i % 3 - 1.4) * 15 * e; }); } if (k > .5) mie = false; } else F.k1 = false;
+  if (mie && d < 700 && !S().fujiMita) S().fujiMita = S().day;
   for (const o of [DSKY && DSKY.u.uFj, DUSK && DUSK.u.uFj]) if (o) o.value.set(dx / L, dy / L, dz / L, on ? F.u.uG.value : 0);
   if (mie !== F.mie) { F.mie = mie; document.body.classList.toggle('fujiMie', mie); const n = performance.now(); if (mie && n - F.lt > 30000) { F.lt = n; logEvent('fuji', { d: Math.round(d) }); } } }
 // 🗻 12/25 立ち止まると 見上げる（パパ）：富士山の ほうを 向いて 1秒 じっと すると、頂上が 入る ところまで カメラが ゆっくり 上を 向く。歩くか 向きを 変えると もどる。
@@ -12559,7 +12570,7 @@ function fujiTick(on) { if (!FUJI) return; const F = FUJI, dx = F.x - camera.pos
 const FUP = { k: 0, t: 0, x: 0, z: 0, yaw: 0, on: false, dn: 0, kb: 1 };   // dn＝見上げる あいだ カメラを 低く する 高さ（じぶんの 姿と 富士山が いっしょに 入る）
 function fujiLook(now, dt) { const F = FUJI; if (Math.abs(P.x - FUP.x) + Math.abs(P.z - FUP.z) > .004 || Math.abs(yaw - FUP.yaw) > .002) FUP.t = now; FUP.x = P.x; FUP.z = P.z; FUP.yaw = yaw; if (SKY.up > .002) FUP.t = now;
   camera.getWorldDirection(tmp); const p0 = Math.asin(Math.max(-1, Math.min(1, tmp.y)));
-  let pt = null; if (F && TBON && !RIDE && !WATCH && !SKY.look && FUP.kb > .55 && active()) { const dx = F.x - camera.position.x, dz = F.z - camera.position.z, d = Math.hypot(dx, dz), E = Math.atan2(F.top * 1.02 - camera.position.y, d), a = Math.abs(((Math.atan2(-dx, -dz) - yaw) % 6.2831853 + 9.4247780) % 6.2831853 - 3.1415927), hv = camera.fov * Math.PI / 360;
+  let pt = null; if (F && F.kk < .5 && TBON && !RIDE && !WATCH && !SKY.look && FUP.kb > .55 && active()) { const dx = F.x - camera.position.x, dz = F.z - camera.position.z, d = Math.hypot(dx, dz), E = Math.atan2(F.top * 1.02 - camera.position.y, d), a = Math.abs(((Math.atan2(-dx, -dz) - yaw) % 6.2831853 + 9.4247780) % 6.2831853 - 3.1415927), hv = camera.fov * Math.PI / 360;
     if (a < Math.min(.6, Math.atan(Math.tan(hv) * camera.aspect)) && (FUP.k > 0 || E > p0 + hv - .03)) pt = E - Math.atan(Math.tan(hv) * .72); }   // 頂上が 画面の 上から 14% に 来る 向き
   const up = pt != null && now - FUP.t > 1000 ? 1 : 0; FUP.k += (up - FUP.k) * (1 - Math.pow(up ? .35 : .004, dt)); if (FUP.k < .002) FUP.k = 0;
   if (FUP.k > 0 && pt != null) FUP.pt = pt; { const e = FUP.k * FUP.k * (3 - 2 * FUP.k); FUP.dn = 2.6 * e * Math.max(0, Math.min(1, ((FUP.pt ?? -1) + .28) / .2)); } if (!FUP.k) { if (FUP.on) FUP.on = false; return; }
@@ -15651,7 +15662,7 @@ let junKT = 0; function junTap() { if (document.body.classList.contains('junK'))
 // 🎥 撮り方：映像の ように 十数秒ごとに 切りかえる
 const JC = { p: new THREE.Vector3(), l: new THREE.Vector3(), a: new THREE.Vector3(), b: new THREE.Vector3() };
 function junShot(now, gy) { const T0 = TBON && RIDE && RIDE.path === TB, near = T0 && TB.J.shuku.some(q => Math.abs(q.d - RIDE.d) < 70), nx = JU.nx = (JU.nx || 0) + 1, night = window.edoClock().night, boat = RIDE && !/^(toho|kago|uma)$/.test(RIDE.kind);
-  const L = ['ushiro', 'mae', 'hikui', 'tooshi', 'me', 'sora']; if (T0 && !near) L.push('yoko', 'yoko'); if (night) L.push('hoshi'); if (T0 && FUJI && !night && !near) { const d = Math.hypot(FUJI.x - P.x, FUJI.z - P.z); if (d < 2600) L.push('fuji', 'fuji', 'fuji'); } if (!RIDE && JU.wait > now + 1500) { L.length = 0; L.push('sora', 'mae'); if (night) L.push('hoshi'); }
+  const L = ['ushiro', 'mae', 'hikui', 'tooshi', 'me', 'sora']; if (T0 && !near) L.push('yoko', 'yoko'); if (night) L.push('hoshi'); if (T0 && FUJI && FUJI.kk < .5 && !night && !near) { const d = Math.hypot(FUJI.x - P.x, FUJI.z - P.z); if (d < 2600) L.push('fuji', 'fuji', 'fuji'); } if (!RIDE && JU.wait > now + 1500) { L.length = 0; L.push('sora', 'mae'); if (night) L.push('hoshi'); }
   const M = L.filter(q => q !== JU.s && !(boat && (q === 'hikui' || q === 'tooshi'))), s = JU.force || M[Math.floor(Math.random() * M.length)] || 'sora'; JU.s = s; JU.a = s === 'hoshi' ? yaw : 0; JU.cut = now + (s === 'sora' || s === 'fuji' ? 20 : s === 'tooshi' ? 26 : 13 + Math.random() * 6) * 1000; JU.sd = Math.random() < .5 ? -1 : 1; JU.snap = true; JU.yw = yaw; JU.y = gy;
   if (s === 'tooshi') { let q = null; if (RIDE) { const d = RIDE.d + RIDE.dir * JV[JU.k] * JU.sp * 7; if (d > Math.min(RIDE.d0, RIDE.d1) && d < Math.max(RIDE.d0, RIDE.d1)) { const k = kPoint(d, RIDE.path); q = { x: k.x + Math.cos(k.yaw) * 2 * JU.sd, z: k.z - Math.sin(k.yaw) * 2 * JU.sd, y: RIDE.path.yf ? RIDE.path.yf(d) : kH(d, RIDE.path) }; if (!T0 && blocked(q.x, q.z, .3)) q = null; } } if (!q) { JU.s = 'ushiro'; } else JU.fx = q; }
   logEvent('jun_shot', { s: JU.s, n: nx }); }
