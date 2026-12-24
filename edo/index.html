@@ -541,7 +541,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261225n';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261225o';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -2492,8 +2492,10 @@ const HEYA = {
   dohyo: { n: '土俵', e: '🤼', re: /土俵|どひょう|相撲|すもう/, say: '「はっけよい、のこった！」 土の においが する、りっぱな 土俵だ', b: [] },
 };
 const HEYA_MON = 20;
-const heyaOf = r => (S && S.house === '屋敷' && S.heya && S.heya[r]) || null, heyaReg = r => (r === OHIROMA ? [15, 1, 10, 5] : [1, 1, 4, 4]);
-const heyaIn = (r, a, b) => { if (!heyaOf(r)) return false; const [i, j, w, d] = heyaReg(r); return a >= i && a < i + w && b >= j && b < j + d; };
+const heyaOf = r => (S && S.house === '屋敷' && S.heya && S.heya[r]) || null, heyaReg = r => (r === OHIROMA ? [15, 1, 10, 5] : r === 46 ? [3, 1, 10, 5] : r === 47 ? [27, 1, 10, 5] : [1, 1, 4, 4]);
+// 🏯 監督 06:26「３ア、イ、ウ何か作れる」（大広間は 宴会にも 踊りや 相撲を 見るのにも、何か 作るのにも）→ 大広間は まん中・左・右の 3つ まで（番号 45・46・47）。⚠ 3つと いう 数と 場所は こちらの 決め
+const heyaKs = r => (r === OHIROMA ? [45, 46, 47] : [r]), HEYA_DOKO = { 45: 'まん中', 46: '左', 47: '右' }, heyaNa = k => (k >= OHIROMA ? roomName(OHIROMA, 1) + 'の ' + HEYA_DOKO[k] : roomName(+k, 1)); window.heyaKs = heyaKs;
+const heyaAt = (r, a, b) => heyaKs(r).find(k => { if (!heyaOf(k)) return false; const [i, j, w, d] = heyaReg(k); return a >= i && a < i + w && b >= j && b < j + d; }), heyaIn = (r, a, b) => heyaAt(r, a, b) != null; window.heyaAt = heyaAt;
 window.HEYA = HEYA; window.heyaOf = heyaOf; window.heyaReg = heyaReg; window.heyaIn = heyaIn;
 const DK_KAGU = { futon: '布団', tansuK: 'たんす|箪笥', tansuM: 'おかねいれ|お金入れ|金庫', toro: 'とうろう', kaya: 'かや', shikiri: '仕切|ついたて|衝立', hettsui: 'かまど|へっつい', nabe: 'なべ', oke: 'おけ', taru: 'たる', hishaku: 'ひしゃく', mizugame: 'みずがめ|水がめ', kakejiku: 'かけじく|掛軸', chochin: 'ちょうちん', uchiwa: 'うちわ', tsuri: 'つりどうぐ|釣り竿|つりざお', tsukue: 'つくえ', mushikago: '虫籠|むしかご', hanakago: '花籠|はなかご', kouri: 'つづら|こうり', kouro: 'こうろ' };
 const dkNum = t => { if (/^[0-9]+$/.test(t)) return +t; const K = '一二三四五六七八九', m = t.match(/^([二三]?)(十?)([一二三四五六七八九]?)$/); if (!m || !t) return 0; return m[2] ? (m[1] ? K.indexOf(m[1]) + 1 : 1) * 10 + (m[3] ? K.indexOf(m[3]) + 1 : 0) : K.indexOf(m[3] || m[1]) + 1; };
@@ -2508,35 +2510,40 @@ function daikuKiku(raw) { let w = iiHira(raw).replace(/[０-９]/g, c => String.
     else if ((m = w.match(/^(?:(に|さん)?(じゅう))?(いち|さん|よん|し|ご|ろく|しち|なな|はち|きゅう|く|に)?の(?:間|ま|部屋|へや)/)) && (m[2] || m[3])) no = (m[2] ? (m[1] === 'に' ? 20 : m[1] ? 30 : 10) : 0) + (m[3] ? KN.find(q => q[0] === m[3])[1] : 0);
     if (no) { w = w.replace(m[0], ''); if (!f && no > 15) f = 1; if (f === 2 && no <= 15) r = NIKAI + no - 1; else if (f === 1 && no <= 30) r = no - 1; else if (f) r = -1; } }
   w = w.replace(/^[のにへ、]+/, '').replace(/^(わたし|ぼく|おれ)の?/, '');
-  if (/こわ[しすせ]|壊[しすせ]|もとに|元に|かたづけ|片付|片づ|すて|捨|どかし|どけて|なくし|無くし|いらな|やめて/.test(w)) return { r, f, no, kowasu: 1, w };
+  let doko = 0; if (r === OHIROMA && (m = w.match(/(まんなか|まん中|真ん中|真中|中央|左|ひだり|右|みぎ)(がわ|側|のほう|の方|はし|端)?/))) { doko = /左|ひだり/.test(m[1]) ? 46 : /右|みぎ/.test(m[1]) ? 47 : 45; w = w.replace(m[0], '').replace(/^[のにへ、]+/, ''); }
+  if (/こわ[しすせ]|壊[しすせ]|もとに|元に|かたづけ|片付|片づ|すて|捨|どかし|どけて|なくし|無くし|いらな|やめて/.test(w)) return { r, f, no, doko, kowasu: 1, w, k: Object.keys(HEYA).find(q => HEYA[q].re.test(w)) };
   let g = null, gl = 0; if (/たんす|箪笥/.test(w) && !/かね|金/.test(w)) { g = FURN.find(q => q.k === 'tansuK'); gl = 3; } for (const q of FURN) for (const y of [q.n.replace(/（.*/, ''), ...(DK_KAGU[q.k] || '').split('|')].filter(Boolean)) { const h = iiHira(y); if (h.length > gl && dkAru(w, h)) { g = q; gl = h.length; } }
-  const k = Object.keys(HEYA).find(q => HEYA[q].re.test(w)); return { r, f, no, w, ...(k && !(g && gl >= 3) ? { k } : g ? { g: g.k } : {}) }; }
+  const k = Object.keys(HEYA).find(q => HEYA[q].re.test(w)); return { r, f, no, doko, w, ...(k && !(g && gl >= 3) ? { k } : g ? { g: g.k } : {}) }; }
 function daikuSheet(say, keep) { if (S.house !== '屋敷') return sheet(`<h2>🪚 大工</h2><p class="hint say">大工「部屋を 作るのは 屋敷を かまえてからだ。それまで 腕を みがいて 待ってるぜ」</p>${okBtn2}`);
   const T = window.__dkT = ['囲炉裏', '茶室', '道場', '舞台', '湯殿', '宴会の 座敷'];
   sheet(`<h2>🪚 大工に たのむ</h2><p class="hint say">大工「${say || 'へい、まいど！ どの 部屋に、何を 作りやしょう'}」</p><input type="text" id="dkW" maxlength="60" placeholder="れい：二階の 三の間に 囲炉裏を つくって" onkeydown="if (event.key === 'Enter' && !event.isComposing) daikuGo()"><p class="hint">いま 💰 ${S.mon}文。部屋を 作るのは ${HEYA_MON}文、つぎの 朝に できる</p><div class="row"><button onclick="daikuGo()">✏ 言う</button>` + T.map((q, i) => `<button onclick="daikuTasu(${i})">${q}を つくって</button>`).join('') + `<button onclick="closeSheet()">とじる</button></div>`); if (keep) $('dkW').value = keep; }
-function daikuTasu(i) { const e = $('dkW'), v = e.value.trim(), q = daikuKiku(v), at = q.r != null && q.r >= 0 ? roomName(q.r, 1) : (() => { for (const r of [...Array(15).keys()].map(n => NIKAI + n)) if (!heyaOf(r) && !items().some(it => it.i != null && it.r === r)) return roomName(r, 1); return '二階の 一の間'; })(); e.value = `${at}に ${window.__dkT[i]}を つくって`; }
+function daikuTasu(i) { const e = $('dkW'), v = e.value.trim(), q = daikuKiku(v), at = q.r != null && q.r >= 0 ? (q.doko ? heyaNa(q.doko) : roomName(q.r, 1)) : (() => { for (const r of [...Array(15).keys()].map(n => NIKAI + n)) if (!heyaOf(r) && !items().some(it => it.i != null && it.r === r)) return roomName(r, 1); return '二階の 一の間'; })(); e.value = `${at}に ${window.__dkT[i]}を つくって`; }
 let DKQ = null;
 function daikuGo() { const e = $('dkW'), raw = (e.value || '').trim().slice(0, 60); if (!raw) return e.focus(); const q = daikuKiku(raw); logEvent('daiku_kiku', { w: raw, r: q.r, k: q.k || q.g || (q.kowasu ? 'kowasu' : '') }); const no = t => daikuSheet(t, raw);
   if (q.r === -1) return no(q.f === 2 ? '二階は 一の間から 十五の間まで。あとは 大広間だ' : '一階は 一の間から 三十の間までだぜ');
   if (q.r === -2) return no('大広間なら 二階だぜ。「二階の 大広間に」って 言って くんな');
   if (q.r == null) return no(q.no ? `${roomName(q.no - 1)}なら、一階と 二階に 一つずつ あるぜ。どっちだい` : 'どの 部屋に 作るんだい。「二階の 三の間に」って ぐあいに 言って くんな');
-  const at = roomName(q.r, 1), h = heyaOf(q.r);
-  if (q.kowasu) { if (!h) return no(`${at}には、まだ 何も 作って ねえよ。家具なら、じぶんで 押入れに しまって くんな`); DKQ = { r: q.r, kowasu: 1 }; return sheet(`<h2>🪚 大工</h2><p class="hint say">大工「${at}の ${HEYA[h.k].n}を かたづけて、もとの 部屋に もどす。いいんだな？」</p><div class="row two"><button onclick="daikuYaru()">たのむ</button><button onclick="daikuSheet()">やめる</button></div>`); }
+  const bus = k => { const [ri, rj, rw, rd] = heyaReg(k); return items().some(it => { if (it.i == null || (it.r || 0) !== q.r) return false; const [fw, fd] = fpOf(it.k); return it.i < ri + rw && it.i + fw > ri && it.j < rj + rd && it.j + fd > rj; }); };
+  let sk = q.doko || q.r; if (q.r === OHIROMA && !q.g) { const L = heyaKs(q.r), ar = L.filter(k => heyaOf(k)), na = k => `${HEYA_DOKO[k]}の ${HEYA[heyaOf(k).k].n}`;
+    if (q.kowasu) { const c = q.doko ? ar.filter(k => k === q.doko) : q.k ? ar.filter(k => heyaOf(k).k === q.k) : ar; if (ar.length && !c.length) return no(`そいつは 大広間には ねえよ。いま あるのは ${ar.map(na).join('と ')}だ`); if (c.length > 1) return no(`大広間には ${ar.map(na).join('と ')}が あるぜ。どれを かたづけるんだい`); sk = c[0] || q.doko || q.r; }
+    else if (q.k) { const onaji = ar.find(k => heyaOf(k).k === q.k); if (q.doko) sk = q.doko; else if (onaji) sk = onaji; else { sk = L.find(k => !heyaOf(k) && !bus(k)); if (!sk) { sk = L.find(k => !heyaOf(k)); if (!sk) return no(`大広間は ${ar.map(na).join('と ')}で いっぱいだ。「大広間の 左を かたづけて」って ぐあいに、どれか あけて くんな`); } } } }
+  const at = q.r === OHIROMA && !q.g && (q.doko || heyaOf(sk) || (q.k && !q.kowasu)) ? heyaNa(sk) : roomName(q.r, 1), h = heyaOf(sk);
+  if (q.kowasu) { if (!h) return no(`${at}には、まだ 何も 作って ねえよ。家具なら、じぶんで 押入れに しまって くんな`); DKQ = { r: sk, kowasu: 1 }; return sheet(`<h2>🪚 大工</h2><p class="hint say">大工「${at}の ${HEYA[h.k].n}を かたづけて、もとの 部屋に もどす。いいんだな？」</p><div class="row two"><button onclick="daikuYaru()">たのむ</button><button onclick="daikuSheet()">やめる</button></div>`); }
   if (q.g) { const f = FURN.find(x => x.k === q.g); if (S.mon < f.mon) return no(`${f.n}は ${f.mon}文だ。もう ちっと ためて からに しな`); if (items().length >= CAP[S.house]) return no('もう 物で いっぱいだ。これ以上は 入らねえよ');
     DKQ = { r: q.r, g: f.k }; return sheet(`<h2>🪚 大工</h2><p class="hint say">大工「${at}に ${f.e} ${f.n}を 置くんだな。${f.mon}文だよ」</p><div class="row two"><button onclick="daikuYaru()">🪚 たのむ　<span class="cost">${f.mon}文</span></button><button onclick="daikuSheet()">やめる</button></div>`); }
   if (!q.k) return no(q.w.replace(/を?(つく|作).*$/, '') ? `「${esc(q.w.replace(/を?(つく|作).*$/, ''))}」か……。そいつは まだ 作った ことが ねえ。考えて おくよ` : `${at}だな。で、何を 作るんだい`);
   if (q.r === 0) return no('一の間は 庭が 見える 部屋だ。あそこは このままが いい。ほかの 部屋に しな');
   if (isMiseRoom(q.r)) return no(`${at}は、いま 店に 使ってるじゃねえか。ほかの 部屋に しな`);
   if (h && h.k === q.k) return no(`${at}の ${HEYA[h.k].n}なら、もう ${S.day >= h.day ? 'できてるぜ' : '作ってる ところだ'}`);
-  const [ri, rj, rw, rd] = heyaReg(q.r); if (items().some(it => { if (it.i == null || (it.r || 0) !== q.r) return false; const [fw, fd] = fpOf(it.k); return it.i < ri + rw && it.i + fw > ri && it.j < rj + rd && it.j + fd > rj; })) return no(`${at}には 物が 置いて ある。左の おくを あけて くれたら 作れるぜ`.replace('左の おく', q.r === OHIROMA ? 'まん中の おく' : '左の おく'));
+  if (bus(sk)) return no(`${at}には 物が 置いて ある。左の おくを あけて くれたら 作れるぜ`.replace('左の おく', q.r === OHIROMA ? 'おく' : '左の おく'));
   if (S.mon < HEYA_MON) return no(`部屋を 作るのは ${HEYA_MON}文だ。もう ちっと ためて からに しな`);
-  DKQ = { r: q.r, k: q.k }; sheet(`<h2>🪚 大工</h2><p class="hint say">大工「${at}に ${HEYA[q.k].e} ${HEYA[q.k].n}だな。${h ? `いまの ${HEYA[h.k].n}は かたづけちまうぜ。` : ''}${HEYA_MON}文で、あしたの 朝には できてるよ」</p><div class="row two"><button onclick="daikuYaru()">🪚 たのむ　<span class="cost">${HEYA_MON}文</span></button><button onclick="daikuSheet()">やめる</button></div>`); }
+  DKQ = { r: sk, k: q.k }; sheet(`<h2>🪚 大工</h2><p class="hint say">大工「${at}に ${HEYA[q.k].e} ${HEYA[q.k].n}だな。${h ? `いまの ${HEYA[h.k].n}は かたづけちまうぜ。` : ''}${HEYA_MON}文で、あしたの 朝には できてるよ」</p><div class="row two"><button onclick="daikuYaru()">🪚 たのむ　<span class="cost">${HEYA_MON}文</span></button><button onclick="daikuSheet()">やめる</button></div>`); }
 function daikuYaru() { const q = DKQ; DKQ = null; if (!q || S.house !== '屋敷') return closeSheet();
   if (q.g) { const f = FURN.find(x => x.k === q.g), at = roomName(q.r, 1); if (S.mon < f.mon || items().length >= CAP[S.house]) return closeSheet(); const it = { k: f.k, i: null, j: null }; items().push(it); const n = items().length - 1, G = uchiGrid(q.r); let ok = false; for (let j = 0; j < G.d && !ok; j++) for (let i = 0; i < G.w && !ok; i++) if (uchiFits(n, i, j, true, q.r)) { it.i = i; it.j = j; it.r = q.r; ok = true; }
     if (!ok) { items().pop(); return daikuSheet(`${at}は もう いっぱいで 置けねえ`); } S.mon -= f.mon; logEvent('daiku_kagu', { k: f.k, r: q.r, mon: f.mon }); save(); refresh(); uchiRedraw(); return sheet(`<h2>🪚 大工</h2><p class="hint say">大工「あいよ。${at}に ${f.e} ${f.n}を 置いて おいたぜ」</p><div class="row two"><button onclick="daikuSheet()">ほかにも たのむ</button><button onclick="closeSheet()">とじる</button></div>`); }
   S.heya = S.heya || {}; if (q.kowasu) delete S.heya[q.r]; else { if (S.mon < HEYA_MON) return closeSheet(); S.mon -= HEYA_MON; S.heya[q.r] = { k: q.k, day: S.day + 1 }; }
   logEvent('daiku_heya', { ...q, mon: S.mon }); save(); refresh(); uchiRedraw(); sheet(`<h2>🪚 大工</h2><p class="hint say">大工「${q.kowasu ? 'きれいに かたづけといたぜ' : 'よしきた！ とんてんかん、朝まで 待ってな'}」</p><div class="row two"><button onclick="daikuSheet()">ほかにも たのむ</button><button onclick="closeSheet()">とじる</button></div>`); }
-function heyaDay() { if (S.house !== '屋敷' || !S.heya) return; const L = Object.keys(S.heya).filter(r => S.heya[r].day === S.day); if (L.length) news(`🪚 大工「できたぜ！ ${L.slice(0, 3).map(r => `${roomName(+r, 1)}の ${HEYA[S.heya[r].k].n}`).join('、')}${L.length > 3 ? ' ほか' : ''}だ。見て くんな」`, 'good'); }
+function heyaDay() { if (S.house !== '屋敷' || !S.heya) return; const L = Object.keys(S.heya).filter(r => S.heya[r].day === S.day); if (L.length) news(`🪚 大工「できたぜ！ ${L.slice(0, 3).map(r => `${heyaNa(+r)}の ${HEYA[S.heya[r].k].n}`).join('、')}${L.length > 3 ? ' ほか' : ''}だ。見て くんな」`, 'good'); }
 function heyaSheet(r) { const h = heyaOf(r); if (!h) return closeSheet(); const q = HEYA[h.k], ok = S.day >= h.day; if (ok) logEvent('heya_mita', { r, k: h.k }); sheet(`<h2>${ok ? q.e : '🪚'} ${ok ? q.n : '普請の とちゅう'}</h2><p class="hint say">${ok ? q.say : `とんてんかん、と 音が する。あしたの 朝には、${q.n}が できる`}</p><div class="row two"><button onclick="daikuSheet()">🪚 大工に たのむ</button><button onclick="closeSheet()">とじる</button></div>`); }
 // 🪑 家具屋（町の 東西の 通りの 店）
 function kaguSheet() { const n = items().length, cap = S.house ? CAP[S.house] : 0;
@@ -14641,11 +14648,11 @@ function hallBuild() {
     // 北がわ（一〜十五の間）：ふすま 2まい と 札
     for (const s of [-1, 1]) { add(bx(0.76, 1.82, 0.05, 0xf2ead2), x + s * 0.4, 0.91, -D / 2 + 0.04); add(bx(0.06, 0.06, 0.03, 0x2a2a2a), x + s * 0.1, 0.95, -D / 2 + 0.07); }
     add(bx(1.66, 0.08, 0.08, wood), x, 1.86, -D / 2 + 0.05);
-    const nN = window.roomName(rN).replace('二階の ', '') + (window.heyaOf(rN) ? ' ' + window.HEYA[window.heyaOf(rN).k].e : '') + (rN === 0 ? '（庭）' : '') + (window.isMiseRoom && window.isMiseRoom(rN) ? '（店）' : '');
+    const nN = window.roomName(rN).replace('二階の ', '') + window.heyaKs(rN).map(k => (window.heyaOf(k) ? ' ' + window.HEYA[window.heyaOf(k).k].e : '')).join('') + (rN === 0 ? '（庭）' : '') + (window.isMiseRoom && window.isMiseRoom(rN) ? '（店）' : '');
     const lN = label('🚪 ' + nN, 2.3); lN.position.set(RM.x + x, 2.28, RM.z - D / 2 + 0.15); roomG.add(lN);
     if (b % 3 === 1) add(bx(0.28, 0.42, 0.28, 0xffe4a0), x, 2.15, -D / 2 + 0.35);   // 行灯
     if (hall2) {   // 二階の 南がわ：大広間の 入口 3つ
-      if (OHI_BAY.includes(b)) { add(bx(2.6, 0.08, 0.16, wood), x, 0.04, D / 2 - 0.05); for (const s of [-1, 1]) add(bx(0.12, 0.6, 0.12, wood), x + s * 1.3, 0.3, D / 2 - 0.05); const lO = label('🚪 大広間' + (window.heyaOf(45) ? ' ' + window.HEYA[window.heyaOf(45).k].e : ''), 2.6); lO.position.set(RM.x + x, 0.95, RM.z + D / 2 - 0.1); roomG.add(lO); }
+      if (OHI_BAY.includes(b)) { add(bx(2.6, 0.08, 0.16, wood), x, 0.04, D / 2 - 0.05); for (const s of [-1, 1]) add(bx(0.12, 0.6, 0.12, wood), x + s * 1.3, 0.3, D / 2 - 0.05); const lO = label('🚪 大広間' + window.heyaKs(45).map(k => (window.heyaOf(k) ? ' ' + window.HEYA[window.heyaOf(k).k].e : '')).join(''), 2.6); lO.position.set(RM.x + x, 0.95, RM.z + D / 2 - 0.1); roomG.add(lO); }
       else add(bx(3.2, 0.3, 0.08, 0xd8d0bc), x, 0.15, D / 2 + 0.02);
       continue; }
     // 南がわ（十六〜三十の間）：カメラを ふさがない 低い しきい と 柱 と 札
@@ -14784,7 +14791,7 @@ function roomBuild() {
     for (const x of big ? [-14, -10, -6, 6, 10, 14] : [-W * 0.3, W * 0.36]) { add(new THREE.Mesh(new THREE.BoxGeometry(big ? 2.4 : 1.9, 1.15, 0.05), sj), x, 1.35, -D / 2 + 0.03); for (let q = -2; q <= 2; q++) add(new THREE.Mesh(new THREE.BoxGeometry(0.035, 1.15, 0.03), wd), x + q * (big ? 0.58 : 0.46), 1.35, -D / 2 + 0.07); for (const y of [0.76, 1.15, 1.55, 1.94]) add(new THREE.Mesh(new THREE.BoxGeometry(big ? 2.4 : 1.9, 0.035, 0.03), wd), x, y, -D / 2 + 0.07); }
     if (big) { for (let x = -W / 2 + 0.2; x <= W / 2; x += (W - 0.4) / 10) add(new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.6, 0.2), wd), x, 1.3, -D / 2 + 0.1); add(new THREE.Mesh(new THREE.BoxGeometry(W, 0.14, 0.14), wd), 0, 2.12, -D / 2 + 0.1);
       for (const sx of [-1, 1]) for (const z of [-4, 0, 4]) { const m = add(new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.6, 0.34), rmat(0xffe9b8, { emissive: 0x8a6a2a })), sx * (W / 2 - 0.5), 0.45, z); add(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.06, 0.42), wd), sx * (W / 2 - 0.5), 0.12, z); } } }
-  { const h = window.heyaOf(R); if (h) { const [hi, hj, hw, hd] = window.heyaReg(R); heyaDraw(add, h, -W / 2 + (hi + hw / 2) * c, -D / 2 + (hj + hd / 2) * c, R === 45 ? 1.4 : 1);
+  for (const hk of window.heyaKs(R)) { const h = window.heyaOf(hk); if (h) { const [hi, hj, hw, hd] = window.heyaReg(hk); heyaDraw(add, h, -W / 2 + (hi + hw / 2) * c, -D / 2 + (hj + hd / 2) * c, R === 45 ? 1.4 : 1);
     if (Math.abs(P.x - RM.x) < W / 2 && Math.abs(P.z - RM.z) < D / 2 && roomBlocked(P.x, P.z, 0.5)) P.set(RM.x - W / 2 + ((g.hall || g.door)[0] + 0.5) * c, 0, RM.z + D / 2 - c * 0.7); } }   // 立って いる 所に できたら 戸口へ
   its.forEach((it, n) => { if (it.i == null || n === carry || (it.k === 'oke' && S().oke)) return; const m = furnMesh(it.k, it), q = cellPos(it.i, it.j, it.k); m.position.set(q.x, 0, q.z); m.userData.idx = n; roomG.add(m); });
   nabeAt = null; { const nd = S().nabeDish; if (nd && (nd.r || 0) === R) {   // 🍲 できた 鍋は 畳の 上（部屋の まん中に いちばん 近い 空いた ます。おくの 列は 家族が 立つので さける）
@@ -14882,7 +14889,7 @@ function roomBlocked(x, z, r) {
   if (roomShop) return lz < -D / 2 + RM.c * g.cnt + 0.4 + r;   // 帳場より おくへは 行けない
   if ((g.kura || []).some(([ki, kj]) => lx > -W / 2 + ki * RM.c - r && lx < -W / 2 + (ki + 2) * RM.c + r && lz > -D / 2 + kj * RM.c - r && lz < -D / 2 + (kj + window.KURA_D) * RM.c + r)) return true;   // 🏯 倉
   const its = S().items || [], R = window.uchiRoom();
-  { const h = window.heyaOf(R); if (h) { const [hi, hj, hw, hd] = window.heyaReg(R), k = R === 45 ? 1.4 : 1, hx = -W / 2 + (hi + hw / 2) * RM.c, hz = -D / 2 + (hj + hd / 2) * RM.c;   // 🪚 作った 物に めりこまない
+  for (const hk of window.heyaKs(R)) { const h = window.heyaOf(hk); if (h) { const [hi, hj, hw, hd] = window.heyaReg(hk), k = R === 45 ? 1.4 : 1, hx = -W / 2 + (hi + hw / 2) * RM.c, hz = -D / 2 + (hj + hd / 2) * RM.c;   // 🪚 作った 物に めりこまない
     if ((S().day < h.day ? [[0, -0.6, 2.6, 0.5]] : window.HEYA[h.k].b).some(([bx2, bz2, bw, bd]) => Math.abs(lx - hx - bx2 * k) < bw * k / 2 + r * 0.7 && Math.abs(lz - hz - bz2 * k) < bd * k / 2 + r * 0.7)) return true; } }
   return its.some((it, n) => { if (it.i == null || (it.r || 0) !== R || n === carry || (it.k === 'oke' && S().oke)) return false; const [fw, fd] = FURN.find(f => f.k === it.k).fp || [1, 1], q = cellPos(it.i, it.j, it.k), hw = fw * RM.c / 2 - 0.12, hd = fd * RM.c / 2 - 0.12;
     return Math.abs(x - q.x) < hw + r * 0.7 && Math.abs(z - q.z) < hd + r * 0.7; });
@@ -14925,7 +14932,7 @@ function roomSpot() {
     const fm = bi >= 0 && window.edoFam()[bi]; if (fm) return { k: 'u_fam', idx: bi, txt: () => `💬 ${fm.name}と 話す`, go: () => window.famSheet(bi) }; }
   { const kn = (g.kura || []).findIndex(([ki, kj]) => f.i >= ki && f.i < ki + 2 && f.j >= kj && f.j < kj + window.KURA_D), kk = g.kuraN; if (kn >= 0) return { k: 'u_kura', idx: kk, txt: () => `🏯 ${window.KURA_N[kk]}を 開ける`, go: () => window.kuraSheet(kk) }; }
   const hit = its.findIndex((it, n) => { if (it.i == null || (it.r || 0) !== R || (it.k === 'oke' && S().oke)) return false; const [fw, fd] = FURN.find(q => q.k === it.k).fp || [1, 1]; return f.i >= it.i && f.i < it.i + fw && f.j >= it.j && f.j < it.j + fd; });
-  if (hit < 0 && window.heyaIn(R, f.i, f.j)) { const h = window.heyaOf(R), q = window.HEYA[h.k]; return { k: 'u_heya', idx: R, txt: () => (S().day >= h.day ? `${q.e} ${q.n}` : '🪚 普請の とちゅう'), go: () => window.heyaSheet(R) }; }
+  if (hit < 0 && window.heyaIn(R, f.i, f.j)) { const hk = window.heyaAt(R, f.i, f.j), h = window.heyaOf(hk), q = window.HEYA[h.k]; return { k: 'u_heya', idx: hk, txt: () => (S().day >= h.day ? `${q.e} ${q.n}` : '🪚 普請の とちゅう'), go: () => window.heyaSheet(hk) }; }
   if (nabeAt && f.i === nabeAt[0] && f.j === nabeAt[1]) return { k: 'u_nabe', txt: () => '🍲 鍋を 食べる', go: () => window.nabeEat() };
   if (window.edoMise && window.edoMise()?.k === 'nabeya' && window.isMiseRoom && window.isMiseRoom(R) && P.x > RM.x + roomDim().W / 2 - 2.1 && P.z < RM.z - roomDim().D / 2 + 2.2) return { k: 'u_misenabe', txt: () => '🍲 お客さんの 注文を きく（じぶんの 鍋屋）', go: () => window.miseNabeyaSheet() };
   if (window.edoMise && window.edoMise()?.k === 'nandemo' && window.isMiseRoom && window.isMiseRoom(R) && P.x > RM.x + roomDim().W / 2 - 2.1 && P.z < RM.z - roomDim().D / 2 + 2.2) return { k: 'u_misenandemo', txt: () => '🛒 お客さんに 品を 売る（じぶんの 何でも屋）', go: () => window.miseNandemoSheet() };
