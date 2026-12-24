@@ -1,5 +1,5 @@
 // 🔔 まわりの 音（12/20 パパ「きみのおすすめで」→ 6 まわりの 音・耳確認で 調整）
-//   鳴らすもの：雨（外＝ざあざあ・家の 中＝屋根ごしに こもる）／大風（外・強弱が ゆれる）／セミの 声（12/25 パパ「一言に 虫に しないで」→ 見本 A〜D「おｋ」。時期の 表は 下の semi()。夜の 秋の 虫は 種の 確かな 録音が まだ ない。録音の 出どころは 📜 この 町の 地図に ついて）／
+//   鳴らすもの：雨（外＝ざあざあ・家の 中＝屋根ごしに こもる）／大風（外・強弱が ゆれる）／セミの 声（12/25 パパ「一言に 虫に しないで」→ 見本 A〜D「おｋ」。時期の 表は 下の semi()。秋の 夜の 虫は 12/25 パパ「どの音もいい・組み合わせは おすすめで」→ 下の aki()。録音の 出どころは 📜 この 町の 地図に ついて）／
 //   風鈴（じぶんが 蕎麦の 屋台を かついで いる 夜だけ＝舌の 衝撃音＋うなり倍音の 物理合成）／水の 音（舟に 乗って いる あいだ＝波打ち＋低域）。雪の 日は 何も 足さない（静けさ）
 //   調べた：「江戸夜蕎麦ウリノ屋体ニハ必ズ一ツ風鈴ヲ釣ル」守貞謾稿 巻6 #40（~/.claude/research/edo-kanban.md）→ 風鈴は 蕎麦の 屋台だけ
 //   ⚠ こちらの 決め：音の 大きさ・虫の 時期と 時刻・風鈴の 間・音色。寄席と 芝居小屋の 中は 何も 鳴らさない（噺と 芝居の じゃまを しない）
@@ -20,7 +20,7 @@
     g.gain.value = 0; s.connect(a); a.connect(b); b.connect(g); g.connect(O.out); s.start(0, Math.random() * 2); return (O.L[k] = { s, a, b, g, v: 0 }); }
   function want(k, v, t = 2) { const l = O.L[k]; if (!l) return; if (Math.abs(l.v - v) < 1e-4) return; l.v = v; l.g.gain.setTargetAtTime(v, O.ctx.currentTime, t / 3); }
   // 🦗 セミの 声（録音）：bgm/semi_*.m4a を いる 時に 1度だけ 読みこんで くり返し、大きさで なめらかに 出し入れする
-  const SEMI = { min: { v: 0 }, abura: { v: 0 }, nii: { v: 0 }, higu: { v: 0 }, tsuku: { v: 0 } };
+  const SEMI = { min: { v: 0 }, abura: { v: 0 }, nii: { v: 0 }, higu: { v: 0 }, tsuku: { v: 0 }, suzu: { v: 0 }, matsu: { v: 0 }, enma: { v: 0 }, kantan: { v: 0 }, kane: { v: 0 }, kutsu: { v: 0 }, kiri: { v: 0 } };
   function loadSemi(k) { const q = SEMI[k]; if (q.g || q.loading || !O.ctx || q.fail >= 3 || performance.now() < (q.at || 0)) return; q.loading = true;
     fetch((window.__otoBase || '') + `bgm/semi_${k}.m4a`).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); })
       .then(ab => new Promise((ok, ng) => O.ctx.decodeAudioData(ab, ok, ng)))
@@ -37,6 +37,20 @@
     if (x >= 515 && x < 615) return { nii: 0.7 * K };                          // A 夏の はじめ
     if (x >= 615 && x < 715) return { abura: 0.55 * K, min: 0.6 * K };         // B 夏ざかり
     if (x >= 715 && x <= 825) return { tsuku: (clk < 300 ? 0.45 : 0.8) * K, min: 0.25 * K };   // D 夏の 終わり（昼すぎに いちばん 鳴く）
+    return {}; }
+  // 🦗 12/25 秋の 虫（夜）。時期：スズムシ 7月下〜9月末・エンマ 7〜10月・マツムシ 8〜10月・カネタタキ 8〜12月・クツワムシ 8〜9月（今の 暦・research/edo-mushi.md）を 嘉永3年の 旧暦に 直した（7/1＝8月8日・8/1＝9月6日・9/1＝10月5日・10/1＝11月4日）
+  // ⚠ こちらの 決め：カンタンと キリギリスの 時期、夜の ふけかた、大きさ、重ね方（一度に 3つまで・主役は 1つ）
+  const nami = (now, sec, ph) => 0.5 + 0.5 * Math.sin(now / 1000 / sec * 6.283 + ph);   // 鳴いたり 休んだり
+  function aki(m, d, clk, now, w) { const x = m * 100 + d, K = 0.42;
+    if (clk < 600) { if (w.road && x >= 520 && x < 801 && clk > 90 && clk < 500) return { kiri: 0.3 * K * (nami(now, 47, 0) > 0.35 ? 1 : 0) }; return {}; }   // 夏の 街道の 草むらの 昼：キリギリス（町なかの セミとは 重ねない）
+    if (clk < 625 || clk > 888) return {};   // 日暮れの ヒグラシが 引いてから
+    const fuke = clk > 780 ? 0.7 : 1, yoi = clk < 760;   // 夜ふけは しずかに
+    if (w.niwa && x >= 801 && x <= 1015) return x <= 925 ? { kantan: 0.42 * K * fuke, kane: 0.28 * K } : { kane: 0.42 * K };   // 屋敷の 庭は しずかめ
+    if (x >= 620 && x < 701) return { enma: 0.3 * K * fuke, suzu: 0.22 * K * nami(now, 53, 1) };   // 夏の 終わり：ぽつぽつ 鳴きはじめる
+    if (x >= 701 && x <= 805) return { suzu: 0.6 * K * fuke, enma: 0.3 * K, ...(yoi && nami(now, 71, 2) > 0.45 ? { kutsu: (w.road ? 0.2 : 0.1) * K } : {}) };   // 秋の はじめ：スズムシが 主役・宵の口だけ 遠くで クツワムシ
+    if (x >= 806 && x <= 905) return { matsu: 0.62 * K * fuke, enma: 0.3 * K, ...(x <= 825 ? { suzu: 0.22 * K } : {}) };   // 秋ざかり：マツムシが 主役
+    if (x >= 906 && x <= 925) return { enma: 0.32 * K, kane: 0.34 * K, ...(x <= 915 ? { matsu: 0.25 * K } : {}) };   // 秋の 終わり
+    if (x >= 926 && x <= 1025) return { kane: 0.42 * K };   // 冬の 入口：カネタタキ だけ
     return {}; }
   // 🎐 風鈴（物理モデル改良）：舌の 衝撃クリック（8ms）＋ 実際の 鋳鉄・真鍮・びいどろ風鈴の ように わずかに ずれた ペア倍音（うなり）＋ 強弱の ゆれ
   function ringOne(t0, vel) { const c = O.ctx, base = 2280 + (Math.random() - 0.5) * 260;
@@ -70,7 +84,10 @@
     const w = (window.edoWhere && window.edoWhere()) || {}, ck = (window.edoClock && window.edoClock()) || {}, wx = has('weatherOf') ? G('weatherOf')(St.day) : 'sun', c = has('calOf') ? G('calOf')(St.day) : { m: 4, d: 1 };
     const title = document.getElementById('start') && document.getElementById('start').classList.contains('on'), work = document.getElementById('work') && document.getElementById('work').classList.contains('on');
     const quiet = title || work || w.room === 'yose' || w.room === 'shibai', inside = !!w.room && !document.body.classList.contains('inyard'), Nn = G('N'), soba = !!(Nn && Nn.k === '蕎麦屋'), night = !!ck.night || !!Nn;
-    const rain = !quiet && wx === 'rain', wind = !quiet && !inside && wx === 'wind', mizu = !quiet && (w.ride === 'fune' || w.ride === 'umi'), bugs = !quiet && !inside && !Nn && wx !== 'rain' && wx !== 'snow' && !w.ride ? semi(c.m, c.d, ck.t || 0) : {};
+    const rain = !quiet && wx === 'rain', wind = !quiet && !inside && wx === 'wind', mizu = !quiet && (w.ride === 'fune' || w.ride === 'umi'), niwa = document.body.classList.contains('inyard'), hare = !quiet && wx !== 'rain' && wx !== 'snow' && !w.ride, clk = ck.t || 0;
+    let bugs = hare && !inside && !Nn && !w.road ? semi(c.m, c.d, clk) : {};
+    if (hare && !Object.keys(bugs).length && (!inside || w.room === '_uchi')) { bugs = aki(c.m, c.d, clk, performance.now(), { road: w.road, niwa }); if (inside) for (const k in bugs) bugs[k] *= 0.3; }   // 家の 中では 遠く 聞こえる
+    if (hare && w.road && !inside && !Nn && !Object.keys(bugs).length) bugs = semi(c.m, c.d, clk);
     const now = performance.now();
     want('rain', rain && !inside ? 0.032 : 0); want('rainIn', rain && inside ? 0.028 : 0);
     want('wind', wind ? 0.042 + 0.022 * Math.sin(now / 2300) * Math.sin(now / 5100) : 0, 1.2);
@@ -82,5 +99,5 @@
     if (sig !== O.last) { log('oto', { on: sig || null, from: O.last || null, wx, m: c.m, night }); O.last = sig; }
   } catch (e) { if (!O.err) { O.err = 1; log('oto_err', { msg: String(e && e.message || e) }); } } }
   setInterval(tick, 250);
-  window.__oto = O; O.SEMI = SEMI; O.semi = semi;
+  window.__oto = O; O.SEMI = SEMI; O.semi = semi; O.aki = aki;
 })();
