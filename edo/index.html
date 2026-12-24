@@ -541,7 +541,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261225l';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261225m';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -800,7 +800,7 @@ const isKid = () => !!S && S.age != null && S.age < 10; window.edoKid = isKid;  
 //   江戸に 年齢を 決めた 法は 見つからなかった（⚠ 見つからなかった だけ）。お酒＝商家の 丁稚が 17、8さいで 本元服して 手代に なると「酒、煙草も許されました」（国立国会図書館 電子展示）
 //   結婚＝郡山宿の 初婚 平均 男22・女17（1729〜1870）・江戸 日本橋と 神田の 夫婦は 男27〜30・女22〜24（斎藤・友部 1988）／交際＝若者組・娘組に 入るのが 15さい前後（村の しくみ）
 //   ⚠ こちらの 決め（12/13 監督 19:33「年齢お酒は、十五才結婚十五才 これは、ゆずれない」＋パパ「ゆずれないなら監督を立てる」）：お酒 15・結婚 15・交際（遊郭も） 15。年は ゲームの「さい」
-const AGE = { sake: 15, wed: { 男: 15, 女: 15 }, koi: 15 }; window.EDO_AGE = AGE;
+const AGE = { sake: 15, wed: { 男: 15, 女: 15 }, koi: 15, danna: 20, waka: 15 }; window.EDO_AGE = AGE;
 const ageOk = k => !S || S.age == null || S.age >= (k === 'wed' ? AGE.wed[S.sex] || 18 : AGE[k]);
 $('sexRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sex = b.dataset.s;
   $('sexRow').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
@@ -894,18 +894,19 @@ $('tutX').onclick = () => tutEnd('x');
 function refresh() {
   if (!S) return;
   if (S.house) homesInit();   // 🏠 前の セーブ（家 1けん）は はじめの 家（h0）に
+  dannaMiru(); const dn = dannaNa();   // 🏮 旦那・若旦那は 家の 名の かわりに 出す（ならべると 375px で 板が 時計の 下まで のびた）
   document.body.classList.toggle('mynori', noriHas().length > 0);   // 🛺 自家用の 乗り物を 持って いれば 右に「乗る」
   const left = STARVE_DAYS - S.hungry;
   // ⚠ 1段に おさめる（11/22 の iPhone で 3段に 折れていた）。仕事は 絵だけ（名前は 画面に 出ない 字で 残す＝読み上げ・テスト用）
   // ⚠ 1段に おさめる：仕事が 多い ときは 絵 5つ ＋「+のこり」（20こ 全部 入ると 375px で 2段に なった）
-  const mj = myJobs(), ic = [...mj.map(jobE), ...(S.doc ? ['🩺'] : [])], jobs = ic.length > 6 ? ic.slice(0, 5).join('') + `+${ic.length - 5}` : ic.join(''), jobN = [...mj, S.doc && '医者'].filter(Boolean).join('・');
+  const mj = myJobs(), ic = [...mj.map(jobE), ...(S.doc ? ['🩺'] : [])], jobs = ic.length > (dn ? 2 : 6) ? ic.slice(0, dn ? 1 : 5).join('') + `+${ic.length - (dn ? 1 : 5)}` : ic.join(''), jobN = [...mj, S.doc && '医者'].filter(Boolean).join('・');
   // おなか：あと 何日 だいじょうぶかを 5つの ます（5日 食べないと たおれる＝監督 11/5）
   const pips = Array.from({ length: STARVE_DAYS }, (_, i) => `<i class="pip${i < left ? '' : ' e'}"></i>`).join('');
   const wx = weatherOf(S.day), wxTag = wx === 'sun' ? '' : ` ${WX_INFO[wx].e}${WX_INFO[wx].n}`, phNow = clockPh(S.clk || 0);
   document.body.dataset.ph = phNow;
   $('top').innerHTML = `<span class="me">${isKid() ? (S.sex === '女' ? '👧' : '👦') : S.sex === '女' ? '👩' : '👨'}${esc(S.name)}${S.age ? `<small>（${S.age}さい）</small>` : ''}</span><span>${dateTxt(S.day)} ${{ 朝: '🌅朝', 昼: '☀昼', 夕: '🌇夕', 夜: '🌙夜' }[phNow]}${wxTag}<i class="sr">${S.day}日目</i></span><span>💰${S.mon}文</span>` +
     `<span class="${left <= 2 ? 'warn' : ''}">🍚${pips}<i class="sr">${S.hungry === 0 ? 'おなか いっぱい' : `${S.hungry}日 食べていない`}</i></span>` +
-    `<span style="grid-column:1/-1">🏠${S.house ? S.house : '家なし'}${S.ryo ? '　🪙' + S.ryo + '両' : ''}${S.oke ? (S.oke === 2 ? '　🪣💧' : '　🪣') : ''}${jobs ? '　' + jobs + `<i class="sr">${jobN}</i>` : ''}</span>`;
+    `<span style="grid-column:1/-1">${dn ? `🏮${dn.n}<i class='sr'>${S.house}</i>` : '🏠' + (S.house ? S.house : '家なし')}${S.ryo ? '　🪙' + S.ryo + '両' : ''}${S.oke ? (S.oke === 2 ? '　🪣💧' : '　🪣') : ''}${jobs ? '　' + jobs + `<i class="sr">${jobN}</i>` : ''}</span>`;
   $('bWork').disabled = !myJobs().length;
   if (N) sobaTick(); else $('nextT').textContent = 'つぎは ' + nextSpot().t;
 }
@@ -1913,7 +1914,7 @@ function iiKiku(raw, who) { const w = iiHira(raw), kau = /買|とって|とり�
 const iiTenki = () => ({ rain: 'あしたは 雨に なりそうです。遠くの 山が すぐ そこに 見えます', wind: 'あしたは 風が 強く なりそうです。雲が とても はやく 流れて います', snow: 'あしたは 雪かも しれません。しんと 冷えて まいりました' })[weatherOf(S.day + 1)] || 'あしたは 晴れそうですよ。夕焼けが きれいでしょう';
 const iiWho = who => { if (who === 'sp') return S.spouse ? { name: S.spouse.name, sex: S.spouse.sex, he: 'あいよ。', ok: 'じゃあ、ちょいと 行って くるよ', f: 1, e: '💬', job: S.spJob } : null; const q = hokoOf(who); return q ? { ...HOKO[q.k], ...q, n: HOKO[q.k].n } : null; };
 function iiSheet(who, say) { const p = iiWho(who); if (!p) return closeSheet(); const a = who === 'sp' ? "'sp'" : who, T = ['団子を 買って きて', '水を くんで きて', 'そうじを して', '町の うわさを 聞いて きて'];
-  sheet(`<h2>${p.e} ${esc(p.name)}（${who === 'sp' ? 'つれあい' : p.n}）</h2><p class="hint say">${esc(p.name)}「${esc(say || (who === 'sp' ? 'なんだい？ 何か ほしい ものでも あるのかい' : ['ご用は ございますか', 'なんなりと お申しつけ ください', 'きょうは 何を いたしましょう'][(S.day + who) % 3]))}」</p><input type="text" id="iiW" maxlength="60" placeholder="れい：豆腐を 二つ 買って きて" onkeydown="if (event.key === 'Enter' && !event.isComposing) iiGo(${a})"><div class="row"><button onclick="iiGo(${a})">✏ 言う</button>${T.map((t, i) => `<button onclick="iiGo(${a}, ${i})">「${t}」</button>`).join('')}${who === 'sp' ? '' : `<button onclick="hokoHima(${a})">🏠 ひまを 出す</button>`}</div>${okBtn2}`);
+  sheet(`<h2>${p.e} ${esc(p.name)}（${who === 'sp' ? 'つれあい' : p.n}）</h2><p class="hint say">${esc(p.name)}「${esc(say || (who === 'sp' ? 'なんだい？ 何か ほしい ものでも あるのかい' : (dannaNa() ? dannaNa().n + '、' : '') + ['ご用は ございますか', 'なんなりと お申しつけ ください', 'きょうは 何を いたしましょう'][(S.day + who) % 3]))}」</p><input type="text" id="iiW" maxlength="60" placeholder="れい：豆腐を 二つ 買って きて" onkeydown="if (event.key === 'Enter' && !event.isComposing) iiGo(${a})"><div class="row"><button onclick="iiGo(${a})">✏ 言う</button>${T.map((t, i) => `<button onclick="iiGo(${a}, ${i})">「${t}」</button>`).join('')}${who === 'sp' ? '' : `<button onclick="hokoHima(${a})">🏠 ひまを 出す</button>`}</div>${okBtn2}`);
   window.__iiT = T; }
 function iiGo(who, i) { const p = iiWho(who), e = $('iiW'), raw = (i != null ? window.__iiT[i] : (e && e.value) || '').trim().slice(0, 60); if (!p || p.job) return closeSheet(); if (!raw) return e && e.focus();
   const r = iiKiku(raw, who); if (who === 'sp') r.say = iiKudake(r.say); logEvent('ii', { who: who === 'sp' ? 'sp' : p.k, w: raw, k: r.k, sec: r.sec || 0 });
@@ -2639,6 +2640,18 @@ function miseSheet() { if (!S.house) return closeSheet(); const m = miseOf(), H 
     MISE.map(q => q.k === S.mise ? `<button disabled>✓ ${q.e} ${q.n}</button>` : `<button ${m || S.mon >= MISE_FEE ? '' : 'disabled'} onclick="miseSet('${q.k}')">${q.e} ${q.n}${m ? ' に かえる' : ''}</button>`).join('') +
     (m ? `<button onclick="miseSet('')">🚪 この 家の お店を やめる</button>` : '') + `</div>` + otherHtml + okBtn2); }
 function miseSwitchHome(id) { if (homeSwitch(id)) { news(`🏠 ${homesInit()[id].place}の 家に 切りかえた。`, 'k'); uchiRedraw(); } miseSheet(); }
+// ============ 🏮 旦那・若旦那（監督 12/24 16:43「旦那、若旦那の条件／屋敷がある。何かのお店をやってる」16:47「二十才以上旦那十五才以上若旦那」）============
+// ⚠ こちらの 決め：「何かのお店」＝家の 半分を お店に した もの（屋敷と 店は 別の 家でも よい）・女の人は おかみさん／お嬢さん・大家さんが 知らせに 来る・呼び方の ことば。
+//   屋敷か 店を 手ばなすと、呼び名も もどる（知らせは 出さない）。町の うわさで 条件を におわせる
+function dannaNa() { if (!S || !S.house) return null; const H = homesInit(), L = Object.entries(H).map(([id, h]) => (id === S.homeId ? { k: S.house, mise: S.mise } : h)); if (!L.some(h => h.k === '屋敷') || !L.some(h => miseByK(h.mise))) return null;
+  const a = ageOk('danna') ? 2 : ageOk('waka') ? 1 : 0; return a ? { a, n: S.sex === '女' ? ['お嬢さん', 'おかみさん'][a - 1] : ['若旦那', '旦那'][a - 1] } : null; }
+window.edoDanna = dannaNa;
+let dnT = 0;   // 知らせを 待って いる あいだの 印。知らせた 印（dannaMax）は 札を 出した 時に つける＝途中で とじても つぎに 出る
+function dannaMiru() { const d = dannaNa(), a = d ? d.a : 0; if (a !== (S.danna || 0)) { S.danna = a; logEvent('danna', { a, age: S.age, max: S.dannaMax || 0 }); } if (a > (S.dannaMax || 0) && !dnT) dnT = setTimeout(dannaMatsu, 700); }
+function dannaMatsu() { dnT = 0; const d = S && dannaNa(); if (!d || d.a <= (S.dannaMax || 0)) return; if (N || document.body.classList.contains('tabi') || $('sheet').classList.contains('on') || (window.edoAloft && window.edoAloft())) { dnT = setTimeout(dannaMatsu, 3000); return; } dannaSheet(); }   // 旅・乗り物・屋台の 夜・ほかの 札の 間は 待つ
+function dannaSheet() { const d = dannaNa(), mae = S.dannaMax || 0; if (!d || d.a <= mae) return; S.dannaMax = d.a; save(); const w = d.a === 1, f = S.sex === '女'; npcTell('danna', `${S.name}が ${d.n}と 呼ばれて いた`);
+  sheet(`<h2>🏮 きょうから ${d.n}</h2><p class="hint">大家さんが、羽織を 着て たずねて きた。</p><p class="hint say">大家さん「${w ? `屋敷を かまえて、店まで 出して。その 若さで たいした もんだ。もう ${esc(S.name)}さん とは 呼べないねえ。${d.n}、これからも よろしく 頼みますよ` : `屋敷も 店も りっぱな もんだ。${f ? 'すっかり 町の 顔だねえ' : mae ? 'もう「若」は いらないね' : 'この あたりでも 評判だよ'}。${d.n}、町の ことも、いろいろ 相談に のって くださいよ`}」</p>${okBtn2}`); }
+const DANNA_SAY = [n => `おや、${n}。きょうは お店の ほうは いいんですかい`, n => `${n}、いい お日和で。どちらまで お出かけです？`, n => `こりゃ ${n}。お屋敷の 前を 通ったら、いい においが して いましたよ`, n => `${n}の お店、うちの 者も ひいきに して いるんですよ`];
 function miseSet(k) { const was = S.mise || '';
   if (k && !was) { if (S.mon < MISE_FEE) return; S.mon -= MISE_FEE; }
   S.mise = k || null; logEvent('mise', { k: k || 'off', was, house: S.house, homeId: S.homeId, mon: S.mon }); const m = miseOf();
@@ -2788,6 +2801,7 @@ const REP_BAD = { kiri: () => '……刀を 抜いて 町の 人に 切りつけ
 function repLine(o) { if (!S) return null; const h = S.hyo || 0, iki = S.iki || 0, toku = S.toku || 0, F = S.fame || {}, nm = S.name, top = T => Object.keys(T).filter(k => F[k]).sort((a, b) => F[b] - F[a])[0], L = [];
   if (h >= 3) { const k = top(REP_GOOD); if (k) L.push((h >= 10 ? `おっ、うわさの ${nm}さんかい！ ` : '') + REP_GOOD[k](nm)); }
   if (h <= -8) return 'あんたとは あまり 話したく ないね';
+  { const d = dannaNa(); if (d && h > -3 && (o.id + S.day) % 3 === 0) L.push(DANNA_SAY[(o.id * 3 + S.day) % DANNA_SAY.length](d.n)); }
   if (h <= -3) { const k = top(REP_BAD); L.push(k ? REP_BAD[k](nm) : 'あんまり いい うわさを 聞かないね'); }
   if (iki >= 5) L.push(o.sex === '女' ? `${nm}さんって、いきな 人ね` : 'あんた、いきだねえ');
   if (iki <= -3) L.push('あんた、ちょいと やぼだねえ');
@@ -13635,6 +13649,8 @@ const AMB = (() => {
     if (h >= 3 && F.shojiki) cands.push(['shojiki', [`拾った 財布を 届けた ${nm}さん、正直だよねえ`, '江戸にも まだ 粋な 人が いるもんだ']]);
     if (window.edoMomiji && window.edoMomiji() > 0.6) cands.push(['momiji', ['品川の 海晏寺の もみじが、まっ赤だってよ', 'そいつは いい。弁当を さげて、見に 行こうじゃねえか']]);   // 🍁 12/25
     if (s.house && !(s.hoko || []).length) cands.push(['chizu', ['手が 足りないなら、照降町の そばの 千津屋へ 行きな', '小僧から 番頭まで、いい 人を 見つけて くれるってさ']]);   // 📜 12/25
+    { const d = window.edoDanna(), ie = s.house === '屋敷' || Object.values(s.homes || {}).some(q => q.k === '屋敷'), mi = !!s.mise || Object.values(s.homes || {}).some(q => q.mise);   // 🏮 12/25
+      if (d && h > -3) cands.push(['danna', [`${nm}さんも、すっかり ${d.n}だねえ`, 'お屋敷も お店も ある。たいした もんだよ']]); else if (!d && ie !== mi) cands.push(['danna0', [`お屋敷が あって、店も 出して いりゃあ、もう りっぱな ${s.sex === '女' ? 'おかみさん' : '旦那'}だな`, 'おれなんざ、長屋の 家賃で 手いっぱいさ']]); }
     cands.push(s.gidaN ? ['gida2', ['小網町の 旦那の 義太夫、起きて 聴いた 人が いるんだって？', `${nm}さんだとさ。たいした しんぼうだ`]] : ['gida', ['小網町の 旦那に、また 義太夫に さそわれちまった', '行って おやりよ。……おれは 腹が 痛いけどね']]);   // 📖 12/24
     if (s.kuShrine) cands.push(['shrine', ['杉森神社の 句額、新しいのが 掛かってたな', `へえ、${nm}さんの 句かい？ なかなか 粋じゃねえか`]]);
     if (s.kuAndon) cands.push(['andon', ['日本橋の 夜の 地口行灯、見たかい？', '見た見た、思わず 吹き出しちまったよ']]);
