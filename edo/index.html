@@ -541,7 +541,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261225u';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261225v';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -10707,6 +10707,13 @@ const SG_OF = { 大工: 'daiku', 和傘職人: 'shoku', 畳刺: 'shoku', 籠編�
   ウナギ屋: 'mise', 寿司屋: 'mise', てんぷら屋: 'mise', 蕎麦屋: 'mise', うどん屋: 'mise' };
 const sgAge = id => { const t = window.TARU && TARU.byId[id]; return t ? t.age : 16 + ((id * 37) % 48); };   // npcAge と 同じ 割りふり（1年目の 年）。3Dが 立ち上がる 時は まだ セーブが ない
 const sgOf = (role, sex, age, id = 0) => (sex === '女' ? (age != null && age < 20 ? 'musume' : id % 4 === 1 ? 'jochu' : 'nyobo') : SG_OF[role] || '');
+// 👘 12/25 娘さん → おかみさんの 姿：前は はじめの 年の 年で 決めた きりで、年が たっても 嫁いでも 娘の まま だった。いまは その 年の 年（npcAge）と、嫁いだか（wedTaken＝じぶんの つれあい・仲人した 二人）で 決める
+//   髪：未婚＝島田・既婚＝丸髷（edo-shokugyo-fukusou.md §11）。⚠ こちらの 決め：20才で 丸髷（前からの 決まり）・年で 変わるのは 友だちだけ（みんな 変えると 4年ほどで 町から 娘さんが いなく なる。町の 人に 新しい 代は まだ ない）・眉と お歯黒は 描かない（遠目に 見えない）・女の子の 髪は 資料 未確認なので 前の まま
+const sgOnna = (id, kind) => (kind === 'musume' && window.edoS && window.edoS() && (wedTaken(id) || friendOf(id) && window.npcAge({ id }) >= 20) ? 'nyobo' : kind);
+const sgIe = (id, sex) => (sex === '女' ? sgOnna(id, sgOf('', '女', window.npcAge({ id }), id)) : '');   // 家で 会う 友だち
+function sgTick() { const s = window.edoS(); if (!s) return; const k = calOf(s.day).y + '|' + (s.spouse ? s.spouse.id : '') + '|' + Object.entries(s.wed || {}).join(';') + '|' + (s.friends || []).length; if (sgTick.k === k) return; sgTick.k = k; let n = 0;
+  for (const m of mobs) if (m.sg) { const q = sgOnna(m.id, 'musume'); if (q !== m.sg.q) { m.sg.q = q; m.mesh.geometry = sgGeo(q, m.sg.c, m.sg.h); n++; } }
+  if (n) logEvent('sg_onna', { n, y: calOf(s.day).y }); }
 const sgTxt = (t, fem) => (fem ? (/芸者/.test(t) ? 'geisha' : /女中|奉公/.test(t) ? 'jochu' : 'nyobo') : /飛脚/.test(t) ? 'hikyaku' : /芸者/.test(t) ? 'geisha' : /侍|武士/.test(t) ? 'samurai' : /坊さま|お坊|僧/.test(t) ? 'so' : /旅|巡礼|伊勢参り/.test(t) ? 'tabi' : /大工/.test(t) ? 'daiku' : /駕籠かき/.test(t) ? 'kago' : /魚/.test(t) ? 'sakana' : /野菜|百姓/.test(t) ? 'yasai' : /豆腐/.test(t) ? 'tofu' : /若い衆/.test(t) ? 'shoku' : /船頭/.test(t) ? 'sendo' : '');
 function sugata(kind, cloth, hairC) { const fem = /^(musume|nyobo|jochu|geisha)$/.test(kind), G = person(cloth, hairC, 0x2a1a0e), U = G.userData.cl, m = c => mat(c), K = G.children;
   const add = (geo, c, x, y, z, rx = 0, ry = 0, rz = 0, ashi = 0) => { const o = new THREE.Mesh(geo, m(c)); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); if (ashi) o.userData.ashi = ashi; G.add(o); return o; };
@@ -10926,7 +10933,7 @@ if (G && (MOB_N || ROAD_N)) {
     const mesh = new THREE.Mesh(sgGeo(ov && ov.child ? '' : sgOf(role, sex, sgAge(k), k), cloth, hair), mobMat); if (role === '力士') mesh.scale.set(1.35, 1.05, 1.35); if (sex === '女') mesh.scale.set(0.94, 0.95, 0.94); if (ov && ov.child) mesh.scale.set(0.72, 0.72, 0.72); mesh.visible = false; scene.add(mesh);
     const eatOk = SPREAD === 'near' || EATS.some(e => e.v >= 0 && Math.hypot(cx(e.v) - hx, cz(e.v) - hz) < 220);
     const NL = k < 100 ? (sex === '女' ? NM_F : NM_M) : (sex === '女' ? NM_F2 : NM_M2);
-    const m = { id: k, name: ov ? ov.name : NL[Math.floor(R() * NL.length)], role, sex, town, eatOk, near, home: { ...home, name: placeAt(hx, hz) }, work: pick(near), plan: Math.floor(R() * 4), mesh, x: 0, z: 0, spd: (sex === '女' ? 1.0 : 1.1) + R() * 0.6, ph: R() * 6, inside: false, t: 0, talkT: 0, path: null, k: 0, hx: 0, hz: -1, side: 0, wo: [(R() - 0.5) * 2.2, (R() - 0.5) * 2.2], say: Math.floor(R() * 3) };
+    const m = { id: k, name: ov ? ov.name : NL[Math.floor(R() * NL.length)], role, sex, town, eatOk, near, home: { ...home, name: placeAt(hx, hz) }, work: pick(near), plan: Math.floor(R() * 4), mesh, x: 0, z: 0, spd: (sex === '女' ? 1.0 : 1.1) + R() * 0.6, ph: R() * 6, inside: false, t: 0, talkT: 0, path: null, k: 0, hx: 0, hz: -1, side: 0, wo: [(R() - 0.5) * 2.2, (R() - 0.5) * 2.2], say: Math.floor(R() * 3) }; if (!(ov && ov.child) && sgOf(role, sex, sgAge(k), k) === 'musume') m.sg = { q: 'musume', c: cloth, h: hair };
     if (ov) m.taru = ov.k; m.spd *= kisOf(m).spd; mobs.push(m);
     if (Math.hypot(hx, hz - 22) < MOB_NEAR0) mobGo(m, home.v, true);
     else { m.x = hx; m.z = hz; m.inside = true; m.plan = 3; m.t = R2() * 45; nLater++; }   // 遠くの 人：家の 中から 0〜45秒の あいだに 1人ずつ 出て くる
@@ -10973,11 +10980,12 @@ if (G && (MOB_N || ROAD_N)) {
   function roadSpawn(r) { r.on = true; roadOn++;
     for (let s = 0; s < r.cnt; s++) { const sp = resSpec(r, s), R = sp.R, pick = sp.pick, L = sp.lane;
       const cloth = sp.role === '奉行' ? 0x2a2a3a : sp.role === '泥棒' ? 0x22304a : sp.sex === '女' ? pick(FEM) : pick(CLOTH), hair = sp.sex === '男' && R() < 0.25 ? 0xdddddd : 0x1a1a1a;
-      const mesh = new THREE.Mesh(sgGeo(sgOf(sp.role, sp.sex, sgAge(sp.id), sp.id), cloth, hair), mobMat); if (sp.role === '力士') mesh.scale.set(1.35, 1.05, 1.35); if (sp.sex === '女') mesh.scale.set(0.94, 0.95, 0.94); mesh.visible = false; scene.add(mesh);
+      const kd = sgOf(sp.role, sp.sex, sgAge(sp.id), sp.id), sgq = sgOnna(sp.id, kd), mesh = new THREE.Mesh(sgGeo(sgq, cloth, hair), mobMat); if (sp.role === '力士') mesh.scale.set(1.35, 1.05, 1.35); if (sp.sex === '女') mesh.scale.set(0.94, 0.95, 0.94); mesh.visible = false; scene.add(mesh);
       const hv = sp.home ? sp.home.v : L[0];
       const m = { id: sp.id, name: sp.name, role: sp.role, sex: sp.sex, town: sp.town, eatOk: false, near: [], road: r, lane: L, li: Math.floor(R() * L.length),
         home: { ...(sp.home || { v: hv, dx: 0, dz: 0 }), name: placeAt(cx(hv), cz(hv)) }, work: { v: L[L.length >> 1], name: placeAt(r.x, r.z) }, plan: Math.floor(R() * 4), mesh, x: cx(hv), z: cz(hv),
         spd: (sp.sex === '女' ? 1.0 : 1.1) + R() * 0.6, ph: R() * 6, inside: false, t: 0, talkT: 0, path: null, k: 0, hx: 0, hz: -1, side: 0, wo: [(R() - 0.5) * 1.2, (R() - 0.5) * 1.2], say: Math.floor(R() * 3) };
+      if (kd === 'musume') m.sg = { q: sgq, c: cloth, h: hair };
       if (R() < 0.25) { m.inside = true; m.plan = 3; m.t = 5 + R() * 40; m.li = Math.max(0, L.indexOf(hv)); } else laneGo(m, true);   // 4人に 1人は 家の 中から
       m.spd *= kisOf(m).spd; r.ppl.push(m); mobs.push(m); } }
   function roadDrop(r) { r.on = false; roadOn--; for (const m of r.ppl) { scene.remove(m.mesh); const i = mobs.indexOf(m); if (i >= 0) mobs.splice(i, 1); } r.ppl = []; }
@@ -13047,7 +13055,7 @@ window.spotPos = k => { const s = SPOTS.find(q => q.k === k); return s && { x: s
 // 🏠 友だちの 家の 戸口（監督 11/28「友達の家も入れる」）：戸口から 2.2m。町の 人の しくみが ない とき（?mob=0）は 出ない
 const friendNear = () => { const s = S(); if (!window.__mobHomeOf || !s || !s.friends || !s.friends.length) return null; let best = null, bd = 2.2;
   for (const f of s.friends) { const h = window.__mobHomeOf(f.id); if (!h) continue; const d = Math.hypot(h.x - P.x, h.z - P.z); if (d < bd) { bd = d; best = f; } }
-  return best && { k: 'fhome', id: best.id, txt: () => `🏠 ${best.name}の 家に 入る`, go: () => { window.visitEnter({ n: `${best.name}の 家`, e: '🏠', c: best.sex === '女' ? 0xb5452a : 0x2e4a7a, talk: best.name, open: () => window.friendHomeSheet(best.id) }); } }; };
+  return best && { k: 'fhome', id: best.id, txt: () => `🏠 ${best.name}の 家に 入る`, go: () => { window.visitEnter({ n: `${best.name}の 家`, e: '🏠', c: best.sex === '女' ? 0xb5452a : 0x2e4a7a, onna: best.sex === '女' ? best.id : null, talk: best.name, open: () => window.friendHomeSheet(best.id) }); } }; };
 // 🏠 売り家（つくる 順番の 4）：町の 地名の そばに 9けん（⚠ こちらの 決め）。家を 1けん 持って から 出る
 for (const u of URIYA) SPOTS.push({ k: 'uriya_' + u.id, free: true, x: u.x, z: u.z, hw: 1.6, hz: 1.6, when: () => !!S().house, txt: () => ((S().homes || {})[u.id] ? `🏠 じぶんの 家（${u.k}）に 入る` : `🏠 売り家（${u.k}）`), go: () => window.uriyaSheet(u.id) });
 // ⚠ 丸（半径）で 判定すると 通りの まんなかで 0.4秒ぶんしか 出なかった（11/22）→ 帯に した。hw＝東西の 半分・hz＝南北の 半分
@@ -14815,7 +14823,7 @@ function shopBuild() {
   if (sh.talk) { add(bx(0.8, 1.25, 0.44, 0x8a5a32), -W / 2 + 0.7, 0.62, -D / 2 + 0.3); add(bx(0.55, 1.3, 0.04, 0xf2ecdc), W / 2 - 0.8, 1.2, -D / 2 + 0.03);   // 家：タンスと 掛け軸
     if (sh.desks) for (let r2 = 0; r2 < 2; r2++) for (let k2 = 0; k2 < 3; k2++) { const x2 = -W / 2 + 1.1 + k2 * (W - 2.2) / 2, z2 = -D / 2 + 1.7 + r2 * 1.1; add(bx(0.8, 0.32, 0.4, 0x6a4a2a), x2, 0.16, z2); add(bx(0.5, 0.01, 0.3, 0xf2ecdc), x2, 0.33, z2);   // ✍ 天神机と 手本
       if ((r2 * 3 + k2) % 3 !== 2) { const kd = person([0x2e4a7a, 0xb5452a, 0x4a5262][(r2 + k2) % 3], 0x1a1a1a); kd.scale.setScalar(0.62); add(kd, x2, 0, z2 + 0.45); } }   // 手習いの 子ども
-    shopKeeper = person(sh.c, 0x1a1a1a); shopKeeper.rotation.y = Math.PI; add(shopKeeper, 0.4, 0.3, -D / 2 + c * 0.5); sun.intensity = 1.2; amb.intensity = 0.95; hemi.intensity = 0.55; amb.color.setHex(0xffd8a0); return; }
+    shopKeeper = sh.onna != null ? sugata(sgIe(sh.onna, '女'), sh.c, 0x1a1a1a) : person(sh.c, 0x1a1a1a); shopKeeper.rotation.y = Math.PI; add(shopKeeper, 0.4, 0.3, -D / 2 + c * 0.5); sun.intensity = 1.2; amb.intensity = 0.95; hemi.intensity = 0.55; amb.color.setHex(0xffd8a0); return; }
   for (let k = 0; k < 3; k++) { add(bx(W - 0.5, 0.05, 0.36, 0x4a3220), 0, 0.9 + k * 0.55, -D / 2 + 0.2);                                   // たな と 品物（店の 色）
     for (let i = 0; i < 6; i++) add(bx(0.32, 0.26, 0.26, [sh.c, 0xc9a24a, 0xe9e2cf][(i + k) % 3]), -W / 2 + 0.6 + i * (W - 1.2) / 5, 0.93 + 0.13 + k * 0.55, -D / 2 + 0.2); }
   const kb = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.64), new THREE.MeshLambertMaterial({ map: kanbanTex(sh.n) })); add(kb, 0, 2.35, -D / 2 + 0.01);   // おくの かべの 看板
@@ -15054,7 +15062,7 @@ function roomBuild() { if (SHOW) showEnd('exit');   // 見て いる とちゅ�
       const bt = person(0x26262e, 0x1a1a1a); bt.rotation.y = Math.PI; add(bt, -W / 2 + 0.85, 0, -D / 2 + 0.95);
       const bl = label('🙇 番頭さん', 2.1); bl.position.set(RM.x - W / 2 + 0.85, 2.15, RM.z - D / 2 + 0.95); roomG.add(bl); } }
   { const fam = R === 0 && window.edoFam ? window.edoFam() : [], cells = [], busy = i => its.some(it => { if (it.i == null) return false; const [fw, fd] = FURN.find(q => q.k === it.k).fp || [1, 1]; return i >= it.i && i < it.i + fw && it.j === 0; }); for (let i = 0; i < g.w; i++) if (i !== g.oshi[0] && !busy(i) && !(g.kura || []).some(([ki, kj]) => i >= ki && i < ki + 2 && kj === 0)) cells.push(i); if (!cells.length) cells.push(g.oshi[0] ? 0 : g.w - 1);   // 家具の ない 所   // 👪 つれあい・子ども・お客（おくの 列に 立って こっちを 向く）。⚠ 立つ 所は こちらの 決め・ぶつからない
-    famP = fam.map((f, n) => { const q = cellPos(cells[n % cells.length], 0), m = person(f.c || (f.sex === '女' ? 0xb5452a : 0x2e4a7a), 0x1a1a1a), dx = n >= cells.length ? 0.3 : 0; if (f.sc) m.scale.setScalar(f.sc); if (f.k === 'kid') m.scale.setScalar(0.62); m.rotation.y = Math.PI;   // 入口（こっち）を 向く
+    famP = fam.map((f, n) => { const q = cellPos(cells[n % cells.length], 0), kd = f.sex !== '女' || f.k === 'kid' ? '' : f.k === 'spouse' ? 'nyobo' : f.k === 'hoko' ? 'jochu' : sgIe(f.id, '女'), cl = f.c || (f.sex === '女' ? 0xb5452a : 0x2e4a7a), m = kd ? sugata(kd, cl, 0x1a1a1a) : person(cl, 0x1a1a1a), dx = n >= cells.length ? 0.3 : 0; if (f.sc) m.scale.setScalar(f.sc); if (f.k === 'kid') m.scale.setScalar(0.62); m.rotation.y = Math.PI;   // 入口（こっち）を 向く
       m.position.set(q.x + dx, 0, q.z); roomG.add(m); const l = label(f.name, 2.4); l.position.set(q.x + dx, f.k === 'kid' ? 1.45 : 2.15, q.z); roomG.add(l); return { x: q.x + dx, z: q.z }; }); }
   roomLight();
 }
@@ -15950,6 +15958,7 @@ function tick(now) {
   tsujiTick();   // 🏮👤 夜の 提灯と 辻斬り
   tabiTick();   // 🧳 旅の 道に いるか（見える 遠さ）
   kbTick();   // 🪧 夜は 看板を しまう
+  sgTick();   // 👘 娘さん → おかみさん
   yokaiTick(now);   // 👻 回向院の 夜
   // いちばん 近い 戸口
   if (yatai.parent !== me) me.add(yatai);
