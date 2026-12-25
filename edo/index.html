@@ -541,7 +541,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261225r';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261225s';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -786,7 +786,7 @@ function sheet(html, kind) {
 // ⚠ たおれた あと（S が ない）に ふだの 外を 押しても、町に 残らず はじめの 画面へ（町の ボタンは S が ないと 動かない）
 // 📜 地図の 出典（CC BY 4.0 の クレジット・何が データで 何が 作りか）
 function mapInfo() { const m = window.edoMap; if (!m) return;
-  sheet(`<h2>📜 この 町の 地図に ついて</h2><p class="hint say">日本橋を まんなかに、半径 500m の 町。<br>${esc(m.note)}。<br><br>${m.credit.map(esc).join('<br>')}<br><br>🧳 東海道・伊勢街道の 旅（品川〜伊勢）：道の 形と 宿場の 位置は データを 横 60分の1・高さ 20分の1に 縮めた もの（高さと 海岸は 今の 地面 ⚠）。川の 渡り方・関所は 調べた ことから。家と 松並木は こちらの 作り<br>道の 形：ROIS-DS 人文学オープンデータ共同利用センター（CODH）「江戸主要街道」CC BY 4.0（doi:10.20676/00000452）<br>宿場の 位置：CODH「江戸宿場」CC BY 4.0（doi:10.20676/00000477）<br>高さ・海：国土地理院 標高タイル（地理院タイル）を 加工${window.edoKaidoCredit ? '<br><br>甲州街道（日本橋〜内藤新宿）：道の 形は データ、高さは 今の 地面（明治より あとの 盛り土や 沈みも 入る ⚠）。道ばたの 木と 家は こちらの 作り<br>' + window.edoKaidoCredit.map(esc).join('<br>') : ''}<br><br>🌌 夜の 空：星の 場所は イェール 輝星表 第5版（Hoffleit・Warren 1991）。1850年ごろの 江戸から 見た 向きに 計算。月の 満ち欠けは 暦の 日から。惑星の 場所は NASA JPL の 近似式（1800〜2050年用）。星と 惑星の 明るさ・天の川の もよう・月の 大きさは 作り<br><br>🌳 セミの 声（録音を 短く 切って、風の 音を けずった もの。Wikimedia Commons より）：アブラゼミ ISAKA Yoji（CC BY 2.1 JP）／ニイニイゼミ・ツクツクボウシ Σ64（CC BY 3.0）／ヒグラシ Σ64（CC BY 4.0）／ミンミンゼミ Fg2<br><br>🦗 秋の 虫の 声（録音を 短く 切って、虫の 声の 高さだけを 取りだし、大きさを そろえた もの。iNaturalist より・CC BY 4.0 creativecommons.org/licenses/by/4.0）：スズムシ・マツムシ・エンマコオロギ・カネタタキ・クツワムシ 岸本年郎／カンタン・キリギリス Yoshihiro Tokue<br><br>🪭 寄席の 笑い声：だれでも 使って よい 録音（CC0）を 重ねて 作った</p>${okBtn2}`); }
+  sheet(`<h2>📜 この 町の 地図に ついて</h2><p class="hint say">日本橋を まんなかに、半径 500m の 町。<br>${esc(m.note)}。<br><br>${m.credit.map(esc).join('<br>')}<br><br>🧳 東海道・伊勢街道の 旅（品川〜伊勢）：道の 形と 宿場の 位置は データを 横 60分の1・高さ 20分の1に 縮めた もの（高さと 海岸は 今の 地面 ⚠）。川の 渡り方・関所は 調べた ことから。家と 松並木は こちらの 作り<br>道の 形：ROIS-DS 人文学オープンデータ共同利用センター（CODH）「江戸主要街道」CC BY 4.0（doi:10.20676/00000452）<br>宿場の 位置：CODH「江戸宿場」CC BY 4.0（doi:10.20676/00000477）<br>高さ・海：国土地理院 標高タイル（地理院タイル）を 加工${window.edoKaidoCredit ? '<br><br>甲州街道（日本橋〜内藤新宿）：道の 形は データ、高さは 今の 地面（明治より あとの 盛り土や 沈みも 入る ⚠）。道ばたの 木と 家は こちらの 作り<br>' + window.edoKaidoCredit.map(esc).join('<br>') : ''}<br><br>🌌 夜の 空：星の 場所は イェール 輝星表 第5版（Hoffleit・Warren 1991）。1850年ごろの 江戸から 見た 向きに 計算。月の 満ち欠けは 暦の 日から。惑星の 場所は NASA JPL の 近似式（1800〜2050年用）。星と 惑星の 明るさ・天の川の もよう・月の 大きさは 作り<br><br>💃 踊りの 曲：あたらしく 作った 節。角兵衛獅子は 計算で 作った 笛と 太鼓、住吉踊りは 電子の 楽器（KORG TRITON）の 三味線で ひいた もの。江戸の ころの 曲 そのままでは ない<br><br>🌳 セミの 声（録音を 短く 切って、風の 音を けずった もの。Wikimedia Commons より）：アブラゼミ ISAKA Yoji（CC BY 2.1 JP）／ニイニイゼミ・ツクツクボウシ Σ64（CC BY 3.0）／ヒグラシ Σ64（CC BY 4.0）／ミンミンゼミ Fg2<br><br>🦗 秋の 虫の 声（録音を 短く 切って、虫の 声の 高さだけを 取りだし、大きさを そろえた もの。iNaturalist より・CC BY 4.0 creativecommons.org/licenses/by/4.0）：スズムシ・マツムシ・エンマコオロギ・カネタタキ・クツワムシ 岸本年郎／カンタン・キリギリス Yoshihiro Tokue<br><br>🪭 寄席の 笑い声：だれでも 使って よい 録音（CC0）を 重ねて 作った</p>${okBtn2}`); }
 const okBtn2 = '<div class="row two"><button onclick="closeSheet()">とじる</button></div>';
 function closeSheet() { ykStop(); $('sheet').classList.remove('on'); story = null; SP = null; MX = null; TK = null; if (!S) return show('start'); refresh(); while (LATER.length && !$('sheet').classList.contains('on')) LATER.shift()(); }
 let sheetLock = false;   // 🕯 ろうそくの 場面は、札の 外を 押しても 閉じない（逃げられない・裏で 時間だけ 進まない）
@@ -2277,6 +2277,7 @@ function bgmBuf(k) { if (!BGM.ctx || !BGM_T[k]) return Promise.resolve(null); if
 const BGM_UO = ['本小田原町', '本小田原町二丁目', '長浜町', '安針町'];
 const BGM_ROOM = { _uchi: 'uchi', _visit: 'uchi', yuya: 'yuya', sumo: 'sumo', terako: 'ku', yose: null, shibai: null, gida: null, yuk_room: 'yoshiwara' };
 function bgmScene() {
+  if (OD.k) return null;   // 💃 踊りの 曲が 鳴って いる あいだは 町の 曲を 止める（火消し・泥棒の 仕事の 途中でも）
   if ($('start').classList.contains('on') || !S) return 'title';
   if ($('work').classList.contains('on')) return J && J.k === '梯子乗り' ? 'dezome' : 'work';
   if (S.jt) return S.jt.k === '泥棒' ? 'dorobo' : 'hikeshi';
@@ -3311,6 +3312,19 @@ function hanashiHtml(pages, hon, ans) { const r = chousi(pages, hon), d = r.L.so
 var YK = { B: {}, n: {}, src: [], on: false };
 function ykLoad() { const c = BGM.ctx; if (!c || YK.on) return; YK.on = true; for (const k of ['ka0', 'ka1', 'ka2', 'ka3', 'ka4', 'kal0', 'kal1', 'kal2', 'pon', 'sho', 'sho3', 'sho5', 'chu', 'chu5', 'chu7', 'dai'])
   fetch(`bgm/yose_${k}.m4a`).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); }).then(a => new Promise((ok, ng) => c.decodeAudioData(a, ok, ng))).then(b => { YK.B[k] = b; }).catch(e => { YK.on = false; logEvent('yose_oto_err', { k, m: String(e && e.message || e).slice(0, 60) }); }); }
+// 💃 12/25 踊りの 曲（パパが 見本を 聴いて えらんだ：角兵衛獅子＝見本「音の試し」（計算で 作った 笛と 太鼓）・住吉踊り＝「音の試し2」（KORG TRITON の 三味線と 木の 音で ひいた）。節は あたらしく 作った もの）
+//   踊りの 時計（t）に 合わせて 鳴らす。止まって いた・ずれた 時は その 所から 鳴らし直す。ほかの 踊りは まだ 曲が ない（町の 曲の まま）
+var OD = { k: null, b: {}, s: null, g: null, t0: 0, last: 0 }, OD_KYOKU = { sumiyoshi: 0.45, kakubei: 0.5 };
+function odOto(k, t) { const c = BGM.ctx; if (!OD_KYOKU[k] || OD.b[k] === 2) return; if (!c || !BGM.on) { if (OD.k) odOtoStop(); return; }
+  if (OD.k && OD.k !== k) odOtoStop();
+  if (!OD.b[k]) { OD.b[k] = 1; fetch(`bgm/od_${k}.m4a`).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.arrayBuffer(); }).then(a => new Promise((ok, ng) => c.decodeAudioData(a, ok, ng))).then(b => { OD.b[k] = b; }).catch(e => { OD.b[k] = 2; logEvent('od_oto_err', { k, m: String(e && e.message || e).slice(0, 60) }); }); return; }
+  const b = OD.b[k]; if (!b.duration || c.state !== 'running') return;
+  if (!OD.k) { OD.k = k; OD.last = 0; if (BGM.cur) bgmSwap(null, 0.6); }   // 読めてから 町の 曲を 消す（読みこみ中に 無音に ならない）
+  if (t >= b.duration - 0.05) return;
+  if (OD.s && Math.abs(c.currentTime - OD.t0 - t) < 0.15) return; if (OD.s && performance.now() - OD.last < 1000) return; OD.last = performance.now(); odOtoKeshi(0.05);
+  const s = c.createBufferSource(), g = c.createGain(), n = c.currentTime; s.buffer = b; g.gain.setValueAtTime(0.0001, n); g.gain.linearRampToValueAtTime(OD_KYOKU[k], n + (t > 0.3 ? 0.25 : 0.02)); s.connect(g); g.connect(BGM.vol); s.start(n, Math.max(0, t)); OD.s = s; OD.g = g; OD.t0 = n - t; logEvent('od_oto', { k, t: +t.toFixed(2) }); }
+function odOtoKeshi(x) { if (!OD.s) return; const n = BGM.ctx.currentTime; if (BGM.ctx.state !== 'running') { try { OD.g.disconnect(); OD.s.stop(); } catch (e) {} OD.s = OD.g = null; return; } try { OD.g.gain.cancelScheduledValues(n); OD.g.gain.setValueAtTime(OD.g.gain.value, n); OD.g.gain.linearRampToValueAtTime(0, n + x); OD.s.stop(n + x + 0.02); } catch (e) {} OD.s = OD.g = null; }
+function odOtoStop(x = 0.4) { odOtoKeshi(x); OD.k = null; }
 function ykStop() { if (!YK || !YK.src.length) return; const t = BGM.ctx.currentTime; for (const [s, g] of YK.src) try { g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.15); s.stop(t + 0.16); } catch (e) {} YK.src = []; }   // 札を とじた・さわって 全部 出した・音を 切った 時（var：起動の 途中で closeSheet から 呼ばれても よい）
 function yk(k, v = 1, dt = 0) { const c = BGM.ctx; if (!c || !BGM.on || c.state !== 'running' || document.hidden || !$('sheet').classList.contains('on')) return; const L = { sho: ['sho', 'sho3', 'sho5'], chu: ['chu', 'chu5', 'chu7'], ka: ['ka0', 'ka1', 'ka2', 'ka3', 'ka4'], kal: ['kal0', 'kal1', 'kal2'] }[k]; if (L) { const n0 = YK.n[k] ?? Math.floor(Math.random() * L.length); k = L[YK.n[k] = (n0 + 1 + Math.floor(Math.random() * (L.length - 1))) % L.length]; }
   const b = YK.B[k]; if (!b) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = Math.min(1.15, v) * 0.8; s.connect(g); g.connect(BGM.vol || c.destination); s.start(c.currentTime + dt * (0.96 + Math.random() * 0.08)); YK.src.push([s, g]); YK.last = (YK.last || []).concat(k).slice(-40); }
@@ -14637,7 +14651,7 @@ function sumoTatsu(R) { R.rk = [0, 1].map(k => { const a = rikishi([0x2a3a7a, 0x
 // ============ 💃 踊りを 名前で えらんで 見る（監督 12/24 21:48「歌やおどりを見せてもらう時何々躍りと選べる」）============
 // 調べた（~/.claude/research/edo-odori.md）：住吉踊＝白い 着物・茜の 布の 菅笠と 前垂れ・うちわ・大傘の 柄を 割り竹で たたく・輪で 足を はね上げる／娘道成寺＝烏帽子→笠→手拭→羯鼓→鈴太鼓／越後獅子＝布を ふる（布晒し）／
 //   角兵衛獅子＝子ども・小さな 赤い 獅子頭・腰の 太鼓・逆立ち・二人で 組む・親方の 笛と 太鼓／藤娘＝塗笠・藤の枝（大津絵から ぬけ出した 娘。「藤の精」は 1937年からで 使わない）／三番叟＝剣先烏帽子・鈴・足を 強く ふむ（操り三番叟は 1853年からで 使わない）
-// ⚠ こちらの 決め：振りは 見た目を まねた 形だけ・着物の 色（住吉踊の ほか）・布の 数と 長さ・ひと場の 秒数・部屋の まん中（舞台が あれば その 上）で 踊る。音は まだ ない（パパが えらんでから）
+// ⚠ こちらの 決め：振りは 見た目を まねた 形だけ・着物の 色（住吉踊の ほか）・布の 数と 長さ・ひと場の 秒数・部屋の まん中（舞台が あれば その 上）で 踊る。曲は 住吉踊りと 角兵衛獅子だけ（パパが 見本から えらんだ。ほかは まだ）
 function odoriko({ c = 0x8a2a3a, obi = 0xc8a050, kami = 'onna', sode = 0, ashi = 0, s = 1 } = {}) { const G = new THREE.Group(), B = new THREE.Group(), sk = mat(0xf0c8a0), cm = mat(c), hr = mat(0x15120f), add = (p, g, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(g, typeof m === 'number' ? mat(m) : m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); p.add(o); return o; }, cy = (a, b, h, n = 10) => new THREE.CylinderGeometry(a, b, h, n); G.add(B);
   const leg = [-1, 1].map(q => { const L = new THREE.Group(); L.position.set(q * .14, ashi ? .84 : .2, 0); B.add(L); if (ashi) { add(L, cy(.12, .08, .72, 8), 0xf0ece0, 0, -.38, 0); add(L, new THREE.BoxGeometry(.14, .08, .3), 0xb89a5c, 0, -.8, -.05); } else add(L, new THREE.BoxGeometry(.15, .08, .3), 0xf4f0e4, 0, -.15, -.12); return L; });
   if (ashi) add(B, cy(.3, .44, .8, 14), cm, 0, 1.06, 0); else { add(B, cy(.3, .42, .9, 14), cm, 0, 1.0, 0); add(B, cy(.42, .56, .48, 14), cm, 0, .33, 0); }
@@ -14722,12 +14736,13 @@ window.odoriLeave = () => { if (SHOW && SHOW.odori) odoriEnd('leave'); };
 function odoriTick(now, dt) { const Q = SHOW, R = Q.R, q = Q.q; if (Q.la && now - Q.la > 600) Q.t0 += now - Q.la; Q.la = now; const t = (now - Q.t0) / 1000; let v = t, i = 0; while (i < q.ba.length && v >= q.ba[i][0]) v -= q.ba[i++][0]; if (i >= q.ba.length) return odoriEnd('end');
   if (i !== Q.i) { Q.i = i; const el = showCap(true); el.querySelector('.st').textContent = `${q.e} ${q.n}`; el.querySelector('.sd').textContent = q.ba[i][1]; const sb = el.querySelector('.sb'); if (sb.dataset.k !== 'odori') { sb.dataset.k = 'odori'; sb.innerHTML = '<button style="min-height:48px" onclick="window.odoriLeave()">🙏 もう いいよ</button>'; } }
   sun.intensity = Math.max(sun.intensity, 1.3); amb.intensity = Math.max(amb.intensity, 1.0); hemi.intensity = Math.max(hemi.intensity, .6);   // 踊りの あいだは あかりを ふやす（おわると roomLight で もどる）
+  if (window.odOto) window.odOto(Q.odori, t);
   q.mv(Q.L, i, v / q.ba[i][0], t, (a, x, z, ry, y = 0) => { const o = a.userData; if (o.odI !== i) { if (o.odI != null) { const d = a.rotation.y - ry; o.odS = { x: a.position.x - x, z: a.position.z - z, r: Math.atan2(Math.sin(d), Math.cos(d)), t }; } o.odI = i; }   // 場の かわり目：前の 場所と 向きから 0.8秒で なめらかに つなぐ
     const f = o.odS ? 1 - odEz((t - o.odS.t) / .8) : 0; a.position.set(x + (f && o.odS.x * f), y, z + (f && o.odS.z * f)); a.rotation.set(0, ry + (f && o.odS.r * f), 0); }, R);
   // カメラ：客の 席から。人の 数で 寄りを かえる・下の 札に 足が かくれない ように 少し 下を 見る
   const tate = camera.aspect < 1, vf = Math.tan(camera.fov * Math.PI / 360), W2 = q.hito > 1 ? R.r * R.sc + (q.hito > 3 ? .75 : .45) : Math.min(R.r * R.sc + .2, 1.6), H2 = (q.hito > 3 ? 3.3 : q.hito > 1 ? 2.75 : 2.5) * R.sc, d = Math.min(9, Math.max(3.2 * Math.max(.7, R.sc), W2 / (vf * camera.aspect), H2 / (2 * vf * (tate ? .7 : .72))) + (q.hito > 3 ? R.r * R.sc * .5 : .3)); let cx = 0; if (q.hito === 1 && tate) { cx = Q.L[0].position.x * R.sc * .6; } Q.cx = Q.cx == null ? cx : Q.cx + (cx - Q.cx) * Math.min(1, dt * 3);
   camera.position.set(R.x + Q.cx, R.y + 1.35 * R.sc + d * .1, R.z + d); camera.lookAt(R.x + Q.cx, R.y + H2 * .5 - d * vf * (tate ? .12 : .24), R.z); }
-function odoriEnd(why) { const Q = SHOW; if (!Q) return; SHOW = null; document.body.classList.remove('sumoMi'); try { Q.G.parent && Q.G.parent.remove(Q.G); roomDispose(Q.G); for (const o of Q.kakusu) o.visible = true; } catch (e) {} showCap(false); me.visible = true; if (inRoom) { roomLight(); roomCam(1); } logEvent('odori_show_end', { k: Q.odori, why, i: Q.i, s: Math.round((performance.now() - Q.start) / 1000) }); if (why !== 'exit' && window.odoriAfter) window.odoriAfter(Q.odori, why, Q.who); }
+function odoriEnd(why) { const Q = SHOW; if (!Q) return; SHOW = null; if (window.odOtoStop) window.odOtoStop(why === 'end' ? 0.8 : 0.35); document.body.classList.remove('sumoMi'); try { Q.G.parent && Q.G.parent.remove(Q.G); roomDispose(Q.G); for (const o of Q.kakusu) o.visible = true; } catch (e) {} showCap(false); me.visible = true; if (inRoom) { roomLight(); roomCam(1); } logEvent('odori_show_end', { k: Q.odori, why, i: Q.i, s: Math.round((performance.now() - Q.start) / 1000) }); if (why !== 'exit' && window.odoriAfter) window.odoriAfter(Q.odori, why, Q.who); }
 // 🤼 相撲小屋の 中：まん中に 土俵（江戸は まるい 二重土俵・13尺）、四本柱は 赤（1858年までの 錦絵）、柱の 上に 屋形（妻が 南北）、土俵の まわりに 土間の 客、それを よしず張りの 桟敷（3階）が かこむ。⚠ 広さ・人数は こちらの 決め
 function sumoBuild({ add, bx, W, D, c }) { const cz = -0.6;
   add(bx(5.2, 0.6, 5.2, 0xb8a070), 0, 0.3, cz);   // 土俵の 土台
