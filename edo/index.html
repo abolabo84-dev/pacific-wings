@@ -541,7 +541,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261225t';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261225u';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -3198,6 +3198,23 @@ function gidaHanashi() { logEvent('gida_hanashi', {});
   sheet(`<h2>💬 徳右衛門の 話</h2><p class="hint say">徳右衛門「わたしはね、もとは 町の 名主だったんだ。ところが、どうしても 人前で 語りたくて、寄席に 上がっちまった」</p><p class="hint say">「お上に 知れて、お役は それっきり。名主が 寄席に 出るとは 何ごとだ、とね」</p><p class="hint say">「くやんで いるかって？ ……あの晩の 拍手がね、まだ 耳に 残って いるんだよ」</p><div class="row"><button onclick="gidaSheet()">📖 もどる</button></div>${okBtn2}`); }
 function gidaShami() { logEvent('gida_shami', {}); const L = ['旦那の 声は、三味線より 先に 行ったり、あとから 来たり。追いかける ほうは 汗だくですよ', '寝て いる お客の 顔を 見ながら 弾くのも、なれると わるく ないもんです', 'へたでしょう？ でもね、あんなに すきな 人は ほかに いない。だから 弾いて いるんです'];
   sheet(`<h2>🎵 三味線の 人</h2><p class="hint say">三味線の 人は 声を ひそめた。「${L[(S.day || 0) % L.length]}」</p><div class="row"><button onclick="gidaSheet()">📖 もどる</button></div>${okBtn2}`); }
+// 🏪 12/25 パパ OK：日本橋に 本当に あった 店 10軒（江戸買物独案内 1824 に のる 店。調べ＝research/edo-codh-data.md「1850年にも在ったか」）
+//   町＝その 本の 町の 名前。白木屋・越後屋は 広重の 絵（1858・1856）に 店先が ある。黒江屋は 1850年の 場所が 資料で 割れる → 本の 町に した
+//   ⚠ こちらの 決め：店の 者の ことば・看板の 字・のれんは どの 店も 紺に 白で 店の 名（本当の しるしは 描かない）。いまも 続く 店が 多い → 悪い 役に しない・主人の 名は 出さない
+const OMISE = [
+  { k: 'suhara', n: '須原屋', e: '📚', m: '通一丁目', b: '書物', to: 'honya', t: 'お大名の 名と 紋を のせた 武鑑（ぶかん）が 刷り上がったよ。行列を 見る 前に めくって おくと、通るたびに 楽しいよ' },
+  { k: 'haibara', n: '榛原', y: 'はいばら', e: '📜', m: '通一丁目', b: '紙', t: 'この 雁皮紙（がんぴし）を さわって ごらん。うすくて つるりと して、筆が ひとりでに すべるようだろう' },
+  { k: 'daikoku', n: '大國屋', e: '🏺', m: '通一丁目', b: '醤油', t: '樽の せんを ぬくよ、そら、いい かおりだ。川を 下って きた 醤油さ。そば屋も うなぎ屋も、これが なくちゃ はじまらない' },
+  { k: 'kuroe', n: '黒江屋', e: '🥣', m: '通一丁目', b: '塗物', t: 'お椀は 顔が うつるまで みがいて あるよ。ほら、のぞいて ごらん。おや、いい 顔だ' },
+  { k: 'shiroki', n: '白木屋', e: '👘', m: '通一丁目', b: '呉服', to: 'kimono', t: 'いらっしゃいませ。小僧や、反物を お持ちしな。……はい、ただいまあ' },
+  { k: 'yamamoto', n: '山本', e: '🍵', m: '通二丁目', b: '御茶', t: 'まあ 一口 どうぞ。ぬるい 湯で ゆっくり 出すと、お茶は あまく なるんだよ' },
+  { k: 'yanagi', n: '柳屋', e: '🌺', m: '通二丁目', b: '紅', t: 'びんつけの 油に、紅に、おしろい。髪を なでつけた だけで、せすじまで しゃんと するから ふしぎだねえ' },
+  { k: 'ninben', n: 'にんべん', e: '🐟', m: '瀬戸物町', b: '鰹節', t: '二本の 鰹節を こつんと 打ち合わせて ごらん。かあん、と すんだ 音が するのが、よく かわいた しるしさ' },
+  { k: 'kiya', n: '木屋', e: '🔪', m: '室町二丁目', b: '打物', t: 'となりも 木屋、その となりも 木屋。うちは 刃物の 木屋だよ。大工さんの かんなも、うちのを 使って くれて いる' },
+  { k: 'echigo', n: '越後屋', e: '👘', m: '駿河町', b: '呉服', to: 'kimono', t: '現金 かけねなし。どなたさまにも 同じ 値段で お売り します。はんぱな 長さでも、お入り用の ぶんだけ お切り しましょう' } ];
+window.OMISE = OMISE;
+function omiseSheet(k) { const o = OMISE.find(q => q.k === k); if (!o) return; const yo = window.shopClosed && window.shopClosed('honya'); logEvent('omise', { k, yo });
+  sheet(`<h2>${o.e} ${o.n}${o.y ? `（${o.y}）` : ''}</h2><p class="hint say">${yo ? '戸の むこうで そろばんの 音が する。「もう しまいで ございます。また あした どうぞ」' : `店の 者「${o.t}」`}</p>${o.to && !yo ? `<div class="row"><button onclick="closeSheet(); shopEnter('${o.to}')">${o.e} 店の 中に 入る</button></div>` : ''}${okBtn2}`); }
 function gidaTonari() { logEvent('gida_tonari', {}); sheet(`<h2>🙉 となりの 人</h2><p class="hint say">となりの 人「しーっ。いま 入ると、おしまいまで 帰して もらえないよ。……え、聴きたい？ おまえさん、いい 人だねえ」</p><div class="row"><button onclick="closeSheet(); shopEnter('gida')">📖 旦那の 家に 入る</button></div>${okBtn2}`); }
 const RAKUGO_TEI = ['花川亭', '日本橋亭', '隅田亭'];
 const rakugoStageName = () => RAKUGO_TEI[((S.day || 1) + String(S.name || '').length) % RAKUGO_TEI.length] + ' ' + S.name;
@@ -14299,6 +14316,22 @@ if (CHIZU) { const C = MAP.cell, { x, z, wx, wz } = CHIZU, g = new THREE.Group()
   const l = label('📜 千津屋', 5); l.position.set(x + wx * (C / 2 - 0.4), 3.5, z + wz * (C / 2 - 0.4)); scene.add(l);
   SPOTS.push({ k: 'chizu', free: true, x: x + wx * (C / 2 - 0.9), z: z + wz * (C / 2 - 0.9), hw: 1.5, hz: 1.5, txt: () => shopTxt('chizu', '📜 千津屋に 入る'), go: () => shopEnter('chizu') });
   if (DEV) window.__chizu = CHIZU; }
+// 🏪 12/25 日本橋に 本当に あった 店 10軒（OMISE）。町の 店・薬屋・千津屋を 置いた あとに、本に のる 町の 近くの 表へ 1軒ずつ（前から ある 店の 場所は 変えない）
+const OMISE_P = [];
+if (G) for (const o of window.OMISE) { const f = omoteSagasu(o.m); if (!f) { logEvent('omise_none', { k: o.k }); continue; }
+  const C = MAP.cell, { x, z, wx, wz } = f, ry = Math.atan2(-wx, -wz), g = new THREE.Group(); g.position.set(x + wx * C / 2, 0, z + wz * C / 2); g.rotation.y = ry; scene.add(g);
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 192; const c = cv.getContext('2d'), ch = [...o.n].reverse(), fs = Math.min(120, 440 / ch.length);   // 紺に 白・字は 右から（edo-kanban.md §6 の 広重の 絵：紺の 長い のれんに 白抜き）
+  const px = Math.min(fs * 1.25, 480 / ch.length), tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  const kaku = () => { c.fillStyle = '#1f2c4c'; c.fillRect(0, 0, 512, 192); c.fillStyle = '#efe8d6'; c.font = `bold ${fs}px "Yuji Syuku", "Hiragino Mincho ProN", "Yu Mincho", serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; ch.forEach((h, i) => c.fillText(h, 256 + (i - (ch.length - 1) / 2) * px, 102));
+    c.strokeStyle = '#141d36'; c.lineWidth = 3; for (let i = 1; i < ch.length; i++) { const q = 256 + (i - ch.length / 2) * px; c.beginPath(); c.moveTo(q, 40); c.lineTo(q, 192); c.stroke(); } tx.needsUpdate = true; };   // 布の 切れ目は 字と 字の 間
+  kaku(); if (document.fonts) document.fonts.load('60px "Yuji Syuku"', o.n).then(f2 => { if (f2.length) kaku(); }, () => logEvent('kb_font_fail', { text: o.n }));
+  const nr = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.09), new THREE.MeshLambertMaterial({ map: tx, side: THREE.DoubleSide })); nr.position.set(0.1, 2.08, -0.07); g.add(nr); MACHI_NOREN.push(nr);
+  const sa = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.07, 0.09), mat(0x4a3220)); sa.position.set(0.1, 2.65, -0.1); g.add(sa);
+  kanban(o.b, x + wx * (C / 2 - 0.12), z + wz * (C / 2 - 0.12), ry);
+  const l = label(`${o.e} ${o.n}`, 5); l.position.set(x + wx * (C / 2 - 0.4), 3.5, z + wz * (C / 2 - 0.4)); scene.add(l);
+  SPOTS.push({ k: 'omise_' + o.k, free: true, x: x + wx * (C / 2 - 0.9), z: z + wz * (C / 2 - 0.9), hw: 1.5, hz: 1.5, txt: () => (shopClosed('honya') ? `🌙 ${o.n}（夜は 閉店）` : `${o.e} ${o.n}を のぞく`), go: () => window.omiseSheet(o.k) });
+  OMISE_P.push({ k: o.k, x, z, wx, wz }); }
+if (DEV) window.__omise = OMISE_P;
 // 部屋：おくに 低い 台・まん中に 旦那（黒い 見台・床本）、向かって 右に 太棹の 三味線、手前に 居ねむりの 聴き手。⚠ 広さ・人数・房の 色は こちらの 決め
 let GIDA_R = null;
 function gidaBuild({ add, bx, W, D, c, tt }) { const t2 = tt.clone(); t2.needsUpdate = true; t2.repeat.set(W / 0.9, (D - 1) / 1.8);
@@ -15542,6 +15575,7 @@ function mapBaseDraw() {                              // 町の 絵（1回だけ
 const SPOT_NAME = { home: () => (S().house ? '🏠 じぶんの 家' : '🏷 売り家'), yatai: () => '🍜 屋台', jii: () => '👴 じいさん', sakana: () => '🐟 魚屋', meshi: () => '🍚 飯屋', shirube: () => '🪨 しるべ石',
   unagi: () => (S().job ? '🍱 ウナギ屋（仕事場）' : '🍱 ウナギ屋'), shini: () => '🧓 つえの じいさん', byo: () => '🩺 病人の 家', chiri: () => '🎂 旦那', kagu: () => '🪑 家具屋', kimono: () => '👘 着物屋', ido: () => '🪣 井戸', jinja: () => '⛩ 杉森神社', saka: () => '🍶 酒屋', honya: () => '📚 本屋', kodogu: () => '🏮 小道具屋', aramono: () => '🧺 荒物屋', eki: () => '☯ 易者', anma: () => '🪈 あんまの 弥市', kagoya: () => '🧺 籠屋', yoshi_koshi: () => '🏮 吉原の 張り見世（格子）', fune_nb: () => '🚣 船宿', baku_buke: () => '🎲 中間部屋（ばくち）', baku_tera: () => '🎲 荒れ寺（ばくち）', baku_shuku: () => '🎲 品川の 賭場（ばくち）', kashi: () => '🍡 菓子屋', nabeya: () => '🍲 鍋屋', kajiya: () => '🔨 鍛冶屋', terako: () => '✍ 手習所', yuya: () => '♨ 風呂屋', yose: () => '🎙 寄席', kusuri: () => '💊 薬屋', gida: () => '📖 義太夫の 旦那', shibai: () => '🎭 芝居小屋（猿若町）', sumo: () => '🤼 相撲小屋（回向院）', yoshi_cha: () => '🏮 吉原の 引手茶屋', shina_cha: () => '🏮 品川宿の 旅籠', senju_cha: () => '🏮 千住宿の 旅籠（芸者）', senju_cha1: () => '🏮 ' + YUK.senju.houses[1], senju_cha2: () => '🏮 ' + YUK.senju.houses[2], yado_sj: () => '🛏 千住宿の 旅籠', kago_sj: () => '🛺 駕籠屋（千住宿）', kago_eko: () => '🛺 駕籠屋（回向院）', kago_saru: () => '🛺 駕籠屋（猿若町）', edojo_mon: () => '🏯 江戸城 大手門', kago_edojo: () => '🛺 駕籠屋（大手前）', yoshi_cha1: () => '🏮 ' + YUK.yoshiwara.houses[1], kago_yo2: () => '🛺 駕籠屋（吉原）', tsuri_shi: () => '🎣 品川の 釣り場', haze: () => '🎣 ハゼ釣り（日本橋の 川）', nori: () => '🟫 品川の 海苔干し', yoshi_cha2: () => '🏮 ' + YUK.yoshiwara.houses[2], shina_cha1: () => '🏮 ' + YUK.shinagawa.houses[1], shina_cha2: () => '🏮 ' + YUK.shinagawa.houses[2] };
 for (const q of KAGO_YA) SPOT_NAME['kago_' + q.k] = () => `🛺 駕籠屋（${q.n}）`;
+for (const o of window.OMISE) SPOT_NAME['omise_' + o.k] = () => `${o.e} ${o.n}`;   // 🏪 12/25
 for (const q of SHIBAI_YA) SPOT_NAME['shibai_' + q.k] = () => `🎭 芝居小屋（${q.n}）`;   // 🎭 12/18   // 🛺 12/7
 function mapDraw() {
   const cv = $('mapCv'), dpr = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight - $('mapBar').offsetHeight;
