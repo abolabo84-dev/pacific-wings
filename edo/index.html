@@ -541,7 +541,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261225v';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261225x';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -765,7 +765,7 @@ function sheet(html, kind) {
   const box = $('sheetBox'), sh = $('sheet');
   box.innerHTML = html;
   // 🪞 12/15 パパ「ウィンドウに 影が 透けるのは 洒落てるけど、場面によっては 透けてない方が いい」：字を 打つ 札（句会・なぞかけ）と ボタンの 多い 札では 金の シルエットを 出さない。話を 聞く 札では 出す
-  sh.classList.toggle('nosil', !!box.querySelector('input, textarea, select, .ku-tabs, .ku-chips, .nikki, .gida, .kou, .hc') || box.querySelectorAll('button').length >= 5);   // 📖 12/19 道中の 日記も 字が 長いので 出さない
+  sh.classList.toggle('nosil', !!box.querySelector('input, textarea, select, .ku-tabs, .ku-chips, .nikki, .gida, .kou, .hana, .hc') || box.querySelectorAll('button').length >= 5);   // 📖 12/19 道中の 日記も 字が 長いので 出さない
   const h2 = box.querySelector(':scope > h2');
   if (h2) {
     const hd = document.createElement('div'); hd.className = 'uk-hd';
@@ -1083,12 +1083,61 @@ function kodoguSheet() { logEvent('kodogu_in', { has: !!S.chochin, hashigo: !!S.
     (S.chochin ? '<p class="hint">🏮 ぶら提灯は もう 持って いる。夜に 外を 歩くと 手に あかりが つく。</p>' : `<div class="row"><button ${S.mon >= CHOCHIN_MON ? '' : 'disabled'} onclick="chochinBuy()">🏮 ぶら提灯　<span class="cost">${CHOCHIN_MON}文</span></button></div>`) +
     (S.hashigo ? '<p class="hint">🪜 はしごは もう 持って いる。建物の そばで「🪜 屋根に 登る」が 出るよ。火消しの 仕事や 梯子乗りでも 大かつやく！</p><div class="row"><button onclick="karuwazaStart()">🎪 はしごで かるわざ（梯子乗り）を する</button></div>' : `<div class="row"><button ${S.mon >= HASHIGO_MON ? '' : 'disabled'} onclick="hashigoBuy()">🪜 はしご（梯子）　<span class="cost">${HASHIGO_MON}文・屋根登り＆軽業＆火消し</span></button></div>`) +
     (() => { const i = FURN.findIndex(f => f.k === 'kouro'), f = FURN[i], ok = S.house && S.mon >= f.mon && items().length < CAP[S.house]; return `<p class="hint say">小道具屋「香炉も あるよ。${owns('kouro') ? '香木を きらしたら、本町三丁目の 薬屋へ 行って ごらん' : '三本足の、かわいい やつだ。香木は 本町三丁目の 薬屋で 買えるよ'}」</p><div class="row"><button ${ok ? '' : 'disabled'} onclick="kaguBuy(${i})">${f.e} ${f.n}${owns('kouro') ? '（もって いる）' : !S.house ? '（飾るには 家が いる）' : items().length >= CAP[S.house] ? '（押入れが いっぱい）' : ''}　<span class="cost">${f.mon}文</span></button></div>`; })() +
+    (() => { const i = FURN.findIndex(f => f.k === 'hanaire'), f = FURN[i], ok = S.house && S.mon >= f.mon && items().length < CAP[S.house]; return `<p class="hint say">小道具屋「花入れなら、この 竹の 筒が いい。花は ${window.HANA_MACHI || '町'}の 師匠が 分けて くれるよ」</p><div class="row"><button ${ok ? '' : 'disabled'} onclick="kaguBuy(${i})">${f.e} ${f.n}${owns('hanaire') ? '（もって いる）' : !S.house ? '（飾るには 家が いる）' : items().length >= CAP[S.house] ? '（押入れが いっぱい）' : ''}　<span class="cost">${f.mon}文</span></button></div>`; })() +
     `<p class="hint say">小道具屋「贈り物なら、こんな 品も あるよ。つれあいや 子ども、いい 人に どうだい」</p><div class="row">${GIFT.map(q => `<button ${S.mon >= q.mon ? '' : 'disabled'} onclick="giftBuy('${q.k}')">${q.e} ${q.n}${(S.gift || {})[q.k] ? `（${S.gift[q.k]}こ）` : ''}　<span class="cost">${q.mon}文</span></button>`).join('')}</div>` +
     `<div class="row two"><button onclick="closeSheet()">やめる</button></div>`); }
 function chochinBuy() { if (S.chochin || S.mon < CHOCHIN_MON) return; S.mon -= CHOCHIN_MON; S.chochin = 1; logEvent('chochin_buy', { mon: CHOCHIN_MON, left: S.mon });
   news(`🏮 ぶら提灯を 買った（${CHOCHIN_MON}文）。夜は これで あんしん。`, 'good'); save(); refresh(); kodoguSheet(); }
 function hashigoBuy() { if (S.hashigo || S.mon < HASHIGO_MON) return; S.mon -= HASHIGO_MON; S.hashigo = 1; logEvent('hashigo_buy', { mon: HASHIGO_MON, left: S.mon });
   news(`🪜 はしごを 買った（${HASHIGO_MON}文）。建物の そばで 屋根に 登れるよ！ 火消しでも 大かつやく。`, 'good'); save(); refresh(); kodoguSheet(); }
+// ============ 🌸 生け花（監督 12/24 13:14 道楽の「花指」→ 12/25 16:38「2ア」＝生け花・16:39「3ウ」＝先生に 習うのも 道具も 両方）============
+//   計画＝計画_道楽_生け花.md（別の 目で 穴さがし ずみ）。芯：じぶんで 生けた 形が、その まま 家の 花入れに 残る。点・段・数は 出さない（だめ とも 言わない）
+//   花は 師匠の 家で「きょうの 花」を 分けて もらう だけ（もって いるのは 1つ）。3日で うつむき、5日で 花が 落ちる → 生け直すと 上書き
+//   セーブ：花入れの 家具に h＝[生けた 日, 花, 長さ 0〜2, 傾き -3〜3, …3本]・手もとの 花＝S.hana・師匠に 会った 日＝S.hanaDay
+//   花と 月：旧暦の 月ごと（research/edo-doraku-narai.md「生け花 追記」。月は 明治の 本からの 推定）。⚠ こちらの 決め：師匠の いる 町・お礼・ことば・花の 形の 描き方
+const HANA_REI = 6;   // ⚠ お礼の 額は 資料 未確認＝こちらの 決め
+window.HANA_MACHI = '平松町';
+const HANA = {
+  ume: { n: '梅', s: 'eda', c: 0xf4e4e6, m: 0xd8a040, t: '枝が かたいからね。曲がった ところを、生かして ごらん' }, yanagi: { n: '柳', y: 'やなぎ', s: 'yana', c: 0x8fb45a, m: 0x7aa04a, t: '風が なくても、ゆれて いるようだろう' }, momo: { n: '桃', s: 'eda', c: 0xe88aa6, t: 'この 枝は なかなか 言う ことを 聞かないよ。そこが かわいいんだ' },
+  kakitsu: { n: '燕子花', y: 'かきつばた', s: 'kuki', c: 0x4a4ab0, m: 0xf4f0d8, t: '葉も たくさん 入れると、水べの 風が 来るよ' }, shobu: { n: '花菖蒲', y: 'はなしょうぶ', s: 'kuki', c: 0x7a4aa8, m: 0xf0d860, t: '雨の 似合う 花だね' }, asagao: { n: '朝顔', s: 'kuki', c: 0x4a78c8, m: 0xffffff, t: 'つるは 気まぐれだから、細い 竹に つかまらせて おいたよ' },
+  kikyo: { n: '桔梗', y: 'ききょう', s: 'kuki', c: 0x6a58b8, m: 0xf0ecd8, t: 'つぼみが、ふうっと ふくらんで いるだろう' }, hagi: { n: '萩', y: 'はぎ', s: 'eda', c: 0xb85a90, m: 0xe8c0d8, t: 'ちょっと さみしい くらいが、この 花は いいんだ' }, kiku: { n: '菊', s: 'kuki', c: 0xf0c840, m: 0xc89020, t: 'ひと枝で、部屋じゅうが 秋に なるよ' }, shiragiku: { n: '白菊', s: 'kuki', c: 0xf6f2e6, m: 0xe0c050, t: '夜の あかりで 見て ごらん。ぼうっと 光るよ' },
+  suisen: { n: '水仙', s: 'kuki', c: 0xfaf8ee, m: 0xf0c030, t: 'そばに 寄って ごらん。いい かおりだ' }, kangiku: { n: '寒菊', y: 'かんぎく', s: 'kuki', c: 0xe0a030, m: 0xa86a20, t: '寒い なかで 咲く、えらい 花だ' }, tsubaki: { n: '椿', y: 'つばき', s: 'kuki', c: 0xc8283c, t: 'ぽとりと 落ちた 一輪も、また いいんだよ' } };
+const HANA_KI = [['ume', 'yanagi'], ['ume', 'momo'], ['momo', 'yanagi'], ['kakitsu'], ['shobu', 'kakitsu'], ['asagao', 'kikyo'], ['kikyo', 'hagi'], ['hagi', 'kikyo'], ['kiku', 'shiragiku'], ['suisen', 'kangiku'], ['kangiku', 'suisen'], ['tsubaki', 'suisen']];
+const hanaKyo = day => { const L = HANA_KI[calOf(day).m - 1]; return L[(day + (day >> 2)) % L.length]; };
+window.hanaKyo = () => hanaKyo(S ? S.day : 1); window.HANA = HANA;
+const hanaY = q => q.n + (q.y ? `（${q.y}）` : ''), hanaH = it => (it && Array.isArray(it.h) && it.h.length === 8 && HANA[it.h[1]] ? it.h : null); window.hanaH = hanaH;   // こわれた 記録は 空の 花入れ として 見る
+const hanaOld = h => (h ? Math.max(0, S.day - h[0]) : 0); window.hanaOld = hanaOld;
+let HK = null;   // いま 生けて いる ところ：{ f 花, at 'shi'（師匠の 家）/ 'ie', idx 家具の 番号, L さした 枝, c いまの 枝 [長さ, 傾き] }
+function hanaE(f, L, cur) { const q = HANA[f], X = 150, Y = 150, hx = c => '#' + c.toString(16).padStart(6, '0'), O = [];
+  const eda = ([n, t], now) => { const len = [58, 88, 124][n], a = t * .27, dx = Math.sin(a), dy = -Math.cos(a), P2 = k => [X + dx * len * k, Y + dy * len * k], o = now ? .62 : 1, [x, y] = P2(1);
+    O.push(`<g opacity="${o}"><path d="M${X},${Y + 26} L${X},${Y} L${x.toFixed(1)},${y.toFixed(1)}" fill="none" stroke="${/eda|yana/.test(q.s) ? '#5a3f2a' : '#4d7a3c'}" stroke-width="${q.s === 'eda' ? 4 : 3.4}" stroke-linejoin="round"${now ? ' stroke-dasharray="6 4"' : ''}/>`);
+    if (q.s === 'yana') [.35, .5, .65, .8, .92, 1].forEach((k, i) => { const [a2, b] = P2(k), e = i % 2 ? 1 : -1, l = 26 + i * 4; O.push(`<path d="M${a2.toFixed(1)},${b.toFixed(1)} q${e * 13},-3 ${e * 16},${l}" fill="none" stroke="${hx(q.c)}" stroke-width="2"/>`); for (let j = 1; j < 5; j++) O.push(`<ellipse cx="${(a2 + e * (9 + j * 1.7)).toFixed(1)}" cy="${(b + l * j / 4.2).toFixed(1)}" rx="2" ry="5.5" fill="${hx(q.c)}"/>`); });
+    else if (q.s === 'ha') for (const k of [.5, .75, 1]) { const [a2, b] = P2(k); for (let i = -3; i <= 3; i++) O.push(`<line x1="${a2}" y1="${b}" x2="${a2 + Math.sin(a + i * .3) * 20}" y2="${b - Math.cos(a + i * .3) * 20}" stroke="${hx(q.c)}" stroke-width="2"/>`); }
+    else for (const k of q.s === 'eda' ? [.45, .62, .8, 1] : [1]) { const [a2, b] = P2(k), sd = q.s === 'eda' ? ((k * 100) % 2 ? 6 : -6) : 0, R = q.s === 'eda' ? 6 : 11; for (let i = 0; i < 5; i++) O.push(`<circle cx="${(a2 + sd + Math.cos(i * 1.257) * R * .6).toFixed(1)}" cy="${(b + Math.sin(i * 1.257) * R * .6).toFixed(1)}" r="${R * .62}" fill="${hx(q.c)}"/>`); O.push(`<circle cx="${a2 + sd}" cy="${b}" r="${R * .32}" fill="${hx(q.m || 0xe8c040)}"/>`); }
+    if (q.s === 'kuki') { const [a2, b] = P2(.45); for (const g of [-1, 1]) O.push(`<path d="M${a2},${b} q${g * 14},-6 ${g * 20},-26 q${-g * 14},8 ${-g * 20},26" fill="#5c8a48"/>`); }
+    O.push('</g>'); };
+  L.forEach(e => eda(e)); if (cur) eda(cur, 1);
+  return `<svg class="hana" viewBox="0 0 300 240" style="width:100%;max-width:340px;display:block;margin:4px auto;background:#efe6d0;border-radius:8px" role="img" aria-label="花入れに ${q.n}"><rect x="0" y="222" width="300" height="18" fill="#c9b98a"/>${O.join('')}<path d="M126,150 L174,150 L170,222 L130,222 Z" fill="#8a7a44"/><rect x="124" y="146" width="52" height="9" rx="3" fill="#a08e54"/><rect x="128" y="184" width="44" height="4" fill="#6f6236"/></svg>`; }
+// ひとこと：形を 上から 順に 1つ（だめ とは 言わない）
+const hanaKata = L => { const t = L.map(e => e[1]), n = L.map(e => e[0]).sort(); return n[0] === n[2] ? 5 : t.every(x => !x) ? 0 : t.every(x => x > 0) || t.every(x => x < 0) ? 1 : n[2] > n[1] ? 2 : t.some(x => x > 0) && t.some(x => x < 0) ? 3 : 4; };
+const HANA_SHI = [['まっすぐだねえ。朝の けいこ場みたいに、せすじが のびるよ', 'すっと 立ったね。雨あがりの 竹やぶを 思い出したよ'], ['ほう、みんなで 同じ ほうを 見て いる。むこうに 何か いるのかい', '風が 吹いて きたね。いや、花の ほうが 風を よんだか'],
+  ['高い 一本が 効いて いる。ほかの 二本が、見上げて いるようだ', 'この 一本が 親で、下の 二本が 子だね。話し声が しそうだ'], ['ひらいたねえ。両手を ひろげて「おかえり」と 言って いるようだ', '右と 左で、にぎやかに しゃべって いるよ'], ['おや、おもしろい。わたしには 思いつかない 形だ', 'どこから 見ようか、まよって しまうねえ'], ['ははは、三本で たけくらべだ。どれが いちばん 大きく なるかな', 'おや、たけくらべだね。みんな 同じ 背たけで、仲が いい']];   // 5＝同じ 高さ「長競（たけくらべ）」『生花早満奈飛』
+const HANA_TSU = ['きりっと して、いいね。こっちまで せすじが のびるよ', 'おや、そっちに だれか いるのかい', 'その 高いの、いいねえ。つい 見上げちまうよ', '部屋が ひろく なった みたいだ', 'ふふ、あんたらしい 形だね', '背が そろって、かわいいねえ'];
+function hanaShisho() { HK = null; const f = hanaKyo(S.day), q = HANA[f], now = S.hanaDay === S.day, ok = !S.hanaN || S.mon >= HANA_REI; logEvent('hana_shi', { f, now, n: S.hanaN || 0 });
+  sheet(`<h2>🌸 花の 師匠の 家</h2><p class="hint say">師匠「${now ? 'きょうの 花は もう わたしたね。ここの 器で 生けて いくのは、いつでも いいよ' : !S.hanaN ? `いらっしゃい。花は はじめてかい。きょうは ${hanaY(q)}が あるよ。まあ、一本 さして ごらん。お代は いらないよ` : `よく 来たね。きょうは ${hanaY(q)}だよ。${q.t}`}」</p>${hanaE(f, [])}<div class="row"><button ${now || ok ? '' : 'disabled'} onclick="hanaStart('shi')">🌸 師匠と いっしょに 生ける${now || !S.hanaN ? '' : `　<span class="cost">お礼 ${HANA_REI}文</span>`}</button>${now || !S.hanaN ? '' : `<button ${ok ? '' : 'disabled'} onclick="hanaMorau()">💐 花だけ 分けて もらう　<span class="cost">お礼 ${HANA_REI}文</span></button>`}</div>${okBtn2}`); }
+function hanaUke() { if (S.hanaDay === S.day) return false; if (S.hanaN) { if (S.mon < HANA_REI) return false; S.mon -= HANA_REI; } S.hanaDay = S.day; S.hanaN = (S.hanaN || 0) + 1; S.hana = hanaKyo(S.day); logEvent('hana_morau', { f: S.hana, n: S.hanaN, left: S.mon }); save(); refresh(); return true; }
+const hanaMochi = () => (owns('hanaire') ? '家の 花入れに 生けて みよう。' : '花入れは 小道具屋に ある。');
+function hanaMorau() { if (!hanaUke()) return; closeSheet(); news(`💐 ${HANA[S.hana].n}を 分けて もらった。${hanaMochi()}`, 'good'); }
+function hanaStart(at, idx) { const it = at === 'ie' ? items()[idx] : null, f = at === 'ie' ? S.hana : hanaKyo(S.day); if (!f || !HANA[f] || (at === 'ie' && (!it || it.k !== 'hanaire'))) return closeSheet(); let mora = false; if (at === 'shi' && S.hanaDay !== S.day) { mora = hanaUke(); if (!mora) return hanaShisho(); news(`💐 ${HANA[f].n}を 分けて もらった。`, 'good'); }
+  HK = { f, at, it, L: [], c: [1, 0], mora, t0: Date.now(), n: 0 }; logEvent('hana_start', { f, at }); hanaShow(); }
+function hanaShow() { if (!HK) return; const { f, L, c } = HK, B = (fn, t, off) => `<button ${off ? 'disabled' : ''} onclick="${fn}">${t}</button>`;
+  sheet(`<h2>🌸 ${hanaY(HANA[f])}を 生ける</h2>${hanaE(f, L, c)}<p class="hint">${['一本目。どんな ふうに 立てよう', '二本目。となりと くらべて みよう', 'さいごの 一本'][L.length]}</p><div class="row two">${B('hanaUgoku(0,-1)', '✂ 短く', c[0] <= 0)}${B('hanaUgoku(0,1)', '🌿 長く', c[0] >= 2)}</div><div class="row two">${B('hanaUgoku(1,-1)', '◀ 左へ', c[1] <= -3)}${B('hanaUgoku(1,1)', '右へ ▶', c[1] >= 3)}</div><div class="row two">${B('hanaNuku()', '↩ 一本 ぬく', !L.length)}${B('hanaSasu()', '👇 ここに さす')}</div>`); }
+function hanaUgoku(i, d) { if (!HK || HK.L.length > 2) return; const m = i ? [-3, 3] : [0, 2]; HK.c[i] = Math.max(m[0], Math.min(m[1], HK.c[i] + d)); HK.n++; hanaShow(); }
+function hanaNuku() { if (!HK || !HK.L.length || HK.L.length > 2) return; HK.c = HK.L.pop(); hanaShow(); }
+function hanaSasu() { if (!HK || HK.L.length > 2 || Date.now() - (HK.ts || 0) < 300) return; HK.ts = Date.now();   /* 連打で つぎの 枝まで ささない */ HK.L.push(HK.c); HK.c = [1, 0]; if (HK.L.length < 3) return hanaShow(); const { f, L, at, it, mora, n, t0 } = HK, k = hanaKata(L), q = HANA[f]; HK = null; logEvent('hana_ike', { f, at, L, k, n, ms: Date.now() - t0 });
+  if (at === 'ie') { if (!items().includes(it)) return closeSheet(); it.h = [S.day, f, ...L.flat()]; S.hana = null; save(); uchiRedraw(); }
+  const tsu = at === 'ie' && S.spouse && !S.spJob, say = at === 'shi' ? `師匠「${HANA_SHI[k][S.day % 2]}」` : tsu ? `${esc(S.spouse.name)}「${HANA_TSU[k]}」` : '';
+  sheet(`<h2>🌸 ${q.n}</h2>${hanaE(f, L)}${say ? `<p class="hint say">${say}</p>` : `<p class="hint">部屋の すみが、ふっと 明るく なった。</p>`}${mora ? `<p class="hint">師匠が、のこりの ${q.n}を 紙に つつんで 持たせて くれた。${hanaMochi()}</p>` : ''}<div class="row">${at === 'shi' ? `<button onclick="hanaStart('shi')">🌸 もう 一度 生ける</button>` : ''}<button onclick="closeSheet()">とじる</button></div>`); }
 // ============ 🪔 薬屋と 香を 聞く 遊び（監督 12/24 13:04「香炉をつくってあと香木」・13:14 道楽の 「香学」）============
 // 調べた（~/.claude/research/edo-doraku-narai.md）：香は「聞く」と 言う。灰を ほぐす→おこした 炭を うめる→灰を 山に→頂上に 穴→雲母の うすい 板（銀葉）→小さな 香木→手で おおって 聞く。煙が 出たら 熱すぎ。伽羅は 沈香の 最上。日本橋 本町三丁目は 薬屋の 多い 町（江戸名所図会）
 // ⚠ こちらの 決め：薬屋で 香木を 売る（江戸の 売り手の 資料は 未確認。匂い袋は 薬屋で 買えた）・値段・香りの ことば・火かげんの 動き・粋の 数
@@ -1698,7 +1747,7 @@ function friendDrink() { const f = visitF; if (!f || !ageOk('sake')) return clos
   sheet(`<h2>🍶 ${esc(f.name)}の 家で</h2><p class="hint say">${esc(f.name)}が ${esc(q.n)}を とくとくと ついで くれた。<br>${esc(f.name)}「${f.sex === '女' ? 'さあ、どうぞ。いい お酒が 手に 入ったの' : 'まあ 一杯 やってくれ。こいつは うまいぞ'}」</p>${okBtn2}`); }
 function friendChat() { const f = visitF; if (!f) return closeSheet(); const L = [`この 町に 住んで 長いけど、${f.role}の 仕事は あきないね`, 'こんど いっしょに 屋台で なにか 食べよう', '家に 来て くれる 友だちが いると うれしいよ', `${nabeFav(f.id).n}に 目が なくてね。鍋に 入って いたら たまらないよ`];   // 🍲 好物の 手がかり
   const t = L[(f.id + S.day) % L.length]; if ((S.chatF = S.chatF || {})[f.id] !== S.day) { S.chatF[f.id] = S.day; S.fr = S.fr || {}; S.fr[f.id] = (S.fr[f.id] || 0) + 1; save(); } logEvent('friend_chat', { id: f.id }); sheet(`<h2>🏠 ${esc(f.name)}（${npcAge(f)}さい）の 家</h2><p class="hint say">「${esc(t)}」</p>${okBtn2}`); }
-const giveOk = (it, n) => !(it.k === 'tansuM' && (S.safe || 0) > 0) && !(it.k === 'mizugame' && (S.water || 0) > 0) && !(it.k === 'oke' && S.oke);
+const giveOk = (it, n) => !(it.k === 'tansuM' && (S.safe || 0) > 0) && !(it.k === 'mizugame' && (S.water || 0) > 0) && !(it.k === 'oke' && S.oke) && !(it.k === 'hanaire' && hanaH(it) && hanaOld(it.h) < 5);   // 🌸 花が 生けて ある 間は 手ばなさない
 function giveSheet() { const f = visitF; if (!f) return closeSheet(); const L = items().map((it, n) => [it, n]).filter(([it, n]) => giveOk(it, n));
   sheet(`<h2>🎁 ${esc(f.name)}に あげる</h2><p class="hint">いまの 家（${esc(S.house)}）の 家具と、持って いる お酒から えらぶ</p><div class="row">` +
     (L.length ? L.map(([it, n]) => `<button onclick="giveTo(${n})">${FK(it.k).e} ${FK(it.k).n}</button>`).join('') : '') + SAKE.filter(q => (S.sake || {})[q.k]).map(q => `<button onclick="sakeUse('${q.k}', 'give')">🍶 ${q.n}（${S.sake[q.k]}本）</button>`).join('') +
@@ -1962,6 +2011,7 @@ function famSheet(n) { const f = window.edoFam()[n]; if (!f) return closeSheet()
   let say;
   if (f.k === 'spouse' && S.babyDay) say = S.babyDay - S.day > 3 ? 'おなかの 子が うごいたよ。生まれるのは もう 少し 先だね' : 'もうすぐ 生まれそうだよ。夜は 家で ねて おくれ';   // 👶 12/23 監督 12/22 20:39「子供を押しても子供がいない」：生まれるのは 10日 あとの 家で ねた 朝 → 待つ あいだの ことば
   else if (f.k === 'spouse' && kid && kurashiNg() && S.day % 2) say = 'このごろ 米びつが さみしいね。子どもに ひもじい 思いは させたくないよ';   // 稼ぎと 徳の 匂わせ
+  else if (f.k === 'spouse' && S.day % 3 === 0 && items().some(it => it.k === 'hanaire' && hanaH(it) && it.i != null && hanaOld(it.h) < 8)) { const h = items().find(it => it.k === 'hanaire' && hanaH(it) && it.i != null && hanaOld(it.h) < 8).h, q = HANA[h[1]], o = hanaOld(h); say = o >= 5 ? '花、落ちちまったね。また 生けて おくれよ' : o >= 3 ? `${q.n}が うつむいて きたね。よく がんばって 咲いたよ` : `あの ${q.n}、いいねえ。通る たびに 見ちまうよ`; }   // 🌸
   else if (f.k === 'spouse') say = [`おかえり。きょうも おつかれさま`, kid ? `${kid.name}が ずいぶん 大きく なったよ` : 'ふたりで くらすと、家が にぎやかで いいね', `${dateTxt(S.day)}か。日が たつのは はやいね`][S.day % 3];
   else if (f.k === 'kid') say = [`${oya}、あそぼう！`, `${oya}、きょうは 何の 仕事？`, `${oya}、おなか すいた〜`][(S.day + n) % 3];
   else { say = 'おじゃま して います。いい 家だね。まねいて くれて ありがとう'; if (!S.guest.talked) { S.guest.talked = 1; S.fr = S.fr || {}; S.fr[f.id] = (S.fr[f.id] || 0) + 1; save(); } }
@@ -2416,6 +2466,7 @@ const FURN = [
   { k: 'mushikago', n: '虫かご', e: '🦗', mon: 12, shop: 'kagoya' },
   { k: 'hanakago', n: '花かご', e: '💐', mon: 18, shop: 'kagoya' },
   { k: 'kouri', n: '竹行李（つづら）', e: '🧺', mon: 28, shop: 'kagoya' },
+  { k: 'hanaire', n: '花入れ', e: '🏺', mon: 20, shop: 'kodogu' },   // 🌸 12/25 生け花。⚠ 値段・小道具屋で 売るのは こちらの 決め
   { k: 'kouro', n: '香炉', e: '🪔', mon: 30, shop: 'kodogu' },   // 🪔 12/24 監督 13:04「香炉をつくってあと香木」。三本足（kotobank 香炉）。⚠ 小道具屋で 売る・値段は こちらの 決め
 ];
 // 👘 着物屋（監督 11/25 18:01・11/28 20:32「着物屋売りリスト／ふんどし、普通の着物、股立、白献上の帯、羽織、木目のきもの、（一度に４枚着れる）なが帯、」）
@@ -2509,7 +2560,7 @@ const heyaOf = r => (S && S.house === '屋敷' && S.heya && S.heya[r]) || null, 
 const heyaKs = r => (r === OHIROMA ? [45, 46, 47] : [r]), HEYA_DOKO = { 45: 'まん中', 46: '左', 47: '右' }, heyaNa = k => (k >= OHIROMA ? roomName(OHIROMA, 1) + 'の ' + HEYA_DOKO[k] : roomName(+k, 1)); window.heyaKs = heyaKs;
 const heyaAt = (r, a, b) => heyaKs(r).find(k => { if (!heyaOf(k)) return false; const [i, j, w, d] = heyaReg(k); return a >= i && a < i + w && b >= j && b < j + d; }), heyaIn = (r, a, b) => heyaAt(r, a, b) != null; window.heyaAt = heyaAt;
 window.HEYA = HEYA; window.heyaOf = heyaOf; window.heyaReg = heyaReg; window.heyaIn = heyaIn;
-const DK_KAGU = { futon: '布団', tansuK: 'たんす|箪笥', tansuM: 'おかねいれ|お金入れ|金庫', toro: 'とうろう', kaya: 'かや', shikiri: '仕切|ついたて|衝立', hettsui: 'かまど|へっつい', nabe: 'なべ', oke: 'おけ', taru: 'たる', hishaku: 'ひしゃく', mizugame: 'みずがめ|水がめ', kakejiku: 'かけじく|掛軸', chochin: 'ちょうちん', uchiwa: 'うちわ', tsuri: 'つりどうぐ|釣り竿|つりざお', tsukue: 'つくえ', mushikago: '虫籠|むしかご', hanakago: '花籠|はなかご', kouri: 'つづら|こうり', kouro: 'こうろ' };
+const DK_KAGU = { hanaire: '花いれ|はないれ|花器|花瓶', futon: '布団', tansuK: 'たんす|箪笥', tansuM: 'おかねいれ|お金入れ|金庫', toro: 'とうろう', kaya: 'かや', shikiri: '仕切|ついたて|衝立', hettsui: 'かまど|へっつい', nabe: 'なべ', oke: 'おけ', taru: 'たる', hishaku: 'ひしゃく', mizugame: 'みずがめ|水がめ', kakejiku: 'かけじく|掛軸', chochin: 'ちょうちん', uchiwa: 'うちわ', tsuri: 'つりどうぐ|釣り竿|つりざお', tsukue: 'つくえ', mushikago: '虫籠|むしかご', hanakago: '花籠|はなかご', kouri: 'つづら|こうり', kouro: 'こうろ' };
 const dkNum = t => { if (/^[0-9]+$/.test(t)) return +t; const K = '一二三四五六七八九', m = t.match(/^([二三]?)(十?)([一二三四五六七八九]?)$/); if (!m || !t) return 0; return m[2] ? (m[1] ? K.indexOf(m[1]) + 1 : 1) * 10 + (m[3] ? K.indexOf(m[3]) + 1 : 0) : K.indexOf(m[3] || m[1]) + 1; };
 // みじかい かなの 名（おけ・たる）は ことばの 切れ目だけ（「からおけ」「ほたる」を 桶・樽に しない）
 const dkAru = (w, h) => { if (!/^[ぁ-ん]{1,3}$/.test(h)) return w.includes(h); for (let i = w.indexOf(h); i >= 0; i = w.indexOf(h, i + 1)) if ((i === 0 || /[のにへをといな]/.test(w[i - 1])) && /^($|[をがはもと]|お[いくき]|置|つく|作|ほし|欲|くだ|くれ|たの|頼|ひと|いれ|入れ|なお|直)/.test(w.slice(i + h.length))) return true; return false; };
@@ -2606,8 +2657,9 @@ function uchiItemSheet(idx) { const it = items()[idx]; if (!it) return; const f 
   if (it.k === 'futon') b.push(`<button onclick="sleepSheet()">🛏 ふとんで ねる</button>`);
   if (it.k === 'tsukue' && window.HON) b.push(`<button onclick="HON.desk()">📖 机に むかう</button>`);   // 📖 12/16 監督：書く・描く・読む（hon.js）   // 🎫 監督 11/28「布団に入っていると夜八時ごろに」
   if (it.k === 'kouro') b.push(`<button ${KOBOKU.some(q => (S.koboku || {})[q.k] > 0) ? '' : 'disabled'} onclick="kouSheet()">🪔 香を 聞く${KOBOKU.some(q => (S.koboku || {})[q.k] > 0) ? '' : '（香木が いる・本町三丁目の 薬屋）'}</button>`);
+  if (it.k === 'hanaire') b.push(`<button ${S.hana ? '' : 'disabled'} onclick="hanaStart('ie', ${idx})">🌸 ${S.hana ? `${HANA[S.hana].n}を 生ける` : `花を 生ける（花が ない・${window.HANA_MACHI || '町'}の 師匠の 家で 分けて もらえる）`}</button>`);
   if (it.k === 'toro') b.push(`<button onclick="toroOn(${idx})">${it.on ? '🌑 灯籠を けす' : '🏮 灯籠を つける'}</button>`);
-  const say = { tsukue: '本を 書いたり 読んだり、絵を 描いたり できる', tansuM: `しまって ある お金：${S.safe || 0}文`, mizugame: `水：${w} / ${WMAX}${w ? '' : '。からっぽ。桶で 井戸から くんで こよう'}`, hishaku: '水瓶の 水を くむ ときに つかう', oke: S.oke ? '桶は いま 持って いる' : '井戸で 水を くんで、水瓶の 近くに 持って いくと 水が 入る',
+  const say = { hanaire: !hanaH(it) ? 'からっぽの 花入れ' : hanaOld(it.h) >= 5 ? `${HANA[it.h[1]].n}の 花は 落ちて しまった` : hanaOld(it.h) >= 3 ? `${HANA[it.h[1]].n}が うつむいて きた` : `じぶんで 生けた ${HANA[it.h[1]].n}`, tsukue: '本を 書いたり 読んだり、絵を 描いたり できる', tansuM: `しまって ある お金：${S.safe || 0}文`, mizugame: `水：${w} / ${WMAX}${w ? '' : '。からっぽ。桶で 井戸から くんで こよう'}`, hishaku: '水瓶の 水を くむ ときに つかう', oke: S.oke ? '桶は いま 持って いる' : '井戸で 水を くんで、水瓶の 近くに 持って いくと 水が 入る',
     toro: it.on ? 'ついて いる。部屋が 明るい' : '火を つけると 部屋が 明るく なる', tansuK: `着物 ${(S.clothes || ['futsu']).length}枚・着て いる ${(S.wear || ['futsu']).length}枚`, chochin: '夜に 持って いると おそわれない（これから）', futon: 'ねると つぎの 日に なる。夜 八時ごろ、富くじ売りが 来る ことも' }[it.k] || '';
   logEvent('uchi_item', { k: it.k, i: it.i, j: it.j });
   sheet(`<h2>${f.e} ${f.n}</h2>${say ? `<p class="hint">${say}</p>` : ''}<div class="row">${b.join('')}<button onclick="uchiMove(${idx})">🤲 動かす</button><button onclick="uchiStore(${idx})">📦 押入れに しまう</button></div>${okBtn2}`); }
@@ -4346,7 +4398,7 @@ function workEnd() {
 function dayAfter() {
   S.clk = 0;   // 🕰 朝から
   if (window.edoAto) { window.edoAto.asa(); window.edoAto.pull(); }   // 🐎 だれかの 跡
-  miseDay(); iiTick(); heyaDay();
+  miseDay(); iiTick(); heyaDay(); if (items().some(it => it.k === 'hanaire' && it.h)) uchiRedraw();   // 🌸 朝に 花の すがたを かえる
   if (S.hungry >= STARVE_DAYS) return starve();
   if (S.hungry >= 3) news(`⚠ もう ${S.hungry}日 食べていない。${STARVE_DAYS}日で たおれる。`, 'bad');
   { const c = calOf(S.day); if (c.m === 1 && c.d === 1) { const wasKid = isKid(); if (S.age != null) S.age++; news(`🎍 あけまして おめでとう。${c.y}年目の 正月だ。${S.age != null ? `${S.name}は ${S.age}さいに なった。` : ''}`, 'k'); logEvent('new_year', { y: c.y, day: S.day, age: S.age });
@@ -10709,10 +10761,10 @@ const sgAge = id => { const t = window.TARU && TARU.byId[id]; return t ? t.age :
 const sgOf = (role, sex, age, id = 0) => (sex === '女' ? (age != null && age < 20 ? 'musume' : id % 4 === 1 ? 'jochu' : 'nyobo') : SG_OF[role] || '');
 // 👘 12/25 娘さん → おかみさんの 姿：前は はじめの 年の 年で 決めた きりで、年が たっても 嫁いでも 娘の まま だった。いまは その 年の 年（npcAge）と、嫁いだか（wedTaken＝じぶんの つれあい・仲人した 二人）で 決める
 //   髪：未婚＝島田・既婚＝丸髷（edo-shokugyo-fukusou.md §11）。⚠ こちらの 決め：20才で 丸髷（前からの 決まり）・年で 変わるのは 友だちだけ（みんな 変えると 4年ほどで 町から 娘さんが いなく なる。町の 人に 新しい 代は まだ ない）・眉と お歯黒は 描かない（遠目に 見えない）・女の子の 髪は 資料 未確認なので 前の まま
-const sgOnna = (id, kind) => (kind === 'musume' && window.edoS && window.edoS() && (wedTaken(id) || friendOf(id) && window.npcAge({ id }) >= 20) ? 'nyobo' : kind);
-const sgIe = (id, sex) => (sex === '女' ? sgOnna(id, sgOf('', '女', window.npcAge({ id }), id)) : '');   // 家で 会う 友だち
+const sgOnna = (id, kind) => (kind === 'jochu' && window.edoS && window.edoS() && (window.edoS().spouse || {}).id === id ? 'nyobo' : kind === 'musume' && window.edoS && window.edoS() && (wedTaken(id) || friendOf(id) && window.npcAge({ id }) >= 20) ? 'nyobo' : kind);
+const sgIe = (id, sex) => (sex === '女' ? sgOnna(id, sgOf('', '女', sgAge(id), id)) : '');   // 家で 会う 友だち
 function sgTick() { const s = window.edoS(); if (!s) return; const k = calOf(s.day).y + '|' + (s.spouse ? s.spouse.id : '') + '|' + Object.entries(s.wed || {}).join(';') + '|' + (s.friends || []).length; if (sgTick.k === k) return; sgTick.k = k; let n = 0;
-  for (const m of mobs) if (m.sg) { const q = sgOnna(m.id, 'musume'); if (q !== m.sg.q) { m.sg.q = q; m.mesh.geometry = sgGeo(q, m.sg.c, m.sg.h); n++; } }
+  for (const m of mobs) if (m.sg) { const q = sgOnna(m.id, m.sg.k); if (q !== m.sg.q) { m.sg.q = q; m.mesh.geometry = sgGeo(q, m.sg.c, m.sg.h); n++; } }
   if (n) logEvent('sg_onna', { n, y: calOf(s.day).y }); }
 const sgTxt = (t, fem) => (fem ? (/芸者/.test(t) ? 'geisha' : /女中|奉公/.test(t) ? 'jochu' : 'nyobo') : /飛脚/.test(t) ? 'hikyaku' : /芸者/.test(t) ? 'geisha' : /侍|武士/.test(t) ? 'samurai' : /坊さま|お坊|僧/.test(t) ? 'so' : /旅|巡礼|伊勢参り/.test(t) ? 'tabi' : /大工/.test(t) ? 'daiku' : /駕籠かき/.test(t) ? 'kago' : /魚/.test(t) ? 'sakana' : /野菜|百姓/.test(t) ? 'yasai' : /豆腐/.test(t) ? 'tofu' : /若い衆/.test(t) ? 'shoku' : /船頭/.test(t) ? 'sendo' : '');
 function sugata(kind, cloth, hairC) { const fem = /^(musume|nyobo|jochu|geisha)$/.test(kind), G = person(cloth, hairC, 0x2a1a0e), U = G.userData.cl, m = c => mat(c), K = G.children;
@@ -10933,7 +10985,7 @@ if (G && (MOB_N || ROAD_N)) {
     const mesh = new THREE.Mesh(sgGeo(ov && ov.child ? '' : sgOf(role, sex, sgAge(k), k), cloth, hair), mobMat); if (role === '力士') mesh.scale.set(1.35, 1.05, 1.35); if (sex === '女') mesh.scale.set(0.94, 0.95, 0.94); if (ov && ov.child) mesh.scale.set(0.72, 0.72, 0.72); mesh.visible = false; scene.add(mesh);
     const eatOk = SPREAD === 'near' || EATS.some(e => e.v >= 0 && Math.hypot(cx(e.v) - hx, cz(e.v) - hz) < 220);
     const NL = k < 100 ? (sex === '女' ? NM_F : NM_M) : (sex === '女' ? NM_F2 : NM_M2);
-    const m = { id: k, name: ov ? ov.name : NL[Math.floor(R() * NL.length)], role, sex, town, eatOk, near, home: { ...home, name: placeAt(hx, hz) }, work: pick(near), plan: Math.floor(R() * 4), mesh, x: 0, z: 0, spd: (sex === '女' ? 1.0 : 1.1) + R() * 0.6, ph: R() * 6, inside: false, t: 0, talkT: 0, path: null, k: 0, hx: 0, hz: -1, side: 0, wo: [(R() - 0.5) * 2.2, (R() - 0.5) * 2.2], say: Math.floor(R() * 3) }; if (!(ov && ov.child) && sgOf(role, sex, sgAge(k), k) === 'musume') m.sg = { q: 'musume', c: cloth, h: hair };
+    const m = { id: k, name: ov ? ov.name : NL[Math.floor(R() * NL.length)], role, sex, town, eatOk, near, home: { ...home, name: placeAt(hx, hz) }, work: pick(near), plan: Math.floor(R() * 4), mesh, x: 0, z: 0, spd: (sex === '女' ? 1.0 : 1.1) + R() * 0.6, ph: R() * 6, inside: false, t: 0, talkT: 0, path: null, k: 0, hx: 0, hz: -1, side: 0, wo: [(R() - 0.5) * 2.2, (R() - 0.5) * 2.2], say: Math.floor(R() * 3) }; if (!(ov && ov.child) && /^(musume|jochu)$/.test(sgOf(role, sex, sgAge(k), k))) m.sg = { k: sgOf(role, sex, sgAge(k), k), q: sgOf(role, sex, sgAge(k), k), c: cloth, h: hair };
     if (ov) m.taru = ov.k; m.spd *= kisOf(m).spd; mobs.push(m);
     if (Math.hypot(hx, hz - 22) < MOB_NEAR0) mobGo(m, home.v, true);
     else { m.x = hx; m.z = hz; m.inside = true; m.plan = 3; m.t = R2() * 45; nLater++; }   // 遠くの 人：家の 中から 0〜45秒の あいだに 1人ずつ 出て くる
@@ -10985,7 +11037,7 @@ if (G && (MOB_N || ROAD_N)) {
       const m = { id: sp.id, name: sp.name, role: sp.role, sex: sp.sex, town: sp.town, eatOk: false, near: [], road: r, lane: L, li: Math.floor(R() * L.length),
         home: { ...(sp.home || { v: hv, dx: 0, dz: 0 }), name: placeAt(cx(hv), cz(hv)) }, work: { v: L[L.length >> 1], name: placeAt(r.x, r.z) }, plan: Math.floor(R() * 4), mesh, x: cx(hv), z: cz(hv),
         spd: (sp.sex === '女' ? 1.0 : 1.1) + R() * 0.6, ph: R() * 6, inside: false, t: 0, talkT: 0, path: null, k: 0, hx: 0, hz: -1, side: 0, wo: [(R() - 0.5) * 1.2, (R() - 0.5) * 1.2], say: Math.floor(R() * 3) };
-      if (kd === 'musume') m.sg = { q: sgq, c: cloth, h: hair };
+      if (kd === 'musume' || kd === 'jochu') m.sg = { k: kd, q: sgq, c: cloth, h: hair };
       if (R() < 0.25) { m.inside = true; m.plan = 3; m.t = 5 + R() * 40; m.li = Math.max(0, L.indexOf(hv)); } else laneGo(m, true);   // 4人に 1人は 家の 中から
       m.spd *= kisOf(m).spd; r.ppl.push(m); mobs.push(m); } }
   function roadDrop(r) { r.on = false; roadOn--; for (const m of r.ppl) { scene.remove(m.mesh); const i = mobs.indexOf(m); if (i >= 0) mobs.splice(i, 1); } r.ppl = []; }
@@ -11023,8 +11075,9 @@ if (G && (MOB_N || ROAD_N)) {
     if (t && window.edoNight && window.edoNight()) { window.tsureEnd('night'); return; }
     if (t && inRoom && !roomShop) { window.tsureEnd('home'); return; }
     if (!t) { if (TS.mesh) TS.mesh.visible = false; TS.id = -1; return; }
-    if (TS.id !== t.id) { if (TS.mesh) scene.remove(TS.mesh); if (TS.lab) { const li = LABELS.indexOf(TS.lab); if (li >= 0) LABELS.splice(li, 1); } const m = mobs.find(o => o.id === t.id); TS.mesh = new THREE.Mesh(m ? m.mesh.geometry : mobGeo(CLOTH[t.id % CLOTH.length], 0x1a1a1a), mobMat); if (m) TS.mesh.scale.copy(m.mesh.scale);
+    if (TS.id !== t.id) { if (TS.mesh) scene.remove(TS.mesh); if (TS.lab) { const li = LABELS.indexOf(TS.lab); if (li >= 0) LABELS.splice(li, 1); } const m = mobs.find(o => o.id === t.id); TS.mesh = new THREE.Mesh(m ? m.mesh.geometry : mobGeo(CLOTH[t.id % CLOTH.length], 0x1a1a1a), mobMat); if (m) { TS.mesh.scale.copy(m.mesh.scale); TS.mesh.userData.moto = m.mesh; }
       TS.lab = label(t.name, 3); TS.lab.userData.near = 1.5; TS.lab.position.y = 2.9; TS.mesh.add(TS.lab); scene.add(TS.mesh); TS.id = t.id; TS.tr = []; TS.x = P.x + Math.sin(yaw) * 2.2; TS.z = P.z + Math.cos(yaw) * 2.2; TS.y = gy; logEvent('tsure_show', { id: t.id, m: !!m }); }
+    if (TS.mesh.userData.moto && TS.mesh.geometry !== TS.mesh.userData.moto.geometry) TS.mesh.geometry = TS.mesh.userData.moto.geometry;   // 👘 髪が かわったら 連れも
     const show = !inRoom && !RIDE && !onRoof; TS.mesh.visible = show; if (!show) { TS.tr = []; return; }
     const last = TS.tr[TS.tr.length - 1]; if (!last || Math.hypot(P.x - last[0], P.z - last[1]) > 0.3) { TS.tr.push([P.x, P.z, gy]); if (TS.tr.length > 40) TS.tr.shift(); }
     if (Math.hypot(P.x - TS.x, P.z - TS.z) > 25) { TS.x = P.x + Math.sin(yaw) * 2.2; TS.z = P.z + Math.cos(yaw) * 2.2; TS.y = gy; TS.tr = []; }   // 遠く（乗り物の あと など）は すぐ うしろへ
@@ -14209,6 +14262,16 @@ function furnMesh(k, it) {
     case 'hishaku': C(0.09, 0.3, 0x7a5a2a); { const h = B(0.035, 0.035, 0.62, 0x9a7a4a, 0, 0.34, 0.1); h.rotation.x = -0.9; } C(0.09, 0.09, 0x9a7a4a, 0, 0.55, -0.12); break;
     case 'mizugame': C(0.3, 0.62, 0x5a3a2a, 0, 0, 0, undefined, 0.22); C(0.24, 0.05, 0x4a2a1a, 0, 0.62); { const d = new THREE.Mesh(new THREE.CircleGeometry(0.22, 16), rmat(w ? 0x3a7ab0 : 0x1a1008)); d.rotation.x = -Math.PI / 2; d.position.y = w ? 0.4 + 0.25 * w / 10 : 0.3; g.add(d); } break;
     case 'kakejiku': B(0.55, 0.06, 0.32, 0x3a2414); B(0.46, 1.3, 0.03, 0xf2ecdc, 0, 0.12); B(0.36, 0.9, 0.01, 0xd8ccb0, 0, 0.32, 0.02); B(0.03, 0.55, 0.012, 0x1a1a1a, -0.05, 0.45, 0.03); B(0.03, 0.3, 0.012, 0x1a1a1a, 0.07, 0.6, 0.03); B(0.52, 0.04, 0.05, 0x3a2414, 0, 1.42); break;
+    case 'hanaire': { B(0.42, 0.05, 0.34, 0x3a2414); C(0.1, 0.34, 0x8a7a44, 0, 0.05, 0, undefined, 0.085); C(0.107, 0.03, 0xa08e54, 0, 0.37); C(0.102, 0.02, 0x6f6236, 0, 0.2);   // 🌸 竹の 筒。枝は 生けた 形の まま
+      const h = window.hanaH(it), q = h && window.HANA[h[1]]; if (!q) break; const o = window.hanaOld(h), kare = o >= 5, shio = o >= 3, sc = /eda|yana/.test(q.s) ? (kare ? 0x4a3a2c : 0x5a3f2a) : kare ? 0x8a7a4a : 0x4d7a3c, col = kare || !shio ? q.c : new THREE.Color(q.c).lerp(new THREE.Color(0x8a7050), 0.45).getHex();
+      const S5 = (rr, c2, p) => { const m = new THREE.Mesh(new THREE.SphereGeometry(rr, 8, 6), rmat(c2)); m.position.copy(p); g.add(m); };
+      for (let n = 0; n < 3; n++) { const len = [0.42, 0.64, 0.9][h[2 + n * 2]], a = h[3 + n * 2] * .27 + (shio ? (h[3 + n * 2] < 0 || !h[3 + n * 2] && n === 0 ? -.22 : .22) : 0), p0 = new THREE.Vector3((n - 1) * 0.02, 0.38, (n - 1) * 0.03), d = new THREE.Vector3(Math.sin(a), Math.cos(a), (n - 1) * 0.08).normalize(), st = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.016, len, 5), rmat(sc)); st.position.copy(p0).addScaledVector(d, len / 2); st.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d); g.add(st);
+        const P2 = k => p0.clone().addScaledVector(d, len * k); if (q.s === 'kuki') for (const e of [-1, 1]) { const lf = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.22, 4), rmat(kare ? 0x8a7a4a : 0x5c8a48)); lf.position.copy(P2(.4)).add(new THREE.Vector3(e * 0.05, 0.05, 0)); lf.rotation.z = -e * (shio ? 1.6 : .5); g.add(lf); }
+        if (shio && n === 0) for (let i = 0; i < (kare ? 6 : 2); i++) { const pt = new THREE.Mesh(new THREE.CircleGeometry(0.03, 6), rmat(q.c)); pt.rotation.x = -Math.PI / 2; pt.position.set(Math.cos(i * 2.4) * 0.28, 0.012 + i * 0.001, Math.sin(i * 2.4) * 0.22); g.add(pt); } if (kare) continue;   // 花が 落ちた
+        if (q.s === 'yana') [.35, .5, .65, .8, .92, 1].forEach((k, i) => { const l = 0.2 + i * 0.02, m = new THREE.Mesh(new THREE.ConeGeometry(0.022, l, 4), rmat(col)); m.rotation.x = Math.PI; m.position.copy(P2(k)).add(new THREE.Vector3((i % 2 ? 1 : -1) * 0.024, -l / 2 + 0.03, (i % 3 - 1) * 0.02)); g.add(m); });
+        else if (q.s === 'ha') for (const k of [.5, .78, 1]) { const m = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.12, 7), rmat(col)); m.position.copy(P2(k)); g.add(m); }
+        else if (q.s === 'eda') [.45, .62, .8, 1].forEach((k, i) => (shio && i === (n + 1) % 4) || S5(0.036, col, P2(k).add(new THREE.Vector3(i % 2 ? 0.03 : -0.03, 0, 0.015))));
+        else { const p = P2(1); if (shio) p.add(new THREE.Vector3(Math.sign(a || 1) * 0.05, -0.05, 0)); for (let i = 0; i < 5; i++) S5(0.036, col, p.clone().add(new THREE.Vector3(Math.cos(i * 1.257) * 0.045, Math.sin(i * 1.257) * 0.045, 0.01))); S5(0.026, q.m || 0xe8c040, p.clone().add(new THREE.Vector3(0, 0, 0.04))); } } break; }
     case 'kouro': { B(0.5, 0.05, 0.4, 0x3a2414, 0, 0.14); for (const x of [-0.21, 0.21]) B(0.05, 0.14, 0.34, 0x3a2414, x); for (let n = 0; n < 3; n++) { const a = n * 2.094 + 0.5; C(0.025, 0.07, 0x2f525a, Math.cos(a) * 0.09, 0.19, Math.sin(a) * 0.09); } C(0.15, 0.17, 0x3f6b74, 0, 0.25, 0, undefined, 0.11); C(0.157, 0.025, 0x8fb4b4, 0, 0.41); const a = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.07, 12), rmat(0xd8d2c6)); a.position.set(0, 0.465, 0); g.add(a); break; }   // 🪔 卓の 上の 三本足の 香炉
     case 'mushikago': B(0.36, 0.04, 0.28, 0x6a4a24); B(0.36, 0.04, 0.28, 0x6a4a24, 0, 0.32); for (const x of [-0.15, -0.05, 0.05, 0.15]) for (const z of [-0.11, 0.11]) B(0.018, 0.28, 0.018, 0xc8aa62, x, 0.04, z); break;
     case 'hanakago': C(0.18, 0.28, 0xc49c52, 0, 0, 0, undefined, 0.12); C(0.05, 0.22, 0x3a7236, 0, 0.26); B(0.18, 0.12, 0.18, 0xe87a8c, 0, 0.44); break;
@@ -14232,6 +14295,7 @@ const SHOPS = { kagu: { n: '家具屋', e: '🪑', c: 0x6a4a2a, open: () => wind
   terako: { n: '手習所', e: '✍', c: 0x4a4a5a, talk: 'お師匠さん', desks: 1, open: () => window.terakoSheet() },
   yuya: { n: '風呂屋', e: '♨', c: 0x1e2a5a, g: { w: 13, d: 8, door: [6, 7], oshi: [-9, -9], cnt: 0 }, build: o => yuyaBuild(o), open: () => window.yuyaSheet() },
   yose: { n: '寄席', e: '🎙', c: 0x5a3a1e, g: { w: 12, d: 9, door: [6, 8], oshi: [-9, -9], cnt: 0 }, build: o => yoseBuild(o), open: () => window.yoseSheet() },
+  hana: { n: '花の 師匠の 家', e: '🌸', c: 0x4a5a52, talk: '花の 師匠', open: () => window.hanaShisho() },   // 🌸 12/25
   gida: { n: '義太夫の 旦那の 家', e: '📖', c: 0x3a2a3a, talk: '義太夫の 旦那', g: { w: 7, d: 6, door: [3, 5], oshi: [-9, -9], cnt: 0 }, build: o => gidaBuild(o), open: () => window.gidaSheet() },   // 📖 12/24
   sumo: { n: '相撲小屋', e: '🤼', c: 0x8a3a20, g: { w: 12, d: 10, door: [6, 9], oshi: [-9, -9], cnt: 0 }, build: o => sumoBuild(o), open: () => window.sumoSheet() },
   shibai: { n: '芝居小屋', e: '🎭', c: 0x2a2a5a, g: { w: 12, d: 10, door: [9, 9], oshi: [-9, -9], cnt: 0 }, build: o => shibaiBuild(o), open: () => window.shibaiSheet(shibaiIn) } };
@@ -14325,6 +14389,15 @@ if (CHIZU) { const C = MAP.cell, { x, z, wx, wz } = CHIZU, g = new THREE.Group()
   SPOTS.push({ k: 'chizu', free: true, x: x + wx * (C / 2 - 0.9), z: z + wz * (C / 2 - 0.9), hw: 1.5, hz: 1.5, txt: () => shopTxt('chizu', '📜 千津屋に 入る'), go: () => shopEnter('chizu') });
   if (DEV) window.__chizu = CHIZU; }
 // 🏪 12/25 日本橋に 本当に あった 店 10軒（OMISE）。町の 店・薬屋・千津屋を 置いた あとに、本に のる 町の 近くの 表へ 1軒ずつ（前から ある 店の 場所は 変えない）
+// 🌸 12/25 花の 師匠の 家（生け花）。⚠ 町・のれんの 色と 字は こちらの 決め
+const HANA_P = omoteSagasu(window.HANA_MACHI);
+if (HANA_P) { const C = MAP.cell, { x, z, wx, wz } = HANA_P, g = new THREE.Group(); g.position.set(x + wx * C / 2, 0, z + wz * C / 2); g.rotation.y = Math.atan2(-wx, -wz); scene.add(g);
+  const nr = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.0), new THREE.MeshLambertMaterial({ color: 0x5f7a5a, side: THREE.DoubleSide })); nr.position.set(0, 2.1, -0.07); g.add(nr);
+  const wd = mat(0x4a3220), sa = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.07, 0.09), wd); sa.position.set(0, 2.62, -0.1); g.add(sa);
+  const face = new THREE.MeshBasicMaterial({ map: tateTex('いけ花', '#efe6d0', '#1a1410', 64, 180) }), fd = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.18, 0.08), [wd, wd, wd, wd, face, face]); fd.position.set(1.7, 1.75, 0.0); g.add(fd);
+  const l = label('🌸 花の 師匠', 5); l.position.set(x + wx * (C / 2 - 0.4), 3.5, z + wz * (C / 2 - 0.4)); scene.add(l);
+  SPOTS.push({ k: 'hana', free: true, x: x + wx * (C / 2 - 0.9), z: z + wz * (C / 2 - 0.9), hw: 1.5, hz: 1.5, txt: () => shopTxt('hana', '🌸 花の 師匠の 家に 入る'), go: () => shopEnter('hana') });
+  if (DEV) window.__hana = HANA_P; }
 const OMISE_P = [];
 if (G) for (const o of window.OMISE) { const f = omoteSagasu(o.m); if (!f) { logEvent('omise_none', { k: o.k }); continue; }
   const C = MAP.cell, { x, z, wx, wz } = f, ry = Math.atan2(-wx, -wz), g = new THREE.Group(); g.position.set(x + wx * C / 2, 0, z + wz * C / 2); g.rotation.y = ry; scene.add(g);
@@ -14823,6 +14896,7 @@ function shopBuild() {
   if (sh.talk) { add(bx(0.8, 1.25, 0.44, 0x8a5a32), -W / 2 + 0.7, 0.62, -D / 2 + 0.3); add(bx(0.55, 1.3, 0.04, 0xf2ecdc), W / 2 - 0.8, 1.2, -D / 2 + 0.03);   // 家：タンスと 掛け軸
     if (sh.desks) for (let r2 = 0; r2 < 2; r2++) for (let k2 = 0; k2 < 3; k2++) { const x2 = -W / 2 + 1.1 + k2 * (W - 2.2) / 2, z2 = -D / 2 + 1.7 + r2 * 1.1; add(bx(0.8, 0.32, 0.4, 0x6a4a2a), x2, 0.16, z2); add(bx(0.5, 0.01, 0.3, 0xf2ecdc), x2, 0.33, z2);   // ✍ 天神机と 手本
       if ((r2 * 3 + k2) % 3 !== 2) { const kd = person([0x2e4a7a, 0xb5452a, 0x4a5262][(r2 + k2) % 3], 0x1a1a1a); kd.scale.setScalar(0.62); add(kd, x2, 0, z2 + 0.45); } }   // 手習いの 子ども
+    if (roomShop === 'hana') { const hm = furnMesh('hanaire', { h: [S().day, window.hanaKyo(), 2, 1, 1, -1, 0, 2] }); hm.scale.setScalar(1.25); add(hm, W / 2 - 0.8, 0.3, -D / 2 + 0.45); }   // 🌸 師匠の 花
     shopKeeper = sh.onna != null ? sugata(sgIe(sh.onna, '女'), sh.c, 0x1a1a1a) : person(sh.c, 0x1a1a1a); shopKeeper.rotation.y = Math.PI; add(shopKeeper, 0.4, 0.3, -D / 2 + c * 0.5); sun.intensity = 1.2; amb.intensity = 0.95; hemi.intensity = 0.55; amb.color.setHex(0xffd8a0); return; }
   for (let k = 0; k < 3; k++) { add(bx(W - 0.5, 0.05, 0.36, 0x4a3220), 0, 0.9 + k * 0.55, -D / 2 + 0.2);                                   // たな と 品物（店の 色）
     for (let i = 0; i < 6; i++) add(bx(0.32, 0.26, 0.26, [sh.c, 0xc9a24a, 0xe9e2cf][(i + k) % 3]), -W / 2 + 0.6 + i * (W - 1.2) / 5, 0.93 + 0.13 + k * 0.55, -D / 2 + 0.2); }
@@ -15583,6 +15657,7 @@ function mapBaseDraw() {                              // 町の 絵（1回だけ
 const SPOT_NAME = { home: () => (S().house ? '🏠 じぶんの 家' : '🏷 売り家'), yatai: () => '🍜 屋台', jii: () => '👴 じいさん', sakana: () => '🐟 魚屋', meshi: () => '🍚 飯屋', shirube: () => '🪨 しるべ石',
   unagi: () => (S().job ? '🍱 ウナギ屋（仕事場）' : '🍱 ウナギ屋'), shini: () => '🧓 つえの じいさん', byo: () => '🩺 病人の 家', chiri: () => '🎂 旦那', kagu: () => '🪑 家具屋', kimono: () => '👘 着物屋', ido: () => '🪣 井戸', jinja: () => '⛩ 杉森神社', saka: () => '🍶 酒屋', honya: () => '📚 本屋', kodogu: () => '🏮 小道具屋', aramono: () => '🧺 荒物屋', eki: () => '☯ 易者', anma: () => '🪈 あんまの 弥市', kagoya: () => '🧺 籠屋', yoshi_koshi: () => '🏮 吉原の 張り見世（格子）', fune_nb: () => '🚣 船宿', baku_buke: () => '🎲 中間部屋（ばくち）', baku_tera: () => '🎲 荒れ寺（ばくち）', baku_shuku: () => '🎲 品川の 賭場（ばくち）', kashi: () => '🍡 菓子屋', nabeya: () => '🍲 鍋屋', kajiya: () => '🔨 鍛冶屋', terako: () => '✍ 手習所', yuya: () => '♨ 風呂屋', yose: () => '🎙 寄席', kusuri: () => '💊 薬屋', gida: () => '📖 義太夫の 旦那', shibai: () => '🎭 芝居小屋（猿若町）', sumo: () => '🤼 相撲小屋（回向院）', yoshi_cha: () => '🏮 吉原の 引手茶屋', shina_cha: () => '🏮 品川宿の 旅籠', senju_cha: () => '🏮 千住宿の 旅籠（芸者）', senju_cha1: () => '🏮 ' + YUK.senju.houses[1], senju_cha2: () => '🏮 ' + YUK.senju.houses[2], yado_sj: () => '🛏 千住宿の 旅籠', kago_sj: () => '🛺 駕籠屋（千住宿）', kago_eko: () => '🛺 駕籠屋（回向院）', kago_saru: () => '🛺 駕籠屋（猿若町）', edojo_mon: () => '🏯 江戸城 大手門', kago_edojo: () => '🛺 駕籠屋（大手前）', yoshi_cha1: () => '🏮 ' + YUK.yoshiwara.houses[1], kago_yo2: () => '🛺 駕籠屋（吉原）', tsuri_shi: () => '🎣 品川の 釣り場', haze: () => '🎣 ハゼ釣り（日本橋の 川）', nori: () => '🟫 品川の 海苔干し', yoshi_cha2: () => '🏮 ' + YUK.yoshiwara.houses[2], shina_cha1: () => '🏮 ' + YUK.shinagawa.houses[1], shina_cha2: () => '🏮 ' + YUK.shinagawa.houses[2] };
 for (const q of KAGO_YA) SPOT_NAME['kago_' + q.k] = () => `🛺 駕籠屋（${q.n}）`;
+SPOT_NAME.hana = () => '🌸 花の 師匠';
 for (const o of window.OMISE) SPOT_NAME['omise_' + o.k] = () => `${o.e} ${o.n}`;   // 🏪 12/25
 for (const q of SHIBAI_YA) SPOT_NAME['shibai_' + q.k] = () => `🎭 芝居小屋（${q.n}）`;   // 🎭 12/18   // 🛺 12/7
 function mapDraw() {
