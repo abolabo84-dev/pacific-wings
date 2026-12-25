@@ -541,7 +541,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261225z';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261226a';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -800,7 +800,7 @@ const isKid = () => !!S && S.age != null && S.age < 10; window.edoKid = isKid;  
 //   江戸に 年齢を 決めた 法は 見つからなかった（⚠ 見つからなかった だけ）。お酒＝商家の 丁稚が 17、8さいで 本元服して 手代に なると「酒、煙草も許されました」（国立国会図書館 電子展示）
 //   結婚＝郡山宿の 初婚 平均 男22・女17（1729〜1870）・江戸 日本橋と 神田の 夫婦は 男27〜30・女22〜24（斎藤・友部 1988）／交際＝若者組・娘組に 入るのが 15さい前後（村の しくみ）
 //   ⚠ こちらの 決め（12/13 監督 19:33「年齢お酒は、十五才結婚十五才 これは、ゆずれない」＋パパ「ゆずれないなら監督を立てる」）：お酒 15・結婚 15・交際（遊郭も） 15。年は ゲームの「さい」
-const AGE = { sake: 15, wed: { 男: 15, 女: 15 }, koi: 15, danna: 20, waka: 15 }; window.EDO_AGE = AGE;
+const AGE = { sake: 15, tabako: 15, wed: { 男: 15, 女: 15 }, koi: 15, danna: 20, waka: 15 }; window.EDO_AGE = AGE;
 const ageOk = k => !S || S.age == null || S.age >= (k === 'wed' ? AGE.wed[S.sex] || 18 : AGE[k]);
 $('sexRow').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sex = b.dataset.s;
   $('sexRow').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
@@ -1749,10 +1749,10 @@ function friendChat() { const f = visitF; if (!f) return closeSheet(); const L =
   const t = L[(f.id + S.day) % L.length]; if ((S.chatF = S.chatF || {})[f.id] !== S.day) { S.chatF[f.id] = S.day; S.fr = S.fr || {}; S.fr[f.id] = (S.fr[f.id] || 0) + 1; save(); } logEvent('friend_chat', { id: f.id }); sheet(`<h2>🏠 ${esc(f.name)}（${npcAge(f)}さい）の 家</h2><p class="hint say">「${esc(t)}」</p>${okBtn2}`); }
 const giveOk = (it, n) => !(it.k === 'tansuM' && (S.safe || 0) > 0) && !(it.k === 'mizugame' && (S.water || 0) > 0) && !(it.k === 'oke' && S.oke) && !(it.k === 'hanaire' && hanaH(it) && hanaOld(it.h) < 5);   // 🌸 花が 生けて ある 間は 手ばなさない
 function giveSheet() { const f = visitF; if (!f) return closeSheet(); const L = items().map((it, n) => [it, n]).filter(([it, n]) => giveOk(it, n));
-  sheet(`<h2>🎁 ${esc(f.name)}に あげる</h2><p class="hint">いまの 家（${esc(S.house)}）の 家具と、持って いる お酒から えらぶ</p><div class="row">` +
+  sheet(`<h2>🎁 ${esc(f.name)}に あげる</h2><p class="hint">いまの 家（${esc(S.house)}）の 家具と、持って いる 物から えらぶ</p><div class="row">` +
     (L.length ? L.map(([it, n]) => `<button onclick="giveTo(${n})">${FK(it.k).e} ${FK(it.k).n}</button>`).join('') : '') + SAKE.filter(q => (S.sake || {})[q.k]).map(q => `<button onclick="sakeUse('${q.k}', 'give')">🍶 ${q.n}（${S.sake[q.k]}本）</button>`).join('') +
-    (kashiN() ? `<button onclick="kashiSheet('give')">🍡 お菓子を あげる</button>` : '') +
-    (L.length || sakeN() || kashiN() ? '' : '<button disabled>あげられる 物が ない（家具屋・酒屋・菓子屋で 買える）</button>') + `</div>${okBtn2}`); }
+    (kashiN() ? `<button onclick="kashiSheet('give')">🍡 お菓子を あげる</button>` : '') + TABAKO.filter(q => (S.tabako || {})[q.k]).map(q => `<button onclick="tabakoGive('${q.k}')">🍂 ${q.n}（${S.tabako[q.k]}包み）</button>`).join('') +
+    (L.length || sakeN() || kashiN() || tabakoN() ? '' : '<button disabled>あげられる 物が ない（家具屋・酒屋・菓子屋で 買える）</button>') + `</div>${okBtn2}`); }
 function giveTo(n) { const f = visitF, it = items()[n]; if (!f || !it || !giveOk(it, n)) return; items().splice(n, 1); const nm = FK(it.k).n;
   logEvent('give', { id: f.id, k: it.k }); npcTell('give', `${S.name}が ${f.name}に ${nm}を あげた`); news(`🎁 ${f.name}に ${nm}を あげた。`, 'good'); save(); uchiRedraw();
   sheet(`<h2>🎁 ${esc(f.name)}</h2><p class="hint say">「${esc(nm)}を くれるのかい！ ありがとう。大事に するよ」</p>${okBtn2}`); }
@@ -1846,12 +1846,13 @@ function rienGo() { const sp = S.spouse; if (!sp) return closeSheet(); const me 
   sheet(`<h2>📜 離縁</h2><p class="hint say">${me ? `三くだり半の 離縁状を 書いて、${esc(sp.name)}に わたした。` : `${esc(sp.name)}が 三くだり半の 離縁状を 書いて、わたして くれた。`}<br>${esc(sp.name)}「${sp.sex === '女' ? 'いろいろ ありがとう。体に 気を つけてね' : 'すまなかったな。達者で くらせよ'}」</p><p class="hint">${esc(sp.name)}は ${away ? '子どもを つれて ' : ''}家を 出て いった。${away ? `${esc(sp.name)}の 家を たずねれば、子どもに 会える。` : ''}</p>${okBtn2}`); }
 // 👶 わかれて くらす 子どもに 会う（12/23・⚠ こちらの 決め）
 function kidMeet() { const f = visitF, q = f && (S.kidsEx || []).find(x => x.id === f.id); if (!q) return closeSheet(); const oya = S.sex === '女' ? 'かあちゃん' : 'とうちゃん', c = q.kids[S.day % q.kids.length]; logEvent('kid_meet', { id: f.id, n: q.kids.length });
-  sheet(`<h2>👶 ${esc(c.name)}</h2><p class="hint say">${esc(c.name)}「${[`${oya}だ！ 来て くれたの？ また 来てね`, `${oya}、きのうね、ひとりで 井戸まで 行けたよ`, `${oya}、こんど いっしょに 屋台へ 行こう`][S.day % 3]}」</p><div class="row">${giftN() ? `<button onclick="giftSheet('ex', ${f.id})">🎁 贈り物を する</button>` : ''}</div>${okBtn2}`); }
+  sheet(`<h2>👶 ${esc(c.name)}</h2><p class="hint say">${esc(c.name)}「${[`${oya}だ！ 来て くれたの？ また 来てね`, `${oya}、きのうね、ひとりで 井戸まで 行けたよ`, `${oya}、こんど いっしょに 屋台へ 行こう`][S.day % 3]}」</p><div class="row">${giftKN() ? `<button onclick="giftSheet('ex', ${f.id})">🎁 贈り物を する</button>` : ''}</div>${okBtn2}`); }
 // ============ 🎁 贈り物（監督 12/22 15:57「あと嫁と子供にプレゼント出来る」）============
 // 調べた：でんでん太鼓＝江戸の 玩具絵本『江都二色』に「振りつづみ」の 名で 出る（二次・12/23）。⚠ こちらの 決め：小道具屋で 売る こと・値段・仲よしの 上がり方（1人 1日 1回まで 上がる）・反物は 着物に 仕立てる 布
-const GIFT = [{ k: 'kanzashi', n: 'かんざし', e: '🌸', mon: 30 }, { k: 'tanmono', n: '反物', e: '🧵', mon: 40 }, { k: 'denden', n: 'でんでん太鼓', e: '🥁', mon: 12 }], giftN = () => (S ? Object.values(S.gift || {}).reduce((a, b) => a + b, 0) + kashiN() : 0);   // 🍡 12/23 監督 16:43「2お菓子」：菓子屋の お菓子も 贈れる
+const GIFT = [{ k: 'kanzashi', n: 'かんざし', e: '🌸', mon: 30 }, { k: 'tanmono', n: '反物', e: '🧵', mon: 40 }, { k: 'denden', n: 'でんでん太鼓', e: '🥁', mon: 12 }, { k: 'kiseru', n: 'きせる', e: '🎋', mon: 24, otona: 1 }, { k: 'tabakoire', n: '煙草入れ', e: '👝', mon: 28, otona: 1 }], giftN = () => (S ? Object.values(S.gift || {}).reduce((a, b) => a + b, 0) + kashiN() : 0);   // 🍡 12/23 監督 16:43「2お菓子」：菓子屋の お菓子も 贈れる
+const giftKN = () => giftN() - GIFT.filter(q => q.otona).reduce((a, q) => a + ((S.gift || {})[q.k] || 0), 0);   // 🍂 子どもに 贈れる 物の 数（きせる・煙草入れは のぞく）
 const giftBox = k => (KASHI.some(q => q.k === k) ? (S.kashi = S.kashi || {}) : (S.gift = S.gift || {})), giftQ = k => GIFT.find(x => x.k === k) || KASHI.find(x => x.k === k);
-function giftBuy(k) { const q = GIFT.find(x => x.k === k); if (!q || S.mon < q.mon) return; S.mon -= q.mon; (S.gift = S.gift || {})[k] = (S.gift[k] || 0) + 1; logEvent('gift_buy', { k, mon: q.mon, left: S.mon }); news(`${q.e} ${q.n}を 買った（${q.mon}文）。つれあいや 子ども、友だちに 贈れる`, 'good'); save(); refresh(); kodoguSheet(); }
+function giftBuy(k) { const q = GIFT.find(x => x.k === k); if (!q || S.mon < q.mon) return; S.mon -= q.mon; (S.gift = S.gift || {})[k] = (S.gift[k] || 0) + 1; logEvent('gift_buy', { k, mon: q.mon, left: S.mon }); news(`${q.e} ${q.n}を 買った（${q.mon}文）。${q.otona ? 'つれあいや 友だちに' : 'つれあいや 子ども、友だちに'} 贈れる`, 'good'); save(); refresh(); kodoguSheet(); }
 // 🙏 12/23 監督 16:43「友達と奥さんに要求出来る」・12/20 21:25「友達とおかみさん顔見知りに要求出来る」：じぶんから「ちょうだい」と たのむ
 //   ⚠ こちらの 決め：たのめる 物は お菓子と 贈り物・くれるかは 仲よしの 深さ（数は 出さない）・1人 1日 1回・贈り物は 十日に 1回・顔見知りは お菓子だけ・同じ 日に 何度も たのむと いやがられる
 const nedaFr = id => Math.max((S.fr || {})[id] || 0, S.spouse && S.spouse.id === id ? 10 : 0), nedaF = id => (S.spouse && S.spouse.id === id ? S.spouse : friendOf(id) || (talkO && talkO.id === id ? talkO : null));
@@ -1868,12 +1869,13 @@ function nedaGo(id, k) { const f = nedaF(id); if (!f) return closeSheet(); const
 // 🏯 12/23 監督 16:43「1ア」＝大名行列の 前を 横ぎると 先頭の 人に しかられる。⚠ こちらの 決め：わきへ どかされる だけ（評判は 下げない）・ことば・列の とちゅうに 入った 時は 供の 侍
 window.sankinShikaru = mae => { logEvent('sankin_shikarareta', { mae }); sheet(`<h2>🏯 大名行列</h2><p class="hint say">${mae ? '先頭の 人「こら、待て！ お行列の 前を 横ぎるとは 何ごとだ！ わきへ よけて おれ！」' : '供の 侍「こら！ お行列に わって 入るとは 何ごとだ！ わきへ よけて おれ！」'}</p><p class="hint">道の わきへ どかされた。</p><div class="row"><button onclick="closeSheet()">🙇 あやまる</button></div>`); };
 let giftTo = null;
-function giftSheet(w, id) { giftTo = { w, id }; const L = [...GIFT, ...KASHI].filter(q => giftBox(q.k)[q.k]);
+function giftSheet(w, id) { giftTo = { w, id }; const kd = w === 'ex' || (w === 'fam' && (window.edoFam()[id] || {}).k === 'kid'), L = [...GIFT, ...KASHI].filter(q => giftBox(q.k)[q.k] && !(kd && q.otona));   // 🍂 きせると 煙草入れは 子どもには 贈らない
   sheet(`<h2>🎁 贈り物</h2><div class="row">${L.map(q => `<button onclick="giftGo('${q.k}')">${q.e} ${q.n}（${giftBox(q.k)[q.k]}こ）</button>`).join('') || '<button disabled>贈る 物が ない（小道具屋・菓子屋で 買える）</button>'}</div>${okBtn2}`); }
 function giftGo(k) { const q = giftQ(k), t = giftTo, amai = KASHI.includes(q); if (!q || !t || !giftBox(k)[k]) return closeSheet(); const ex = t.w === 'ex' && (S.kidsEx || []).find(x => x.id === t.id), f = t.w === 'fam' ? window.edoFam()[t.id] : ex ? { k: 'kid', ...ex.kids[S.day % ex.kids.length] } : friendOf(t.id); if (!f) return closeSheet();
+  if (q.otona && f.k === 'kid') return closeSheet();
   giftBox(k)[k]--; const kid = f.k === 'kid', id = f.k === 'spouse' ? S.spouse.id : f.id, w = f.sex === '女', oya = S.sex === '女' ? 'かあちゃん' : 'とうちゃん'; let up = false;
   if (!kid && id != null && (S.giftDay = S.giftDay || {})[id] !== S.day) { S.giftDay[id] = S.day; S.fr = S.fr || {}; S.fr[id] = (S.fr[id] || 0) + (amai ? 1 : 3); up = true; }
-  const say = amai ? (kid ? `わあい！ ${q.n}だ！ ${oya}、ありがとう！` : w ? `まあ、${q.n}！ 甘い ものには 目が ないの。いっしょに 食べましょ` : `おっ、${q.n}かい。ありがてえ、いっしょに 食おうじゃねえか`) : kid ? (k === 'denden' ? `でんでん、でんでん……わあ、鳴った！ ${oya}、ありがとう！` : k === 'tanmono' ? `これで 着物を つくるの？ わあい！ ${oya}、ありがとう！` : `きれい！ ${oya}、ありがとう。だいじに するね`) : k === 'denden' ? (w ? 'あら、子どもの おもちゃ？ ふふ、かわいい 音だこと' : 'はは、でんでん太鼓かい。なつかしいや') : k === 'tanmono' ? (w ? 'まあ、いい 柄……。さっそく 仕立てるよ。ありがとう' : 'こいつは いい 布だ。仕立てて 大事に 着るよ') : (w ? 'わたしに？ ……うれしい。大事に するね' : 'かんざしかい。おふくろに やったら よろこぶよ。ありがとよ');
+  const say = amai ? (kid ? `わあい！ ${q.n}だ！ ${oya}、ありがとう！` : w ? `まあ、${q.n}！ 甘い ものには 目が ないの。いっしょに 食べましょ` : `おっ、${q.n}かい。ありがてえ、いっしょに 食おうじゃねえか`) : kid ? (k === 'denden' ? `でんでん、でんでん……わあ、鳴った！ ${oya}、ありがとう！` : k === 'tanmono' ? `これで 着物を つくるの？ わあい！ ${oya}、ありがとう！` : `きれい！ ${oya}、ありがとう。だいじに するね`) : k === 'kiseru' ? (w ? 'まあ、細くて いい 形だこと。手に すっと なじむよ' : 'おっ、こいつは いい きせるだ。先の ところの 色が たまらねえな') : k === 'tabakoire' ? (w ? 'いい 布だねえ。帯に さげて 歩きたく なるよ' : 'こいつは 粋だねえ！ 腰に さげて、みんなに 見せびらかして くるか') : k === 'denden' ? (w ? 'あら、子どもの おもちゃ？ ふふ、かわいい 音だこと' : 'はは、でんでん太鼓かい。なつかしいや') : k === 'tanmono' ? (w ? 'まあ、いい 柄……。さっそく 仕立てるよ。ありがとう' : 'こいつは いい 布だ。仕立てて 大事に 着るよ') : (w ? 'わたしに？ ……うれしい。大事に するね' : 'かんざしかい。おふくろに やったら よろこぶよ。ありがとよ');
   logEvent('gift', { k, w: t.w, id: id ?? null, up, left: giftBox(k)[k] }); npcTell('give', `${S.name}が ${f.name}に ${q.n}を 贈った`); news(`🎁 ${f.name}に ${q.n}を 贈った。`, 'good'); save(); refresh();
   sheet(`<h2>🎁 ${esc(f.name)}</h2><p class="hint say">${esc(f.name)}「${esc(say)}」</p>${okBtn2}`); }
 // 👶 生まれる（dayAfter から）
@@ -1929,11 +1931,12 @@ const iiHira = t => t.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeA
 const IIYOMI = { 豆腐: 'とうふ', 大根: 'だいこん', 魚: 'さかな', 鶏: 'とり', 団子: 'だんご', 大福: 'だいふく|だいぶく', 金平糖: 'こんぺいとう|こんぺえとう', 羊羹: 'ようかん', 瓢箪酒: 'ひょうたん', 口直し: 'くちなおし', 泊酒: 'とまり', 坊酒: 'ぼうざけ', 焼酎: 'しょうちゅう|酒|さけ', 手桶: 'ておけ', わらじ: '草鞋', ほうき: '箒' };
 const iiGoods = () => { const add = (o, k, n) => { S[o] = S[o] || {}; S[o][k] = (S[o][k] || 0) + n; };
   return [...KASHI.map(q => ({ ...q, mon: KASHI_MON, put: n => add('kashi', q.k, n) })), ...FISH.map(q => ({ ...q, put: n => add('fish', q.k, n) })), ...NABE_GU.map(q => ({ ...q, put: n => add('gu', q.k, n) })), { k: 'kome', n: '米', e: '🍚', mon: KOME.mon, yomi: 'こめ', put: n => { S.kome = (S.kome || 0) + KOME.n * n; } },
-    ...ARA_ITEMS.map(q => ({ ...q, one: 1, put: () => { S.ara = S.ara || {}; S.ara[q.k] = 1; } })), ...SAKE.map(q => ({ ...q, e: '🍶', mon: SAKE_MON, sake: 1, put: n => add('sake', q.k, n) }))]; };
+    ...ARA_ITEMS.map(q => ({ ...q, one: 1, put: () => { S.ara = S.ara || {}; S.ara[q.k] = 1; } })), ...SAKE.map(q => ({ ...q, e: '🍶', mon: SAKE_MON, sake: 1, put: n => add('sake', q.k, n) })), ...TABAKO.map(q => ({ ...q, k: 'tb_' + q.k, n: `${q.n}の 煙草`, e: '🍂', tabako: 1, yomi: TBYOMI[q.k], put: n => add('tabako', q.k, n) })), ...GIFT.filter(q => q.otona).map(q => ({ ...q, yomi: q.k === 'kiseru' ? '煙管|きせる' : 'たばこいれ|たばこ入れ|煙草いれ|煙草入れ', put: n => add('gift', q.k, n) }))]; };
+const TBYOMI = { tate: '煙草|たばこ|タバコ|刻み煙草|刻みたばこ|きざみたばこ|館煙草|館のたばこ', oyama: '大山田|おおやまだ|大山田煙草|大山田たばこ|大山田のたばこ', mai: '舞煙草|舞たばこ|舞の煙草|まいのたばこ|舞のたばこ', kokubu: '国分|こくぶ|国分煙草|国分たばこ|国分のたばこ|こくぶのたばこ' };
 // 短い かなの 名（たい・かき・こめ…）は、前と 後ろが ことばの 切れ目の 時だけ 品物と 読む（「ごはん たいて」を 鯛と 読まない・12/25 審査）
 const iiAru = (w, h) => { const kana = /^[ぁ-ん]+$/.test(h) && h.length <= 3; for (let i = w.indexOf(h); i >= 0; i = w.indexOf(h, i + 1)) if (!kana || (i === 0 || /[をとてにのでもがおや]/.test(w[i - 1])) && /^($|いくつ|[をがはともや買欲0-9０-９一二三四五六七八九十]|かっ|かう|かい|ほし|くだ|くれ|ちょう|おね|たの|頼|もって|持|ひと|ふた|みっ|よっ|いつ)/.test(w.slice(i + h.length))) return true; return false; };
 const iiShina = w => { let b = null, bl = 0; for (const q of iiGoods()) for (const y of [q.n, ...(q.yomi || IIYOMI[q.n] || '').split('|')].filter(Boolean)) { const h = iiHira(y); if (h.length > bl && iiAru(w, h)) { b = q; bl = h.length; b.hit = h; } } return b; };
-const iiKazu = w => { const m = w.match(/([0-9０-９]+|[一二三四五六七八九十]|ひと|ふた|みっ|よっ|いつ)(?:つ|こ|個|本|匹|ぴき|びき|ひき|枚|丁|升)/); if (!m) return 1; const t = m[1].replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)), i = '一二三四五六七八九十'.indexOf(t), j = ['ひと', 'ふた', 'みっ', 'よっ', 'いつ'].indexOf(t); return Math.max(1, Math.min(10, i >= 0 ? i + 1 : j >= 0 ? j + 1 : parseInt(t, 10) || 1)); };
+const iiKazu = w => { const m = w.match(/([0-9０-９]+|[一二三四五六七八九十]|ひと|ふた|みっ|よっ|いつ)(?:つ|こ|個|本|匹|ぴき|びき|ひき|枚|丁|升|包|つつみ)/); if (!m) return 1; const t = m[1].replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0)), i = '一二三四五六七八九十'.indexOf(t), j = ['ひと', 'ふた', 'みっ', 'よっ', 'いつ'].indexOf(t); return Math.max(1, Math.min(10, i >= 0 ? i + 1 : j >= 0 ? j + 1 : parseInt(t, 10) || 1)); };
 const iiHito = raw => (S.friends || []).filter(f => raw.includes(f.name)).sort((a, b) => b.name.length - a.name.length)[0] || null;
 // ことば → 用。返すのは { say } だけ＝その場で 返事／{ say, sec, k, a }＝出かけて sec 秒 あとに もどる
 function iiKiku(raw, who) { const w = iiHira(raw), kau = /買|とって|とりにい|かって|かっと|かう|かいに|かいもの|ほし|欲し|つかい|使い|もってき|もってこ|持ってき|持ってこ|ちょうだい|くださ|下さ|くれ|たのむ|頼む|おねがい|お願い/.test(w), q = iiShina(w), f = iiHito(raw), sp = who === 'sp';
@@ -1944,7 +1947,7 @@ function iiKiku(raw, who) { const w = iiHira(raw), kau = /買|とって|とり�
   if (f && /よん|呼ん|よび|呼び|呼べ|よべ|つれて|連れて|まねい|招/.test(w)) return inviteOk(f.id) ? { say: `${f.name}さんを お呼びして まいります`, k: 'yobu', a: { id: f.id }, sec: 45 } : { say: `${f.name}さんなら、もう いらして いますよ`, k: 'yobu_ng' };
   if (/とどけ|届け|あげて|わたして|渡して/.test(w)) { if (!f) return { say: 'どなたに お届け すれば よいでしょう。友だちの 名前も 書いて おくれ', k: 'todoke_ng' }; if (!q || !KASHI.some(x => x.k === q.k)) return { say: '何を お届け すれば よいでしょう。団子や 大福なら、すぐ 買って 持って いけますよ', k: 'todoke_ng' };
     const have = (S.kashi || {})[q.k] > 0; if (!have && S.mon < q.mon) return { say: `お金が ちょっと 足りません。${q.n}は ${q.mon}文で ございます`, k: 'kane_ng' }; if (have) S.kashi[q.k]--; else S.mon -= q.mon; return { say: `${f.name}さんに ${q.n}ですね${have ? '' : `。${q.mon}文 おあずかり します`}`, k: 'todoke', a: { id: f.id, n: q.n }, sec: 50 }; }
-  if (q && !(q.k === 'kome' && /たい|炊/.test(w)) && (kau || w.startsWith(q.hit) && /^を?(([0-9０-９]+|[一二三四五六七八九十]|ひと|ふた|みっ|よっ|いつ)(つ|こ|個|本|匹|ぴき|びき|ひき|枚|丁|升)?)?$/.test(w.slice(q.hit.length)))) { if (q.sake && !ageOk('sake')) return { say: 'お酒は まだ 早いと 思いますよ', k: 'sake_ng' }; if (q.one && (araHas(q.k) || [S.spJob, ...(S.hoko || []).map(x => x.job)].some(j => j && j.k === 'kau' && j.a.k === q.k))) return { say: `${q.n}なら、もう そろって いますよ`, k: 'kau_ng' };
+  if (q && !(q.k === 'kome' && /たい|炊/.test(w)) && (kau || w.startsWith(q.hit) && /^を?(([0-9０-９]+|[一二三四五六七八九十]|ひと|ふた|みっ|よっ|いつ)(つ|こ|個|本|匹|ぴき|びき|ひき|枚|丁|升)?)?$/.test(w.slice(q.hit.length)))) { if (q.sake && !ageOk('sake')) return { say: 'お酒は まだ 早いと 思いますよ', k: 'sake_ng' }; if (q.tabako && !ageOk('tabako')) return { say: '煙草は まだ 早いと 思いますよ', k: 'tabako_ng' }; if (q.one && (araHas(q.k) || [S.spJob, ...(S.hoko || []).map(x => x.job)].some(j => j && j.k === 'kau' && j.a.k === q.k))) return { say: `${q.n}なら、もう そろって いますよ`, k: 'kau_ng' };
     const n = q.one ? 1 : iiKazu(w), mon = q.mon * n; if (S.mon < mon) return { say: `お金が ちょっと 足りません。${q.n}${n > 1 ? ` ${n}つで` : 'は'} ${mon}文で ございます`, k: 'kane_ng' }; S.mon -= mon; return { say: `${q.n}${n > 1 ? `を ${n}つ` : ''}ですね。${mon}文 おあずかり します`, k: 'kau', a: { k: q.k, n, sake: q.sake ? 1 : 0 }, sec: 45 }; }
   if (/水|みず/.test(w)) return !owns('mizugame') ? { say: '水を 入れる 水瓶が、この 家には まだ ないようです', k: 'mizu_ng' } : S.water >= WMAX ? { say: '水瓶は もう いっぱいですよ', k: 'mizu_ng' } : { say: '井戸へ 行って まいります', k: 'mizu', sec: 35 };
   if (/肩|かたを|かたた|もんで|こしを|こしが|腰/.test(w)) return { say: 'とん、とん、とん。……ずいぶん こって いますねえ', k: 'kata' };
@@ -2046,7 +2049,7 @@ function famSheet(n) { const f = window.edoFam()[n]; if (!f) return closeSheet()
   else { say = 'おじゃま して います。いい 家だね。まねいて くれて ありがとう'; if (!S.guest.talked) { S.guest.talked = 1; S.fr = S.fr || {}; S.fr[f.id] = (S.fr[f.id] || 0) + 1; save(); } }
   logEvent('fam_talk', { k: f.k, n });
   sheet(`<h2>💬 ${esc(f.name)}${f.k === 'spouse' ? '（つれあい）' : f.k === 'kid' ? '（子ども）' : '（お客）'}</h2><p class="hint say">「${esc(say)}」</p>` +
-    `<div class="row">${f.k === 'spouse' ? `<button onclick="iiSheet('sp')">✏ ことばを 書いて 話す・おつかいを たのむ</button><button onclick="nedaSheet(${S.spouse.id})">🙏 ちょうだいと たのむ</button>${(S.spouse.kiL || []).length ? '<button onclick="kiseSheet(1)">👘 着物を 着がえて もらう</button>' : ''}<button onclick="rienAsk()">📜 離縁の 話を する</button>` : ''}${f.k !== 'kid' && ageOk('sake') && window.sakeHave() ? `<button onclick="drinkN = ${n}; sakeSheet('drink')">🍶 お酒を 飲む</button>` : ''}${kashiN() ? `<button onclick="kashiSheet(${n})">🍡 お菓子を あげる</button>` : ''}${giftN() ? `<button onclick="giftSheet('fam', ${n})">🎁 贈り物を する</button>` : ''}</div>` + okBtn2); }
+    `<div class="row">${f.k === 'spouse' ? `<button onclick="iiSheet('sp')">✏ ことばを 書いて 話す・おつかいを たのむ</button><button onclick="nedaSheet(${S.spouse.id})">🙏 ちょうだいと たのむ</button>${(S.spouse.kiL || []).length ? '<button onclick="kiseSheet(1)">👘 着物を 着がえて もらう</button>' : ''}<button onclick="rienAsk()">📜 離縁の 話を する</button>` : ''}${f.k !== 'kid' && ageOk('sake') && window.sakeHave() ? `<button onclick="drinkN = ${n}; sakeSheet('drink')">🍶 お酒を 飲む</button>` : ''}${f.k !== 'kid' && ageOk('tabako') && tabakoN() ? `<button onclick="ippukuSheet(${n})">🍂 いっしょに 一服する</button>` : ''}${kashiN() ? `<button onclick="kashiSheet(${n})">🍡 お菓子を あげる</button>` : ''}${(f.k === 'kid' ? giftKN() : giftN()) ? `<button onclick="giftSheet('fam', ${n})">🎁 贈り物を する</button>` : ''}</div>` + okBtn2); }
 
 // ============ 🏮 遊郭（吉原・品川）（監督 11/5「吉原も作りたい」「つくるじゃなくて最初からある」・12/2 19:53「遊郭は、吉原だけじゃなくて品川も品川の方が安い」・20:31「品川は、二部」）============
 // 11/22 パパと 決めた：落語くらいの 見せ方。通う → なじみ → 身請け＝自由に して あげる 人助け。性的な 場面と「買う」と いう 言い方は 入れない
@@ -2282,6 +2285,32 @@ function sakeUse(k, where) { const q = SAKE.find(x => x.k === k), f = where === 
   logEvent('sake_use', { k, where, id: f ? f.id : fm ? (fm.id ?? fm.k) : null, left: S.sake[k] }); save(); refresh();
   sheet(`<h2>🍶 ${esc(q.n)}</h2><p class="hint say">${esc(say)}</p>${okBtn2}`); }
 
+// ============ 🍂 煙草屋（監督 12/25 13:37「煙草やを入れて」・11/23 15:11「店に煙草屋追加」）============
+// 調べた：~/.claude/research/edo-tabakoya.md。茶染の のれんは 江戸では 煙草屋だけ（守貞謾稿）・おかみさんが 葉を 巻いて 主人が 刻む（たばこと塩の博物館）・国分と 舞は 上等、館と 大山田は 江戸に 多く 入った（狂歌烟草百首）
+// パパ 12/25「２」＝じぶんで 吸うのは お酒と 同じ 年から。買うのも お酒と 同じ（子どもには 売らない）
+// ⚠ こちらの 決め：値段（資料に 見つからず）・店の 場所と 人の ことば・きせると 煙草入れは 小道具屋（江戸では 煙草屋の 品では なかった）・良い ことは おきない（体が 元気に なる などは 入れない）
+const TABAKO = [{ k: 'tate', n: '館', mon: 6, t: 'ふだん使い' }, { k: 'oyama', n: '大山田', mon: 6, t: 'ふだん使い' }, { k: 'mai', n: '舞', mon: 14, t: '上等' }, { k: 'kokubu', n: '国分', mon: 16, t: '上等' }];
+const tabakoN = () => (S ? Object.values(S.tabako || {}).reduce((a, b) => a + b, 0) : 0);
+function tabakoyaSheet() { const ok = ageOk('tabako'); logEvent('tabako_in', { age: S.age, ok, mon: S.mon });
+  const say = ok ? ['いらっしゃい。上等なら 国分か 舞、ふだん使いなら 館か 大山田だよ', 'うちのが 葉を 巻いて、おれが 刻む。朝から 晩まで、とん、とん、とんさ', '髪の毛みたいに 細く 刻むのが、腕の 見せどころでね'][S.day % 3] : `おや、${isKid() ? (S.sex === '女' ? 'おじょうちゃん' : 'ぼうや') : 'お若いの'}。煙草は ${AGE.tabako}さいに なってからだ。……刻む ところなら、見て いって いいよ`;
+  sheet(`<h2>🍂 煙草屋</h2><p class="hint say">煙草屋の 主人「${say}」</p>` + (ok ? `<p class="hint">いま 💰 ${S.mon}文。きざんだ 葉を、紙に 包んで くれる</p><div class="row">` + TABAKO.map(q => `<button ${S.mon >= q.mon ? '' : 'disabled'} onclick="tabakoBuy('${q.k}')">🍂 ${q.n}（${q.t}）${(S.tabako || {})[q.k] ? `・${S.tabako[q.k]}包み` : ''}　<span class="cost">${q.mon}文</span></button>`).join('') + '</div>' : '') +
+    `<div class="row"><button onclick="tabakoMiru()">🔪 刻む ところを 見る</button>${ok && tabakoN() ? '<button onclick="ippukuSheet(-1)">🍂 店先で 一服する</button>' : ''}<button onclick="tabakoKiseru()">🎋 きせるの ことを 聞く</button></div>` + okBtn2); }
+function tabakoBuy(k) { const q = TABAKO.find(x => x.k === k); if (!q || S.mon < q.mon || !ageOk('tabako')) return; S.mon -= q.mon; S.tabako = S.tabako || {}; S.tabako[k] = (S.tabako[k] || 0) + 1; logEvent('tabako_buy', { k, mon: q.mon, left: S.mon, n: S.tabako[k] }); news(`🍂 ${q.n}を 一包み 買った（${q.mon}文）。友だちにも あげられる`, 'good'); save(); refresh(); tabakoyaSheet(); }
+function tabakoMiru() { const L = ['おかみさんが、葉の しわを のばして、くるくると 巻いた。主人が 台に のせて、板で おさえる。<br>とん、とん、とん、とん。<br>糸みたいに 細い 葉が、ふわふわと たまって いく', '主人の 包丁は、葉と 葉の あいだを 見えない くらい 細く すすむ。<br>おかみさん「よそ見を すると、太く なるんだよ。……ほら、太く なった」<br>主人「おめえが 話しかける からだよ」', '小さな ほうきで、葉に ついた 砂を さっと はく。<br>主人「葉っぱは 畑から 来るからな。砂が まじって いたら、包丁が 泣いちまう」'];
+  const i = S.tabMi = ((S.tabMi ?? -1) + 1) % L.length; logEvent('tabako_miru', { i }); save(); sheet(`<h2>🔪 刻む ところ</h2><p class="hint say">${L[i]}</p><div class="row"><button onclick="tabakoyaSheet()">もどる</button></div>`); }
+function tabakoKiseru() { logEvent('tabako_kiseru', {}); sheet(`<h2>🎋 きせる</h2><p class="hint say">煙草屋の 主人「きせるかい？ うちは 葉っぱの 店でね。きせると 煙草入れなら、小道具屋が いいのを そろえて いるよ」</p><div class="row"><button onclick="tabakoyaSheet()">もどる</button></div>`); }
+function tabakoGive(k) { const q = TABAKO.find(x => x.k === k), f = visitF; if (!q || !f || !(S.tabako || {})[k]) return closeSheet(); S.tabako[k]--; const up = (S.giftDay = S.giftDay || {})[f.id] !== S.day; if (up) { S.giftDay[f.id] = S.day; S.fr = S.fr || {}; S.fr[f.id] = (S.fr[f.id] || 0) + (q.mon > 10 ? 2 : 1); }
+  logEvent('tabako_give', { k, id: f.id, up, left: S.tabako[k] }); npcTell('give', `${S.name}が ${f.name}に ${q.n}の 煙草を あげた`); news(`🍂 ${f.name}に ${q.n}を あげた。`, 'good'); save(); refresh(); const w = f.sex === '女';
+  sheet(`<h2>🍂 ${esc(f.name)}</h2><p class="hint say">${esc(f.name)}「${q.mon > 10 ? (w ? `まあ、${q.n}だなんて！ もったいなくて、お客さんが 来るまで とって おくよ` : `おいおい、${q.n}じゃねえか！ こいつは 正月まで とって おかなくちゃ`) : w ? `${q.n}かい、ちょうど きらして いたの。ありがとう` : `${q.n}か。いつもの やつだな。おぼえてて くれたのかい`}」</p>${okBtn2}`); }
+// 一服（大人だけ）：n＝家の 人の 番号、-1＝店先で ひとり。きせるが いる
+let ippukuN = -1;
+function ippukuSheet(n) { if (!ageOk('tabako')) return closeSheet(); ippukuN = n; const f = n >= 0 ? window.edoFam()[n] : null; if (n >= 0 && (!f || f.k === 'kid')) return closeSheet();
+  if (!((S.gift || {}).kiseru > 0)) return sheet(`<h2>🍂 一服する</h2><p class="hint say">葉は あるけれど、きせるが ない。</p><p class="hint">きせるは 小道具屋で 買える</p>${okBtn2}`);
+  sheet(`<h2>🍂 一服する</h2><p class="hint">どの 葉に しよう</p><div class="row">${TABAKO.filter(q => (S.tabako || {})[q.k]).map(q => `<button onclick="ippukuGo('${q.k}')">🍂 ${q.n}（${S.tabako[q.k]}包み）</button>`).join('') || '<button disabled>葉が ない（煙草屋で 買える）</button>'}</div>${okBtn2}`); }
+function ippukuGo(k) { const q = TABAKO.find(x => x.k === k), n = ippukuN, f = n >= 0 ? window.edoFam()[n] : null; if (!q || !ageOk('tabako') || !(S.tabako || {})[k] || !((S.gift || {}).kiseru > 0) || (n >= 0 && (!f || f.k === 'kid'))) return closeSheet(); S.tabako[k]--; const hj = !S.ippuku; S.ippuku = (S.ippuku || 0) + 1; logEvent('ippuku', { k, n: S.ippuku, w: f ? f.k : 'mise' }); save(); refresh();
+  const who = f ? f.name : '煙草屋の 主人', me2 = hj ? `${q.n}を きせるに つめて、火を つけた。すうっと 吸いこんで……<br>げほっ、げほっ！ 目から なみだが 出た。` : ['ほそい けむりが、ゆらゆらと のぼって いく。', 'きせるを とんと たたいて、灰を 落とした。', '二口、三口で、もう おしまい。'][S.ippuku % 3], kid = f && (S.kids || []).length;
+  const say = hj ? (f ? 'あはは、むせた むせた。やれやれ、むりに 吸う ものじゃないよ' : 'はは、いい 音で むせたね。体に 合わない 人は、吸わないのが 一番さ') : kid ? '子どもが 起きて きたら、けむたがるよ。この くらいに して おこう' : ['火の しまつだけは、ちゃんとね。火事が 一番 こわい', '煙草より、こうして すわって いる ほうが いいのかも しれないね', '着物に においが ついちまったよ'][S.ippuku % 3];
+  sheet(`<h2>🍂 一服</h2><p class="hint say">${me2}</p><p class="hint say">${esc(who)}「${say}」</p>${okBtn2}`); }
 // ============ 🍡 菓子屋（監督 12/2 19:13「菓子屋も追加して」）============
 // ⚠ こちらの 決め（監督に 聞く）：品物と 値段（どれも 四文）・食べても おなかは ふくれない（おやつ）・友だちや 家の 子どもに あげると よろこぶ・店は 着物屋の 東どなり（12/12 に 酒屋の 向かいから うつした）
 const KASHI = [{ k: 'dango', n: '団子', e: '🍡' }, { k: 'daifuku', n: '大福', e: '⚪' }, { k: 'konpeito', n: '金平糖', e: '🍬' }, { k: 'senbei', n: 'せんべい', e: '🍘' }, { k: 'yokan', n: '羊羹', e: '🟫' }], KASHI_MON = 4;
@@ -2727,7 +2756,7 @@ function uchiPut(idx, i, j) { const it = items()[idx]; if (!it || !uchiFits(idx,
 
 // ============ 🏪 家の 半分を お店に する（監督 11/28「長屋から上は、半分お店に出来る」・12/13 16:23「鍋屋を増やして」・16:30 図「四部屋あったとしたら二部屋はお店になる」・19:38「二つの家がある時どっちか違うお店に出来る」「何でも屋 何でも売っている 家半分」） ============
 // ⚠ こちらの 決め：1日 明けると 売れる ぶん（MISE_PAY・持って いる すべての 家の お店ぶんを 合計）・鍋屋（1品 10文）・何でも屋（何でも 売って いる お店）
-const MISE = [{ k: 'chaya', n: '茶屋', e: '🍵' }, { k: 'dango', n: '団子屋', e: '🍡' }, { k: 'komono', n: '小間物屋', e: '🎀' }, { k: 'furudogu', n: '古道具屋', e: '🏺' }, { k: 'nabeya', n: '鍋屋', e: '🍲' }, { k: 'nandemo', n: '何でも屋', e: '🛒' }, { k: 'chizu', n: '千津屋', e: '📜' }];   // 📜 12/25 監督 12:27「お店リスト／千津屋」
+const MISE = [{ k: 'chaya', n: '茶屋', e: '🍵' }, { k: 'dango', n: '団子屋', e: '🍡' }, { k: 'komono', n: '小間物屋', e: '🎀' }, { k: 'furudogu', n: '古道具屋', e: '🏺' }, { k: 'nabeya', n: '鍋屋', e: '🍲' }, { k: 'nandemo', n: '何でも屋', e: '🛒' }, { k: 'chizu', n: '千津屋', e: '📜' }, { k: 'tabako', n: '煙草屋', e: '🍂' }];   // 📜 12/25 監督 12:27「お店リスト／千津屋」
 const MISE_FEE = 3, MISE_PAY = { 長屋: 1, 母屋: 2, 通邸: 3, 大邸: 4, 屋敷: 6 };
 const miseByK = k => k && MISE.find(m => m.k === k);
 const miseOf = () => miseByK(S.mise);
@@ -2746,8 +2775,8 @@ function miseSheet() { if (!S.house) return closeSheet(); const m = miseOf(), H 
     return `<button ${isCur ? 'disabled' : `onclick="miseSwitchHome('${id}')"`}>${isCur ? '▶ ' : '🔄 '}${esc(H[id].place)}（${hk}）：${mm ? `${mm.e} ${mm.n}${isCur ? '' : '（支配人に まかせて いる）'}` : 'お店 なし'}${isCur ? '（いまの 家）' : '　→ こちらを 変える'}</button>`;
   }).join('') + `</div>` : '';
   const payNow = (MISE_PAY[S.house] || 1) + MISE_STAGE_PAY[stg] + (hasNanbu() && m && (m.k === 'chaya' || m.k === 'nabeya') ? 2 : 0);
-  sheet(`<h2>🏪 家の 半分を お店に する（${esc(curH ? curH.place : 'じぶんの 家')}・${S.house}）</h2><p class="hint">${m ? `この 家は <b>${m.e} ${m.n}</b>（${miseRoomHint()}）。<br>${MISE_STAGE_TXT[stg]}（1日 明けると ${payNow}文 売れる${hasNanbu() && (m.k === 'chaya' || m.k === 'nabeya') ? '・🫖南部鉄器+2文' : ''}）` : `お店に するのに <b>${MISE_FEE}文</b>（${miseRoomHint()}）。1日 明けると ${MISE_PAY[S.house] || 1}文 売れる。`}${m && m.k === 'nabeya' ? '<br>🍲 鍋屋は 町の 鍋屋で 具材を 仕入れて（10こで ひと組）、お店の 部屋で お客さんに 出せる（1品 10文）！' : m && m.k === 'nandemo' ? '<br>🛒 何でも屋は お店の 部屋で、いろんな 江戸の 品を お客さんに 売れるよ！' : m && m.k === 'chizu' ? '<br>📜 千津屋は お店の 部屋で、人を さがして いる お客さんに、女中・奉公人・小僧・番頭を 世話 できるよ！' : ''}<br>いま 💰 ${S.mon}文</p><div class="row">` +
-    MISE.map(q => q.k === S.mise ? `<button disabled>✓ ${q.e} ${q.n}</button>` : `<button ${m || S.mon >= MISE_FEE ? '' : 'disabled'} onclick="miseSet('${q.k}')">${q.e} ${q.n}${m ? ' に かえる' : ''}</button>`).join('') +
+  sheet(`<h2>🏪 家の 半分を お店に する（${esc(curH ? curH.place : 'じぶんの 家')}・${S.house}）</h2><p class="hint">${m ? `この 家は <b>${m.e} ${m.n}</b>（${miseRoomHint()}）。<br>${MISE_STAGE_TXT[stg]}（1日 明けると ${payNow}文 売れる${hasNanbu() && (m.k === 'chaya' || m.k === 'nabeya') ? '・🫖南部鉄器+2文' : ''}）` : `お店に するのに <b>${MISE_FEE}文</b>（${miseRoomHint()}）。1日 明けると ${MISE_PAY[S.house] || 1}文 売れる。`}${m && m.k === 'nabeya' ? '<br>🍲 鍋屋は 町の 鍋屋で 具材を 仕入れて（10こで ひと組）、お店の 部屋で お客さんに 出せる（1品 10文）！' : m && m.k === 'nandemo' ? '<br>🛒 何でも屋は お店の 部屋で、いろんな 江戸の 品を お客さんに 売れるよ！' : m && m.k === 'chizu' ? '<br>📜 千津屋は お店の 部屋で、人を さがして いる お客さんに、女中・奉公人・小僧・番頭を 世話 できるよ！' : m && m.k === 'tabako' ? '<br>🍂 煙草屋は お店の 部屋で、お客さんの 話を きいて、葉を えらんで あげられるよ！' : ''}<br>いま 💰 ${S.mon}文</p><div class="row">` +
+    MISE.map(q => q.k === S.mise ? `<button disabled>✓ ${q.e} ${q.n}</button>` : q.k === 'tabako' && !ageOk('tabako') ? `<button disabled>${q.e} ${q.n}（${AGE.tabako}さいに なってから）</button>` : `<button ${m || S.mon >= MISE_FEE ? '' : 'disabled'} onclick="miseSet('${q.k}')">${q.e} ${q.n}${m ? ' に かえる' : ''}</button>`).join('') +
     (m ? `<button onclick="miseSet('')">🚪 この 家の お店を やめる</button>` : '') + `</div>` + otherHtml + okBtn2); }
 function miseSwitchHome(id) { if (homeSwitch(id)) { news(`🏠 ${homesInit()[id].place}の 家に 切りかえた。`, 'k'); uchiRedraw(); } miseSheet(); }
 // ============ 🏮 旦那・若旦那（監督 12/24 16:43「旦那、若旦那の条件／屋敷がある。何かのお店をやってる」16:47「二十才以上旦那十五才以上若旦那」・12/25 07:00 女の人は「３イ」＝女旦那）============
@@ -2762,7 +2791,7 @@ function dannaMatsu() { dnT = 0; const d = S && dannaNa(); if (!d || d.a <= (S.d
 function dannaSheet() { const d = dannaNa(), mae = S.dannaMax || 0; if (!d || d.a <= mae) return; S.dannaMax = d.a; save(); const w = d.a === 1, f = S.sex === '女'; npcTell('danna', `${S.name}が ${d.n}と 呼ばれて いた`);
   sheet(`<h2>🏮 きょうから ${d.n}</h2><p class="hint">大家さんが、羽織を 着て たずねて きた。</p><p class="hint say">大家さん「${w ? `屋敷を かまえて、店まで 出して。その 若さで たいした もんだ。もう ${esc(S.name)}さん とは 呼べないねえ。${d.n}、これからも よろしく 頼みますよ` : `屋敷も 店も りっぱな もんだ。${f ? '町じゃ「女旦那」って 評判だよ' : mae ? 'もう「若」は いらないね' : 'この あたりでも 評判だよ'}。${d.y}、町の ことも、いろいろ 相談に のって くださいよ`}」</p>${okBtn2}`); }
 const DANNA_SAY = [n => `おや、${n}。きょうは お店の ほうは いいんですかい`, n => `${n}、いい お日和で。どちらまで お出かけです？`, n => `こりゃ ${n}。お屋敷の 前を 通ったら、いい においが して いましたよ`, n => `${n}の お店、うちの 者も ひいきに して いるんですよ`];
-function miseSet(k) { const was = S.mise || '';
+function miseSet(k) { if (k === 'tabako' && !ageOk('tabako')) return closeSheet(); const was = S.mise || '';
   if (k && !was) { if (S.mon < MISE_FEE) return; S.mon -= MISE_FEE; }
   S.mise = k || null; logEvent('mise', { k: k || 'off', was, house: S.house, homeId: S.homeId, mon: S.mon }); const m = miseOf();
   news(m ? `🏪 この 家の 半分を ${m.e} ${m.n}に した（${miseRoomHint()}）。` : '🏪 この 家の お店を やめた。', m ? 'good' : ''); save(); uchiRedraw(); closeSheet(); refresh(); }
@@ -2820,6 +2849,21 @@ const CHIZU_REI = 8, CHIZU_KYAKU = [
   { w: '料理屋', t: '今夜は 大きな 宴会だ。手が 足りないよ', a: { jochu: 'お膳を 五つ 重ねて、すいすい 運ぶんです。お客さんが 手を たたいて いましたよ', kozo: 'へーい、の 返事が よくて、お客さんに あめを もらって いましたよ', hoko: '酔った お客さんを おぶって、三人とも 家まで とどけて くれましたよ', banto: 'お客さんの 名前を 全部 おぼえて いましてね。みんな にこにこで 帰りましたよ' } },
   { w: '植木屋', t: '大きな 松を 庭に 入れるんだ。だれか 寄こして おくれ', a: { hoko: '松を ぐいと 持ちあげて、まっすぐ すとん。いい 枝ぶりですよ', kozo: '木の てっぺんまで のぼって、もう すこし 右だよう、と 大声で。おかげで まっすぐ 立ちましたよ', jochu: '裏から 見たほうが きれいですよ、と ひとこと。そのとおりに したら、ほめられましたよ', banto: '松の 値段を うまく まけて もらいましてね。もう 一本 植えられましたよ' } }];
 let chizuK = null;   // いま 来て いる お客さん
+// 🍂 じぶんの 煙草屋：お客さんの 話を きいて、葉を えらぶ。どれでも まちがいでは ない（ちがう ことが おきる）。⚠ こちらの 決め：話・お礼・1日 三人まで
+const TB_E = { fudan: ['いつもの 葉', '館'], jotou: ['上等の 葉', '国分'], tsume: ['いろいろ 少しずつ', '詰め合わせ'] }, TB_REI = 8, TB_KYAKU = [
+  { w: '大工の 棟梁', t: '棟上げが すんだんだ。若い 衆に くばって やりてえ', a: { fudan: '『やっぱり いつもの やつが 一番だ』って、みんな 屋根の 上で にこにこしてたぜ', jotou: '若い 衆が『もったいねえ』って、だれも あけねえんだ。神棚に 十も ならんでらあ', tsume: '取りかえっこが はじまっちまってな。仕事より にぎやかだったぜ' } },
+  { w: '隠居の じいさま', t: 'むかしの 友だちが、三十年ぶりに たずねて 来るんじゃ', a: { fudan: '『若い ころも、こればかりだったなあ』と、二人で 笑ってしもうた', jotou: '『えらく なったのう』と 言われてな。……三日ぶんの 飯代とは、言えなんだ', tsume: 'どれが どれだか 当てっこを してな。二人とも、ひとつも 当たらんかった' } },
+  { w: '義太夫の お師匠さん', t: 'のどを だいじに しなくちゃ ならないの。でも、お客さまには お出し したくて', a: { fudan: 'お客さまが くつろいで くださってね。おけいこより おしゃべりが 長く なっちゃった', jotou: '香りだけで 部屋が しゃんと しましたよ。わたしは お茶を いただきました', tsume: '小さな 包みが かわいいって、ほめられましたよ。包みだけ もって 帰る 人まで いてね' } },
+  { w: '船頭', t: '川の 上は 風が 強くてな。火が すぐ 消えちまう', a: { fudan: '消えても 惜しくねえ。のんびり やってるよ', jotou: '惜しくて 惜しくて、風の ない 日を 待ってたら、十日 たっちまった', tsume: 'ひとつずつ ためして たら、お客に『前を 見て こいで くれ』って しかられたよ' } },
+  { w: '長屋の おかみさん', t: 'うちの 人の 機嫌が わるくてね。なにか いいの ないかい', a: { fudan: '『おめえ、よく おぼえてたな』だって。それだけで 機嫌が なおったよ', jotou: '『なにか かくして いるな？』って、よけい あやしまれちまったよ', tsume: '毎晩 ひとつずつ あけるのが 楽しみなんだとさ。子どもみたいだろう' } },
+  { w: '旅の 人', t: '田舎の 親父に、江戸の みやげを さがして おります', a: { fudan: '『江戸の 人も、おらと 同じのを 吸って おるのか』と、うれしそうで ございました', jotou: '村じゅうの 人が 包みを 見に 来ました。まだ だれも あけて おりません', tsume: '親父が 近所に ひとつずつ くばりましてね。わたしの ぶんは 残りませんでした' } }];
+let tbK = null;
+const tbNin = () => (S.tabaM && S.tabaM[0] === S.day ? S.tabaM[1] : 0);
+function miseTabakoSheet() { const m = miseOf(); if (!m || m.k !== 'tabako') return closeSheet(); if (tbNin() >= 3) return sheet(`<h2>🍂 じぶんの 煙草屋</h2><p class="hint">きょう 刻んだ ぶんは、みんな 売れて しまった。また あした。</p>${okBtn2}`);
+  tbK = (S.day * 3 + tbNin()) % TB_KYAKU.length; const q = TB_KYAKU[tbK]; logEvent('mise_tabako_ask', { w: q.w });
+  sheet(`<h2>🍂 じぶんの 煙草屋</h2><p class="hint say">${q.w}「${q.t}」</p><p class="hint">どれを 包もう</p><div class="row">` + Object.entries(TB_E).map(([k, h]) => `<button onclick="miseTabakoGo('${k}')">🍂 ${h[0]}（${h[1]}）</button>`).join('') + `</div>${okBtn2}`); }
+function miseTabakoGo(k) { const m = miseOf(), q = TB_KYAKU[tbK]; if (!m || m.k !== 'tabako' || !q || !TB_E[k] || tbNin() >= 3) return closeSheet(); tbK = null; S.tabaM = [S.day, tbNin() + 1]; S.mon += TB_REI; miseBump(S.homeId, 1); logEvent('mise_tabako_go', { w: q.w, k, left: S.mon }); save(); refresh();
+  sheet(`<h2>🍂 ${q.w}</h2><p class="hint">${k === 'tsume' ? 'いろいろな 葉を 少しずつ' : TB_E[k][0] + 'を'} 紙に 包んで 渡した。何日か して、${q.w}が また 来た。</p><p class="hint say">${q.w}「${q.a[k]}」</p><p class="hint">お代に <b>${TB_REI}文</b> もらった</p><div class="row">${tbNin() < 3 ? '<button onclick="miseTabakoSheet()">🍂 つぎの お客さんの 話を きく</button>' : ''}</div>${okBtn2}`); }
 const chizuNin = () => (S.chizuM && S.chizuM[0] === S.day ? S.chizuM[1] : 0);
 function miseChizuSheet() { const m = miseOf(); if (!m || m.k !== 'chizu') return closeSheet(); if (chizuNin() >= 3) return sheet(`<h2>📜 じぶんの 千津屋</h2><p class="hint">土間の 腰かけが、からっぽに なった。きょうは みんな はたらきに 出て いる。</p>${okBtn2}`);
   chizuK = (S.day * 3 + chizuNin()) % CHIZU_KYAKU.length; const q = CHIZU_KYAKU[chizuK]; logEvent('mise_chizu_ask', { w: q.w });
@@ -13931,6 +13975,7 @@ const AMB = (() => {
     if (h >= 3 && F.nabe) cands.push(['nabe', [`こないだ ${nm}さんの 鍋、食ったかい？`, 'ああ、ありゃあ ほんとに うまかったぜ']]);
     if (h >= 3 && F.shojiki) cands.push(['shojiki', [`拾った 財布を 届けた ${nm}さん、正直だよねえ`, '江戸にも まだ 粋な 人が いるもんだ']]);
     if (window.edoMomiji && window.edoMomiji() > 0.6) cands.push(['momiji', ['品川の 海晏寺の もみじが、まっ赤だってよ', 'そいつは いい。弁当を さげて、見に 行こうじゃねえか']]);   // 🍁 12/25
+    if (window.TABAKO_AT) cands.push(['tabako', [`${window.TABAKO_AT}の 煙草屋、夫婦げんかを しても、とんとんの 音だけは 止まらねえんだ`, '音で わかるよ。けんかの 日は、ちょいと 早えんだ']]);   // 🍂 12/25
     if (s.house && !(s.hoko || []).length) cands.push(['chizu', ['手が 足りないなら、照降町の そばの 千津屋へ 行きな', '小僧から 番頭まで、いい 人を 見つけて くれるってさ']]);   // 📜 12/25
     { const d = window.edoDanna(), ie = s.house === '屋敷' || Object.values(s.homes || {}).some(q => q.k === '屋敷'), mi = !!s.mise || Object.values(s.homes || {}).some(q => q.mise);   // 🏮 12/25
       if (d && h > -3) cands.push(['danna', [`${nm}さんも、すっかり ${d.n}だねえ`, 'お屋敷も お店も ある。たいした もんだよ']]); else if (!d && ie !== mi) cands.push(['danna0', [`お屋敷が あって、店も 出して いりゃあ、もう りっぱな ${s.sex === '女' ? 'おかみさん' : '旦那'}だな`, 'おれなんざ、長屋の 家賃で 手いっぱいさ']]); }
@@ -14359,6 +14404,7 @@ const SHOPS = { kagu: { n: '家具屋', e: '🪑', c: 0x6a4a2a, open: () => wind
   komeya: { n: '米屋', e: '🍚', c: 0x6a6a5a, open: () => window.komeyaSheet() },   // 🍚 12/21
   kusuri: { n: '薬屋', e: '💊', c: 0x5a4a2a, open: () => window.kusuriSheet() },   // 💊 12/24
   chizu: { n: '千津屋', e: '📜', c: 0x24304a, talk: '千津屋の 主', open: () => window.chizuSheet() },   // 📜 12/25
+  tabako: { n: '煙草屋', e: '🍂', c: 0x7a4a26, g: { w: 6, d: 4, door: [3, 3], oshi: [-9, -9], cnt: 0 }, build: o => tabakoBuild(o), open: () => window.tabakoyaSheet() },   // 🍂 12/25
   honya: { n: '本屋', e: '📚', c: 0x24365a, open: () => window.HON && window.HON.shop() },   // 📚 12/17 中の 作りは ふつうの 店と 同じ（棚と 帳場）
   kajiya: { n: '鍛冶屋', e: '🔨', c: 0x3a2a24, g: { w: 7, d: 5, door: [3, 4], oshi: [-9, -9], cnt: 0 }, build: o => kajiyaBuild(o), open: () => window.kajiyaSheet() },
   kagoya: { n: '籠屋', e: '🧺', c: 0x5c7240, g: { w: 7, d: 5, door: [3, 4], oshi: [-9, -9], cnt: 0 }, build: o => kagoyaBuild(o), open: () => window.kagoyaSheet() },
@@ -14459,6 +14505,18 @@ if (CHIZU) { const C = MAP.cell, { x, z, wx, wz } = CHIZU, g = new THREE.Group()
   const l = label('📜 千津屋', 5); l.position.set(x + wx * (C / 2 - 0.4), 3.5, z + wz * (C / 2 - 0.4)); scene.add(l);
   SPOTS.push({ k: 'chizu', free: true, x: x + wx * (C / 2 - 0.9), z: z + wz * (C / 2 - 0.9), hw: 1.5, hz: 1.5, txt: () => shopTxt('chizu', '📜 千津屋に 入る'), go: () => shopEnter('chizu') });
   if (DEV) window.__chizu = CHIZU; }
+// 🍂 12/25 煙草屋（監督 13:37「煙草やを入れて」）：茶染の のれんと 日除（守貞謾稿 巻5＝江戸では 煙草屋だけの 色）・大きな 葉の 絵の 障子（安永と 明治の 図から 推定 ⚠）。⚠ 場所は 煙草問屋が あった 小網町（1824年 江戸買物独案内。地図に 堀留・大伝馬町の 字は ない）・店は こちらの 創作
+const TABA_M = ['小網町'].find(n => omoteSagasu(n)), TABA = TABA_M && omoteSagasu(TABA_M); window.TABAKO_AT = TABA ? TABA_M : '';
+if (TABA) { const C = MAP.cell, { x, z, wx, wz } = TABA, g = new THREE.Group(); g.position.set(x + wx * C / 2, 0, z + wz * C / 2); g.rotation.y = Math.atan2(-wx, -wz); scene.add(g);
+  const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }, B = (w, h, d, m, px, py, pz) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), typeof m === 'number' ? mat(m) : m); o.position.set(px, py, pz); g.add(o); return o; };
+  const nt = cv(384, 144, t => { t.fillStyle = '#7a4a26'; t.fillRect(0, 0, 384, 144); t.strokeStyle = '#5a3418'; t.lineWidth = 4; for (const q of [128, 256]) { t.beginPath(); t.moveTo(q, 26); t.lineTo(q, 144); t.stroke(); } t.fillStyle = '#efe8d6'; t.font = 'bold 84px serif'; t.textAlign = 'center'; t.textBaseline = 'middle'; [...'こばた'].forEach((h, i) => t.fillText(h, 64 + 128 * i, 84)); });
+  const nr = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.0), new THREE.MeshLambertMaterial({ map: nt })); nr.position.set(0, 2.1, -0.07); g.add(nr); B(2.9, 0.07, 0.09, 0x4a3220, 0, 2.62, -0.1);   // 右から「たばこ」
+  const ha = cv(160, 256, t => { t.fillStyle = '#f0e8d4'; t.fillRect(0, 0, 160, 256); t.strokeStyle = '#b8a888'; t.lineWidth = 2; for (let i = 1; i < 6; i++) { t.beginPath(); t.moveTo(0, i * 43); t.lineTo(160, i * 43); t.stroke(); } t.fillStyle = '#7a4a26'; t.beginPath(); t.moveTo(80, 22); t.bezierCurveTo(150, 70, 142, 160, 84, 212); t.lineTo(84, 240); t.lineTo(76, 240); t.lineTo(76, 212); t.bezierCurveTo(18, 160, 10, 70, 80, 22); t.fill(); t.strokeStyle = '#f0e8d4'; t.lineWidth = 3; t.beginPath(); t.moveTo(80, 40); t.lineTo(80, 210); for (const q of [80, 115, 150]) { t.moveTo(80, q + 22); t.lineTo(118, q - 6); t.moveTo(80, q + 22); t.lineTo(42, q - 6); } t.stroke(); });
+  const fd = mat(0x4a3220); B(1.0, 1.75, 0.07, [fd, fd, fd, fd, new THREE.MeshLambertMaterial({ map: ha }), new THREE.MeshLambertMaterial({ map: ha })], 2.0, 0.95, -0.06);   // 葉の 絵の 障子
+  const hy = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.9), new THREE.MeshLambertMaterial({ color: 0x7a4a26, side: THREE.DoubleSide })); hy.position.set(-2.15, 1.42, 0.24); hy.rotation.x = -0.36; g.add(hy); for (const q of [-0.7, 0.7]) B(0.05, 0.06, 0.62, 0x4a3220, -2.15 + q, 1.9, 0.0); for (const q of [-0.3, 0.12]) B(0.4, 0.34, 0.32, 0x9a7a4a, -2.1 + q * 1.1, 0.17, 0.95);   // 斜めに 張った 日除と 荷
+  const l = label('🍂 煙草屋', 5); l.position.set(x + wx * (C / 2 - 0.4), 3.5, z + wz * (C / 2 - 0.4)); scene.add(l);
+  SPOTS.push({ k: 'tabako', free: true, x: x + wx * (C / 2 - 0.9), z: z + wz * (C / 2 - 0.9), hw: 1.5, hz: 1.5, txt: () => shopTxt('tabako', '🍂 煙草屋に 入る'), go: () => shopEnter('tabako') });
+  if (DEV) window.__taba = { ...TABA, n: TABA_M }; }
 // 🏪 12/25 日本橋に 本当に あった 店 10軒（OMISE）。町の 店・薬屋・千津屋を 置いた あとに、本に のる 町の 近くの 表へ 1軒ずつ（前から ある 店の 場所は 変えない）
 // 🌸 12/25 花の 師匠の 家（生け花）。⚠ 町・のれんの 色と 字は こちらの 決め
 const HANA_P = omoteSagasu(window.HANA_MACHI);
@@ -14948,6 +15006,16 @@ function sumoBuild({ add, bx, W, D, c }) { const cz = -0.6;
   for (let k = 0; k < 18; k++) { const an = k / 18 * Math.PI * 2, rr = 3.6 + (k % 2) * 0.7, p = person([0x2e4a7a, 0x4a5262, 0x8a6a44, 0x26262e][k % 4], 0x1a1a1a); p.scale.set(0.9, 0.62, 0.9); p.rotation.y = Math.PI / 2 - an; const x = Math.cos(an) * rr, z = cz + Math.sin(an) * rr; if (Math.abs(x) < W / 2 - 1.2 && Math.abs(z) < D / 2 - 0.8) { add(p, x, 0, z); p.userData.y0 = 0; p.userData.n = k; R.kyaku.push(p); } }   // 土間の 客（男だけ）
   for (let t = 0; t < 3; t++) for (const s2 of [-1, 1]) add(bx(1.0, 0.12, D - 1, 0x9a8a5a), s2 * (W / 2 - 0.5), 0.9 + t * 0.9, 0);   // 桟敷（よしず張り 3階）
   for (const s2 of [-1, 1]) add(bx(0.08, 3.4, D, 0xc8b07a), s2 * (W / 2 - 0.05), 1.7, 0); }
+// 🍂 煙草屋の 中：板の間で おかみさんが 葉を 巻き、主人が 切り台で 刻む（たばこと塩の博物館）。箱の 札は 江戸の 店の 実例の 名（edo-tabakoya.md）。⚠ 広さと 色は こちらの 決め
+function tabakoBuild({ add, bx, W, D, c, tt }) {
+  add(new THREE.Mesh(new THREE.BoxGeometry(W, 0.3, c * 1.9), rmat(0xffffff, { map: tt })), 0, 0.15, -D / 2 + c * 0.95);
+  for (let k = 0; k < 2; k++) { add(bx(W - 0.5, 0.05, 0.36, 0x4a3220), 0, 1.25 + k * 0.6, -D / 2 + 0.2); ['国分', '舞', '留', '館', '山名'].forEach((n, i) => { const wd = rmat(0x8a6238), f = new THREE.MeshLambertMaterial({ map: tateTex(k ? ['小山田', '石津', '館', '舞', '国分'][i] : n, '#efe6d0', '#1a1410', 96, 120) }); add(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 0.28), [wd, wd, wd, wd, f, wd]), -W / 2 + 0.75 + i * (W - 1.5) / 4, 1.5 + k * 0.6, -D / 2 + 0.2); }); }
+  const y = 0.3, z = -D / 2 + 1.05, zh = z - 0.32;   // zh＝人（道具が すそに かくれない ように 少し おく）
+  add(bx(0.62, 0.16, 0.42, 0x9a7444), 0.75, y + 0.08, z + 0.42); add(bx(0.34, 0.07, 0.16, 0x8a5a2a), 0.68, y + 0.2, z + 0.42); add(bx(0.03, 0.17, 0.26, 0xc8ccd0), 0.88, y + 0.25, z + 0.42); add(bx(0.03, 0.05, 0.16, 0x3a2414), 0.88, y + 0.36, z + 0.24);   // 切り台・巻いた 葉・包丁
+  for (let i = 0; i < 7; i++) { const m = bx(0.13, 0.02, 0.03, [0xa8743a, 0x8a5a2a, 0xb98646][i % 3]); m.rotation.y = i * 1.3; add(m, 1.12 + (i % 3) * 0.05, y + 0.02 + i * 0.012, z + 0.42 + ((i * 7) % 5) * 0.035); }   // 刻んだ 葉
+  for (let i = 0; i < 5; i++) { const m = bx(0.42, 0.018, 0.24, [0x8a5a2a, 0x9a6a34][i % 2]); m.rotation.y = 0.25 * (i % 3 - 1); add(m, -0.85, y + 0.02 + i * 0.02, z + 0.42); }   // 重ねた 葉
+  for (const x of [-W / 2 + 0.55, W / 2 - 0.55]) { add(bx(0.6, 0.5, 0.45, 0x9a7a4a), x, 0.25, D / 2 - 0.9); for (const q of [-0.18, 0.18]) add(bx(0.03, 0.52, 0.47, 0x5a4020), x + q, 0.255, D / 2 - 0.9); }   // 荷
+  const ok = sugata('nyobo', 0x5a6a4a, 0x1a1a1a); ok.rotation.y = Math.PI; ok.scale.set(1, 0.66, 1); add(ok, -0.85, y, zh); shopKeeper = person(0x5a4632, 0x1a1a1a); shopKeeper.rotation.y = Math.PI; shopKeeper.scale.set(1, 0.66, 1); add(shopKeeper, 0.75, y, zh); }   // すわって 仕事
 function shopBuild() {
   const { W, D } = roomDim(), c = RM.c, sh = SHOPS[roomShop]; roomG = new THREE.Group(); scene.add(roomG);
   const add = (m, x, y, z) => { m.position.set(RM.x + x, y, RM.z + z); roomG.add(m); return m; }, bx = (w, h, d, col) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), rmat(col));
@@ -15195,13 +15263,13 @@ function roomBuild() { if (SHOW) showEnd('exit');   // 見て いる とちゅ�
   // 🏪 12/13 監督「四部屋あったとしたらにへやは、お店になる」＋パパ #4 お店の育ち（見た目と客が増える・数字は出さない）
   const miseM = window.edoMise && window.edoMise(), miseSt = window.edoMiseStage ? window.edoMiseStage() : 0;
   if (miseM && window.isMiseRoom && window.isMiseRoom(R)) {
-    const mc = miseM.k === 'nabeya' ? 0x7a3a1a : miseM.k === 'nandemo' ? 0x8a5a1a : miseM.k === 'chaya' ? 0x2e5a3a : miseM.k === 'dango' ? 0x8a3a5a : miseM.k === 'chizu' ? 0x24304a : 0x2e4a7a;
+    const mc = miseM.k === 'nabeya' ? 0x7a3a1a : miseM.k === 'nandemo' ? 0x8a5a1a : miseM.k === 'chaya' ? 0x2e5a3a : miseM.k === 'dango' ? 0x8a3a5a : miseM.k === 'chizu' ? 0x24304a : miseM.k === 'tabako' ? 0x7a4a26 : 0x2e4a7a;
     add(new THREE.Mesh(new THREE.BoxGeometry(miseSt >= 1 ? 2.1 : 1.4, 0.52, 0.08), rmat(mc)), 0, 2.05, D / 2 - c - 0.04);
     if (miseSt >= 2) add(new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.06, 0.1), rmat(0xc9a24a)), 0, 1.78, D / 2 - c - 0.04);   // 名店の 金ぶち のれん
     if (miseSt >= 1) for (const sx of [-1.25, 1.25]) add(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.34, 10), new THREE.MeshBasicMaterial({ color: 0xffd27a })), sx, 1.9, D / 2 - c - 0.05);   // 繁盛店の 提灯
     const ml = label(`${miseM.e} ${miseM.n}${miseSt === 2 ? '（江戸の名店）' : miseSt === 1 ? '（繁盛店）' : '（お店）'}`, 2.8); ml.position.set(RM.x, 2.45, RM.z + D / 2 - c); roomG.add(ml);
     const cp = person(0x4a5262, 0x1a1a1a); cp.rotation.y = Math.PI; add(cp, W / 2 - 0.8, 0, -D / 2 + 0.9);
-    const cl = label(miseM.k === 'nabeya' ? '🍲 鍋屋の お客さん' : miseM.k === 'nandemo' ? '🛒 何でも屋の お客さん' : miseM.k === 'chizu' ? '📜 人を さがす お客さん' : '🚶 お店の お客さん', 2.4); cl.position.set(RM.x + W / 2 - 0.8, 2.15, RM.z - D / 2 + 0.9); roomG.add(cl);
+    const cl = label(miseM.k === 'nabeya' ? '🍲 鍋屋の お客さん' : miseM.k === 'nandemo' ? '🛒 何でも屋の お客さん' : miseM.k === 'chizu' ? '📜 人を さがす お客さん' : miseM.k === 'tabako' ? '🍂 煙草屋の お客さん' : '🚶 お店の お客さん', 2.4); cl.position.set(RM.x + W / 2 - 0.8, 2.15, RM.z - D / 2 + 0.9); roomG.add(cl);
     if (miseSt >= 1) { const cp2 = person(0xb5452a, 0x1a1a1a); cp2.rotation.y = Math.PI * 0.85; add(cp2, W / 2 - 1.55, 0, -D / 2 + 1.25); }
     if (miseSt >= 2) { const cp3 = person(0x2e4a7a, 0x1a1a1a); cp3.rotation.y = Math.PI * 1.1; add(cp3, W / 2 - 0.85, 0, -D / 2 + 1.7);
       const bt = person(0x26262e, 0x1a1a1a); bt.rotation.y = Math.PI; add(bt, -W / 2 + 0.85, 0, -D / 2 + 0.95);
@@ -15263,6 +15331,7 @@ function roomBlocked(x, z, r) {
     if (Math.abs(lx) < 0.55 + r && lz < D / 2 - 1.15 && lz > kz) return true;   // ♨ 番台と 仕切り壁
     if (lz < D / 2 - 1.3 && lz > kz && (S().sex === '女' ? lx < 0 : lx > 0)) return true;   // 反対の 性別の 湯（混浴では 板の間）へは 入れない
     return lz < -D / 2 + 1.9 + r; }
+  if (roomShop === 'tabako') return lz < -D / 2 + RM.c * 1.9 + r || (lz > D / 2 - 1.15 - r && Math.abs(lx) > W / 2 - 0.88 - r);   // 🍂 板の間と 荷
   if (roomShop === 'kajiya' || roomShop === 'kagoya') return lz < -D / 2 + RM.c * 2.1 + r;
   if (roomShop === 'yuk_room') return lz < -D / 2 + RM.c * 1.15 + r;
   if (roomShop === 'gida') return lz < -D / 2 + 2.0 + r || (GIDA_R ? GIDA_R.kyaku.some(p => Math.hypot(x - p.position.x, z - p.position.z) < 0.38 + r) : false);   // 📖 見台と 聴き手に めりこまない
@@ -15293,7 +15362,7 @@ function roomSpot() {
   if (roomShop) { const { g } = roomDim(), me2 = myCell(), sh = SHOPS[roomShop];
     if (me2.j === g.d - 1 && me2.i === g.door[0] && P.z > RM.z + roomDim().D / 2 - RM.c * 0.3) return { k: 'u_door', txt: () => '🚪 外に 出る', go: () => uchiExit('btn') };
     if (TEDAI_SHOP.includes(roomShop) && Math.hypot(P.x - RM.x - TEDAI_P.x, P.z - RM.z - TEDAI_P.z) < 1.15) return { k: 's_tedai', txt: () => '👔 手代と 話す', go: () => window.tedaiSheet(roomShop) };
-    return { k: 's_buy', txt: () => (sh.talk ? `💬 ${sh.talk}と 話す` : roomShop === 'yuya' ? '♨ 番台' : roomShop === 'yose' ? '🎙 下足番' : roomShop === 'shibai' ? '🎭 木戸芸者' : roomShop === 'sumo' ? '🤼 木戸' : roomShop === 'kajiya' ? '🔨 鍛冶屋の 親方と 話す' : roomShop === 'kagoya' ? '🧺 籠屋の 親方と 話す' : roomShop === 'yuk_room' ? `🏮 ${sh.n}（話す・添い寝）` : `${sh.e} ${sh.n}の 帳場`), go: () => sh.open() }; }
+    return { k: 's_buy', txt: () => (sh.talk ? `💬 ${sh.talk}と 話す` : roomShop === 'tabako' ? '🍂 煙草屋の 主人と 話す' : roomShop === 'yuya' ? '♨ 番台' : roomShop === 'yose' ? '🎙 下足番' : roomShop === 'shibai' ? '🎭 木戸芸者' : roomShop === 'sumo' ? '🤼 木戸' : roomShop === 'kajiya' ? '🔨 鍛冶屋の 親方と 話す' : roomShop === 'kagoya' ? '🧺 籠屋の 親方と 話す' : roomShop === 'yuk_room' ? `🏮 ${sh.n}（話す・添い寝）` : `${sh.e} ${sh.n}の 帳場`), go: () => sh.open() }; }
   const { g, W, D } = roomDim(), its = S().items || [], f = frontCell(), me2 = myCell(), R = window.uchiRoom();
   if (yardIn()) { const lx = P.x - RM.x, lz = P.z - RM.z;
     for (let kn = 0; kn < 3; kn++) { const q = ykPos(W, D, kn); if (Math.hypot(lx - (q.x - 1.35), lz - q.z) < 1.35) return { k: 'u_kura_in', idx: kn, txt: () => `🏯 ${window.KURA_N[kn]}に 入る`, go: () => kuraEnter(kn) }; }
@@ -15319,6 +15388,7 @@ function roomSpot() {
   if (window.edoMise && window.edoMise()?.k === 'nabeya' && window.isMiseRoom && window.isMiseRoom(R) && P.x > RM.x + roomDim().W / 2 - 2.1 && P.z < RM.z - roomDim().D / 2 + 2.2) return { k: 'u_misenabe', txt: () => '🍲 お客さんの 注文を きく（じぶんの 鍋屋）', go: () => window.miseNabeyaSheet() };
   if (window.edoMise && window.edoMise()?.k === 'nandemo' && window.isMiseRoom && window.isMiseRoom(R) && P.x > RM.x + roomDim().W / 2 - 2.1 && P.z < RM.z - roomDim().D / 2 + 2.2) return { k: 'u_misenandemo', txt: () => '🛒 お客さんに 品を 売る（じぶんの 何でも屋）', go: () => window.miseNandemoSheet() };
   if (window.edoMise && window.edoMise()?.k === 'chizu' && window.isMiseRoom && window.isMiseRoom(R) && P.x > RM.x + roomDim().W / 2 - 2.1 && P.z < RM.z - roomDim().D / 2 + 2.2) return { k: 'u_misechizu', txt: () => '📜 お客さんの 話を きく', go: () => window.miseChizuSheet() };
+  if (window.edoMise && window.edoMise()?.k === 'tabako' && window.isMiseRoom && window.isMiseRoom(R) && P.x > RM.x + roomDim().W / 2 - 2.1 && P.z < RM.z - roomDim().D / 2 + 2.2) return { k: 'u_misetabako', txt: () => '🍂 お客さんの 話を きく', go: () => window.miseTabakoSheet() };
   if (hit >= 0) { const nm = FURN.find(q => q.k === its[hit].k); return { k: 'u_item', idx: hit, txt: () => (its[hit].k === 'hettsui' ? '🔥 ヘッツイ（🍲 鍋を おく）' : `${nm.e} ${nm.n}`), go: () => window.uchiItemSheet(hit) }; }
   if (me2.i === g.oshi[0] && me2.j === g.oshi[1]) return { k: 'u_oshi', txt: () => '📦 押入れ', go: () => window.oshiSheet() };
   if (g.up && me2.i === g.door[0] && me2.j === g.door[1]) return { k: 'u_hall', txt: () => '🚶 二階の 廊下へ 出る', go: () => hallEnter(R) };
@@ -15730,7 +15800,7 @@ function mapBaseDraw() {                              // 町の 絵（1回だけ
 const SPOT_NAME = { home: () => (S().house ? '🏠 じぶんの 家' : '🏷 売り家'), yatai: () => '🍜 屋台', jii: () => '👴 じいさん', sakana: () => '🐟 魚屋', meshi: () => '🍚 飯屋', shirube: () => '🪨 しるべ石',
   unagi: () => (S().job ? '🍱 ウナギ屋（仕事場）' : '🍱 ウナギ屋'), shini: () => '🧓 つえの じいさん', byo: () => '🩺 病人の 家', chiri: () => '🎂 旦那', kagu: () => '🪑 家具屋', kimono: () => '👘 着物屋', ido: () => '🪣 井戸', jinja: () => '⛩ 杉森神社', saka: () => '🍶 酒屋', honya: () => '📚 本屋', kodogu: () => '🏮 小道具屋', aramono: () => '🧺 荒物屋', eki: () => '☯ 易者', anma: () => '🪈 あんまの 弥市', kagoya: () => '🧺 籠屋', yoshi_koshi: () => '🏮 吉原の 張り見世（格子）', fune_nb: () => '🚣 船宿', baku_buke: () => '🎲 中間部屋（ばくち）', baku_tera: () => '🎲 荒れ寺（ばくち）', baku_shuku: () => '🎲 品川の 賭場（ばくち）', kashi: () => '🍡 菓子屋', nabeya: () => '🍲 鍋屋', kajiya: () => '🔨 鍛冶屋', terako: () => '✍ 手習所', yuya: () => '♨ 風呂屋', yose: () => '🎙 寄席', kusuri: () => '💊 薬屋', gida: () => '📖 義太夫の 旦那', shibai: () => '🎭 芝居小屋（猿若町）', sumo: () => '🤼 相撲小屋（回向院）', yoshi_cha: () => '🏮 吉原の 引手茶屋', shina_cha: () => '🏮 品川宿の 旅籠', senju_cha: () => '🏮 千住宿の 旅籠（芸者）', senju_cha1: () => '🏮 ' + YUK.senju.houses[1], senju_cha2: () => '🏮 ' + YUK.senju.houses[2], yado_sj: () => '🛏 千住宿の 旅籠', kago_sj: () => '🛺 駕籠屋（千住宿）', kago_eko: () => '🛺 駕籠屋（回向院）', kago_saru: () => '🛺 駕籠屋（猿若町）', edojo_mon: () => '🏯 江戸城 大手門', kago_edojo: () => '🛺 駕籠屋（大手前）', yoshi_cha1: () => '🏮 ' + YUK.yoshiwara.houses[1], kago_yo2: () => '🛺 駕籠屋（吉原）', tsuri_shi: () => '🎣 品川の 釣り場', haze: () => '🎣 ハゼ釣り（日本橋の 川）', nori: () => '🟫 品川の 海苔干し', yoshi_cha2: () => '🏮 ' + YUK.yoshiwara.houses[2], shina_cha1: () => '🏮 ' + YUK.shinagawa.houses[1], shina_cha2: () => '🏮 ' + YUK.shinagawa.houses[2] };
 for (const q of KAGO_YA) SPOT_NAME['kago_' + q.k] = () => `🛺 駕籠屋（${q.n}）`;
-SPOT_NAME.hana = () => '🌸 花の 師匠'; SPOT_NAME.chizu = () => '📜 千津屋';   // 12/25 監督 12:27「お店リスト／千津屋」：地図に 名前が 出て いなかった
+SPOT_NAME.hana = () => '🌸 花の 師匠'; SPOT_NAME.chizu = () => '📜 千津屋'; SPOT_NAME.tabako = () => '🍂 煙草屋';   // 12/25 監督 12:27「お店リスト／千津屋」：地図に 名前が 出て いなかった
 for (const o of window.OMISE) SPOT_NAME['omise_' + o.k] = () => `${o.e} ${o.n}`;   // 🏪 12/25
 for (const q of SHIBAI_YA) SPOT_NAME['shibai_' + q.k] = () => `🎭 芝居小屋（${q.n}）`;   // 🎭 12/18   // 🛺 12/7
 function mapDraw() {
