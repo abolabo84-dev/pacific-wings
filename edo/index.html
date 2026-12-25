@@ -542,7 +542,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261226m';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261226n';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -1818,6 +1818,8 @@ function komeyaSheet() { logEvent('komeya_in', { mon: S.mon, kome: S.kome || 0 }
     `<button ${S.mon >= KOME.mon ? '' : 'disabled'} onclick="komeBuy()">🍚 白米を 一升 買う（${KOME.n}回ぶん）　<span class="cost">${KOME.mon}文</span></button><button onclick="closeSheet()">やめる</button></div>`); }
 function komeBuy() { if (S.mon < KOME.mon) return; S.mon -= KOME.mon; S.kome = (S.kome || 0) + KOME.n; logEvent('kome_buy', { mon: KOME.mon, kome: S.kome, left: S.mon }); save(); refresh();
   news(`🍚 白米を 一升 買った。家に 持って 帰って ヘッツイで 炊こう${owns('hettsui') ? '' : '（ヘッツイは 家具屋で 買える）'}`, 'good'); komeyaSheet(); }
+function somenKuu() { if (S.somen === S.day || !window.edoTana()) return closeSheet(); S.somen = S.day; eatHeal(); logEvent('somen', { hungry: S.hungry }); save(); refresh();
+  sheet(`<h2>🎋 冷やそうめん</h2><p class="hint say">となりの おかみさん「はい、おすそわけ。きゅっと 冷えてるよ」</p><p class="hint">白い 糸を つるつる すする。のどの 奥まで ひんやり した。</p>${okBtn2}`); }
 function komeTaku() { if (!(S.kome > 0) || !owns('hettsui')) return closeSheet(); S.kome--; eatHeal(); logEvent('kome_taku', { kome: S.kome, hungry: S.hungry }); save(); refresh();
   sheet(`<h2>🍚 ごはんを 炊いた</h2><p class="hint say">はじめ ちょろちょろ、なか ぱっぱ。ヘッツイの 釜から ふっくら 湯気が 立った。</p><p class="hint">${S.hungry === 0 ? 'おなか いっぱい。' : `まだ ${S.hungry}日ぶん すいている。`}${S.kome ? `米は あと ${S.kome}回ぶん。` : '米は もう ない。'}</p>${okBtn2}`); }
 window.komeyaSheet = komeyaSheet;
@@ -2879,7 +2881,7 @@ function uchiAuto(idx) { const it = items()[idx];
   it.i = it.j = null; return false; }
 const uchiRedraw = () => { if (window.uchiDraw) window.uchiDraw(); };
 function uchiRow() { const t3d = document.body.classList.contains('t3d'), isEdo = window.getEdoLook && window.getEdoLook() === 'edo';
-  return '<div class="row two">' + (t3d ? `<button onclick="$('sheet').classList.remove('on'); uchiEnter()">🚪 家の 中に 入る</button><button onclick="$('sheet').classList.remove('on'); uchiEnter(); news('🪑 物の 前で「動かす」を 押すと 置きかえられる', 'k')">🪑 家具を 置く</button>` : '') + (S.house === '屋敷' ? '<button onclick="daikuSheet()">🪚 大工に たのむ</button>' : '') + `<button onclick="hanashiSheet()">📜 噺帳</button><button onclick="kuChoSheet()">🖌 句帳（${(S.ku || []).length}）</button><button onclick="letterSheet()">✉ 手紙を 書く</button>` + (S.hashigo ? `<button onclick="karuwazaStart()">🎪 梯子乗り</button>` : '') + ((S.forged || []).length ? `<button onclick="forgedListSheet()">⚔ 刀・槍・鉄器（${S.forged.length}）</button>` : '') + `<button onclick="miseSheet()">🏪 半分を お店に${S.mise ? '（' + esc(miseOf().n) + '）' : ''}</button>` + (t3d ? `<button onclick="toggleEdoLook()">${isEdo ? '🖼 見た目：3D江戸絵' : '🏘 見た目：ふつうの3D'}</button>` : '') + '<button onclick="houseSheet()">🔨 建て替える</button>' + `<button onclick="homeSellSheet()">🏠 家を 売る</button></div>`; }
+  return '<div class="row two">' + (calOf(S.day).d === 7 && window.edoTana() && S.somen !== S.day ? '<button onclick="somenKuu()">🎋 冷やそうめんを 食べる</button>' : '') + (t3d ? `<button onclick="$('sheet').classList.remove('on'); uchiEnter()">🚪 家の 中に 入る</button><button onclick="$('sheet').classList.remove('on'); uchiEnter(); news('🪑 物の 前で「動かす」を 押すと 置きかえられる', 'k')">🪑 家具を 置く</button>` : '') + (S.house === '屋敷' ? '<button onclick="daikuSheet()">🪚 大工に たのむ</button>' : '') + `<button onclick="hanashiSheet()">📜 噺帳</button><button onclick="kuChoSheet()">🖌 句帳（${(S.ku || []).length}）</button><button onclick="letterSheet()">✉ 手紙を 書く</button>` + (S.hashigo ? `<button onclick="karuwazaStart()">🎪 梯子乗り</button>` : '') + ((S.forged || []).length ? `<button onclick="forgedListSheet()">⚔ 刀・槍・鉄器（${S.forged.length}）</button>` : '') + `<button onclick="miseSheet()">🏪 半分を お店に${S.mise ? '（' + esc(miseOf().n) + '）' : ''}</button>` + (t3d ? `<button onclick="toggleEdoLook()">${isEdo ? '🖼 見た目：3D江戸絵' : '🏘 見た目：ふつうの3D'}</button>` : '') + '<button onclick="houseSheet()">🔨 建て替える</button>' + `<button onclick="homeSellSheet()">🏠 家を 売る</button></div>`; }
 // 🪚 12/25 大工への 注文（監督 12/25 21:56「大工に屋敷の空いてる部屋に作れる／れい／〇階の〇〇の間に〇〇をつくって」）
 //   ⚠ こちらの 決め：作れる 物の 表・一つ 二十文・つぎの 朝に できる・一の間（庭）と 店の 部屋には 作れない・一部屋に 一つ。家具の 名を 言えば 家具屋と 同じ 値段で その 部屋に 置く
 const HEYA = {
@@ -3638,11 +3640,18 @@ window.sankinOk = () => { if (!S) return false; const c = calOf(S.day), ck = win
 //   ⚠ こちらの 決め：軒の 菖蒲を 四日〜六日に 出す・柏餅を 一日〜六日に 売る
 const TANGO = { nobori: c => (c.m === 4 && c.d >= 25) || (c.m === 5 && c.d <= 6), shobu: c => c.m === 5 && c.d >= 4 && c.d <= 6, yu: c => c.m === 5 && (c.d === 4 || c.d === 5), mochi: c => c.m === 5 && c.d <= 6 };
 window.edoTango = k => !!S && TANGO[k](calOf(S.day));
+//   12/26 七夕（調べた：research/edo-tango-tanabata.md）：六日の 未明から 屋根の 上に 高い 笹竹（東都歳事記 秋の部・守貞謾稿 巻27）・七日の 夕方に 全部 外して 川へ（絵本江戸風俗往来＝明治の 回想）・七日は 家々で 冷やそうめん・井戸替え
+//   ⚠ こちらの 決め：外す 時こく（夕 五時半ごろ）・そうめんは となりの おかみさんが 一日 一回 分けて くれる
+window.edoTana = h => { if (!S) return 0; const c = calOf(S.day); return c.m !== 7 || c.d < 6 || c.d > 7 ? 0 : c.d === 6 || h == null || h < 17.5 ? 1 : 2; };   // 1＝屋根に 立って いる・2＝七日の 夕方（川へ）
 const GYOJI = [[4, 25, 30, ['お向かいじゃ、もう 幟を 立てたよ', '男の子の いる 家は 気が 早いねえ。うちの 鯉も 出すと するか'], '🌅 朝の 町に、竹ざおを 立てる 音。男の子の いる 家の 前に、幟と 黒い 鯉が 上がりはじめた。'],
   [5, 3, 3, ['菖蒲売りが 来たら 呼んどくれ。軒に さすんだから', 'あいよ。ついでに 柏餅も 買って おこうかね']],
   [5, 4, 5, ['湯屋は 菖蒲湯だとさ。いい においだったよ', 'そいつは ひとっ風呂 あびなきゃ。帰りに 柏餅だ'], '🌿 あちこちの 家の 軒に、菖蒲と 蓬の 葉が ささって いる。きょうと あしたは、湯屋も 菖蒲湯だ。'],
   [5, 24, 27, ['二十八日は 両国の 川開きだよ', '日が くれたら 東の 空だ。首が いたく なるほど 見て やるさ']],
   [5, 28, 28, ['今夜だよ、今夜。両国の 花火', '早く 日が くれねえかなあ。さっきから 空ばかり 見てるよ'], '🎆 通りの 人が、みんな そわそわして いる。今夜は 両国の 川開き。日が くれたら、東の 空だ。'],
+  [7, 3, 5, ['竹やぁ、竹や。青い 笹竹が 荷車に 山もりだったよ', '一本 たのんで おくれ。ことしは うんと 高く 上げるんだ']],
+  [7, 6, 6, ['見なよ、どの 屋根も 笹だらけだ', 'うちの 坊主、短冊に「あまの川」と 書いたら、墨だらけさ'], '🎋 夜が 明けたら、町じゅうの 屋根の 上に、高い 笹竹が 立って いた。短冊が 風に さらさら 鳴って いる。'],
+  [7, 7, 7, ['きょうは 井戸替えだよ。綱を ひく 手が 足りないんだ', 'おう、すぐ 行く。すんだら 冷やそうめんだろ？'], '🎋 七夕の 朝。井戸端が にぎやかだ。笹竹を ながめるなら、日の あるうちに。夕方には みんな 川へ 流して しまう。'],
+  [7, 8, 8, ['きのうの 笹、もう 海まで 行ったかねえ', '願いごとも いっしょに ぷかぷかさ']],
   [4, 2, 3, ['杉森さまの お祭りは、四日だってねえ', '屋台も 出るとさ。腹を すかせて おかねえとな']],
   [4, 4, 4, ['杉森さまへ 行ったかい。屋台が ずらりだよ', 'だんごに 天ぷらに……。いけねえ、よだれが 出た'], '🏮 表を 通る 人が、みんな 杉森神社の ほうへ 歩いて いく。きょうは お祭りだ。'],
   [4, 8, 9, ['十日は、お大名の 行列が 品川の 道を 通るそうだ', '前を 横ぎるんじゃ ないよ。しかられるからね']],
@@ -14257,7 +14266,43 @@ function tangoMake() { const g = TANGO3.g = new THREE.Group(), M4 = new THREE.Ma
 function tangoTick(now) { TANGO3.t.value = now / 1000 % 6283; if (TANGO3.nx > now) return; TANGO3.nx = now + 500; const on = !!(S() && window.edoTango('nobori')); if (on && !TANGO3.g && !inRoom && !onRoof) tangoMake(); TANGO3.on = on; if (!TANGO3.g) return; TANGO3.g.visible = on && !inRoom; if (TANGO3.sho) TANGO3.sho.visible = window.edoTango('shobu');
   if (!on || Math.hypot(P.x - TANGO3.x, P.z - TANGO3.z) < 12) return; TANGO3.x = P.x; TANGO3.z = P.z;   // 近くの 物だけ 描く（12m 歩く ごとに えらび なおす）
   const nb = TANGO3.sao.map(q => [Math.hypot(q[0] - P.x, q[1] - P.z), q]).sort((a, b) => a[0] - b[0]); TANGO3.B.forEach((b, i) => { if (nb[i]) [b.x, b.z] = nb[i][1]; });
-  for (const [o, A, far] of TANGO3.I) { let n = 0; for (const m of A) { const a = m.elements[12] - P.x, b = m.elements[14] - P.z; if (a * a + b * b < far * far) o.setMatrixAt(n++, m); } o.count = n; o.instanceMatrix.needsUpdate = true; } }
+  chikaku(TANGO3.I); }
+function chikaku(I) { for (const [o, A, far] of I) { let n = 0; for (const m of A) { const a = m.elements[12] - P.x, b = m.elements[14] - P.z; if (a * a + b * b < far * far) o.setMatrixAt(n++, m); } o.count = n; o.instanceMatrix.needsUpdate = true; } }
+// ============ 🎋 七夕（12/26・調べた：~/.claude/research/edo-tango-tanabata.md）============
+//   飾り：短冊・色紙の 網・吹流し・つないだ ほおずき・西瓜の 切り口・太鼓・算盤・大福帳（風俗往来・守貞謾稿 巻27）、盃と 瓢箪（広重「市中繁栄七夕祭」1857）。⚠ こちらの 決め：竹の 高さ・立てる 家の 数・色
+const TANA3 = { g: null, on: 0, x: 1e9, z: 0, I: [], t: { value: 0 }, nx: 0 }; if (DEV) window.__TANA = TANA3;
+function tanaMake() { const g = TANA3.g = new THREE.Group(), C = new THREE.Color(), M4 = () => new THREE.Matrix4(), Q = new THREE.Quaternion(), E3 = new THREE.Euler(), V = new THREE.Vector3(), S1 = new THREE.Vector3(), H = 5.6;
+  const kata = sd => { const p = [], c = [], R = n => hsh(sd, n, 41), tri = (a, b, d, h) => { C.setHex(h); p.push(...a, ...b, ...d); for (let k = 0; k < 3; k++) c.push(C.r, C.g, C.b); }, quad4 = (a, b, d, e, h) => { tri(a, b, d, h); tri(a, d, e, h); };
+    const kx = t => 2.7 * Math.pow(t, 2.3), ky = t => H * (t - .27 * t * t * t);   // 竹：先へ いくほど しなる
+    for (let k = 0; k < 8; k++) { const a = k / 8, b = (k + 1) / 8, w = q => .045 * (1 - q * .8); for (let j = 0; j < 3; j++) { const u = j * 2.094, v = u + 2.094, P4 = (q, z) => [kx(q) + Math.cos(z) * w(q), ky(q), Math.sin(z) * w(q)]; quad4(P4(a, u), P4(a, v), P4(b, v), P4(b, u), k % 2 ? 0x86a848 : 0x9ab85a); } }
+    const eda = []; for (let k = 0; k < 17; k++) { const t = .26 + k * .044, a = k * 2.4 + R(k) * .8, l = 1.25 * (1.12 - t) + .4, x = kx(t), y = ky(t), ex = x + Math.cos(a) * l, ez = Math.sin(a) * l, ey = y + .25 - l * .22; eda.push([ex, ey, ez, a]); tri([x, y - .012, 0], [x, y + .012, 0], [ex, ey, ez], 0x6a8a38);
+      for (let j = 0; j < 9; j++) { const f = .22 + j * .09, lx = x + (ex - x) * f, ly = y + (ey - y) * f, lz = ez * f, b = a + (j % 2 ? .9 : -.9) + R(k * 9 + j) * .6, L = .4 + R(k * 7 + j) * .2; tri([lx, ly, lz], [lx + Math.cos(b) * L * .5 - Math.sin(b) * .055, ly - .05, lz + Math.sin(b) * L * .5 + Math.cos(b) * .055], [lx + Math.cos(b) * L, ly - .2, lz + Math.sin(b) * L], [0x6fa03c, 0x8cbc4c, 0x5c9038][j % 3]); } }
+    const IRO = [0xf6f0de, 0xf0c838, 0x4a86c8, 0xe0563c, 0xf6f0de, 0x8a5a9c], ita = (x, y, z, w, h, a, col) => { const dx = Math.cos(a) * w / 2, dz = Math.sin(a) * w / 2; quad4([x - dx, y, z - dz], [x + dx, y, z + dz], [x + dx, y - h, z + dz], [x - dx, y - h, z - dz], col); };
+    const maru = (x, y, z, rr, a, n, f) => { for (let k = 0; k < n; k++) { const u = k / n * 6.2832, v = (k + 1) / n * 6.2832, pt = q => [x + Math.cos(a) * Math.cos(q) * rr, y + Math.sin(q) * rr, z + Math.sin(a) * Math.cos(q) * rr]; tri([x, y, z], pt(u), pt(v), f(k)); } };
+    eda.forEach(([x, y, z, a], k) => { ita(x * .8 + .02, y - .03, z * .8, .14, .52, a + R(k + 50) * 2, IRO[(k + sd) % 6]); if (k % 2) ita(x, y, z, .14, .52, a + 1 + R(k + 70), IRO[(k * 5 + sd) % 6]);
+      if (k === 7) for (let j = 0; j < 4; j++) ita(x + (j - 1.5) * .07, y, z, .06, 1.3, a + j, [IRO[(sd * 2 + 1) % 6], IRO[0]][j % 2]);   // 吹流し（色は 竹ごとに ちがう）
+      if (k === 5) for (let j = 0; j < 6; j++) for (let i = 0; i < 4; i++) { const w = .1 + j * .012, yy = y - .06 - j * .13; tri([x + (i - 2) * w, yy, z], [x + (i - 1.5) * w, yy - .13, z], [x + (i - 1.93) * w, yy, z], IRO[2]); tri([x + (i - 1) * w, yy, z], [x + (i - 1.5) * w, yy - .13, z], [x + (i - 1.07) * w, yy, z], IRO[2]); }   // 網
+      if (k === 10) for (let j = 0; j < 6; j++) maru(x, y - .1 - j * .15, z, .07, a, 6, () => 0xe0662a);   // ほおずき
+    });
+    const T = [[1, 2], [6, 12], [4, 11]][sd % 3], kaz = [[(x, y, z, a) => { maru(x, y - .3, z, .3, a, 14, () => 0x2f6a3a); maru(x + .012, y - .3, z + .012, .25, a, 14, () => 0xd84a3a); maru(x - .012, y - .3, z - .012, .25, a, 14, () => 0xd84a3a); }, (x, y, z, a) => { ita(x, y, z, .5, .3, a, 0x6a4426); for (let j = 0; j < 5; j++) for (const o of [.012, -.012]) ita(x + Math.cos(a) * (j - 2) * .09 - Math.sin(a) * o, y - .05, z + Math.sin(a) * (j - 2) * .09 + Math.cos(a) * o, .055, .2, a, 0xd8b070); }],   // 西瓜・算盤
+      [(x, y, z, a) => { ita(x, y, z, .34, .5, a, 0xefe6cc); for (const o of [.012, -.012]) ita(x - Math.sin(a) * o, y - .08, z + Math.cos(a) * o, .08, .34, a, 0x2a2622); }, (x, y, z, a) => { maru(x, y - .25, z, .25, a, 12, () => 0xefe6cc); for (const o of [.012, -.012]) maru(x - Math.sin(a) * o, y - .25, z + Math.cos(a) * o, .09, a, 10, () => 0xb03a2a); }],   // 大福帳・太鼓
+      [(x, y, z, a) => { maru(x, y - .15, z, .12, a, 10, () => 0xe0b83a); maru(x, y - .38, z, .18, a, 12, () => 0xe0b83a); }, (x, y, z, a) => { for (let j = 0; j < 6; j++) { const u = Math.PI + j / 6 * Math.PI, v = u + Math.PI / 6, q = w => [x + Math.cos(a) * Math.cos(w) * .27, y - .12 + Math.sin(w) * .2, z + Math.sin(a) * Math.cos(w) * .27]; tri([x, y - .12, z], q(u), q(v), 0xc03028); } ita(x, y - .3, z, .1, .14, a, 0xc03028); }]][sd % 3];   // 瓢箪・盃
+    T.forEach((k, i) => { const [x, y, z, a] = eda[k]; kaz[i](x, y, z, a + 1.2); });
+    const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); o.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); o.computeVertexNormals(); return o; };
+  const mk = yure => { const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); m.onBeforeCompile = sh => { sh.uniforms.uT = TANA3.t; sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+ float ph = instanceMatrix[3].x * .41 + instanceMatrix[3].z * .29, q = clamp(position.y / 5.6, 0., 1.), e = length(position.xz);
+ transformed.x += ${yure} * (q * q * .28 * sin(uT * 1.1 + ph) + e * .06 * sin(uT * 2.9 + position.y * 3. + ph)); transformed.z += ${yure} * (q * q * .2 * sin(uT * .9 + ph * 1.7) + e * .07 * sin(uT * 3.3 + position.y * 2.5 + ph * 2.));`); }; m.customProgramCacheKey = () => 'tana' + yure; return m; };
+  const A = [[], [], []], K = [0, 1, 2].map(kata), m = mk('1.');
+  const mita = new Set(); for (const [x0, z0, x1, z1, dx, dz, h, yR, u] of NOKI) { const id = x0 + ',' + z0; if (mita.has(id)) continue; mita.add(id); const q = hsh(Math.round(x0 * 4), Math.round(z0 * 4), 23); if (q > .8) continue;   // 1けんに 1本・通りの がわの 屋根から 通りの 上へ しなる
+    const hf = (dx ? x1 - x0 : z1 - z0) / 2, uk = Math.min(1.3, hf * .6), fx = dx ? (dx > 0 ? x1 : x0) - dx * uk : x0 + (x1 - x0) * (.3 + (q * 13 % 1) * .4), fz = dz ? (dz > 0 ? z1 : z0) - dz * uk : z0 + (z1 - z0) * (.3 + (q * 13 % 1) * .4), sc = .85 + (q * 37 % 1) * .35; A[Math.floor(q * 1000) % 3].push(M4().compose(V.set(fx, h - .1, fz), Q.setFromEuler(E3.set(0, Math.atan2(-dz, dx) + (q * 91 % 1 - .5) * 1.1, 0)), S1.set(sc, sc, sc))); }
+  const inst = (geo, L, mm, far) => { const o = new THREE.InstancedMesh(geo, mm, Math.max(1, L.length)); o.frustumCulled = false; o.count = 0; g.add(o); TANA3.I.push([o, L, far]); return o; };
+  TANA3.yane = K.map((k, i) => inst(k, A[i], m, 115));
+  // 七日の 夕方：川に うかぶ 笹竹（水の ますに ねかせて おく）
+  const W = [], n = MAP.n, c = MAP.cell; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { if (hsh(i, j, 57) > .16) continue; const x = (i + .5) * c - MAP.half, z = (j + .5) * c - MAP.half; if ([-1, 0, 1].some(a => [-1, 0, 1].some(b => cellAt(x + a * c, z + b * c) !== T.WATER))) continue;   // 岸や 橋から 1ます はなす
+    const y = hsh(i, j, 58) * 6.28; Q.setFromEuler(E3.set(Math.PI / 2, y, 0, 'YXZ')); V.set(-.8, -2, 0).applyQuaternion(Q); W.push(M4().compose(V.set(V.x + x, -.62, V.z + z), Q, S1.set(.85, .85, .12))); }   // 水の 上に 平らに ねかせる
+  TANA3.kawa = inst(K[0], W, mk('.12'), 130); scene.add(g); if (DEV) TANA3.n = { yane: A.map(a => a.length), kawa: W.length, tri: K.map(k => k.attributes.position.count / 3) }; }
+function tanaTick(now, h) { TANA3.t.value = now / 1000 % 6283; if (TANA3.nx > now) return; TANA3.nx = now + 500; let on = S() ? window.edoTana(h) : 0; if (on === 2) TANA3.naga = S().day; else if (on && TANA3.naga === S().day) on = 2; if (on && !TANA3.g && !inRoom) tanaMake(); if (on !== TANA3.on) { if (on === 2 && TANA3.on === 1 && !inRoom && Math.max(Math.abs(P.x), Math.abs(P.z)) < MAP.half) { window.news('🎋 日が かたむいた。町の 人が 笹竹を おろして、川へ 流して いる。', 'k'); } logEvent('tanabata', { on, day: S() && S().day }); TANA3.on = on; } if (!TANA3.g) return; TANA3.g.visible = !!on && !inRoom; for (const o of TANA3.yane) o.visible = on === 1; TANA3.kawa.visible = on === 2; TANA3.kawa.position.y = FLOOD_W[0][0].position.y;
+  if (!on || Math.hypot(P.x - TANA3.x, P.z - TANA3.z) < 12) return; TANA3.x = P.x; TANA3.z = P.z; chikaku(TANA3.I); }
 // ============ 🏮 町内ごとの 夜の 屋台（街灯がわりの 行灯と、油が つきた 後の 本当の 闇：12/14 パパ案）============
 // 史実メモ：『守貞謾稿』巻5「生業上」に、夜も人通りの多い所なら一町ごとに寿司・天ぷらなどの屋台が三、四軒出た旨の記述（検索要約・原文未目視⚠）。
 //   公設街灯の乏しかった江戸では、屋台の行灯が夜の通りの目印・街灯がわりとなり、夜四つ（22時ごろ）を過ぎて店じまい・油が尽きると本当の闇が訪れた。
@@ -14498,7 +14543,7 @@ const NY = URLQ.get('ny') === '0' ? null : (() => {
 })();
 function skyTick(now) {
   if (DUSK) DUSK.tick(now);
-  const { h, k } = skyHour(now), want = k > 0 && !inRoom; gfxTick(h, k > 0, now); hanabiTick(now, h, want); tangoTick(now);
+  const { h, k } = skyHour(now), want = k > 0 && !inRoom; gfxTick(h, k > 0, now); hanabiTick(now, h, want); tangoTick(now); tanaTick(now, h);
   if (NY) NY.tick(now, h);
   choTick(now, h);   // 🏮 提灯の 光の 輪
   if (want !== SKY.on) { SKY.on = want; skyG.visible = want; document.body.classList.toggle('hoshi', want); if (!want && SKY.look) skyLook(false); logEvent('sky', { on: want, h: +h.toFixed(2), day: S().day }); }
