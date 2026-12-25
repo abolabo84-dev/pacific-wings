@@ -542,7 +542,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261226k';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261226l';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -578,17 +578,42 @@ async function sendLog() {
   finally { sending = false; }
 }
 setInterval(sendLog, 60000);
-addEventListener('beforeunload', () => { if (!DEV && sentCount < gameLog.length) try { navigator.sendBeacon(CLOUD_URL, cloudBody(gameLog.slice(sentCount))); } catch (e) {} });
+// 🩺 12/26 遊びの 記録で、iPhone の 回が「60秒ごとの 定時送り」で 終わって すぐ 開き直されて いた（24回）。落ちたのか、手で 開き直したのか、記録だけでは 分からない
+//   → 5秒ごとに「いま どこ」を 電話の 中に 書き、閉じる・裏に 回る・ゲームが じぶんで 開き直す ときは わけも 書く。つぎに 開いた とき 'mae' に 出す（e が 'nashi'＝何も 言わずに 切れた）
+//   送れなかった おしりの 記録も つぎに 開いた とき 送る（電話の 中の 写しは 10秒ごと）。⚠ 2つの 画面で 同時に 開くと まざる
+const IKI = 'edoIki'; let ikiWake = null, ikiShime = false;
+const MAE = (() => { try { return JSON.parse(localStorage.getItem(IKI) || 'null'); } catch (e) { return null; } })();
+function iki(e) { let x = {}; try { if (window.edoIki) x = window.edoIki(); } catch (er) {}   // ⚠ 町を 読みこんで いる 間は 3D の 側が まだ 答えられない（それでも 印は 書く）
+  try { const n = gameLog.length, u = sentCount ? gameLog[sentCount - 1].t : -1; localStorage.setItem(IKI, JSON.stringify({ k: LOG_KEY, b: BUILD, g: LOG_TAG, w: Date.now(), t: Math.round(performance.now()), n, u, v: document.visibilityState, e: ikiWake || (ikiShime ? 'tojiru' : e) || null, d: DEV ? 1 : 0, ...x })); } catch (er) {} }
+window.ikiNaze = w => { ikiWake = w; iki(); };
+const okuruIma = () => { if (DEV || sending || sentCount >= gameLog.length) return; try { navigator.sendBeacon(CLOUD_URL, cloudBody(gameLog.slice(sentCount))); } catch (e) {} };   // ⚠ 届いたかは 分からない → sentCount は 進めない（重なりは 集める 側が 時刻と 種類で 消す）
+setInterval(() => { if (!document.hidden) { ikiShime = false; iki(); } }, 5000);   // 閉じかけて やめた ときは もとに もどす
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { ikiShime = false; return iki(); } saveLog(); okuruIma(); iki('ura'); });
+addEventListener('pagehide', () => { ikiShime = true; saveLog(); okuruIma(); iki(); });   // ⚠ 閉じる とき「裏に 回った」も すぐ あとに 来る（上書き させない）
+addEventListener('pageshow', () => { ikiShime = false; });
+addEventListener('beforeunload', () => { ikiShime = true; okuruIma(); iki(); });
+// 送れなかった おしり：届いたと 分かるまで 名前を のこし、開く たびに もう 一度（3回ぶんまで。写しが 整理されて いたら あきらめる）
+const nokoriL = () => { try { return JSON.parse(localStorage.getItem(IKI + 'Nokori') || '[]'); } catch (e) { return []; } };
+async function nokoriOkuru() { if (DEV) return; for (const q of nokoriL()) { let ev = []; try { ev = ((JSON.parse(localStorage.getItem(q.k) || 'null') || {}).events || []).filter(e => e.t > q.u); } catch (e) {}
+    try { if (ev.length) { const res = await fetch(CLOUD_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ key: CLOUD_KEY, runId: q.k, device: DEVICE, ver: location.pathname, tag: q.g, build: q.b, events: ev }) }); if (!res.ok) continue; }
+      localStorage.setItem(IKI + 'Nokori', JSON.stringify(nokoriL().filter(p => p.k !== q.k))); } catch (e) {} } }
+setTimeout(nokoriOkuru, 4000);
+function maeMiru() { if (!MAE || !MAE.k) return null; let q = null; try { q = JSON.parse(localStorage.getItem(MAE.k) || 'null'); } catch (e) {} const ev = ((q && q.events) || []).filter(e => e.t > MAE.u);
+  const { k, u, ...m } = MAE; logEvent('mae', { ...m, e: MAE.e || 'nashi', ato: Math.round((Date.now() - MAE.w) / 1000), nokori: ev.length });
+  if (!DEV && !MAE.d && ev.length) { const L = nokoriL().filter(q => q.k !== k); L.push({ k, u, g: MAE.g, b: MAE.b }); try { localStorage.setItem(IKI + 'Nokori', JSON.stringify(L.slice(-3))); } catch (e) {} }
+  return ev; }
+if (DEV) window.__iki = { MAE, iki, maeMiru, ev: () => { try { return JSON.parse(localStorage.getItem(IKI)); } catch (e) { return null; } } };
 // 🔄 12/15 監督の iPhone が 前の 日の 版（1214e）を 開いて いた（Safari の 保存。12/12・12/13 も 公開の あと 最初の 1回は 古い 版）。
 //   起動したら 公開中の 版を 見に いき、新しければ 1回だけ 読みなおす（ゲームが はじまる 前だけ。はじまって いたら 知らせる だけ）
 //   ponytail：版の 名前の 大小で くらべる（edo-年月日+字）。12/23 まえの 名前（edo-1223e など）よりも 'edo-2…' の ほうが 大きいので、前の 版の 端末も 気づく。版の 印は 頭の 64KB の 中に 置く（12/23 は 51KB あたり）
 function buildCheck(t) { const m = String(t).match(/const BUILD = '([^']+)'/); if (!m || !(m[1] > BUILD)) return; const k = 'edoReload_' + m[1], again = !!sessionStorage.getItem(k);
   logEvent('build_old', { have: BUILD, live: m[1], started: !!S, again }); if (again) return; sessionStorage.setItem(k, '1');
-  if (!S) { const q = new URLSearchParams(location.search); q.set('v', m[1]); setTimeout(() => location.replace(location.pathname + '?' + q), 300); }
+  if (!S) { const q = new URLSearchParams(location.search); q.set('v', m[1]); setTimeout(() => { ikiNaze('han'); location.replace(location.pathname + '?' + q); }, 300); }
   else news('🔄 新しい 版が 出て いるよ。いちど ゲームを 閉じて ひらき直すと 入れかわる', ''); }
 if (DEV) window.__buildCheck = buildCheck;
 if (!DEV && !WATCH && /^https?:$/.test(location.protocol)) fetch(location.pathname + '?bv=' + Date.now(), { cache: 'no-store', headers: { Range: 'bytes=0-65535' } })   /* 頭の 64KB だけ（版の 印は 42KB あたり。公開先は 206 を 返すのを 12/15 に curl で 確認） */.then(r => (r.ok ? r.text() : '')).then(buildCheck).catch(() => {});
 logEvent('open', { build: BUILD, w: innerWidth, h: innerHeight, touch: (navigator.maxTouchPoints || 0) > 0, ua: navigator.userAgent.slice(0, 160) });
+maeMiru(); iki();   // 🩺 写しを 整理する（下の 🧹）より 先に 読む
 // 🧹 11/29：どの ゲームも 遊ぶたびに ログの 写しを 1本 ふやし、消す 所が なかった。監督が 遊んだ iPhone（pc-2j4xj・メモでは パパの 電話 ⚠）では 8/30 から 72本 たまり、
 //   11/25 の 夜から セーブが 通らなく なった（覚えた 落語・友だち・回覧板が 消えた）。⚠ 入れものが いっぱい は 推定 → 下の store と save_fail で 確かめる
 //   ログは クラウドに 送って あるので、電話の 中の 写しは 新しい 方から LOG_KEEP 本だけ 残す（同じ サイトの ほかの ゲームの ぶんも）
@@ -863,7 +888,7 @@ async function tutWalk(me, ms, turn) {   // 歩く（タッチの 端末では �
   tutKey('KeyW', true); if (turn) tutKey(turn, true);
   const t0 = performance.now(); while (performance.now() - t0 < ms && tutLive(me)) { await tutWait(100); if (me.untilAct && $('act').classList.contains('on')) break; }
   tutKey('KeyW', false); if (turn) tutKey(turn, false); if (touch) sb.style.display = sk.style.display = 'none'; if (!tutLive(me)) throw 'stop'; }
-function tutEnd(how) { if (!TUT) return; TUT.stop = true; logEvent('tut_end', { how }); setTimeout(() => location.reload(), 300); }
+function tutEnd(how) { if (!TUT) return; TUT.stop = true; logEvent('tut_end', { how }); setTimeout(() => { ikiNaze('tehon'); location.reload(); }, 300); }
 async function tutRun() { if (TUT) return; const me = TUT = { stop: false }; document.body.classList.add('tut'); logEvent('tut_start', {}); bgmStart();
   S = { name: 'れんしゅう', sex: '男', age: 10, mon: START_MON, day: 1, hungry: 0, house: null, job: null, tool: null, lent: false, bowls: 0, wear: ['futsu'], clothes: ['futsu'], know: {}, clk: 60 };
   $('news').innerHTML = ''; show('town'); refresh();
@@ -3605,6 +3630,15 @@ function kujiraBuy(k) { const q = KUJIRA.find(x => x.k === k); if (!q || !window
 window.kujiraSheet = kujiraSheet;
 // 🏯 12/23 参勤交代の 日（4月10日の 昼）
 window.sankinOk = () => { if (!S) return false; const c = calOf(S.day), ck = window.edoClock(); return c.m === 4 && c.d === 10 && !!ck && !ck.night; };
+// 📣 12/26 監督の セーブは 三月の 末。四月の 祭り（四日）・行列（十日）・鯨（十一日から）は、そばへ 行くまで だれも 教えて くれなかった → 前の 日ごろから 立ち話に 出し、その 日の 朝に ひとこと
+//   ことばは こちらの 決め。場所と 日は それぞれの 仕組み（edoMatsuri・sankinOk・kujiraOk）と 同じ
+const GYOJI = [[4, 2, 3, ['杉森さまの お祭りは、四日だってねえ', '屋台も 出るとさ。腹を すかせて おかねえとな']],
+  [4, 4, 4, ['杉森さまへ 行ったかい。屋台が ずらりだよ', 'だんごに 天ぷらに……。いけねえ、よだれが 出た'], '🏮 表を 通る 人が、みんな 杉森神社の ほうへ 歩いて いく。きょうは お祭りだ。'],
+  [4, 8, 9, ['十日は、お大名の 行列が 品川の 道を 通るそうだ', '前を 横ぎるんじゃ ないよ。しかられるからね']],
+  [4, 10, 10, ['きょうは 品川の 道を、お大名の 行列が 通るとよ', '見に 行きたいねえ。仕事さえ なけりゃあなあ'], '🏯 「お大名の 行列が 来るぞ」と、子どもらが 品川の 道の ほうへ 走って いった。'],
+  [4, 11, 16, ['品川の 沖に、鯨が 出たって 話だよ', 'くじらぁ？ どうせ 大きな 鯉だろう'], '🐋 魚屋「てえへんだ、品川の 沖に 鯨が 出たってよ！」'],
+  [5, 1, 9, ['品川の 鯨、まだ 沖に いるんだとさ', '……ほんとに いたのかい。鯉じゃ なかったのか']]];
+window.edoGyoji = day => { const c = calOf(day), i = GYOJI.findIndex(([m, a, b]) => c.m === m && c.d >= a && c.d <= b), q = GYOJI[i]; return q ? { i, p: q[3], asa: c.d === q[1] ? q[4] : null } : null; };
 const FISH_ODD = [...FISH, { k: 'zori', w: 5 }, { k: 'saifu', w: 3 }], fishN = () => Object.values(S.fish || {}).reduce((a, b) => a + b, 0);
 let FI = null, fishMode = 'umi';
 // 🎣 ハゼ釣り（パパ 12/12「ハゼ釣りもできるようにしよう」）：川では ほとんど ハゼ。さかりは 夏〜秋（6〜11月）、ほかの 月は あまり かからない。⚠ 月の さかい目と 出やすさは こちらの 決め
@@ -4954,6 +4988,7 @@ function dayAfter() {
   { const c = calOf(S.day); if (c.m === 1 && c.d === 1) { const wasKid = isKid(); if (S.age != null) S.age++; news(`🎍 あけまして おめでとう。${c.y}年目の 正月だ。${S.age != null ? `${S.name}は ${S.age}さいに なった。` : ''}`, 'k'); logEvent('new_year', { y: c.y, day: S.day, age: S.age });
     if (wasKid && !isKid()) { news('🎉 十さいに なって、大人の なかまいり。体も 大きく なった。', 'good'); window.dressMe && window.dressMe(); } }
     if (tomiDue().some(t => t.d === S.day)) news('🎫 きょうは 四月一日。杉森神社で 富くじの 当たりが 決まる 日だ。', 'k'); }
+  { const g = window.edoGyoji(S.day); if (g && g.asa) { news(g.asa, 'k'); logEvent('gyoji_asa', { i: g.i, day: S.day }); } }
   nakoMaybe();   // 🎎 ときどき 仲人を たのまれる
   if (window.KAWARA) window.KAWARA.morning();   // 📰 12/18 監督 12/15「家に来る散らし」
   { const wx = weatherOf(S.day); if (wx === 'rain') news('☔ きょうは 雨。和傘職人や 駕籠屋の 仕事が 繁盛しそうだ（+3文）。', 'k');
@@ -10021,7 +10056,8 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));   // ⚠ 11/23 リア�
 view.appendChild(renderer.domElement);
 // ⬛ 12/9 監督「あの真っ黒になるバグ」（パパ「PCであそんでたらまっくらになった」）：3D の 描く 力（WebGL）を なくしたら 記録して、セーブして 出なおす。⚠ 原因は 未確認
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); logEvent('gl_lost', { w: innerWidth, h: innerHeight, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, vis: document.visibilityState });
-  try { if (window.edoS && window.edoS()) save(); } catch (er) {} setTimeout(() => location.reload(), 1500); });   // 出なおすと きに ログは beforeunload で 送る
+  try { if (window.edoS && window.edoS()) save(); } catch (er) {} setTimeout(() => { window.ikiNaze('gl_lost'); location.reload(); }, 1500); });   // 出なおすと きに ログは beforeunload で 送る
+window.edoIki = () => ({ tx: renderer.info.memory.textures, ge: renderer.info.memory.geometries, px: renderer.domElement.width * renderer.domElement.height, heya: typeof inRoom !== 'undefined' && inRoom ? 1 : 0, bg: BGM.cur, bn: Object.keys(BGM.dec).length });
 renderer.domElement.addEventListener('webglcontextrestored', () => logEvent('gl_restored', {}));
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9cc4e4);
@@ -14570,7 +14606,7 @@ const AMB = (() => {
     morn: ['今朝の 井戸水、きゅっと 冷たくて 目が さめたよ', 'さあ、きょうも ひと稼ぎ するか'],
     day:  ['ぐうっと 腹が へった…… そばでも たぐるか', 'あっちの 通り、きょうは にぎやかだなあ', 'やれやれ、もう ひと歩き だ', 'おっと、財布の ひも ゆるめねえように しなきゃ'],
   };
-  let items = [], queued = [], lastRumorAt = -99999, lastRumorKey = '', atoN = 0, hokiD = 0, nextSoloAt = performance.now() + 5500, pIdx = 0;
+  let items = [], queued = [], lastRumorAt = -99999, lastRumorKey = '', atoN = 0, hokiD = 0, gyoD = 0, nextSoloAt = performance.now() + 5500, pIdx = 0;
   const v3 = new THREE.Vector3();
   const rumorPair = (a, b, now) => {
     const s = window.edoS && window.edoS(); if (!s || !s.name) return null;
@@ -14578,11 +14614,12 @@ const AMB = (() => {
       ise: [[`${nm}さん、お伊勢さんへ お参りして 来たってよ`, 'そいつは ありがてえ。こっちまで いい ことが ありそうだ'], [`${nm}さんは 伊勢まで 行ったんだって？`, '遠い 道だよ。よく ぶじに 帰って 来たねえ']] };
     const tabiL = k => { const q = TL[k][TA[k].said++ % 2]; lastRumorAt = now; lastRumorKey = 'tabi_' + k + (TA[k].said % 2); return q; };
     if (now - lastRumorAt > 12000) for (const k of ['kyo', 'ise']) if (TA[k] && !TA[k].said) { hideAll(); return tabiL(k); }   // 🏮 帰って さいしょの 立ち話は かならず 旅の 話
+    const gy = window.edoGyoji(s.day); if (gy && now - lastRumorAt > 12000 && gyoD !== s.day) { gyoD = s.day; hideAll(); lastRumorAt = now; lastRumorKey = 'gyoji'; logEvent('gyoji_uwasa', { i: gy.i, day: s.day }); return gy.p; }   // 📣 行事の ころは、その日 さいしょの 立ち話が それ
     if (now - lastRumorAt > (atoN ? 60000 : 12000) && window.edoAto && (P.x - a.x) * Math.sin(yaw) + (P.z - a.z) * Math.cos(yaw) > 2) { const q = window.edoAto.uwasa(); if (q) { atoN++; hideAll(); lastRumorAt = now; lastRumorKey = 'ato'; return q; } }   // 🐎 ほかの 人の うわさ（はじめの 1つは すぐ・あとは 1分 あける）
     const hk = window.edoHoki(s.day), hkL = () => hk.p[Math.floor(Math.random() * hk.p.length)];
     if (hk && now - lastRumorAt > 12000 && hokiD !== s.day && s.day % hk.f === 0) { hokiD = s.day; hideAll(); lastRumorAt = now; lastRumorKey = 'hoki'; return hkL(); }   // ☄ ほうき星の ころは、その日 さいしょの 立ち話が それ
     if (now - lastRumorAt < 35000 || Math.random() > 0.22) return null;
-    const cands = []; if (hk) cands.push(['hoki', hkL()]);
+    const cands = []; if (gy) cands.push(['gyoji', gy.p]); if (hk) cands.push(['hoki', hkL()]);
     for (const k of ['kyo', 'ise']) if (TA[k] && s.day - TA[k].d < 40) cands.push(['tabi_' + k + ((TA[k].said + 1) % 2), null]);
     const h = s.hyo || 0, F = s.fame || {};
     if (h <= -3 && F.baku) cands.push(['baku', [`こないだ ${nm}さん、賭場の ほうへ 歩いてたってな……`, 'しっ、声が 大きいよ。聞こえるって']]);
@@ -14727,7 +14764,7 @@ function blackFrac() { const gl = renderer.getContext(), w = gl.drawingBufferWid
   return b / 64; }
 function backTick(now) { if (document.hidden) return;   // ⚠ 描いた 直後（同じ コマ）に 読む。あとで 読むと 画面の 中身は 消えて いる
   if (BACK.chk && now >= BACK.chk) { BACK.chk = 0; const f = BACK.fake ?? blackFrac(), pre = BACK.pre ?? 0, bad = f >= 0.2 && f > pre + 0.15; logEvent('gl_back_chk', { black: +f.toFixed(2), pre: +pre.toFixed(2), bad });
-    if (bad) { try { if (window.edoS && window.edoS()) save(); } catch (er) {} setTimeout(() => location.reload(), 300); } BACK.k = now; return; }
+    if (bad) { try { if (window.edoS && window.edoS()) save(); } catch (er) {} setTimeout(() => { window.ikiNaze('kuro'); location.reload(); }, 300); } BACK.k = now; return; }
   if (!BACK.chk && now - BACK.k > 5000) { BACK.k = now; BACK.pre = blackFrac(); } }
 function drawScene() { drawScene0(); backTick(performance.now()); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { BACK.hid = performance.now(); return; }
@@ -16116,6 +16153,14 @@ function roomBlocked(x, z, r) {
     return Math.abs(x - q.x) < hw + r * 0.7 && Math.abs(z - q.z) < hd + r * 0.7; });
 }
 const frontCell = () => { const { W, D } = roomDim(), fx = P.x - Math.sin(yaw) * 0.8, fz = P.z - Math.cos(yaw) * 0.8; return { i: Math.floor((fx - RM.x + W / 2) / RM.c), j: Math.floor((fz - RM.z + D / 2) / RM.c), fx, fz }; };
+// 🪑 12/26 遊びの 記録：家具を 断られた 79回の 多くが「じぶんが 立って いる 所」→ 断らずに 置いて、じぶんが 近くへ よける
+//   よける 所は、家具を 置いた あとも 戸口か ふすまか 廊下の 戸まで 歩いて 行ける 所だけ（とじこめない）。なければ 前と 同じに 断る
+function yokeru(q, fw, fd) { const { g, W, D } = roomDim(), hw = fw * RM.c / 2 - 0.12 + 0.36, hd = fd * RM.c / 2 - 0.12 + 0.36, T = 0.25, aku = (x, z) => !(Math.abs(x - q.x) < hw && Math.abs(z - q.z) < hd) && !blocked(x, z, 0.5);
+  const de = [g.r > 0 && !g.up ? null : g.door, g.hall, g.n > 1 && g.r > 0 ? [0, g.d - 1] : null, g.n > 1 && g.r < g.n - 1 ? [g.w - 1, g.d - 1] : null].filter(Boolean).map(([a, b]) => [RM.x - W / 2 + (a + 0.5) * RM.c, RM.z - D / 2 + (b + 0.5) * RM.c]);
+  const L = []; for (let a = -10; a <= 10; a++) for (let b = -10; b <= 10; b++) { const x = P.x + a * T, z = P.z + b * T, d = Math.hypot(a, b) * T; if (d <= 2.5 && Math.abs(z - RM.z) < D / 2 - 0.5 && aku(x, z)) L.push([d, x, z]); } L.sort((a, b) => a[0] - b[0]);
+  const mita = new Set(); for (const [, x0, z0] of L) { const K = (x, z) => Math.round((x - P.x) / T) + ',' + Math.round((z - P.z) / T); if (mita.has(K(x0, z0))) continue; const S0 = [[x0, z0]]; mita.add(K(x0, z0));
+    while (S0.length) { const [x, z] = S0.pop(); if (de.some(([a, b]) => Math.hypot(a - x, b - z) < 0.6)) return [x0, z0]; for (const [a, b] of [[T, 0], [-T, 0], [0, T], [0, -T]]) { const k = K(x + a, z + b); if (!mita.has(k) && Math.abs(z + b - RM.z) < D / 2 + 0.3 && aku(x + a, z + b)) { mita.add(k); S0.push([x + a, z + b]); } } } }
+  return null; }
 const myCell = () => { const { W, D } = roomDim(); return { i: Math.floor((P.x - RM.x + W / 2) / RM.c), j: Math.floor((P.z - RM.z + D / 2) / RM.c) }; };
 function roomSpot() {
   if (inHall) { const lx = P.x - RM.x, lz = P.z - RM.z;
@@ -16146,9 +16191,11 @@ function roomSpot() {
     return { k: 'u_put', txt: () => `⬇ ${nm ? nm.n : ''}を ここに 置く`, go: () => { let i = f.i, j = f.j; const [fw, fd] = nm.fp || [1, 1]; if (fw > 1 && f.fx - (RM.x - roomDim().W / 2 + (i + 0.5) * RM.c) < 0) i--; if (fd > 1 && f.fz - (RM.z - roomDim().D / 2 + (j + 0.5) * RM.c) < 0) j--;
       // 🛏 12/2 監督「布団にめり込んだ」：おくを 向いて 2ますの ふとんを 置くと じぶんの ますに かかって 動けなく なった → じぶんに かからない 置き方を さがす
       const onMe = (a, b) => { const q = cellPos(a, b, it.k), hw = fw * RM.c / 2 - 0.12, hd = fd * RM.c / 2 - 0.12; return Math.abs(P.x - q.x) < hw + 0.35 && Math.abs(P.z - q.z) < hd + 0.35; };
+      { const G = roomDim().g, H = (v, m) => Math.max(0, Math.min(m, v)); i = H(i, G.w - fw); j = H(j, G.d - fd); }   // かべに 向いて 立つと 部屋の 外を さす → かべぎわに
       const cand = [[i, j]]; for (let a = f.i - fw + 1; a <= f.i; a++) for (let b = f.j - fd + 1; b <= f.j; b++) cand.push([a, b]);
-      const ok2 = cand.find(([a, b]) => !onMe(a, b) && window.uchiFits(carry, a, b)); if (ok2) [i, j] = ok2; else if (onMe(i, j)) { window.news('じぶんが 立って いる 所には 置けない。少し さがって 置こう', 'bad'); return logEvent('uchi_place_ng', { k: it.k, i, j, why: 'me' }); }
-      if (window.uchiPut(carry, i, j)) { carry = -1; roomBuild(); setCarryMesh(); uchiFuda(); } else { window.news('ここには 置けない（かべ・ほかの 物・入口・押入れの 前）', 'bad'); logEvent('uchi_place_ng', { k: it.k, i, j }); } } }; }
+      const ok2 = cand.find(([a, b]) => !onMe(a, b) && window.uchiFits(carry, a, b)); let yo = null; if (ok2) [i, j] = ok2; else { const ok3 = cand.find(([a, b]) => onMe(a, b) && window.uchiFits(carry, a, b) && (yo = yokeru(cellPos(a, b, it.k), fw, fd))); if (ok3) [i, j] = ok3; }
+      if (!ok2 && !yo && onMe(i, j)) { window.news('じぶんが 立って いる 所には 置けない。少し さがって 置こう', 'bad'); return logEvent('uchi_place_ng', { k: it.k, i, j, why: 'me' }); }
+      if (window.uchiPut(carry, i, j)) { carry = -1; if (yo) { logEvent('uchi_yoke', { k: it.k, i, j, d: +Math.hypot(yo[0] - P.x, yo[1] - P.z).toFixed(2) }); P.x = yo[0]; P.z = yo[1]; } roomBuild(); setCarryMesh(); uchiFuda(); } else { window.news('ここには 置けない（かべ・ほかの 物・入口・押入れの 前）', 'bad'); logEvent('uchi_place_ng', { k: it.k, i, j }); } } }; }
   { let bi = -1, bd = 0.95; famP.forEach((q, n) => { const d = Math.hypot(f.fx - q.x, f.fz - q.z); if (d < bd) { bd = d; bi = n; } });   // 👪 家族の 前
     const fm = bi >= 0 && window.edoFam()[bi]; if (fm) return { k: 'u_fam', idx: bi, txt: () => `💬 ${fm.name}と 話す`, go: () => window.famSheet(bi) }; }
   { const kn = (g.kura || []).findIndex(([ki, kj]) => f.i >= ki && f.i < ki + 2 && f.j >= kj && f.j < kj + window.KURA_D), kk = g.kuraN; if (kn >= 0) return { k: 'u_kura', idx: kk, txt: () => `🏯 ${window.KURA_N[kk]}を 開ける`, go: () => window.kuraSheet(kk) }; }
