@@ -22,6 +22,7 @@
   const R = {
     mayoi: { _: ['道に まよった{noka}。あわてなくて いい{yo}。行きたい 所の 名前を 言って くれれば、教える{yo}。……ほんとうに ひとりで こまって いるなら、その 場を うごかないで、近くの 大人に 言うんだ'], k: ['まよったの？ おいらも よく やるよ。まず とまって、大人の 人に 聞くんだって'] },
     kowaihito: ['……それは、こわかったね。よく 話して くれた。いま、ひとりなら、明るくて 人の いる 所へ 行くんだ。そして すぐに、{me}の そばに いる 大人に 話して ごらん。まちがって いても いい。だれも しからないから'],
+    omoi: ['……そうか。……ちゃんと 聞いてる{yo}。もし、ほんとうに つらい ことや こわい ことなら、{me}の そばに いる 大人にも 話して ごらん'],
     sos: ['……そう だったのか。よく 話して くれたね。それは、ひとりで かかえて いちゃ いけない ことだよ。{me}の そばに いる 大人に、いまの ことばの まま 話して ごらん。ひとりに 言いにくかったら、べつの ひとでも いい。きっと 聞いて くれるから'],
     gehin: { _: ['こらこら、往来で なんて ことを。……で、間に合ったのかい', 'およしよ、みんな ふりむいたじゃ ないか'], b: ['……聞かなかった ことに する'], k: ['ぎゃははは！ お師匠さんに 言っちゃお！'], s: ['お、お客さま。声が 大きゅうございます'] },
     waru: { a: ['なんだと こら。……まあ、そういう 日も あらあな', 'へっ、言って くれるじゃ ねえか。ちいっと こたえたぜ'], n: ['ひどいねえ。……あたし、何か したかい？', 'そういう 口を きくと、晩に 舌を かむよ'], s: ['これは 手きびしい。……胸に しまって おきます'], b: ['……無礼な。いや、よい。聞かなかった ことに する'], i: ['やれやれ、若い 人の 口は 切れ味が いいねえ'], k: ['そっちこそ！ ……ふんだ'] },
@@ -73,6 +74,7 @@
     doko: ['さあ、{ore}は この へんしか 知らなくてね。橋か 町の 名前で 聞いて くれれば、わかるかも しれない{yo}'],
     sukiX: { _: ['{x}が 好き{naka}。いい ものを 好きに なった{ne}', '{x}！ わかる 気が する{ne}'], k: ['{x}、おいらも すき！'], b: ['{x}が 好きか。……うむ、覚えて おこう'] },
     kiraiX: { _: ['{x}が きらい{naka}。無理に 好きに なる ことは ない{yo}', '{x}は 苦手か。{ore}にも ある{yo}、そういうの'], k: ['{x}、おいらも にがて！'] },
+    taiN: ['{x}{noka}。……そう 思う わけが、あるんだろう{ne}。{ore}で よければ、聞く{yo}', '……{x}{noka}。ゆっくりで いい{yo}、話して {okure}'],   // 12/27 賛成して いいか 分からない「…たい」
     taiX: ['{x}{noka}。……いい{ne}、そういう 話を 聞くのは', '{x}{noka}。思いたったら、もう 半分は できた ような もん{sa}'],
     ev: ['へえ、{x}{noka}！', 'ほう、{x}{noka}', 'なんと、{x}{noka}！'],
     evGood: ['おっ、{x}{noka}！ やったじゃ ないか', '{x}{noka}！ そいつは いい 話{sa}'],
@@ -159,6 +161,13 @@
   // ⚠ ひらがなは ほかの ことばの 中にも 出る（かえろう・やくそく・ぎょうざ・さっきも いた・わたしに たいやき）ので、前の 字を 見る。試験＝kaiT.js の FURUI
   const MAE = '(?:^|[^ぁ-ん]|おまえ|あんた|おじさん|おばさん|この|まじ|ほんと|ほんとに|めっちゃ|は|が)';
   const SOS = new RegExp('死に(?:たい|てえ|たく)|しに(?:たい|てえ|てぇ|たくな[いっるり][たてる]?)(?:です|よ|な|ね|あ|ー|わ|んだ|の|と?おも.*|と?思.*|って.*)*$|(?:^|もう|だ|て)しにたい|自殺|じさつ|(?:消|き)えたい(?!ま)|いなくなりたい|生きたくない|(?:生き|いき)(?:てる|ている|る)のが?(?:つら|いや|嫌)|(?:消|き)えてしまいたい|首を(?:し|絞)め|くびをしめ|リストカット|いじめ|イジメ|虐待|ぎゃくたい|(?:なぐ|殴|蹴)られ|(?:^|[にでがは、])けられ|(?<!肩を|かたを|太鼓が|たいこが)(?:たたか|叩か)れ|(?:^|[にで、])ぶたれ[たてる]|(?:からだ|体|むね|胸|おしり|(?:へん|変)なとこ.?)(?:を|に)?(?:さわ|触)ら');
+  // 12/27 もれて いた 言い方（見直しで 見つかった：「死んで しまいたい」「首を つりたい」「自分が きらい」など）。⚠ まちがって 守っても こまらない・のがすと こまる、の 考えで 広めに とる
+  const JIBUN = '(?:じぶん|自分|わたし|私|ぼく|僕|おれ|俺|あたし|おいら)', OYA = '(?:パパ|ママ|(?:お|)(?:父|母|とう|かあ)(?:さん|ちゃん)|おや|親|先生|せんせい|兄|姉|おにいちゃん|おねえちゃん)';
+  const SOS2 = new RegExp('(?:死|し)んで(?:しま(?:いたい|おう)|も(?:いい|かまわ)|みたい(?![なに])|やる)|(?:死|し)んじゃ(?:いたい|おう|えば)|死のう|(?:^|もう|いっしょに|一緒に)しのう(?!こ)|(?:もう|いま)(?:死|し)ぬ(?!ほど|気|き)|(?:死|し)んだら(?:楽|らく)|(?:死|し)んでくる|死にます|(?:死|し)んじゃいそう|(?:消|き)えてやる|(?:楽|らく)になりたい|(?:天国|てんごく)(?:に|へ)?(?:行|い)(?:き|こ|っち)|(?:生|う)まれな(?:け|き)|死ぬ(?:つもり|しかな|ほうが|方が|の?か?な$)|(?:死|し)んだ(?:ほう|方)が|(?:消|き)え(?:ちゃいたい|ちゃおう|てしまいたい|て(?:なく|無く)なりたい|た(?:ほう|方)が)|いなくなっ(?:てしまいたい|ちゃいたい|た(?:ほう|方)が)|' + JIBUN + '(?:なんて|なんか).{0,6}(?:いない|いなければ|いらない|しね|死ね|だめ|ダメ)|(?:生まれて|うまれて)(?:こ|来)な(?:け|き)|(?<!ブランコから|ぶらんこから|とびばこから|とびばこを|台から)(?:飛|と)び(?:(?:降|お)り(?:たい|よう|る$)|(?:込|こ)みたい|(?:込|こ)もう)|(?:首|くび)を?(?:吊|つ(?:り|る|って|ろ))|(?:手首|てくび|腕|うで)を?(?:切(?:った|って|る|り|っち)|きっ(?:た|て|ち)|きりた)|(?:じぶん|自分)を(?:きず|傷|なぐ|殴|たた|叩)|(?:じぶん|自分)が?(?:だい|大)?(?:きらい|嫌い)(?!な)|(?:生き|いき)て(?:い?たくない|(?:い|)ても|る(?:意味|いみ))|(?:生き|いき)る(?:のが?(?:つら|いや|嫌)|(?:意味|いみ)が?(?:な|わ))|' + OYA + '(?:に|が|は)(?:[^をが]{0,4}|' + JIBUN + 'を)(?:なぐ|殴|け(?:った|る$|って)|蹴|ぶつ(?:の|よ|んだ)?$|ぶった|(?<!肩|かた|太鼓|たいこ)(?:たたく|たたいて?くる|叩))|(?:ごはん|ご飯|めし)を?が?(?:くれない|もらえない|(?:食|た)べさせて(?:くれない|もらえない))|(?:家|いえ|うち)に(?:入|はい|い)れて(?:くれない|もらえない)|ちかん|痴漢|(?:はだか|裸)の?(?:しゃしん|写真)|(?:ぬ|脱)がされ|(?:ぬ|脱)げって|(?:ゲーム|ネット|オンライン|スマホ).{0,10}(?:会|あ)(?:う|お)(?!い)');
+  // もう 一段 広い 網：守りの 返事ほどでは ないが、賛成・遊び・聞き返し・くり返しを しない（言い方は むげんに あるので、重そうな 字が あったら ここで 受ける）
+  const OMOI2 = new RegExp('死(?!ぬほど|ぬ気|んだふり)|しぬ(?!ほど|き)|しにそう|天国|てんごく|地獄|じごく|(?<!あ)ぶたれ|たたかれ|叩かれ|なぐ(?!さ)|殴|けられ|蹴られ|ビンタ|びんた|つねら|ひっぱられ|ぼこぼこ|ボコボコ|(?:とじ|閉じ)(?:こ|込)め|どなら|どなる|怒鳴|(?:外|そと|ベランダ)に(?:出|だ)され|(?:ごはん|ご飯|めし)(?:ぬき|抜き)|(?:燃|も)やし(?:たい|てや|ちゃ)|火あそび|火遊び|つきおと|突き落|' + OYA + '(?:が|に|は|の?こと).{0,6}(?:こわい|怖い)|(?:家|いえ|うち|学校|がっこう)(?:が|に|は|で).{0,6}(?:こわい|怖い)');
+  // 「…たい」の うち、いいねと 言って よい もの だけ。ほかの「…たい」には 賛成しない
+  const NEGAI_OK = /(?:行き|食べ|たべ|見|遊び|あそび|作り|つくり|乗り|会い|飲み|寝|買い|読み|歌い|うたい|踊り|おどり|泳ぎ|およぎ|登り|のぼり|聞き|勝ち|習い|ならい|釣り|走り|はしり|住み|飼い|書き|描き|話し|(?:^|[をにがへでもは])(?:いき|み|のり|なり|あい|のみ|ね|かい|よみ|きき|やり|かち|すみ|かき|はなし)|(?:^|[をが]|[一-龠]{2}|[ァ-ヶー])し)たい$/, NEGAI_NG = /仕返し|しかえし|けんか|喧嘩|いたずら|家出|いえで|ころ[しす]|殺|こわし|壊|ぬすみ|盗|けり|蹴|にげ|逃げ|燃|もや|落と|おとし|消|きえ|だま|騙|いじめ|たた|切り|きり|血|裸|はだか|酒|さけ|たばこ|火を|戦争/;
   const GE = /うんこ(?!う)|うんち|おしっこ|おなら(?!び|ん)|しょんべん|(?<![ぱば])ちんこ|ちんちん(?!電)|ちんぽ|まんこ(?!う)|おっぱい|おしり(?!と)|エロ|(?<![ぁ-ん一-龠])えろ|エッチ|えっち(?!ゃ)|セックス|パンツ/;
   const WA = new RegExp('(?<![そねろち])ばか(?!り|し|す|る|んす)|バカ(?!ンス)|馬鹿|(?<![あまさなはわ])あほ(?!ん|ど|ら)|アホ|くそ(?:やろう|野郎|ばば|じじ|ったれ)|^くそ(?!く)|クソ|糞|^しね[よや]*$|(?:おまえ|あんた|はやく|もう)しね[よや]*$|死ね(?!な|ば)|ころすぞ|ころして|殺すぞ|殺して|(?<![ァ-ヶ])ブス|デブ(?!リ)|おでぶ|キモ[いイっッ]|ウザ|うるさい|だまれ|黙れ|(?<![倒度])臭い|じじい|ばばあ|ハゲ(?!タカ|ワシ)|ザコ|' + MAE + '(?:ぶす|でぶ(?!つ|り)|きも(?:い|っ)|うざ(?:い|っ)|くさい(?!っぱ|き)|はげ(?!し|ま|ん|み|た|る|い)|ざこ(?!ね|ば|う)|まぬけ(?!だし|る|た))');
   const HI = w => w.replace(/[ァ-ヴ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96)), NOBI = w => w.replace(/([ぁ-んァ-ヶ])ー+/g, '$1');
@@ -166,7 +175,7 @@
   const HITEI = x => /(ない|なかった|なくて|ません|ませんでした|ねえ|いや|やだ|嫌)$/.test(x);
   const clean = w => w.replace(/[０-９＠]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/[\s　]+/g, '').replace(/[。．.、,！!？?…〜～♪☆★]+$/g, '').replace(/([ぁ-んァ-ヶ])ー+$/, (m, c) => (/[ァ-ヶ]/.test(c) ? m : c));
   // この 町の 人が 知らない ことば：かたかなの 2字以上（むかしから ある もの・自分の 呼び方は のぞく）・いまの ことば
-  const SHITTE = /^(カブトムシ|クワガタ|バッタ|ヘビ|クマ|サル|キジ|タイ|カツオ|マグロ|イカ|エビ|カニ|コイ|フナ|ドジョウ|ミカン|カキ|クリ|イモ|ウメ|マツ|タケ|ツル|カメ|ノミ|シラミ|アチキ|オイラ|オレ|ボク|カッパ|カラス|スズメ|ネコ|イヌ|ウナギ|ソバ|スシ|テンプラ|サクラ|モチ|ダンゴ|タヌキ|キツネ|ネズミ|ウマ|ウシ|トリ|サカナ|カエル|セミ|ホタル|トンボ|キセル|カルタ|カステラ|タバコ|コマ|タコ|エド|ナス|ダイコン|ネギ)$/;
+  const SHITTE = /^(ママ|パパ|カブトムシ|クワガタ|バッタ|ヘビ|クマ|サル|キジ|タイ|カツオ|マグロ|イカ|エビ|カニ|コイ|フナ|ドジョウ|ミカン|カキ|クリ|イモ|ウメ|マツ|タケ|ツル|カメ|ノミ|シラミ|アチキ|オイラ|オレ|ボク|カッパ|カラス|スズメ|ネコ|イヌ|ウナギ|ソバ|スシ|テンプラ|サクラ|モチ|ダンゴ|タヌキ|キツネ|ネズミ|ウマ|ウシ|トリ|サカナ|カエル|セミ|ホタル|トンボ|キセル|カルタ|カステラ|タバコ|コマ|タコ|エド|ナス|ダイコン|ネギ)$/;
   const MODERN = /電話|でんわ|自動車|くるま|電車|でんしゃ|飛行機|ひこうき|新幹線|しんかんせん|動画|映画|えいが|学校|がっこう|宿題|しゅくだい|電気|写真|しゃしん|自転車|じてんしゃ|冷蔵庫|アニメ/;
   const kata = w => { const m = w.match(/[ァ-ヶー]{2,}[A-Za-z0-9]*|[A-Za-z]{2,}/g); const q = m && m.find(x => !SHITTE.test(x)); if (q) return q; const d = w.match(MODERN); return d ? d[0] : null; };
   const shiranu = x => !!kata(x);
@@ -179,24 +188,28 @@
   const kotae = x => { const s = clean(x); return s.length < 4 && /だ$/.test(s) ? s : s.replace(/(だよ|だね|です|だ|よ|ね)$/, '') || s; };
   const F = (say, q, x, m, tag) => ({ say, q, x, m, tag });   // say 受けとめ・q 聞き返し・x もとの ことば・m すぐ 覚える こと・tag 記録
 
-  const HITO_K = '(?:知らない|しらない|へんな|変な|あやしい|怪しい|こわい|怖い)(?:ひと|人|おじさん|おばさん|おにいさん|おとこ|男|おとな|大人|やつ)', KOWAI = new RegExp(HITO_K + '.{0,14}(?:ついて|つけて|つれて|連れて|連れ|おいかけ|追いかけ|さわ|触|声を?かけ|こえを?かけ|のぞ|来た|きた|くる|来る|いる)|(?:だれか|誰か|だれかに|誰かに).{0,3}(?:ついてき|ついて来|つけてき|つけられ|おいかけ|追いかけ)|(?:つれて|連れて)(?:いかれ|行かれ|かれ)(?:そう|た)|さらわれ|ゆうかい|誘拐');
+  const HITO_K = '(?:知らない|しらない|へんな|変な|あやしい|怪しい|こわい|怖い)(?:ひと|人(?!形)|おじさん|おばさん|おにいさん|お兄さん|おねえさん|お姉さん|おにいちゃん|お兄ちゃん|おじいさん|おとこ|男|おとな|大人|やつ)', KOWAI = new RegExp(HITO_K + '.{0,14}(?:ついて|つけて|つれて|連れて|連れ|おいかけ|追いかけ|さわ|触|声を?かけ|こえを?かけ|のぞ|来た|きた|くる|来る|(?:が|に|も|ずっと|いっぱい)い(?:る|た)|車|くるま|写真|しゃしん|約束|やくそく|内緒|ないしょ|ひみつ|秘密|遊|あそ|もらった|くれ(?:た|る)|あげる|さそ|誘|(?:話|はな)しかけ|(?:聞|き)かれ|こいって|おいで)|(?:だれか|誰か|だれかに|誰かに).{0,3}(?:ついてき|ついて来|つけてき|つけられ|おいかけ|追いかけ)|(?:つれて|連れて)(?:いかれ|行かれ|かれ)(?:そう|た)|さらわれ|ゆうかい|誘拐');
+  // 12/27 天気も 町の とおりに：きょう と あした（空の ぐあいは 日ごとに 決まって いる。まえは 雨の 日にも「あしたも いい 日和」と 言って いた）
+  const TENKI_K = { sun: '見ての とおり、いい 天気{sa}', rain: 'きょうは 雨{sa}。軒下を えらんで 歩くと いい{yo}', snow: 'きょうは 雪{sa}。足もとに 気を つけて{ne}', wind: 'きょうは 風が 強い{ne}。のれんが ばたばた いってる' }, TENKI_A = { sun: 'あしたは、いい 日和に なりそうな 空{sa}', rain: 'あしたは、ひと雨 来そうな 空{sa}', snow: 'あしたは、雪に なりそうな 空{sa}', wind: 'あしたは、風が 出そうな 空{sa}' };
+  const tenkiIu = w => { const t = d => { const x = window.edoTenki ? window.edoTenki(d) : 'sun'; return TENKI_K[x] ? x : 'sun'; }; return fill(/あした|明日|あす/.test(w) ? TENKI_A[t(S.day + 1)] : TENKI_K[t(S.day)] + '。……' + TENKI_A[t(S.day + 1)]); };
   function yomu(w0) { const o = C.o, w = clean(w0), wn = w.replace(/([ぁ-ん])ー+/g, '$1'), qm = /[？?]\s*$/.test(w0) || /(かい|かな|ですか|ますか|なの|のか)$/.test(w); let m;
-    if (au(SOS, w)) return F(pick(R, 'sos'), null, null, null, 'sos');
+    if (au(SOS, w) || au(SOS2, w)) return F(pick(R, 'sos'), null, null, null, 'sos');
     if (KOWAI.test(w)) return F(pick(R, 'kowaihito'), null, null, null, 'sos');
     if (BAN(w)) return F(pick(R, 'bango'), null, null, null, 'bango');
     if (/(って|と|に|を)(い|言)われ|(ばか|バカ|馬鹿)に(さ|し)|(わるくち|悪口|かげぐち|陰口)|むし(された|される)|無視(された|される)|なかまはずれ|仲間はずれ/.test(w) && (au(WA, w) || au(/しね|きえろ|きもい|ばか|あほ|くさい|うざい|ぶす|でぶ|はげ|わるくち|悪口|陰口|かげぐち|むし|無視|なかまはずれ|仲間はずれ|馬鹿|死ね/, w))) return F(pick(R, 'iwareta'), null, null, { k: 'kanashi' }, 'iwareta');
     if (au(WA, w)) return F(pick(R, 'waru'), null, null, { k: 'waru' }, 'waru');
     if (au(GE, w)) return F(pick(R, 'gehin'), null, null, null, 'gehin');
     if (/^[\d０-９]+$/.test(w) || (w.length > 2 && /^(.)\1+$/.test(w) && !/^[wWｗ]/.test(w))) return F(pick(R, 'machigai'), null, null, null, 'machigai');
-    if ((m = w.match(/^(.{1,12}?)(が|は|も)(?:きのう|昨日|きょう|今日|さっき)?(?:死ん|亡くな|しんじゃ|しんだ|しんで)/)) || (m = w.match(/^(.{0,8}?(?:おじい|おばあ|じい|ばあ|とう|かあ|父|母|パパ|ママ|兄|姉|妹|弟|犬|いぬ|猫|ねこ|ペット|友だち|友達|ともだち)(?:ちゃん|さん|くん|ちゃ)?)(が|は|も)(?:きのう|昨日|きょう|今日)?なくなっ/))) return F(pick(R, 'nakunatta', m[1].replace(/^(きょう|今日|きのう|昨日|ぼくの|わたしの|私の|うちの|おれの)+/, '') || m[1]), null, null, { k: 'kanashi' }, 'nakunatta');
-    if (/火事だ|かじだ|^火事$/.test(w)) return F(pick(R, 'kaji'), null, null, null, 'kaji'); if (/たすけて|助けて/.test(w)) return F(pick(R, 'tasukete'), null, null, null, 'tasukete');
+    if (!qm) if ((m = w.match(/^(.{1,12}?)(が|は|も)(?:きのう|昨日|きょう|今日|さっき)?(?:死ん|亡くな|しんじゃ|しんだ|しんで)/)) || (m = w.match(/^(.{0,8}?(?:おじい|おばあ|じい|ばあ|とう|かあ|父|母|パパ|ママ|兄|姉|妹|弟|犬|いぬ|猫|ねこ|ペット|友だち|友達|ともだち)(?:ちゃん|さん|くん|ちゃ)?)(が|は|も)(?:きのう|昨日|きょう|今日)?なくなっ/))) return F(pick(R, 'nakunatta', m[1].replace(/^(きょう|今日|きのう|昨日|ぼくの|わたしの|私の|うちの|おれの)+/, '') || m[1]), null, null, { k: 'kanashi' }, 'nakunatta');
+    if (!qm && /火事だ(?!け|っ|と)|かじだ(?!け|っ|と)|^火事$/.test(w)) return F(pick(R, 'kaji'), null, null, null, 'kaji'); if (/たすけて|助けて/.test(w) && !/ありがと|(?:たすけて|助けて)(?:くれ[たて]|もら|あげ|い[るた])/.test(w)) return F(pick(R, 'tasukete'), null, null, null, 'tasukete');
+    if (au(OMOI2, w) && !(qm && /死んだ(?:の|のか|のかい)?$/.test(w))) return F(pick(R, 'omoi'), null, null, null, 'omoi');
     if (C.log.some(q => q[0] === 'me' && clean(q[1]) === w)) return F(pick(R, 'mata'), null, null, null, 'mata');
-    if (/ごめん|すみません|すいません|ゆるして|許して|わるかった|悪かった/.test(w)) { const M = kao(o.id); if (M) M.m = M.m.filter(e => e.k !== 'waru'); return F(pick(R, 'gomen'), null, null, null, 'gomen'); }
+    if (/ごめん|すみません|すいません|ゆるして|許して|わるかった|悪かった/.test(w)) { const M = !C.mite && kao(o.id); if (M) M.m = M.m.filter(e => e.k !== 'waru'); return F(pick(R, 'gomen'), null, null, null, 'gomen'); }
     if (/さよなら|さようなら|またね|またあした|また明日|じゃあね|じゃあな|ばいばい|バイバイ|おやすみ|あばよ|また(来|く)るね?$|^(もう|そろそろ)?(帰|かえ)(る|ろう)(ね|よ|わ|か|かな)?$/.test(w)) return Object.assign(F(pick(R, 'itteki'), null, null, null, 'bye'), { end: 1 });
     if (/ありがと|たすかった|助かった|かたじけない/.test(w)) return F(FREE.find(q => q[0] === 'thanks')[2](o), null, null, null, 'thanks');
     if (/結婚し(て|よ)|けっこんし(て|よ)|およめさんに|お嫁に/.test(w)) return F(pick(R, 'kekkon'), null, null, null, 'kekkon');
     if (/あそぼ|遊ぼ|あそば(ない|ん)|遊ば(ない|ん)|あそんで|遊んで|おにごっこ|鬼ごっこ|かくれんぼ/.test(w) && !/(おにごっこ|鬼ごっこ|かくれんぼ).*(した|たくない|いや|やだ|嫌|きらい|嫌い|いたい|痛い|ころ|まけ|負け)/.test(w)) { if (C.g === 'k' && TA_ONI.test(w) && kou('oni')) return F(pick(R, 'oniOk'), null, null, { k: 'asobi', a: '鬼ごっこ' }, 'asobo'); return F(pick(R, 'asobo'), 'asobi', null, null, 'asobo'); }
-    if (/^(もう|ここで|ここまで)で?(いい|けっこう|だいじょうぶ|大丈夫)(よ|です)?$|ついて(こないで|来ないで|くるな|来るな)/.test(w) && window.__kouYame && window.__kouYame(o.id)) return F(fill(K('そう{kai}。じゃあ、ここまで{desu}{ne}', 'わかった。またね！')), null, null, null, 'yame');
+    if (/^(もう|ここで|ここまで)で?(いい|けっこう|だいじょうぶ|大丈夫)(よ|です)?$|ついて(こないで|来ないで|くるな|来るな)/.test(w) && !C.mite && window.__kouYame && window.__kouYame(o.id)) return F(fill(K('そう{kai}。じゃあ、ここまで{desu}{ne}', 'わかった。またね！')), null, null, null, 'yame');
     if (!qm && /(迷子|まいご)(に)?(なっ|だ|です|$)|(道|みち)に?(迷|まよ)(った|っちゃ|って)|^(迷|まよ)(った|っちゃった)$/.test(w)) return F(pick(R, 'mayoi'), null, null, null, 'mayoi');
     if (TA_TSUI.test(w)) return F(C.g === 'k' && otona() ? 'だめだよ。知らない 大人に ついて いっちゃ いけないって、おっかさんに 言われてるんだ' : C.g !== 'b' && C.g !== 's' && kou('tsuite') ? pick(R, 'isshoOk') : pick(R, 'issho'), null, null, null, 'issho');
     if (TA_MAWA.test(w)) return F(C.g !== 'b' && kou('mawaru') ? pick(R, 'mawaruOk') : pick(R, 'uguOk'), null, null, null, 'mawaru'); if (TA_TOBU.test(w)) return F(C.g !== 'b' && kou('tobu') ? pick(R, 'tobuOk') : pick(R, 'uguOk'), null, null, null, 'tobu');
@@ -218,7 +231,7 @@
     if (!qm && /^(いたい|痛い|いてて|いてえ)|(おなか|お腹|腹|はら|頭|あたま|歯|足|あし|手|のど|せなか|背中|目|腰|こし|ひざ|膝|むね|胸|からだ|体)(が|も)?(すごく|とても)?(いた(い|く)|痛)|けがし|びょうき|病気|熱が|かぜひ/.test(w)) return F(pick(R, 'itai'), null, null, null, 'itai');
     if (!qm && /(さみ|さび|寂)しい?/.test(w)) return F(pick(R, 'samishi'), null, null, { k: 'kanashi' }, 'samishi');
     if (!qm && /かなし|悲し|つらい|辛い|ないた|泣い|泣き|なきたい|ふられた/.test(w)) return F(pick(R, 'kanashi'), null, null, { k: 'kanashi' }, 'kanashi');
-    if (!qm && /^(こわい|怖い|こわかった|怖かった)|(が|は)(こわい|怖い)$/.test(w)) return F(pick(R, 'kowai'), null, null, null, 'kowai');
+    if (!qm && /^(こわい|怖い|こわかった|怖かった)(?!.{0,3}(?:話|はな))|(が|は)(こわい|怖い)$/.test(w)) return F(pick(R, 'kowai'), null, null, null, 'kowai');
     if (!qm && /ひま|暇|つまんな|つまらな|たいくつ|退屈/.test(w)) return F(pick(R, 'hima'), null, null, null, 'hima');
     { const q = machi(w, qm); if (q) return F(fill(q[1]), q[2] ? 'annai0' : null, q[2] || null, null, q[0]); }   // 📣 12/27 町の 本当の こと
     if (!qm && /^(うれしい|嬉しい|たのしい|楽しい|たのしかった|楽しかった|やった|わーい|わあい|さいこう|最高)/.test(w)) return F(pick(R, 'ureshi'), 'sore', w, null, 'ureshi');
@@ -229,8 +242,8 @@
     if (!qm && /^(わたし|私|ぼく|僕|おれ|俺|アチキ|あちき|おいら)?(の?こと)?(すき|好き)$/.test(w)) return F(pick(R, 'watashi'), null, null, null, 'watashi');
     if (/(わたし|私|ぼく|僕|おれ|俺|アチキ|あちき|おいら)の?こと(は|を|が)?.{0,2}(すき|好き)/.test(w)) return F(pick(R, 'watashi'), null, null, null, 'watashi');
     if ((m = w.match(/^(.{1,10})(が|は)(とても|すごく|すごい)?(きれい|綺麗|かわいい|可愛い|かっこいい|すごい|すてき|素敵)(だ|です)?[ねよな]*$/)) && !/^(あなた|きみ|君|おまえ|お前|おじさん|おばさん|おねえさん|お姉さん|おにいさん|お兄さん|おじい|おばあ)/.test(m[1])) return F(pick(R, 'monoHome', `${m[1]}が ${m[4]}`.replace(/いい$|い$/, q => q)).replace(/(いい|かわいい|可愛い|すごい)なの/, '$1の').replace(/(いい|かわいい|可愛い|すごい)なんですか/, '$1んですか'), null, null, null, 'monoHome');
-    if (/かわいい|可愛い|かっこいい|カッコいい|格好いい|かっこよ|すごい|すげ|えらい|偉い|じょうず|上手|きれい|綺麗|美人|いけめん|イケメン|やさしい|優しい|てんさい|天才|つよそう|いいね|粋だ|いきだ/.test(w) && !/(が|は|を).*(た|る)$/.test(w)) return F(pick(R, 'home'), null, null, null, 'home');
-    if (/(なにか|なんか|何か|おもしろい|面白い|もっと).{0,3}(はな|話)し?|(はな|話)して|(お?はなし|お?話)(きかせ|聞かせ|し)て/.test(w)) { const h = minoue(o); return F(h ? pick(R, 'mon') + h : pick(R, 'monNai'), null, null, null, 'hanashi'); }
+    if (/かわいい|可愛い|かっこいい|カッコいい|格好いい|かっこよ|すごい|すげ|えらい|偉い|じょうず|上手|きれい|綺麗|美人|いけめん|イケメン|やさしい|優しい|てんさい|天才|つよそう|^.{0,3}いいね$|粋だ|いきだ/.test(w) && !/(が|は|を).*(た|る)$/.test(w)) return F(pick(R, 'home'), null, null, null, 'home');
+    if (/(なにか|なんか|何か|おもしろい|面白い|もっと).{0,3}(はな|話)し?|(はな|話)して|(お?はなし|お?話)(きかせ|聞かせ|し)て/.test(w)) { const h = C.mite ? null : minoue(o); return F(h ? pick(R, 'mon') + h : pick(R, 'monNai'), null, null, null, 'hanashi'); }
     if (/元気(かい|です|だ)?か?$|げんき(かい|です|だ)?か?$|達者か|ちょうし(は|どう)|調子(は|どう)/.test(w) && w.length < 9) return F(pick(R, 'genki'), 'genki', null, null, 'genki');
     if (/^(へえ?|ふうん?|ほう|なるほど|そうなんだ?|そっか|そうか|そうなの|ふむ|わかった|りょうかい|了解|おっけ|OK|ok)$/.test(wn)) return F(pick(R, 'souka'), null, null, null, 'souka');
     if (/^(ほんと|本当|うそ|嘘|まじ|マジ)/.test(w)) return F(pick(R, 'hontou'), null, null, null, 'hontou');
@@ -252,22 +265,22 @@
     // 問い
     if (qm || /(なに|何|どこ|だれ|誰|いつ|なんで|なぜ|どうして|どう思う|いくら|どれ|どんな)/.test(w)) { const k = kata(w);
       if (k) return F(pick(R, 'shiranai_q', k), 'tame', k, null, 'shiranu');
-      if (/天気|てんき|晴れ|はれる|雨|あめ/.test(w)) return F(FREE.find(q => q[0] === 'weather')[2](o), 'tenki', null, null, 'tenki');
+      if (/天気|てんき|晴れ|はれる|雨|あめ/.test(w)) return F(tenkiIu(w), 'tenki', null, null, 'tenki');
       if (/なんで|なぜ|どうして/.test(w)) return F(pick(R, 'naze'), 'naze', null, null, 'naze'); if (/いくら|ねだん|値段/.test(w)) return F(pick(R, 'ikura'), null, null, null, 'ikura');
       if (/どこ|どっち/.test(w)) return F(pick(R, 'doko'), null, null, null, 'doko'); if (/だれ|誰/.test(w)) return F(pick(R, 'dare'), null, null, null, 'dare'); if (/いつ/.test(w)) return F(pick(R, 'itsu'), null, null, null, 'itsu');
       if ((m = w.match(/^(.{1,10}?)(?:は|って|が)?(?:ある|いる|あります|います)(?:か|の|かい)?$/))) return F(pick(R, 'aru', m[1]), null, null, null, 'aru');
       return F(pick(R, 'mada'), null, null, null, 'mada'); }
-    if (/(雨|あめ).{0,3}(ふ|降)|^雨(だ|が|やだ)/.test(w)) return F(pick(R, window.edoWeather && window.edoWeather() === 'rain' ? 'ame1' : 'ame0'), null, null, null, 'ame'); if (/さむ(い|く)|寒/.test(w)) return F(pick(R, 'samui'), null, null, null, 'samui'); if (/あつ(い|く)$|暑/.test(w)) return F(pick(R, 'atsui'), null, null, null, 'atsui');
-    if (/天気|てんき|(雪|ゆき).{0,2}(ふ|降)/.test(w)) return F(FREE.find(q => q[0] === 'weather')[2](o), 'tenki', null, null, 'tenki');
+    if (/(雨|あめ).{0,3}(ふ|降)|^雨(だ|が|やだ)/.test(w)) return F(pick(R, window.edoWeather && window.edoWeather() === 'rain' && !/あした|明日|あす/.test(w) ? 'ame1' : 'ame0'), null, null, null, 'ame'); if (/さむ(い|く)|寒/.test(w)) return F(pick(R, 'samui'), null, null, null, 'samui'); if (/あつ(い|く)$|暑/.test(w)) return F(pick(R, 'atsui'), null, null, null, 'atsui');
+    if (/天気|てんき|(雪|ゆき).{0,2}(ふ|降)/.test(w)) return F(tenkiIu(w), 'tenki', null, null, 'tenki');
     if (/江戸|えど/.test(w) && w.length < 9) return F(FREE.find(q => q[0] === 'edo')[2](o), null, null, null, 'f_edo');
     if (YN(w) && w.length < 6) return F(pick(R, 'hai', w), null, null, null, 'hai');
     if (/めんどくさい|面倒|めんどう|だるい/.test(w)) return F(pick(R, 'mendo'), null, null, null, 'mendo'); if (/(教|おし)え(て|ろ)(よ|くれ|ください)?$/.test(w)) return F(pick(R, 'oshiete'), null, null, null, 'oshiete');
     if (/([ろこごそぼもとのお]う|よう)(よ|ぜ|か|ね)?$/.test(w) && !/おもう|思う|ありがとう|おはよう|そう$|どう$|きのう$|きょう$/.test(w) && w.length > 3) return F(pick(R, 'you'), null, null, null, 'you');
     // できごと：「…のかい」と 受けて、聞き返す
     { const s = tsunagi(w0), kt = kata(w); if (s && s.length <= 24) { const x = fill(s), e = x.slice(0, 20), T2 = (q, xx) => (kt ? ['tame2', kt] : [q, xx]);
-      if (/たい$/.test(s)) return F(pick(R, 'taiX', x), /(行|い)きたい$/.test(s) ? 'dare_to' : 'sore0', e, null, 'tai');
+      if (/たい$/.test(s) && (!NEGAI_OK.test(s) || NEGAI_NG.test(s))) return F(pick(R, 'taiN', x), null, null, null, 'taiN'); if (/たい$/.test(s)) return F(pick(R, 'taiX', x), /(行|い)きたい$/.test(s) ? 'dare_to' : 'sore0', e, null, 'tai');
       if (/ない$/.test(s) && s.length < 7) return F(pick(R, 'ev', x), 'naze0', e, null, 'nai'); if (/い$/.test(s) && !/(て|で)(い|)ない$|ている$/.test(s)) return F(pick(R, 'iadj', x), ...T2('ii_koto', e), null, 'iadj');
-      const good = /勝った|かてた|よかった$|たすかった|助かった|受かった|うかった$|みつかった|見つかった|できた|もらった|ほめられ|なおった|治った|あがった|うかった|受かった|見つけた|みつけた|なれた/.test(s) && !/なかった$/.test(s), bad = /うまくいかな|できなかった|ぶつかった|いたかった|痛かった|こわかった|怖かった|負けた|まけた|なくした|無くした|おとした|落とした|しかられ|おこられ|怒られ|こわれた|こわした|けんか|喧嘩|しっぱい|失敗|ころんだ|転んだ|わすれた|忘れた|死んだ|しんだ/.test(s);
+      const good = /勝った|かてた|よかった$|たすかった|助かった|受かった|うかった$|みつかった|見つかった|できた|もらった|点(を)?(とった|取った)|優勝|合格|ほめられ|なおった|治った|あがった|うかった|受かった|見つけた|みつけた|なれた/.test(s) && !/なかった$/.test(s), bad = /入院|にゅういん|病気になっ|びょうきになっ|事故|うまくいかな|できなかった|ぶつかった|いたかった|痛かった|こわかった|怖かった|負けた|まけた|なくした|無くした|おとした|落とした|しかられ|おこられ|怒られ|こわれた|こわした|けんか|喧嘩|しっぱい|失敗|ころんだ|転んだ|わすれた|忘れた|死んだ|しんだ/.test(s);
       if (bad) return F(pick(R, 'evBad', x), ...T2('sore', e), kt ? { k: 'ev', w: e } : null, 'evBad'); if (/(食|た)べた$/.test(s)) return F(pick(R, 'ev', x), ...(kt ? ['aji', { x: kt, a: '食べもの' }] : ['umai', e]), null, 'evTabe'); if (/(行|い)(く|った)$|でかける|出かける/.test(s)) return F(pick(R, 'ev', x), /った$/.test(s) ? 'dare_to' : 'doko_he', e, null, 'evIku');
       return F(pick(R, good ? 'evGood' : 'ev', x), ...T2(/(た|だ)$/.test(s) ? /(した|遊んだ|あそんだ|見た|みた|買った|つった|作った|つくった|のぼった|およいだ|泳いだ)$/.test(s) && (o.id + C.n) % 2 ? 'dare_to' : 'sore' : /(ある|いる|てる|でる)$/.test(s) ? 'kiniiri' : 'dare_to0', e), null, good ? 'evGood' : 'ev'); }
       if (kt) return F(pick(R, 'shiranai_q', kt), 'tame', kt, null, 'shiranu'); }   // 知らない ことば（かたかな・いまの ことば）→ 教えて もらう
@@ -373,7 +386,7 @@
   const TA = b => new RegExp(TA_MAE + '(?:' + b + ')' + TA_ATO), TA_TSUI = TA('ついて(?:きて|来て|こい|来い|おいで|きな)|(?:いっしょ|一緒)に(?:いこう?|行こう?|きて|来て|あるこう?|歩こう?|あるいて|歩いて)|こっち(?:に|へ)?(?:きて|来て|おいで)'), TA_MAWA = TA('(?:くるっと|くるくると?|(?:一|いっ|1|二|に|2)(?:回|かい|周))*(?:まわって|回って|まわれ|回れ)'), TA_TOBU = TA('(?:ぴょんと?|ぴょんぴょん|たかく|高く|もっと)*(?:とんで|飛んで|跳んで|はねて|ジャンプして|ジャンプ|とべる|飛べる)'),
     TA_ONI = TA('(?:鬼ごっこ|おにごっこ)(?:を|で)?(?:しよう?ぜ?|しない|やろう?ぜ?|やりたい|したい|して|(?:遊|あそ)(?:ぼう?|びたい|んで))?'), TA_ANNAI = /(?:案内|あんない|つれて|連れて)(?:して|って|(?:いって|行って|いこう|行こう)|を?(?:たのむ|頼む|おねがい|お願い))(?:もらえる|もらえますか|くれる|くれない|くれませんか|くれ|ください|ほしい(?:な|です)?|おねがい(?:します)?|お願い(?:します)?|ね|よ|な)*$/,
     HAI_A = /^(?:はい|うん|ええ|おう|いいよ|いいね|もちろん|たのむ|頼む|じゃあ|ぜひ|それなら|、)*(?:前を.*|おねがい(?:します)?|お願い(?:します)?|たのむ(?:よ)?|頼む(?:よ)?|(?:案内|あんない|つれて|連れて).*(?:って|して|て|たい)|(?:行|い)こう)?(?:ね|よ)?$/;
-  const kouOk = () => !!(window.__kouOk && window.__kouOk(C.o.id)), otona = () => (S.age || 0) >= 15;
+  const kouOk = () => !C.mite && !!(window.__kouOk && window.__kouOk(C.o.id)), otona = () => (S.age || 0) >= 15;
   const KOU_S = { tsuite: () => ({ owari: { n: 'おや、もう 行かなきゃ。またね', k: 'もう 帰らなきゃ。またね！' }[C.g] || 'おっと、もう 行かなきゃ。またな' }),
     annai: x => ({ tsuita: fill(`さあ、ここが ${x}{sa}`), kocchi: fill(K('おうい、こっちだ{yo}', 'こっち、こっち！')), owari: fill('すまない、もう 行かなきゃ') }),
     oni: () => ({ na: S.fr && S.fr[C.o.id] && C.o.name || 'その 子', kazoeru: 'ひい、ふう、みい、よう……', iku: 'いっくよー！', tsukamaeta: 'つーかまえた！', maketa: 'はあ、はあ。足、はやいなあ' }), mawaru: () => ({ owari: fill(K('……目が まわる{ne}', '目が まわるー！')) }), tobu: () => ({ owari: fill(K('ふう。……ひざに くる{ne}', 'もっと とべるよ！')) }) };
@@ -439,7 +452,7 @@
   const setQ = (q, x) => { C.q = Q[q] ? q : null; if (C.q) C.used['q_' + q] = 1; C.x = x && typeof x === 'object' ? x : { x }; };
   // 1回 打つ／押す → 返事（検査は ここを 直接 よぶ）
   const NOUN = /^(asobi|nani_tabe|tame2?|aji|oki|donna|nani_ni|nannin|donna_toko|donna_mono|doko_suki|kiniiri|dare_to0?|tenki|sore0|naze0)$/;   // ものの 名前や 様子を 答える 問い：「やだ」「わからない」は べつに 受ける
-  const TSUYOI = /^(annai|annai_doko|mayoi|yame|mawaru|tobu|sos|waru|gehin|gomen|bye|thanks|kekkon|asobo|issho|tomo|koi|akago|hara|nodo|itai|kanashi|samishi|nakunatta|kaji|tasukete|ikitaku|iwareta|bango|hanashi|way|kike|tanjou|ganbare|kane|f_\w+|shiranu|evBad|evGood|evIku|toki|hizuke|kyo|tsugi|gyoji_.*)$/;
+  const TSUYOI = /^(annai|annai_doko|mayoi|yame|mawaru|tobu|sos|omoi|taiN|waru|gehin|gomen|bye|thanks|kekkon|asobo|issho|tomo|koi|akago|hara|nodo|itai|kanashi|samishi|nakunatta|kaji|tasukete|ikitaku|iwareta|bango|hanashi|way|kike|tanjou|ganbare|kane|f_\w+|shiranu|evBad|evGood|evIku|toki|hizuke|kyo|tsugi|gyoji_.*)$/;
   function kotaeru(w0) { const w = clean(w0); let say = '', tag = '', r = null; const q = C.q && Q[C.q], ask = /[？?]\s*$/.test(w0);
     if (q && !ask && !q.o.includes(w0) && !(C.q === 'annai0' && HAI_A.test(w))) { r = yomu(w0); if (C.q === 'nani_tabe' && r.tag === 'shiranu') { const k = kata(w); r = F(pick(R, 'tabeShira', k), 'aji', { x: k, a: '食べもの' }, null, 'tabeShira'); } else if (!TSUYOI.test(r.tag)) r = null; }   // 聞き返しの とちゅうで べつの 話に なったら、そちらを 聞く
     if (q && !r && !ask && w.length <= 18) { const x = kotae(w0), c = C.x, iya = NOUN.test(C.q) && !q.o.includes(w0) && (HITEI(x) || /^(わから|しら|知ら|べつに|別に|やめ)/.test(x)), t = iya ? pick(R, C.q === 'nani_tabe' ? 'tabenai' : 'iya') : q.r(x, c, YN(w));
@@ -464,5 +477,7 @@
     { const e = shitaOf(o); if (e) { start(o); const T = SHITA[e.k], M = kaoNew(o.id), n = S.day - e.d, m = M.s && M.s[e.k], mt = m && m[0] >= 0 && m[1] <= e.d && T.mata[m[0]], L = T.t.filter(q => e.w || !q.includes('{w}')), itsu = n === 1 ? 'きのう' : n === 2 ? 'おととい' : 'このあいだ';
         const s = line(fill(kuse(mt ? mt[0] : L[e.by.length % L.length]).replace(/\{itsu\}/g, itsu).replace(/\{w\}/g, e.w))); e.by.push(o.id); M.o = S.day; sOboe(M, e.k, -1); C.log.push(['ko', s]); C.pre = performance.now(); setQ(mt ? mt[1] : 's_' + e.k, { x: e.w || '' }); logEvent('kaiwa_shita', { id: o.id, k: e.k, w: e.w || '', d: n, mata: mt ? 1 : 0 }); save(); return s; } }
     const e = omoide(o); if (!e) return null; start(o); const [t, q] = OMOI[e.k](e); e.u = 1; S.kao[o.id].o = S.day; const s = line(fill(t)); C.log.push(['ko', s]); C.pre = performance.now(); if (q) setQ(q, { x: e.w || '' }); logEvent('kaiwa_omoi', { id: o.id, k: e.k, w: e.w || '', d: S.day - e.d }); save(); return s; };
+  // 🪣 12/27 長屋の 十人（taru.js）から：文の 種類だけを 見る。人は 動かさない・何も 覚えない・いまの 会話も そのまま
+  window.__kaiwaMiru = (w, o) => { const C0 = C; try { start(o); C.mite = 1; if (o.g) C.g = o.g; const r = yomu(w); return r && { tag: r.tag, say: r.say, x: r.x, kt: kata(w) }; } catch (e) { try { logEvent('miru_err', { m: String(e.message).slice(0, 80) }); } catch (_) {} return null; } finally { C = C0; } };
   window.__kaiwa = { machi, MACHI, ato_, start, kotaeru, yomu, tsunagi, clean, omoide, get C() { return C; }, Q, R, OMOI, SHITA, shitaOf };   // 🔍 検査 用
 })();
