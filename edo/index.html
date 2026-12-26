@@ -573,7 +573,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261226za';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261227a';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -1908,7 +1908,7 @@ function sleepSheet() {
   if (S.hungry + 1 >= STARVE_DAYS) { logEvent('sleep_ng', { hungry: S.hungry }); return sheet(`<h2>🛏 ふとん</h2><p class="hint say">おなかが すいて ねむれない。このまま ねたら、あした たおれて しまう。何か 食べてから ねよう</p>${okBtn2}`); }
   logEvent('sleep_start', { day: S.day, mon: S.mon, hungry: S.hungry, tomi: (S.tomi || []).length });
   sheet(`<h2>🌙 夜 八時ごろ</h2><p class="hint say">ふとんに 入って、うとうと して いると……とん、とん。戸を たたく 音が する。<br><br>富くじ売り「杉森神社の 富くじ、一枚 ${TOMI.mon}文。四月一日に 杉森神社で 当たりが 決まる。当たれば 千両だよ。買って いきなさるかい」</p>` +
-    `<div class="row"><button ${S.mon >= TOMI.mon ? '' : 'disabled'} onclick="sleepEnd(1)">🎫 一枚 買って ねる　<span class="cost">${TOMI.mon}文・いま ${S.mon}文</span></button><button onclick="sleepEnd(0)">🙅 買わないで ねる</button>${kidOk() ? `<button onclick="sleepEnd(0, 1)">👶 子供</button>` : ''}</div>`);
+    `<div class="row"><button ${S.mon >= TOMI.mon ? '' : 'disabled'} onclick="sleepEnd(1)">🎫 一枚 買って ねる　<span class="cost">${TOMI.mon}文・いま ${S.mon}文</span></button><button onclick="sleepEnd(0)">🙅 買わないで ねる</button>${okuruBtn()}${kidOk() ? `<button onclick="sleepEnd(0, 1)">👶 子供</button>` : ''}</div>`);
 }
 // 監督 12/2 19:36「家でしか生まれない」19:37「子供っていうのおさないと産まれない」・パパ 12/2「10日後にうまれるのでいい」
 const kidOk = () => !!S.spouse && (S.kids || []).length < WED.kids && !S.babyDay;   // ⚠ 3人までは こちらの 決め（部屋の 広さ）
@@ -1924,6 +1924,33 @@ function sleepEnd(buy, kid) {
   news(`🌅 朝に なった（${dateTxt(S.day)}）。${kidNow ? `👶 ${S.spouse.name}の おなかに 子どもが できた。十日ほどで 生まれる。` : ''}${t ? `🎫 富くじ ${t.no}番を 買った。当たりは 四月一日に 杉森神社で。` : ''}`, 'good'); dayAfter();
   if (kidNow) storkShow();
 }
+// 🍃 12/26 つぎの 行事の 朝まで 日を 送る（パパ 12/26「おｋ」。きっかけ：いちばん 進んだ 端末でも まだ 三月で、正月まで 270日 あった）
+//   ⚠ こちらの 決め：止まる 日＝その日に 町で 見る 物・する 事が ある 日だけ（うわさだけの 日には 止まらない）・おなかは ひと晩ぶんだけ へる・お金は へらない（店の 売り上げも ひと晩ぶん）・
+//   評判・稼ぎの 名・「ちゃんとした 人」は とばした 間 うすれない（ふつうに くらして いた、と みる）・約束の 日（子ども・大工・手紙の 返事・富くじ・初夢）は とばさない。年を 取る 元日も かならず 止まる
+const TOMARU = [[1, 1, '正月'], [1, 2, '宝船売り'], [2, 28, '隅田川の 桜', '🌸 隅田川の 土手で、桜が 咲きはじめた。舟から よく 見える。'], [3, 7, '日本堤の 花ざかり', '🌸 日本堤の 桜が、花ざかりだ。風が ふくと、花びらが 舞う。'], [4, 4, '杉森さまの お祭り'], [4, 10, '品川の 大名行列'], [4, 25, '鯉のぼり'], [5, 4, '端午の 節句'], [5, 28, '両国の 川開き'], [7, 6, '七夕'], [7, 13, 'お盆', '🏮 きょうから お盆。夜に なると、回向院の ほうから 太鼓が 聞こえて くるらしい。'], [10, 10, '海晏寺の もみじ', '🍁 品川の 先の 海晏寺で、もみじが まっ赤に なった。'], [12, 13, '煤払い'], [12, 26, '餅つき']];
+const yakusoku = d => (S.babyDay && d === Math.max(S.babyDay, S.day + 1) ? '子どもの 生まれる日' : Object.values(S.heya || {}).some(h => h.day === d) ? '大工の 約束の 日' : S.letter && !S.letter.got && d === S.day + 1 ? '手紙の 返事が 来る 日' : (S.tomi || []).some(t => !t.seen && t.d === d) ? '富くじの 当たりが 決まる日' : (c => c.m === 1 && c.d === 3 && S.takara === c.y && S.hatsuY !== c.y)(calOf(d)) ? '初夢の 朝' : null);
+const nureru = d => /rain|snow/.test(weatherOf(d)), mochiBi = y => { const a = dayOf(y, 12, 26); for (let d = a; d < a + 5; d++) if (!nureru(d)) return d; return a; };   // 雨や 雪の 日は 臼が 出ない → はじめの 晴れた 日
+const tomaruQ = d => { const c = calOf(d); return TOMARU.find(([m, a, n]) => (n === '餅つき' ? d === mochiBi(c.y) : m === c.m && a === c.d)); }, tomaru = d => { const y = yakusoku(d), q = tomaruQ(d); return y || q ? { d, n: y || q[2], why: y ? 'yaku' : 'gyoji' } : null; };
+const okuruSaki = () => { for (let d = S.day + 1; d <= S.day + 366; d++) { const t = tomaru(d); if (t) return t; } return null; };
+window.edoOkuru = () => (S ? okuruSaki() : null);
+const okuruBtn = () => { const t = okuruSaki(); return t && t.d > S.day + 1 ? `<button onclick="okuruKiku()">🍃 つぎの 行事まで 日を 送る　<span class="cost">${dateTxt(t.d)}・${t.n}</span></button>` : ''; };   // あしたが その日なら、ふつうに ねれば よい
+function okuruKiku() { const t = okuruSaki(); if (!t || !S.house) return closeSheet(); logEvent('okuru_kiku', { day: S.day, to: t.d, na: t.n }); sheet(`<h2>🍃 日を 送る</h2><p class="hint say">${dateTxt(t.d)}の 朝まで、まいにち ふつうに くらして すごす。${t.n}の 日だ。</p><p class="hint">すぎた 日には、もどれないよ。</p><div class="row"><button onclick="okuruEnd()">🍃 ${dateTxt(t.d)}まで 送る</button><button onclick="sleepSheet()">🙅 やめる</button></div>`); }
+function okuruEnd() {
+  if (!S.house || S.hungry + 1 >= STARVE_DAYS) return closeSheet(); const t = okuruSaki(); if (!t || t.d <= S.day + 1) return sleepEnd(0);
+  const n = t.d - S.day, from = S.day;
+  logEvent('okuru', { from, to: t.d, n, why: t.why, na: t.n, hungry: S.hungry + 1, mon: S.mon });
+  S.day = t.d; S.hungry++; if (S.hyoDay != null) S.hyoDay += n; if (S.kase) S.kase.d += n; if (S.hata) S.hata.d += n;   // ⚠ logEvent の あとに：記録が 評判の「さいごの 日」を きょうに 書きなおす
+  closeSheet(); homeSleep = true;
+  news(`🌅 ${n < 25 ? `${n}日が すぎた` : n < 45 ? 'ひと月ほど すぎた' : '季節が かわった'}。${dateTxt(S.day)}の 朝だ。`, 'good'); dayAfter(); okuruShow(calOf(from).m, calOf(S.day).m);
+}
+// 日と 月が 屋根の 上を なんども わたる。3秒・さわると とばせる
+function okuruShow(m0, m1) { if ($('okuru')) return; const t0 = performance.now(), so = m => (m <= 3 ? ['#f3d9d6', '#c98f9a'] : m <= 6 ? ['#d3e6cf', '#6f9a78'] : m <= 9 ? ['#f1dcae', '#b9823f'] : ['#d9e0e8', '#7f8fa6']), a = so(m0), b = so(m1), d = document.createElement('div'); d.id = 'okuru';
+  d.innerHTML = `<style>#okuru{position:fixed;inset:0;z-index:60;overflow:hidden;background:linear-gradient(${a[1]},${a[0]} 70%);animation:okF 3.2s forwards}#okuru .b,#okuru .y{position:absolute;inset:0}#okuru .b{background:linear-gradient(${b[1]},${b[0]} 70%);animation:okB 3.2s linear forwards}#okuru .y{background:#141c33;animation:okY .8s ease-in-out infinite}
+    #okuru .w{position:absolute;left:50%;bottom:12%;width:0;height:0;animation:okW .8s linear infinite}#okuru .w i{position:absolute;border-radius:50%;width:58px;height:58px;margin:-29px}#okuru .hi{top:-46vh;background:#e8512e;box-shadow:0 0 40px #f6a45a}#okuru .tu{top:46vh;background:#f5ecc8;box-shadow:0 0 30px #f5ecc8aa}#okuru svg{position:absolute;left:50%;bottom:0;width:max(100vw,760px);transform:translateX(-50%)}
+    @keyframes okW{from{transform:rotate(-95deg)}to{transform:rotate(265deg)}}@keyframes okY{0%,45%{opacity:0}60%,90%{opacity:.78}100%{opacity:0}}@keyframes okB{0%,20%{opacity:0}85%,100%{opacity:1}}@keyframes okF{0%{opacity:0}7%{opacity:1}86%{opacity:1}100%{opacity:0}}
+    @media (prefers-reduced-motion:reduce){#okuru .w,#okuru .y{animation:none;opacity:0}}</style><div class="b"></div><div class="y"></div><div class="w"><i class="hi"></i><i class="tu"></i></div>
+    <svg viewBox="0 0 760 210" preserveAspectRatio="xMidYMax slice"><g fill="#1b1f2a"><path d="M0 210V132L18 118H128L146 132V104L166 88H262L282 104V140L300 126H396L414 140V96L436 78H548L570 96V128L588 114H690L708 128H760V210Z"/><path d="M604 114V40H610V114M650 114V40H656V114M596 44H664V34L630 20L596 34Z"/><path d="M604 62H656V66H604M604 86H656V90H604"/></g><g fill="#2a3040"><path d="M0 132H146V138H0M146 104H282V110H146M282 140H414V146H282M414 96H570V102H414M570 128H760V134H570"/></g></svg>`;
+  const end = how => { if (!d.parentNode) return; d.remove(); logEvent('okuru_end', { how, ms: Math.round(performance.now() - t0) }); }; let t1 = 0; d.addEventListener('click', e => t1 && e.timeStamp - t1 > 600 && end('tap')); document.body.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => { t1 = performance.now(); setTimeout(() => end('auto'), 3200); })); setTimeout(() => end('osoi'), 8000); }   // 町の 切りかわりで 画面が 止まる ことが あるので、絵が 出てから 数える
 // 🕊 「👶 子供」を 選ぶと、コウノトリが 富士山を 横切って 飛ぶ（パパ 12/4）。4.5秒・さわると とばせる
 //   ⚠ 絵は こちらの 決め：朝やけの 空・雪の ある 富士山・白い からだに 黒い 羽の はし・赤い 足（ニホンの コウノトリの 色）。赤ちゃんの 包みは 持たせて いない
 function storkShow() { if ($('stork')) return; const t0 = performance.now(); logEvent('stork', { day: S.day });
@@ -3691,7 +3718,7 @@ window.edoToshi = (k, h) => !!S && TOSHI[k](calOf(S.day), h);
 function toshiTaberu(k) { if (S.toshiK === k + S.day || !window.edoToshi(k)) return closeSheet(); S.toshiK = k + S.day; eatHeal(); logEvent('toshi_kuu', { k, hungry: S.hungry }); save(); refresh(); const d = calOf(S.day).d;
   if (k === 'susu') return sheet(`<h2>🎋 煤払い</h2><p class="hint">手ぬぐいを かぶって、長い 笹竹で 天井を ばさばさ。一年ぶんの 煤が、黒い 雪みたいに ふって きた。</p><p class="hint say">となりの おかみさん「あっはっは、鼻の 穴まで まっ黒だよ！ そばが ゆだったから、顔を 洗って おいで」</p><p class="hint">あつい そばを、ふうふう すすった。</p>${okBtn2}`);
   sheet(`<h2>🥣 雑煮</h2><p class="hint">${['こんがり 焼いた 切り餅に、小松菜。かつお節の つゆが、ふわっと かおる。', 'きょうは 餅を 二つ 入れた。のびる、のびる。箸を 頭の 上まで 上げても、まだ 切れない。', '正月は 餅、また 餅だ。それでも、つゆを ひと口 すすると、つい 手が のびる。'][d - 1]}</p>${okBtn2}`); }
-window.mochiSheet = () => { const a = S.toshiK === 'mochi' + S.day; logEvent('mochi_mi', { a }); sheet(`<h2>🍡 餅つき</h2><p class="hint">せいろから 湯気が もうもう。「よいしょ！」と 杵が おりる。そのすきに 手が のびて、餅を ひょいと 返す。</p><p class="hint say">${a ? '返す 人「まだ いるのかい。見てると 目が まわるよ」' : 'つく 人「おう、いい 所へ 来た！ つきたてを 食べて いきな。うまいぞ」'}</p><div class="row">${a ? '' : '<button onclick="mochiKuu()">🍡 つきたてを もらう</button>'}<button onclick="closeSheet()">🚶 行く</button></div>`); };
+window.mochiSheet = () => { const a = S.toshiK === 'mochi' + S.day; logEvent('mochi_mi', { a }); sheet(`<h2>🍡 餅つき</h2><p class="hint">せいろから 湯気が もうもう。「よいしょ！」と 杵が おりる。そのすきに 手が のびて、餅を ひょいと 返す。</p><p class="hint say">${a ? '返す 人「まだ いるのかい。見てると 目が まわるよ」' : 'つく 人「おう、いい 所へ 来た！ どうだい、ひと臼 ついて みるかい」'}</p><div class="row"><button onclick="mochiStart()">🍡 杵を かりて つく</button>${a ? '' : '<button onclick="mochiKuu()">🍡 つきたてを もらう</button>'}<button onclick="closeSheet()">🚶 行く</button></div>`); };
 function mochiKuu() { if (S.toshiK === 'mochi' + S.day || !window.edoToshi('mochi')) return closeSheet(); S.toshiK = 'mochi' + S.day; eatHeal(); logEvent('toshi_kuu', { k: 'mochi', hungry: S.hungry }); save(); refresh(); sheet(`<h2>🍡 つきたて</h2><p class="hint">あちち。きなこを まぶして、ぱくり。口から 手まで、びよーんと のびた。</p><p class="hint say">返す 人「あわてるな、あわてるな。餅は にげや しないよ」</p>${okBtn2}`); }
 // ⛵ 宝船の 絵：墨ずり（帆に 宝・七人の かげ）と、上から 読んでも 下から 読んでも 同じ 歌
 const TAKARA_MON = 4, TAKARA_E = `<svg viewBox="0 0 300 200" role="img" aria-label="宝船の 絵" style="width:100%;max-width:300px;background:#efe6d0;display:block;margin:8px auto"><g fill="none" stroke="#2a2622" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M44 132Q60 166 104 168H196Q242 166 262 122Q240 138 206 140H92Q62 140 44 132Z" fill="#d8cba8"/><path d="M150 138V30"/><path d="M98 36Q150 26 202 36Q212 74 200 104Q150 96 100 104Q88 74 98 36Z" fill="#f7f1e0"/><path d="M8 178Q26 166 44 178T80 178T116 178T152 178T188 178T224 178T260 178T296 178"/><path d="M22 190Q40 180 58 190T94 190T130 190T166 190T202 190T238 190T274 190" stroke-width="2"/></g><text x="150" y="86" text-anchor="middle" font-size="50" font-weight="900" fill="#2a2622" font-family="'Yuji Syuku','Hiragino Mincho ProN','Yu Mincho',serif">宝</text><g fill="#2a2622">${[82, 104, 126, 148, 172, 194, 217].map((x, i) => `<circle cx="${x}" cy="${120 - (i % 2) * 4}" r="${7 + (i % 3)}"/><path d="M${x - 11} 141Q${x} ${120 - (i % 2) * 4} ${x + 11} 141Z"/>`).join('')}</g></svg><p class="hint" style="text-align:center">なかきよの　とおのねふりの　みなめさめ<br>なみのりふねの　おとのよきかな</p>`;
@@ -5101,6 +5128,7 @@ function dayAfter() {
     if (wasKid && !isKid()) { news('🎉 十さいに なって、大人の なかまいり。体も 大きく なった。', 'good'); window.dressMe && window.dressMe(); } }
     if (tomiDue().some(t => t.d === S.day)) news('🎫 きょうは 四月一日。杉森神社で 富くじの 当たりが 決まる 日だ。', 'k'); }
   { const c = calOf(S.day); if (c.m === 1 && c.d === 3 && S.takara === c.y && S.hatsuY !== c.y) { S.hatsuY = c.y; const i = (c.y * 3 + (S.name || '').length * 5 + (S.age || 0)) % HATSUYUME.length; news(`⛵ ${homeSleep ? '' : 'うとうとした すきに、'}初夢を 見た。${HATSUYUME[i]}`, 'good'); logEvent('hatsuyume', { i }); } }
+  { const q = tomaruQ(S.day); if (q && q[3]) news(q[3], 'k'); }
   { const g = window.edoGyoji(S.day); if (g && g.asa) { news(g.asa, 'k'); logEvent('gyoji_asa', { i: g.i, day: S.day }); } }
   nakoMaybe();   // 🎎 ときどき 仲人を たのまれる
   if (window.KAWARA) window.KAWARA.morning();   // 📰 12/18 監督 12/15「家に来る散らし」
@@ -5417,11 +5445,47 @@ Object.assign(MG, {
       if (b !== m.L[m.p]) { this.kime(false, now, px, py); return -1; } m.p++; fxAdd('hit', px, py, { ms: 220 }); if (m.p >= m.L.length) this.kime(true, now, px, py); return 1; },
     kime(ok, now, x, y) { const m = J.m; m.st = 'tsugi'; J.i++; J.wait = now + 800; mgLog([m.L.length, m.p]); if (ok) J.hits++; else { J.miss++; fxAdd('bad', x, y, { ms: 280 }); } jgMsg(ok ? '「当たりますように！」' : 'お客「あたしが 先だよ」'); } },
 });
+// 🍡 12/26 餅つき（監督 12/26「正月 ウ」＝もちつきを 手伝う）：つく人に なって、返す 人の 手が ひいた 間に 杵を おろす
+//   ⚠ こちらの 決め：つく 側・早さ・数・「かならず つきあがる」・けがは させない（杵は 手の 上で とまる）。横杵と 臼・せいろは 東都歳事記の 図（research/edo-toshi-no-kure.md）。新しい 音は 足して いない
+MG.mochi = { LIM: 70000, KAKE: ['よいしょ！', 'そうれ！', 'はいっ', 'よいしょ！', 'ほいきた'],
+  draw(now, dt, w, h) { const m = J.m || (J.m = { p: 0, st: 'aki', t: now + 500, sw: -9999, hit: -9999, re: 0, tome: 0, kao: '' }), e = now - J.t0, tm = m.te || 760;
+    if (!J.owari) { if (m.st === 'oroshi' && now - m.sw >= 95) { m.st = 'tsuita'; m.hit = now; m.t = now + 150; m.p = Math.min(1, m.p + (m.good ? .058 : .036)); fxAdd('hit', w * .5, h * .66, { ms: 240 }); jgMsg(m.good ? this.KAKE[J.hits % 5] : 'ぺったん'); if (m.p >= 1) jgOwari(now, 'つきあがり！'); }
+      else if (m.st === 'tsuita' && now >= m.t) { m.st = 'te'; m.t = now; m.te = Math.max(430, 760 - m.re * 30); } else if (m.st === 'te' && now - m.t >= tm) { m.st = 'aki'; m.t = now; }
+      else if (m.st === 'abu' && now >= m.t) { m.st = 'aki'; m.t = now; jgMsg('さあ、いいよ'); } if (e >= this.LIM) jgOwari(now, 'つきあがり！'); }
+    jgBar(m.p); const X = w * .5, Y = h * .7, sq = Math.max(0, 1 - (now - m.hit) / 170), q = m.st === 'te' ? Math.min(1, (now - m.t) / tm) : 0, ti = m.st === 'te' ? Math.sin(q * Math.PI) : m.st === 'abu' ? .85 : 0;
+    // かまどと せいろ・湯気
+    jgRect('#6f5a48', w * .82, h * .5, 62, 46); jgRect('#2a1a12', w * .82 + 18, h * .6, 26, 20); jgRect(Math.floor(now / 120) % 2 ? '#ff8a30' : '#ffb43a', w * .82 + 22, h * .64, 18, 10); for (let i = 0; i < 3; i++) { jgRect('#b8905c', w * .82 + 6, h * .5 - 18 - i * 18, 50, 16); jgRect('#7d5e38', w * .82 + 4, h * .5 - 20 - i * 18, 54, 4); }
+    for (let i = 0; i < 5; i++) { const u = (now / 1700 + i / 5) % 1; jgRect(`rgba(255,255,255,${(.5 * (1 - u)).toFixed(2)})`, w * .82 + 20 + Math.sin(u * 6 + i) * 9, h * .24 - u * 44, 10 + u * 12, 8 + u * 6); }
+    // 返す 人（左）
+    const bx = w * .2 + ti * 22, by = h * .5 + ti * 8; jgRect('#27405e', bx - 26, by, 52, 62); jgRect('#1b2d44', bx - 4, by, 8, 62); jgRect('#c8b48a', bx - 26, by + 36, 52, 6); jgRect('#e2b48c', bx - 15, by - 30, 30, 30); jgRect('#1c1614', bx - 15, by - 34, 30, 9); jgRect('#1c1614', bx - 5, by - 42, 10, 9); jgRect('#f2ead8', bx - 17, by - 27, 34, 6); jgRect('#1c1614', bx + 3, by - 17, 4, 4); jgRect('#1c1614', bx + 11, by - 17, 3, 4); if (m.st === 'abu') jgRect('#7a2a1e', bx + 4, by - 9, 9, 7); else jgRect('#7a4a38', bx + 4, by - 7, 8, 2);
+    jgRect('#8a6844', w * .2 - 58, h * .86, 34, 18); jgRect('#9cc4d8', w * .2 - 55, h * .86, 28, 4);   // 手水の 桶
+    // 臼と 餅：つくほど 粒が 消えて なめらかに
+    cx.fillStyle = 'rgba(0,0,0,.25)'; cx.beginPath(); cx.ellipse(X, h * .955, 74, 9, 0, 0, 7); cx.fill(); jgRect('#7a5836', X - 58, Y, 116, h * .25); jgRect('#8f6a44', X - 58, Y, 30, h * .25); jgRect('#5e4228', X + 34, Y, 24, h * .25); jgRect('#4a3320', X - 58, h * .84, 116, 5); cx.fillStyle = '#a27a50'; cx.beginPath(); cx.ellipse(X, Y, 60, 15, 0, 0, 7); cx.fill(); cx.fillStyle = '#4a3320'; cx.beginPath(); cx.ellipse(X, Y, 50, 11, 0, 0, 7); cx.fill();
+    const mw = 40 + sq * 9 + m.p * 3, mh = 21 - sq * 11 + ti * 5; cx.fillStyle = '#cfc6ae'; cx.beginPath(); cx.ellipse(X, Y - 1, mw, mh, 0, 0, 7); cx.fill(); cx.fillStyle = m.p > .6 ? '#fffdf6' : '#f4eedd'; cx.beginPath(); cx.ellipse(X - 1, Y - 4, mw - 4, mh - 3, 0, 0, 7); cx.fill();
+    for (let i = 0, n = Math.round(46 * (1 - m.p)); i < n; i++) { const a = i * 2.4, r = Math.sqrt((i + .5) / 46); jgRect(i % 3 ? '#d8cdb0' : '#bfb291', X + Math.cos(a) * r * (mw - 9), Y - 4 + Math.sin(a) * r * (mh - 7), 4, 2); } if (m.p > .55) jgRect('#ffffff', X - 17, Y - 13 + sq * 7, 20, 3);
+    // 返す 手
+    if (ti > .02) { const hx = bx + 24 + (X - 16 - bx - 24) * Math.min(1, ti * 1.15), hy = by + 18 + (Y - 16 - by - 18) * Math.min(1, ti * 1.15); cx.strokeStyle = '#27405e'; cx.lineWidth = 15; cx.beginPath(); cx.moveTo(bx + 14, by + 12); cx.lineTo((bx + hx) / 2 + 4, (by + hy) / 2); cx.stroke(); cx.strokeStyle = '#e2b48c'; cx.lineWidth = 10; cx.beginPath(); cx.moveTo((bx + hx) / 2 + 4, (by + hy) / 2); cx.lineTo(hx, hy); cx.stroke(); jgRect('#e2b48c', hx - 5, hy - 6, 18, 12); }
+    // 杵（横杵）：おろす → 餅が のびて ついて くる → ふりあげる
+    const up = m.st === 'oroshi' ? Math.max(0, 1 - ((now - m.sw) / 95) ** 2) : m.st === 'tsuita' ? 0 : m.st === 'abu' ? .62 + (FX_YURE ? Math.sin(now / 28) * .02 : 0) : Math.min(1, (now - m.hit - 150) / 260), ky = Y - 22 - (h * .33) * up, kr = -.5 * up;
+    if (m.st === 'te' && up < .75 && m.p > .3) { cx.fillStyle = '#f7f2e4'; cx.beginPath(); cx.moveTo(X - 9, Y - 12); cx.quadraticCurveTo(X - 2, (Y + ky) / 2, X - 6, ky + 20); cx.lineTo(X + 6, ky + 20); cx.quadraticCurveTo(X + 2, (Y + ky) / 2, X + 9, Y - 12); cx.fill(); }
+    cx.save(); cx.translate(X, ky); cx.rotate(kr * .45); jgRect('#8a6238', 8, -20, w * .46, 9); jgRect('#a87a4a', 8, -20, w * .46, 3); jgRect('#9a7448', -14, -46, 28, 66); jgRect('#b98f5e', -14, -46, 8, 66); jgRect('#6f5030', 8, -46, 6, 66); jgRect('#efe8d6', -14, 14, 28, 6); cx.restore();
+    if (!J.owari) { const ii = m.st === 'aki' && now >= m.t; mgTxt(ii ? 'いまだ！' : m.st === 'abu' ? 'おっと！' : '', w * .2, h * .12, 26, ii ? '#ffd34d' : '#fff3d0'); } },
+  down(px, py, now) { const m = J.m; if (!m || J.owari) return 0; J.n++;
+    if (m.st === 'aki' && now >= m.t) { const d = now - m.t; m.good = d < 700; if (m.good) { J.hits++; m.re++; } else m.re = 0; m.st = 'oroshi'; m.sw = now; mgLog([Math.round(now - J.t0), Math.round(d)]); return 1; }
+    if (m.st === 'te' && now - m.t < (m.te || 760) * .84) { J.miss++; m.re = 0; m.st = 'abu'; m.t = now + 750; mgLog([Math.round(now - J.t0), 'te']); fxAdd('bad', px, py, { ms: 240 }); jgMsg('返す 人「おっとっと、まだ 手が あるよ！」'); return -1; }
+    return 0; } };
+function mochiStart() { if (!S || !window.edoToshi('mochi') || W || J || N) return closeSheet(); closeSheet(); $('sheet').classList.remove('on'); pxSize(Math.min(innerWidth - 24, 420), 260);
+  $('wT').textContent = '🍡 餅つき'; $('wHint').textContent = '手が ひいたら、さわって 杵を おろそう'; $('wMsg').textContent = '返す 人「おいらが 手を ひいたら、どんと 来い」';
+  J = { k: '餅つき', g: { t: 'mochi', e: '🍡', sc: 'street' }, t0: performance.now(), hits: 0, miss: 0, n: 0, taps: [], holes: [], next: 0, i: 0, last: -1, wait: 0, zc: 50, held: 0 }; logEvent('mochi_start', { day: S.day, hungry: S.hungry }); show('work'); J.raf = requestAnimationFrame(jgLoop); }
+function mochiOwari(j) { const tsuita = j.hits > 0 || j.m && j.m.p > .1, first = tsuita && S.toshiK !== 'mochi' + S.day; logEvent('mg_log', { k: j.k, t: 'mochi', L: (j.log || []).slice(0, 60) }); logEvent('mochi_end', { taps: j.taps, hits: j.hits, miss: j.miss, n: j.n, p: j.m ? +j.m.p.toFixed(2) : 0, ms: Math.round(performance.now() - j.t0), first }); show('town'); if (first) { S.toshiK = 'mochi' + S.day; eatHeal(); } save(); refresh();
+  const c = !tsuita ? '返す 人「見て いる うちに、おいらたちで ついちまったよ」' : j.miss > 3 ? '返す 人「いやあ、寿命が ちぢんだ！ でも、餅は うまく できたよ」' : j.hits >= 14 ? '返す 人「息が ぴったりだ。来年も たのむよ、ほんとに」' : '返す 人「うん、いい 餅だ。腰が 入って いたよ」';
+  sheet(`<h2>🍡 つきあがり</h2><p class="hint">臼の 中の 餅は、もう 粒が 見えない。つやつやで、もちあげると どこまでも のびる。</p><p class="hint say">${c}</p>${!tsuita ? '' : `<p class="hint">${first ? 'ちぎって、まるめて、きなこを まぶして ぱくり。じぶんで ついた 餅は、あつくて あまい。' : 'まるめた 餅を、木の 箱に ならべた。もう おなかは いっぱいだ。'}</p>`}<div class="row"><button onclick="mochiStart()">🍡 ${tsuita ? 'もう 一臼 つく' : '杵を かりて つく'}</button></div>${okBtn2}`); }
 const mgHanasu = e => { if (!J || !MG[J.g.t]) return; const q = MG[J.g.t], ps = J.ps || (J.ps = {}); if (e.pointerId === undefined) J.ps = {}; else { if (!ps[e.pointerId]) return; delete ps[e.pointerId]; const n = Object.keys(ps).pop(); if (n) { J.pid = +n; if (q.move) q.move(...ps[n]); return; } } if (q.up) q.up(); J.held = 0; };
 for (const k of ['pointerup', 'pointercancel', 'blur']) addEventListener(k, mgHanasu);
 cv.addEventListener('pointermove', e => { if (!J || !J.held || e.pointerId !== J.pid) return; const q = MG[J.g.t]; if (q && q.move) { const rc = cv.getBoundingClientRect(); q.move(...((J.ps || (J.ps = {}))[e.pointerId] = [(e.clientX - rc.left) * cv.width / rc.width, (e.clientY - rc.top) * cv.height / rc.height])); } });
 function jgEnd() {
   if (!J) return; cancelAnimationFrame(J.raf); const j = J, g = j.g; J = null;
+  if (g.t === 'mochi') return mochiOwari(j);
   if (j.forge) { show('town'); return forgeNameSheet(j.forge.kind, j.hits, j.kire); }   // ⚔ 刀・槍・南部鉄器 → 名前をつける
   if (g.t === 'karuwaza') { const earn = j.hits * (j.dezome ? 6 : 3); S.mon += earn; logEvent('karuwaza', { hits: j.hits, earned: earn, dezome: !!j.dezome, mon: S.mon }); show('town');
     news(`🎪 ${j.dezome ? '出初式で ' : '梯子乗りで '}${j.hits}わざ きまった！ お客の おひねり ${earn}文 もらった。`, j.hits ? 'good' : ''); save(); refresh();
@@ -14653,7 +14717,7 @@ function toshiTick(now, h) { const T3 = TOSHI3, s = S(); if (T3.g && T3.g.visibl
   if (!mt || inRoom || onRoof || Math.hypot(P.x - T3.x, P.z - T3.z) < 12) return; T3.x = P.x; T3.z = P.z;
   for (const m of T3.I[0][1]) { const e = m.elements, x = e[12], z = e[14]; if (m.mita || (x - P.x) ** 2 + (z - P.z) ** 2 > 8100) continue; m.mita = 1; if (blocked(x, z, .25) || SPOTS.some(p => Math.hypot(p.x - x, p.z - z) < 1)) e[14] = 1e7; }   // 大きい 門松が 立てる 所か どうかは 近づいた 時に 1回だけ 調べる（はじめに 町じゅうを 調べると 0.2秒 とまった）
   chikaku(T3.I); }
-const MOCHI_SP = { k: 'mochi', free: true, x: 1e6, z: 1e6, hw: 2.7, hz: 2.7, when: () => !!TOSHI3.mochi && TOSHI3.mochi.G.visible && TOSHI3.g.visible && !inRoom && !RIDE && window.edoToshi('mochi'), txt: () => '🍡 餅つきを 見る', go: () => window.mochiSheet() }, TAKARA_SP = { k: 'takara', free: true, x: 1e6, z: 1e6, hw: 1.8, hz: 1.8, when: () => !!TOSHI3.ura && !inRoom && !RIDE && window.edoToshi('takara'), txt: () => '⛵ お宝売りと 話す', go: () => window.takaraSheet() }; SPOTS.push(MOCHI_SP, TAKARA_SP);
+const MOCHI_SP = { k: 'mochi', free: true, x: 1e6, z: 1e6, hw: 2.7, hz: 2.7, when: () => !!TOSHI3.mochi && TOSHI3.mochi.G.visible && TOSHI3.g.visible && !inRoom && !RIDE && window.edoToshi('mochi'), txt: () => '🍡 餅つきを 手伝う', go: () => window.mochiSheet() }, TAKARA_SP = { k: 'takara', free: true, x: 1e6, z: 1e6, hw: 1.8, hz: 1.8, when: () => !!TOSHI3.ura && !inRoom && !RIDE && window.edoToshi('takara'), txt: () => '⛵ お宝売りと 話す', go: () => window.takaraSheet() }; SPOTS.push(MOCHI_SP, TAKARA_SP);
 // ============ 🏮 町内ごとの 夜の 屋台（街灯がわりの 行灯と、油が つきた 後の 本当の 闇：12/14 パパ案）============
 // 史実メモ：『守貞謾稿』巻5「生業上」に、夜も人通りの多い所なら一町ごとに寿司・天ぷらなどの屋台が三、四軒出た旨の記述（検索要約・原文未目視⚠）。
 //   公設街灯の乏しかった江戸では、屋台の行灯が夜の通りの目印・街灯がわりとなり、夜四つ（22時ごろ）を過ぎて店じまい・油が尽きると本当の闇が訪れた。
