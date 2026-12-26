@@ -573,7 +573,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261227h';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261227i';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -1074,7 +1074,7 @@ window.knowOk = knowOk;
 // 🛺 12/15 パパ「品川は 駕籠の 行き先から 消さずに 高く 出す 形で」（監督 12/14「品川の 籠が 見えない」）。まだ 行った ことが なくても 出す。道案内つきで 倍の 値段。
 //   一度 着けば 着いた 所で「見つけた」に なり、次から ふつうの 値段（⚠ 倍は こちらの 決め。Skyrim の 馬車＝まだ 見つけて いない 町にも お金で 行ける 型）
 // 🎭 12/19 監督 07:25「籠にどこどこの歌舞伎小屋をいれて」：町の 芝居小屋（呉服町二丁目・四日市・品川町・海賊橋・人形町）も 行き先に。町の 中なので 家まで と 同じ（その場で 小屋の 前へ）・知らなくても 出す
-const isZa = k => String(k).startsWith('za_'), zaList = () => (window.edoZa ? window.edoZa() : []), kagoNm = k => (k === 'nb' ? '日本橋（江戸の 町）' : isZa(k) ? ((zaList().find(q => q.k === k) || {}).n || (k === 'za_ichi' ? '本町の 夜の市' : k === 'za_tori' ? '酉の市' : '芝居小屋')) : KAGO_TO[k]);
+const isZa = k => String(k).startsWith('za_'), zaList = () => (window.edoZa ? window.edoZa() : []), kagoNm = k => (k === 'nb' ? '日本橋（江戸の 町）' : isZa(k) ? ((zaList().find(q => q.k === k) || {}).n || (k === 'za_ichi' ? '本町の 夜の市' : k === 'za_tori' ? '酉の市' : k === 'za_hatsu' ? '室町の 大問屋' : '芝居小屋')) : KAGO_TO[k]);
 const KNOW_PAY = ['shi'], kagoShow = k => isZa(k) || knowOk(k) || KNOW_PAY.includes(k), kagoFare = (k, kind) => (kind === 'uma' ? UMA_MON : KAGO_MON) * (isZa(k) || knowOk(k) ? 1 : 2);
 function kagoSheet(at) { const ok = kagoOk(), know = kagoKnow(), all = [...Object.keys(KAGO_TO), ...zaList().map(q => q.k)], dests = (at === 'nb' ? all : ['nb', ...all.filter(k => k !== at)]).filter(kagoShow), nm = kagoNm; logEvent('kago_ask', { at, ok, know });
   sheet(`<h2>🛺 駕籠と 🐴 馬</h2><p class="hint say">${know ? '駕籠かき「おう、お馴染みさんじゃねえか！ 急ぎなら 馬も 出せるぜ——旦那、どこまで だい？」' : '駕籠かき「へい、駕籠 だよ！ 江戸の 街道、どこへでも ひとっ走りさ。急ぎなら 馬子も 呼べるぜ——旦那、どこまで だい？」'}</p><p class="hint">駕籠は 歩きの 半分（${KAGO_MON}文）、馬は 3分の1（${UMA_MON}文）。とちゅうで 降りられる。いま <b>💰 ${S.mon}文</b></p>` +
@@ -1954,7 +1954,7 @@ function sleepEnd(buy, kid) {
 // 🍃 12/26 つぎの 行事の 朝まで 日を 送る（パパ 12/26「おｋ」。きっかけ：いちばん 進んだ 端末でも まだ 三月で、正月まで 270日 あった）
 //   ⚠ こちらの 決め：止まる 日＝その日に 町で 見る 物・する 事が ある 日だけ（うわさだけの 日には 止まらない）・おなかは ひと晩ぶんだけ へる・お金は へらない（店の 売り上げも ひと晩ぶん）・
 //   評判・稼ぎの 名・「ちゃんとした 人」は とばした 間 うすれない（ふつうに くらして いた、と みる）・約束の 日（子ども・大工・手紙の 返事・富くじ・初夢）は とばさない。年を 取る 元日も かならず 止まる
-const TOMARU = [[1, 1, '正月'], [1, 2, '宝船売り'], [2, 28, '隅田川の 桜', '🌸 隅田川の 土手で、桜が 咲きはじめた。船宿の 舟で、土手まで 行ける。'], [3, 7, '日本堤の 花ざかり', '🌸 日本堤の 桜が、花ざかりだ。風が ふくと、花びらが 舞う。'], [4, 4, '杉森さまの お祭り'], [4, 10, '品川の 大名行列'], [4, 25, '鯉のぼり'], [5, 4, '端午の 節句'], [5, 28, '両国の 川開き'], [7, 6, '七夕'], [7, 13, 'お盆', '🏮 きょうから お盆。夜に なると、回向院の ほうから 太鼓が 聞こえて くるらしい。'], [8, 15, '十五夜', '🌕 朝から、あちこちの 家で 粉を ひく 音。こんやは 十五夜だ。店先の 縁台に、芒が 立って いる。'], [9, 13, '十三夜', '🌕 店先の 縁台に、また 芒が 立った。こんやは 十三夜。芋と 栗と 枝豆の 晩だ。'], [10, 10, '海晏寺の もみじ', '🍁 品川の 先の 海晏寺で、もみじが まっ赤に なった。'], [10, 19, '本町の 夜の市', '🏮 「今夜は くされ市だよ」と、桶屋が 荷車を 引いて いく。日が くれたら、北西の 本町三丁目に 市が 立つ。駕籠でも 行ける。'], [11, 8, '酉の市', '🧹 通りの 人「浅草の 酉の市へ 行って くるよ。猿若町の 先は、もう 熊手だらけだそうだ」駕籠でも 行ける。'], [11, 20, '二度目の 酉の市', '🧹 通りの 人「きょうは もう いっぺん 酉の市だよ。猿若町の 先だ」駕籠でも 行ける。'], [12, 13, '煤払い'], [12, 26, '餅つき']];
+const TOMARU = [[1, 1, '正月'], [1, 2, '初荷と 宝船売り'], [2, 28, '隅田川の 桜', '🌸 隅田川の 土手で、桜が 咲きはじめた。船宿の 舟で、土手まで 行ける。'], [3, 7, '日本堤の 花ざかり', '🌸 日本堤の 桜が、花ざかりだ。風が ふくと、花びらが 舞う。'], [4, 4, '杉森さまの お祭り'], [4, 10, '品川の 大名行列'], [4, 25, '鯉のぼり'], [5, 4, '端午の 節句'], [5, 28, '両国の 川開き'], [7, 6, '七夕'], [7, 13, 'お盆', '🏮 きょうから お盆。夜に なると、回向院の ほうから 太鼓が 聞こえて くるらしい。'], [8, 15, '十五夜', '🌕 朝から、あちこちの 家で 粉を ひく 音。こんやは 十五夜だ。店先の 縁台に、芒が 立って いる。'], [9, 13, '十三夜', '🌕 店先の 縁台に、また 芒が 立った。こんやは 十三夜。芋と 栗と 枝豆の 晩だ。'], [10, 10, '海晏寺の もみじ', '🍁 品川の 先の 海晏寺で、もみじが まっ赤に なった。'], [10, 19, '本町の 夜の市', '🏮 「今夜は くされ市だよ」と、桶屋が 荷車を 引いて いく。日が くれたら、北西の 本町三丁目に 市が 立つ。駕籠でも 行ける。'], [11, 8, '酉の市', '🧹 通りの 人「浅草の 酉の市へ 行って くるよ。猿若町の 先は、もう 熊手だらけだそうだ」駕籠でも 行ける。'], [11, 20, '二度目の 酉の市', '🧹 通りの 人「きょうは もう いっぺん 酉の市だよ。猿若町の 先だ」駕籠でも 行ける。'], [12, 13, '煤払い'], [12, 26, '餅つき']];
 const yakusoku = d => (S.babyDay && d === Math.max(S.babyDay, S.day + 1) ? '子どもの 生まれる日' : Object.values(S.heya || {}).some(h => h.day === d) ? '大工の 約束の 日' : S.letter && !S.letter.got && d === S.day + 1 ? '手紙の 返事が 来る 日' : (S.tomi || []).some(t => !t.seen && t.d === d) ? '富くじの 当たりが 決まる日' : (c => c.m === 1 && c.d === 3 && S.takara === c.y && S.hatsuY !== c.y)(calOf(d)) ? '初夢の 朝' : (S.shichi || []).some(q => shKigen(q) === d) ? '質草の 期限' : null);
 const nureru = d => /rain|snow/.test(weatherOf(d)), mochiBi = y => { const a = dayOf(y, 12, 26); for (let d = a; d < a + 5; d++) if (!nureru(d)) return d; return a; };   // 雨や 雪の 日は 臼が 出ない → はじめの 晴れた 日
 const tomaruQ = d => { const c = calOf(d); return TOMARU.find(([m, a, n]) => (n === '餅つき' ? d === mochiBi(c.y) : m === c.m && a === c.d)); }, tomaru = d => { const y = yakusoku(d), q = tomaruQ(d); return y || q ? { d, n: y || q[2], why: y ? 'yaku' : 'gyoji' } : null; };
@@ -3754,6 +3754,24 @@ window.shiohiSheet = shiohiSheet;
 //   調べた（research/edo-umi-kujira.md B）：江戸の 町の 人が 品川の 海で あそんだ 記録は 見つからない → ⚠ ゲームだけの 遊び。月は 監督の「四月〜九月」・昼だけ・波は 5つ・ことばは こちらの 決め
 window.umiOk = () => { if (!S) return false; const m = calOf(S.day).m, ck = window.edoClock(); return m >= 4 && m <= 9 && !!ck && !ck.night; };
 let UMI = null;
+// ============ 🏮 初荷（正月二日の 朝）と 若水（元日の 朝）。12/27 パパ「お正月の 続き」============
+//   調べた（research/edo-shogatsu.md）：元日は 商家が 戸を 開けない・二日の 早朝、日本橋の 大問屋が 初荷の 車を 引き出す。弓張提灯を 多数・丁稚が 綱を 引き・革羽織の 鳶頭が 付き添う・帰りは 空の 車に 獅子舞を 乗せて 囃す（風俗往来＝回想）・若水（東都歳事記）
+//   ⚠ こちらの 決め：呼び声で 家の 戸が 開くこと・通る 道・礼（25文）・ことば・若水を くむ 時こく。芯：しんと した 町を、自分の 声で 起こして いく
+const HATSU_MON = 25; window.edoHatsu = () => { if (!S) return false; const c = calOf(S.day); return c.m === 1 && c.d === 2; };
+const haSt = () => (S.hatsu && S.hatsu.d === S.day ? S.hatsu : (S.hatsu = { d: S.day, k: 0, y: 0, o: 0 })), haAsa = t => window.edoHatsu() && (S.clk || 0) < t;
+window.hatsuMatsu = () => !window.hatsuNG && haAsa(200) && !(S.hatsu && S.hatsu.d === S.day && S.hatsu.k);   // 車が 店の 前で 待って いる
+window.hatsuIku = () => !!(window.edoHatsu() && S.hatsu && S.hatsu.d === S.day && S.hatsu.k === 1);
+function hatsuSheet() { if (!window.hatsuMatsu()) return closeSheet(); logEvent('hatsu_in', { clk: Math.round(S.clk || 0) });
+  sheet(`<h2>🏮 初荷の 車</h2><p class="hint say">番頭「おお、いい 所へ！ さあ、初荷だ。なのに 見て ごらん、どこの 家も まだ 戸を 閉めて 寝てる」</p><p class="hint say">鳶頭「おう、声の でかいのが 一人 足りねえんだ。車の そばを 歩いて、『初荷だぞう』って 町を 起こして くんな」</p><div class="row"><button onclick="hatsuUke()">📣 車と いっしょに 行く</button></div>${okBtn2}`); }
+function hatsuUke() { if (!window.hatsuMatsu() || !window.hatsuDeru) return closeSheet(); if (!window.hatsuDeru()) return closeSheet(); const st = haSt(); st.k = 1; st.y = 0; st.o = 0; st.s = 0; logEvent('hatsu_uke', { clk: Math.round(S.clk || 0) }); save(); refresh(); closeSheet(); news('🏮 「えいさ！」車が ごろりと 動きだした。', 'k'); }
+const HA_Y = ['おかみさん「まあ、もう 二日かい！ いま 開けるよ」', 'おじいさん「元気だねえ。おかげで 餅が のどに つかえた」', '子ども「初荷だ、初荷だ！ おっかさん、ちょうちんが いっぱい！」', '豆腐屋「しまった、寝すごした！」', '若旦那「……もう 三日 寝かせて おくれよ」', '職人「おう、めでてえ！ ことしも たのむぜ！」'];
+window.hatsuYobu = () => { if (!window.hatsuIku() || !window.hatsuAkeru) return; const st = haSt(), n = window.hatsuAkeru(); st.y++; if (n) st.o++; logEvent('hatsu_yobu', { n: st.y, ake: n }); news(`📣 「初荷だぞう！」${n ? HA_Y[(st.o - 1) % HA_Y.length] : '……ここらは もう みんな 起きて いる。'}`, n ? 'good' : 'k'); };
+window.hatsuTsuku = () => { const st = S && S.hatsu; if (!st || st.k !== 1) return; st.k = 2; S.mon += HATSU_MON; logEvent('hatsu_tsuku', { y: st.y, o: st.o, mon: HATSU_MON }); save(); refresh();
+  sheet(`<h2>🏮 初荷、おさまる</h2><p class="hint">荷を おろした 車が、からからと 軽い 音を たてる。</p><p class="hint say">鳶頭「${st.o > 3 ? '見ろよ、来た 道を。ぜんぶ 戸が 開いてらあ。おめえの 声だぜ' : st.y ? 'いい 声だったぜ。まだ 寝てるのも いるが、正月だ、かんべんして やろう' : 'なんだ、声が 出なかったか。正月の 朝だもんなあ、わっはっは'}」</p><p class="hint">紙に ひねった 祝儀を もらった。💰 ${HATSU_MON}文。</p><p class="hint">空の 車には 獅子舞が ひらりと 乗って、囃しながら 帰って いった。</p>${okBtn2}`); };
+window.hatsuYame = why => { const st = S && S.hatsu; if (!st || st.k !== 1) return; st.k = 3; logEvent('hatsu_yame', { why }); save(); refresh(); news('🏮 初荷の 車は、先に 行って しまった。', 'k'); };
+window.wakaOk = () => !!S && window.edoToshi('gan') && (S.clk || 0) < 240 && S.oke !== 1 && S.wakaD !== S.day;
+function wakaKumu() { if (!window.wakaOk()) return closeSheet(); S.wakaD = S.day; logEvent('waka', { clk: Math.round(S.clk || 0) }); save(); sheet(`<h2>💧 若水</h2><p class="hint">きい、きい。井戸の 音だけが、町じゅうに ひびく。桶の 水に、朝の 空が まるごと 入って いた。</p><p class="hint say">となりの おかみさん「あけまして おめでとう。年の はじめの 水だよ、顔を 洗いな。……つめたいだろう？ それで ことしも 目が さめるのさ」</p>${okBtn2}`); }
+Object.assign(window, { hatsuSheet, hatsuUke, wakaKumu });
 // ============ 🧹 酉の市（十一月の 酉の日。12/26 パパ「秋の行事も その順番で」）============
 //   調べた（research/edo-aki-gyoji.md）：浅草田圃の 長国寺。熊手を 買うのは 遊女屋・茶屋・料理屋・船宿・芝居の 仕事の 者だけ・大きいのを 好む・一年 天井の 下に かける（守貞 活字 下 p.294 を 目で 読んだ）。大は 一丈ばかり・小は 一尺ばかり。芋頭を 笹に 通した 輪・粟餅（東都歳事記）
 //   ⚠ こちらの 決め：日（八日と 二十日）・市の 場所（お寺へ 行く 道の とちゅう＝猿若町の 先）・若い衆の 頼み・礼（30文）・粟餅 6文・ことば。芯：背の 高い 熊手は 歩くと ゆれて くる。止まると おさまる
@@ -3983,7 +4001,7 @@ const GYOJI = [[12, 8, 8, ['屋根に かごを 上げたかい。きょうは �
   [12, 28, 29, ['門松が 立つと、急に 気が せくねえ', 'つけの 払いを 思い出すからだろう？'], '🎍 店の 前に、門松が 立った。軒には 注連飾り。もう すぐ 正月だ。'],
   [12, 30, 30, ['今夜は 掛け取りから にげる 晩だ', 'にげる 先も 掛け取りだらけさ。払っちまいなよ'], '🏮 大晦日。一年の いちばん おしまいの 日だ。夜に なっても、町の あかりは なかなか 消えない。'],
   [1, 1, 1, ['静かだねえ。どこの 店も 戸を 閉めてるよ', '犬まで 道の まんなかで 寝てらあ'], '🌄 元日の 町は、しいんと して いる。店は 戸を 閉めて、お休み。空には 凧が あがって いる。'],
-  [1, 2, 2, ['初荷を 見たかい。ちょうちんを ずらりと つけてさ', '見たとも。今夜は 宝船を しいて、早く ねるんだ'], '🏮 夜明け前、ちょうちんを ならべた 初荷の 車が 通って いった。きょうから 商い はじめ。今夜の 夢が 初夢だ。'],
+  [1, 2, 2, ['初荷を 見たかい。ちょうちんを ずらりと つけてさ', '見たとも。今夜は 宝船を しいて、早く ねるんだ'], '🏮 夜明けの 室町に、ちょうちんを ならべた 初荷の 車が 出て いる。駕籠でも 行ける。今夜の 夢が 初夢だ。'],
   [1, 3, 3, ['初夢は なにを 見た？', 'それがね、ねる 夢を 見たんだよ。よけいに くたびれたさ']],
   [1, 4, 5, ['扇子を 十本も もらっちまったよ', '夏まで とって おきな。ことしは 涼しいぞ']],
   [1, 6, 6, ['門松は きょうの 夕方で おしまいだよ', '取っちまうと、町が きゅうに ひろく 見えるねえ']],
@@ -10346,6 +10364,7 @@ function hanashiSheet() {
 // 🎯 いまの 行き先（頼みごと・泥棒/火消し・落語の 頼みごと は 1つずつ）。3D の 印・矢じるし・地図・「入る」は ぜんぶ ここを 見る
 function curTarget() {
   if (!S) return null;
+  if (window.hatsuIku() && window.hatsuPos && window.hatsuPos()) return { k: 'hatsu', ...window.hatsuPos(), act: '📣 初荷だぞう と 呼ぶ', pin: '🏮 初荷の 車', next: '初荷の 車と 歩いて、町を 起こそう', go: () => window.hatsuYobu() };
   if (window.toriHakobu() && window.SHIBAI_P) return { k: 'tori', x: window.SHIBAI_P.x, z: window.SHIBAI_P.z, act: '🧹 熊手を わたす', pin: '🧹 芝居小屋（熊手）', next: '猿若町の 芝居小屋へ 熊手を はこぶ', go: toriTsuku };
   if (S.jt) { const t = S.jt; return { k: 'jt', x: t.x, z: t.z, act: t.k === '泥棒' ? (t.step ? `💰 ${t.item}を 質屋で 売る` : '🗝 倉を あける') : (S.hashigo ? '🪜 はしごで 屋根へ 登って 消火！' : '🏮 火消しに くわわる'), pin: t.k === '泥棒' ? (t.step ? `💰 質屋（${t.item}を 売る）` : '🗝 倉') : '🔥 火事',
     next: t.k === '泥棒' ? (t.step ? `${t.place}の 質屋で ${t.item}を 売る` : `${t.place}の 倉へ`) : `🔥 ${t.place}の 火事へ 走る`, go: jtStep }; }
@@ -12677,6 +12696,7 @@ function shopClosed(k) { if (!k || SHOP_NIGHT_OK.has(k)) return false; if (ganYa
 window.shopClosed = shopClosed;
 const shopTxt = (k, openTxt) => (shopClosed(k) ? `${shimeE(k)} ${SHOPS[k].n}（${shimeru(k)}）` : openTxt);
 const SPOTS = [
+  { k: 'waka', free: true, x: -3.5, z: 4.9, hw: 1.6, hz: 1.4, when: () => window.wakaOk(), txt: () => '💧 若水を くむ', go: () => window.wakaKumu() },
   { k: 'ido', free: true, x: -3.5, z: 4.9, hw: 0.95, hz: 0.75, when: () => S().oke === 1, txt: () => '🪣 井戸で 水を くむ', go: () => window.idoKumu() },   // ⚠ 屋台より 先（重なる 所が ある）
   { k: 'kagu', free: true, x: KAGU.x, z: KAGU.z, hw: 2.6, hz: 1.2, txt: () => shopTxt('kagu', '🪑 家具屋に 入る'), go: () => shopEnter('kagu') },
   { k: 'kimono', free: true, x: KIMO.x, z: KIMO.z, hw: 2.6, hz: 1.2, txt: () => shopTxt('kimono', '👘 着物屋に 入る'), go: () => shopEnter('kimono') },
@@ -12832,7 +12852,7 @@ const SHIBAI_YA = G ? [[1, 'gofuku', '呉服町二丁目', -68.2, 157.6], [2, 'y
   return null; }).filter(Boolean) : [];
 for (const q of SHIBAI_YA) SPOTS.push({ k: 'shibai_' + q.k, free: true, x: q.x, z: q.z, hw: 2.5, hz: 2.5, txt: () => (shopClosed('shibai') ? `🌙 芝居小屋（${q.n}・夜は 閉店）` : `🎭 芝居小屋（${q.n}）に 入る`), go: () => { shibaiIn = q.i; shopEnter('shibai'); } });   // 🎭 12/19 監督 10:29：町の 小屋も 中に 入れる（前は 札だけ）
 if (DEV) window.__shibaiYa = SHIBAI_YA;
-window.edoZa = () => [...(YR && window.edoTori() ? [{ k: 'za_tori', n: '酉の市（猿若町の 先）', ...toriAt(TORI_D - 40, 0) }] : []), ...(ICHI_C && window.edoIchi() ? [{ k: 'za_ichi', n: '本町の 夜の市', x: ICHI_C.x, z: ICHI_C.z }] : []), ...SHIBAI_YA.map(q => ({ k: 'za_' + q.k, n: `${q.n}（芝居小屋）`, x: q.x, z: q.z }))];   // 🛺 駕籠の 行き先（12/19）
+window.edoZa = () => [...(HATSU_C && window.hatsuMatsu() && (S().clk || 0) < 170 ? [{ k: 'za_hatsu', n: '室町の 大問屋（初荷）', x: HATSU_C.x, z: HATSU_C.z }] : []), ...(YR && window.edoTori() ? [{ k: 'za_tori', n: '酉の市（猿若町の 先）', ...toriAt(TORI_D - 40, 0) }] : []), ...(ICHI_C && window.edoIchi() ? [{ k: 'za_ichi', n: '本町の 夜の市', x: ICHI_C.x, z: ICHI_C.z }] : []), ...SHIBAI_YA.map(q => ({ k: 'za_' + q.k, n: `${q.n}（芝居小屋）`, x: q.x, z: q.z }))];   // 🛺 駕籠の 行き先（12/19）
 if (FUNE) { const k = kPoint(FUNE.land, YR);
   SPOTS.push({ k: 'fune_nb', free: true, x: FUNE_NB.x, z: FUNE_NB.z, hw: 3, hz: 3, txt: () => '🚣 船宿（猪牙舟）', go: () => window.funeSheet('nb') },
     { k: 'fune_yo', free: true, x: k.x, z: k.z, hw: 6, hz: 6, txt: () => '🚣 船宿（日本橋まで）', go: () => window.funeSheet('yo') }); }
@@ -13354,7 +13374,7 @@ function warpHome() { const h = homeDoor(); P.set(h.x, 0, h.z); yaw = h.yaw; cam
   setInterval(() => { try { knowTick(); } catch (e) {} }, 1500); if (DEV) window.__kagoXY = k => { const p = kagoPt(k); return p && kPoint(p.d, p.R); }; }
 window.edoRide = (kind, from, to) => {
   if (RIDE) rideEnd('spawn'); if (inRoom) uchiExit('ride'); roofReset();   // 🌳 屋敷の 庭・乗り物・屋根上から 呼んだ ときは 先に 町へ もどす
-  if (String(to).startsWith('za_')) { const q = to === 'za_ichi' ? (window.edoIchi() ? ICHI_C : null) : to === 'za_tori' ? (YR && window.edoTori() ? toriAt(TORI_D - 40, 0) : null) : SHIBAI_YA.find(o => 'za_' + o.k === to); if (!q) return false;   // 🎭 12/19 町の 芝居小屋へ（家まで と 同じ 形）
+  if (String(to).startsWith('za_')) { const q = to === 'za_hatsu' ? (window.edoHatsu() ? HATSU_C : null) : to === 'za_ichi' ? (window.edoIchi() ? ICHI_C : null) : to === 'za_tori' ? (YR && window.edoTori() ? toriAt(TORI_D - 40, 0) : null) : SHIBAI_YA.find(o => 'za_' + o.k === to); if (!q) return false;   // 🎭 12/19 町の 芝居小屋へ（家まで と 同じ 形）
     const go = () => { P.set(q.x, 0, q.z); yaw = q.wx != null ? Math.atan2(-q.wx, -q.wz) : to === 'za_tori' ? q.yaw : yaw; camera.position.set(P.x + Math.sin(yaw) * 6.5, 5, P.z + Math.cos(yaw) * 6.5); kSave(true); };
     if (from === 'nb') { if (inRoom) uchiExit('ride'); go(); setTimeout(() => window.edoRideDone && window.edoRideDone(kind, to), 0); return true; }
     const ok = window.edoRide(kind, from, 'nb'); if (!ok) return false; const d0 = RIDE.done; RIDE.done = how => { if (how === 'off') return d0 && d0(how); go(); window.edoRideDone && window.edoRideDone(kind, to); }; return true; }
@@ -15299,7 +15319,7 @@ const NY = URLQ.get('ny') === '0' ? null : (() => {
 })();
 function skyTick(now) {
   if (DUSK) DUSK.tick(now);
-  const { h, k } = skyHour(now), want = k > 0 && !inRoom; gfxTick(h, k > 0, now); hanabiTick(now, h, want); tangoTick(now); tanaTick(now, h); tsukiTick(now, h, k); ichiTick(now, h, k); toriTick(now); toshiTick(now, h);
+  const { h, k } = skyHour(now), want = k > 0 && !inRoom; gfxTick(h, k > 0, now); hanabiTick(now, h, want); tangoTick(now); tanaTick(now, h); tsukiTick(now, h, k); ichiTick(now, h, k); toriTick(now); hatsuTick(now); toshiTick(now, h);
   if (NY) NY.tick(now, h);
   choTick(now, h);   // 🏮 提灯の 光の 輪
   if (want !== SKY.on) { SKY.on = want; skyG.visible = want; document.body.classList.toggle('hoshi', want); if (!want && SKY.look) skyLook(false); logEvent('sky', { on: want, h: +h.toFixed(2), day: S().day }); }
@@ -16165,6 +16185,62 @@ omoteMise(KAMI_P, 'kamiyui', '💈 髪結床', (g, B) => { const fd = mat(0x4a32
   B(3.2, 0.09, 0.12, 0x4a3220, 0, 1.92, 0.05); B(0.95, 1.8, 0.02, 0x1c1610, 0, 0.92, 0.01);   /* あいた 戸口 */
   B(1.5, 0.08, 0.42, 0x8a6a44, -2.35, 0.42, 0.26); for (const q of [-0.6, 0.6]) B(0.08, 0.4, 0.34, 0x6a4a30, -2.35 + q, 0.2, 0.26);   /* 縁台 */
   const m = person(0x5a4a3a, 0x1a1a1a); m.scale.set(1, 0.72, 1); m.rotation.y = Math.PI; m.position.set(-2.5, 0.12, 0.42); g.add(m); });
+// ============ 🏮 元日の 閉まった 戸・二日の 初荷の 車（12/27・調べた：research/edo-shogatsu.md）============
+//   ⚠ こちらの 決め：戸の 板の 形・室町一丁目から 二丁目への 道・車と 荷の 形・人の 数・戸が 自然に 開く 時こく
+const HATSU3 = { g: null, on: 0, nx: 0, T: null, s: 0, go: 0, hx: 1e9, hz: 0, dirty: 1, ani: 0 }, HATSU_C = omoteSagasu('室町一丁目'); if (DEV) { window.__HATSU = HATSU3; HATSU3.c = HATSU_C; }
+// 通りの まん中を 通る 道：4ますとも 道の「ますの 角」を たどる（通りは 2ます 幅＝角が ちょうど まん中）→ 角を 丸める
+function hatsuMichi() { if (!G || !HATSU_C) return null; const C = MAP.cell, H = MAP.half, n = MAP.n, W = n + 1, pos = i => i * C - H, memo = new Map(), at = (i, j) => (i < 0 || j < 0 || i >= n || j >= n ? T.OUT : G[j * n + i]), ok = (i, j) => { const k = j * W + i; if (!memo.has(k)) memo.set(k, walk(at(i, j)) && walk(at(i - 1, j)) && walk(at(i, j - 1)) && walk(at(i - 1, j - 1)) && !blocked(pos(i), pos(j), 1.6)); return memo.get(k); };
+  const saki = (x, z) => { let b = null, bd = 1e9; const i0 = Math.round((x + H) / C), j0 = Math.round((z + H) / C); for (let dj = -8; dj <= 8; dj++) for (let di = -8; di <= 8; di++) { const d = di * di + dj * dj; if (d < bd && ok(i0 + di, j0 + dj)) { bd = d; b = (j0 + dj) * W + i0 + di; } } return b; };
+  const pl = (MAP.places || []).find(q => q[0] === '室町二丁目'), a = saki(HATSU_C.x, HATSU_C.z), b = pl && saki(pl[1], pl[2]); if (a == null || b == null) return null;
+  const F = new Map([[a, -1]]), Q = [a]; for (let h = 0; h < Q.length && h < 9000 && !F.has(b); h++) { const k = Q[h], i = k % W, j = (k - i) / W; for (const [x, y] of [[-1, 0], [0, -1], [1, 0], [0, 1]]) { const q = (j + y) * W + i + x; if (!F.has(q) && ok(i + x, j + y)) { F.set(q, k); Q.push(q); } } }
+  if (!F.has(b)) return null; const out = []; for (let k = b; k !== -1; k = F.get(k)) out.push([pos(k % W), pos(Math.floor(k / W))]); out.reverse(); if (out.length < 12) return null;
+  for (let r = 0; r < 6; r++) for (let i = 1; i < out.length - 1; i++) { const x = (out[i - 1][0] + out[i][0] * 2 + out[i + 1][0]) / 4, z = (out[i - 1][1] + out[i][1] * 2 + out[i + 1][1]) / 4; if (!blocked(x, z, 1.8)) out[i] = [x, z]; }
+  const L = [[...out[0], 0]]; for (let i = 1; i < out.length; i++) L.push([...out[i], L[i - 1][2] + Math.hypot(out[i][0] - out[i - 1][0], out[i][1] - out[i - 1][1])]); return L; }
+const hatsuAt = s => { const L = HATSU3.path, e = L[L.length - 1][2]; s = Math.max(0, Math.min(e, s)); let a = 0, b = L.length - 2; while (a < b) { const m = (a + b + 1) >> 1; if (L[m][2] <= s) a = m; else b = m - 1; } const p = L[a], q = L[a + 1], t = (s - p[2]) / Math.max(1e-6, q[2] - p[2]); return { x: p[0] + (q[0] - p[0]) * t, z: p[1] + (q[1] - p[1]) * t, ry: Math.atan2(-(q[0] - p[0]), -(q[1] - p[1])) }; };
+function hatsuTo() { const K = toshiKat(), { add } = K, IR = [0x6e5638, 0x7c6242, 0x66502f, 0x755b3c]; for (let i = 0; i < 9; i++) add(new THREE.BoxGeometry(1 / 9 - .006, 1, .04), IR[(i * 7 + 2) % 4], -.5 + (i + .5) / 9, .5, 0); for (const y of [.16, .82]) add(new THREE.BoxGeometry(1, .04, .055), 0x54401f, 0, y, .004); add(new THREE.BoxGeometry(.012, 1, .05), 0x2a1c10, 0, .5, .002); return K.geo(); }
+function hatsuKuruma() { const K = toshiKat(), { add, cy } = K, B = (w, h, d, c, x, y, z, a = 0, b = 0, r = 0) => add(new THREE.BoxGeometry(w, h, d), c, x, y, z, a, b, r);
+  for (const x of [-.5, .5]) B(.1, .1, 3.8, 0x8a6236, x, .78, 0); for (let i = 0; i < 8; i++) B(1.25, .05, .2, i % 2 ? 0x9a7244 : 0xa87e4c, 0, .85, -1.1 + i * .34); B(1.2, .08, .08, 0x8a6236, 0, .78, -1.85); add(cy(.05, .05, 1.7, 8), 0x3a2a1a, 0, .62, .15, 0, 0, Math.PI / 2);
+  // 荷：こも包みを 積んで 縄を かける
+  for (const [x, y, z] of [[-.32, 1.1, -.75], [.32, 1.1, -.75], [-.32, 1.1, 0], [.32, 1.1, 0], [-.32, 1.1, .75], [.32, 1.1, .75], [-.3, 1.55, -.4], [.3, 1.55, -.4], [-.3, 1.55, .38], [.3, 1.55, .38], [0, 1.98, 0]]) { add(cy(.24, .24, .68, 12), 0xd8bc78, x, y + .02, z, Math.PI / 2); for (const e of [-.2, .02, .24]) add(cy(.247, .247, .03, 12), 0x8a6a34, x, y + .02, z + e, Math.PI / 2); for (const e of [-.345, .345]) add(cy(.19, .19, .012, 12), 0xb89a58, x, y + .02, z + e, Math.PI / 2); }
+  for (const z of [-1.2, 1.2]) for (const x of [-.58, .58]) add(cy(.028, .028, 2.5, 6), 0x5a3e22, x, 2.0, z); for (const z of [-1.2, 1.2]) B(1.5, .05, .05, 0x5a3e22, 0, 3.2, z); for (const x of [-.58, .58]) B(.05, .05, 2.5, 0x5a3e22, x, 3.2, 0); return K.geo(); }
+function hatsuWa() { const K = toshiKat(), { add, cy } = K; const t = new THREE.TorusGeometry(.56, .065, 6, 22); t.rotateY(Math.PI / 2); add(t, 0x4a3420, 0, 0, 0); add(cy(.12, .12, .22, 10), 0x5a3e22, 0, 0, 0, 0, 0, Math.PI / 2); for (let i = 0; i < 6; i++) add(new THREE.BoxGeometry(.05, 1.06, .07), 0x7c5830, 0, 0, 0, i * Math.PI / 6); return K.geo(); }
+function hatsuChochin(r = .17, te = 1) { const K = toshiKat(), { add, cy } = K, q = new THREE.SphereGeometry(r, 12, 9); q.scale(1, 1.3, 1); add(q, 0xf4dfae, 0, 0, 0); for (const s of [-1, 1]) add(cy(r * .6, r * .6, .05, 10), 0x2a1a10, 0, s * r * 1.28, 0); for (const a of [0, Math.PI]) { const c = Math.cos(a); for (const e of [-1, 1]) add(new THREE.BoxGeometry(r * .8, r * .16, .02), 0x2a1a10, e * r * .3, r * .42, c * r * .93, 0, 0, -e * .6); add(new THREE.BoxGeometry(r * .16, r * .8, .02), 0x2a1a10, 0, -r * .3, c * r * .97); add(new THREE.BoxGeometry(r * .7, r * .16, .02), 0x2a1a10, 0, -r * .25, c * r * .985); } if (te) { add(cy(.012, .012, r * 3.1, 5), 0x2a1a10, r * 1.15, 0, 0); } return K.geo(); }
+function hatsuMake() { const T = HATSU3, g = T.g = new THREE.Group(); T.TO = []; const masu = L => { const M = new Map(); for (const p of L) { const x = p.x, z = p.z; if (!(Math.abs(x) < 600 && Math.abs(z) < 600)) continue; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const k = (Math.floor(x / 5) + a) * 1000 + Math.floor(z / 5) + b; if (!M.has(k)) M.set(k, []); M.get(k).push([x, z]); } } return M; }, A1 = masu(SPOTS.filter(p => GAN_OK.has(p.k) || !/shopTxt/.test(String(p.txt)))), A2 = masu(SPOTS), soba = (M, x, z) => { const L = M.get(Math.floor(x / 5) * 1000 + Math.floor(z / 5)); return !!L && L.some(q => (q[0] - x) ** 2 + (q[1] - z) ** 2 < 20.25); };   // A1＝元日も 開いて いる 所・家の 前／A2＝二日は 入れる 店ぜんぶ
+  for (const [x0, z0, x1, z1, dx, dz, h, yR, u, de] of NOKI) { const W = dx ? z1 - z0 : x1 - x0, mx = dx ? (dx > 0 ? x1 : x0) : (x0 + x1) / 2, mz = dx ? (z0 + z1) / 2 : (dz > 0 ? z1 : z0); if (W < 1.2 || soba(A1, mx, mz)) continue; const mi = soba(A2, mx, mz); const q = hsh(Math.round(x0 * 4) + dx, Math.round(z0 * 4) + dz, 91); T.TO.push({ x: mx + dx * .045, z: mz + dz * .045, dx, dz, ry: Math.atan2(dx, dz), W: W - .24, H: Math.min(2.3, h - .15), q, t: 0, u: 0, mi }); }
+  T.mt = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); const inst = (ge, n, m = T.mt) => { const o = new THREE.InstancedMesh(ge, m, n); o.count = 0; o.frustumCulled = false; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.add(o); return o; };
+  { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const c = cv.getContext('2d'), gr = c.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#d8c8a0'); gr.addColorStop(.55, '#f4e6c0'); gr.addColorStop(1, '#d0b888'); c.fillStyle = gr; c.fillRect(0, 0, 256, 128); c.fillStyle = '#4a3420'; c.fillRect(0, 100, 256, 28); for (let i = 0; i <= 4; i++) c.fillRect(i * 64 - 3, 0, 6, 128); for (let i = 0; i < 16; i++) c.fillRect(i * 16, 0, 1.5, 100); for (const y of [0, 24, 49, 74, 98]) c.fillRect(0, y, 256, 2); const x = new THREE.CanvasTexture(cv); x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 4;
+    T.ms3 = new THREE.MeshLambertMaterial({ map: x, emissiveMap: x, emissive: 0xffc070, polygonOffset: true, polygonOffsetFactor: -1 }); const p = new THREE.PlaneGeometry(1, 1); p.translate(0, .5, -.025); T.sj = inst(p, 260, T.ms3); }   // 🏮 開いた 家の 障子（朝の うちは 中の 灯り）
+  T.im = inst(hatsuTo(), 260); T.hi = [mergedGeo(0x4a5262, 0x1a1a1a), matome(arukiKarada(person(0x8a5a4a, 0x1a1a1a, 0x3a5a4a), true)), mergedGeo(0x9a4a3a, 0x1a1a1a)].map(q => inst(q, 50)); scene.add(g); }
+// 車と 人（二日だけ）
+function hatsuNi() { const T = HATSU3; T.path = hatsuMichi(); if (!T.path) { logEvent('build_err', { at: 'hatsu_michi' }); return; } const k = T.K = new THREE.Group(), lm = T.lm = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0xc88a40 }), am = Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true }), window.__ashi), cm = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: 0x2a1c0c }); T.kr = new THREE.Group(); T.kr.add(new THREE.Mesh(hatsuKuruma(), cm)); T.wa = [-.78, .78].map(x => { const w = new THREE.Mesh(T.gw || (T.gw = hatsuWa()), cm); w.position.set(x, .62, .15); T.kr.add(w); return w; });
+  const lg = hatsuChochin(.15, 0), hg = hatsuChochin(.14, 1), pg = new THREE.PlaneGeometry(1, 1); pg.rotateX(-Math.PI / 2); const cv = document.createElement('canvas'); cv.width = cv.height = 64; { const c = cv.getContext('2d'), r = c.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, 'rgba(255,176,84,.7)'); r.addColorStop(1, 'rgba(255,150,60,0)'); c.fillStyle = r; c.fillRect(0, 0, 64, 64); } const pm = T.pm = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2 });
+  for (const z of [-1.2, 1.2]) for (const x of [-.5, 0, .5]) { const l = new THREE.Mesh(lg, lm); l.position.set(x, 2.93, z); T.kr.add(l); } for (const x of [-.58, .58]) for (const z of [-.6, 0, .6]) { const l = new THREE.Mesh(lg, lm); l.position.set(x, 2.93, z); T.kr.add(l); } { const p = new THREE.Mesh(pg, pm); p.scale.set(9, 1, 11); p.position.y = .05; T.kr.add(p); } k.add(T.kr);
+  T.hr = []; const hito = (o, v, c, ob, s = 1, lan = 1) => { const m = new THREE.Mesh(mergedGeo(c, 0x1a1a1a, ob), am); m.scale.setScalar(s); if (lan) { const l = new THREE.Mesh(hg, lm); l.position.set(v > 0 ? .5 : -.5, 1.28 / Math.max(.8, s), -.28); m.add(l); const p = new THREE.Mesh(pg, pm); p.scale.set(4.2, 1, 4.2); p.position.y = .06; m.add(p); } k.add(m); T.hr.push({ o, v, m }); };
+  hito(8.6, .1, 0x5a3a22, 0xc8b070); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) hito(3.2 + i * 1.15, s * .62, 0x3e6076, 0x8a7a4a, i % 2 ? .82 : .76, (i + (s > 0)) % 2); for (const s of [-1, 1]) hito(-2.5, s * .5, 0x24304e, 0xc8b070, 1, 0); for (const s of [-1, 1]) hito(.2, s * 1.55, 0x24304e, 0xc8b070);
+  T.tg = new THREE.BufferGeometry(); T.tg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9 * 2 * 3), 3)); T.tu = new THREE.LineSegments(T.tg, new THREE.LineBasicMaterial({ color: 0xe0cc98 })); T.tu.frustumCulled = false; k.add(T.tu); T.g.add(k); T.s = 0; T.len = T.path[T.path.length - 1][2] - 12; hatsuOku(0); }
+function hatsuOku(now) { const T = HATSU3, a = hatsuAt(T.s + 3), z0 = hatsuAt(T.s + 1.2), z1 = hatsuAt(T.s + 4.6); T.kx = a.x; T.kz = a.z; const ry = Math.atan2(-(z1.x - z0.x), -(z1.z - z0.z)); T.kr.position.set(a.x, 0, a.z); T.kr.rotation.y = ry; for (const w of T.wa) w.rotation.x = -T.s / .62;
+  for (const h of T.hr) { const p = hatsuAt(T.s + 3 + h.o), c = Math.cos(p.ry), s = Math.sin(p.ry); h.m.position.set(p.x + c * h.v, 0, p.z - s * h.v); h.m.rotation.y = p.ry; if (T.hop > now) h.m.position.y = Math.abs(Math.sin(now / 80 + h.o)) * .12; }
+  const A = T.tg.attributes.position; for (let i = 0; i < 9; i++) for (let e = 0; e < 2; e++) { const p = hatsuAt(T.s + 4.6 + (i + e) * .6); A.setXYZ(i * 2 + e, p.x, .82 + Math.sin((i + e) * 1.1) * .03, p.z); } A.needsUpdate = true; }
+window.hatsuPos = () => (HATSU3.K ? { x: HATSU3.kx, z: HATSU3.kz } : null);
+window.hatsuDeru = () => { const T = HATSU3; if (!T.K) return false; T.s = 0; T.go = 1; T.hz2 = T.mt2 = 0; return true; };
+window.hatsuAkeru = () => { const T = HATSU3, now = performance.now(); let n = 0; T.hop = now + 700; for (const d of T.TO || []) { if (d.t || d.mi) continue; const e = Math.hypot(d.x - P.x, d.z - P.z); if (e < 17) { d.t = now + 120 + e * 55; n++; } } T.dirty = 1; T.ani = now + 2600; return n; };
+const hatsuV = { M: new THREE.Matrix4(), Q: new THREE.Quaternion(), U: new THREE.Vector3(0, 1, 0), V: new THREE.Vector3(), W: new THREE.Vector3() };
+function hatsuTick(now) { const T = HATSU3, dt = Math.min(.1, Math.max(0, (now - (T.l0 || now)) / 1000)); T.l0 = now; const s = S();
+  if (T.nx <= now) { T.nx = now + 350; const gan = s && window.edoToshi('gan'), ha = s && window.edoHatsu(), t = s ? s.clk || 0 : 0, near = !inRoom && Math.max(Math.abs(P.x), Math.abs(P.z)) < MAP.half, on = near && (gan || (ha && t < 420)) ? (gan ? 1 : 2) : 0; if (on && !T.g) { const m0 = performance.now(); hatsuMake(); T.ms = Math.round(performance.now() - m0); } if (s && T.day !== s.day) { T.day = s.day; for (const d of T.TO || []) d.t = d.u = 0; T.go = 0; T.s = 0; T.dirty = 1; if (T.K) hatsuOku(0); }
+    if (on === 2 && !T.K && !T.bad) { const m0 = performance.now(); hatsuNi(); if (!T.K) { T.bad = 1; window.hatsuNG = 1; } T.ms2 = Math.round(performance.now() - m0); } if (T.g) T.g.visible = !!on; if (on !== T.on) T.dirty = 1; T.on = on;
+    const chikai = d => Math.abs(d.x - P.x) + Math.abs(d.z - P.z) < 95;
+    if (on === 2) { for (const d of T.TO) if (!d.t && t > 200 + d.q * 90) { d.t = now + d.q * 900; if (chikai(d)) T.ani = now + 2200; } if (t > 290) for (const d of T.TO) if (!d.u && t > 300 + d.q * 100) { d.u = now + d.q * 900; if (chikai(d)) T.ani = now + 2200; } T.ms3.emissiveIntensity = .12 + .75 * Math.max(0, Math.min(1, (200 - t) / 120)); } if (T.K) { T.K.visible = on === 2 && (window.hatsuMatsu() || window.hatsuIku()); const y = Math.max(0, Math.min(1, (200 - t) / 120)); T.lm.emissive.setRGB(.6 * y + .05, .36 * y + .03, .13 * y); T.pm.opacity = y; }
+    if (window.hatsuIku()) { const st = s.hatsu; if (t >= 415 || T.bad) { T.go = 0; window.hatsuYame('osoi'); } else if (T.K && !T.go) { T.s = Math.min(st.s || 0, T.len); T.go = 1; T.mt2 = 1; T.hz2 = 0; hatsuOku(0); news('🏮 初荷の 車が、道で 待って いる。', 'k'); }   // 読みなおした → とちゅうから。そばへ 行くまで 待つ
+      else if (T.K) { const d = Math.hypot(P.x - T.kx, P.z - T.kz); if (T.mt2) { if (d < 14 && !inRoom) T.mt2 = 0; } else if (d > 45 || inRoom || RIDE) { T.hz2++; if (T.hz2 === 5) news('📣 鳶頭「おうい、待ってるぞう！」', 'k'); if (T.hz2 > 60) { T.go = 0; window.hatsuYame('hagure'); } } else T.hz2 = 0; if (T.go && T.s - (st.s || 0) > 6) { st.s = Math.round(T.s); save(); } } } }
+  if (!T.on) return;
+  if (T.K && T.go && window.hatsuIku() && active()) { const d = Math.hypot(P.x - T.kx, P.z - T.kz), v = T.mt2 || d > 22 ? 0 : 1.75; if (v) { T.s = Math.min(T.len, T.s + v * dt); hatsuOku(now); } if (T.s >= T.len && d < 26) { T.go = 0; window.hatsuTsuku(); } }   // はなれると 止まって 待つ
+  if (T.dirty || T.ani > now || Math.hypot(P.x - T.hx, P.z - T.hz) > 7) { T.dirty = 0; T.hx = P.x; T.hz = P.z; const q = hatsuV, c = [0, 0, 0]; let m = 0; const put = (o, i, x, y, z, ry, a, b, e) => o.setMatrixAt(i, q.M.compose(q.V.set(x, y, z), q.Q.setFromAxisAngle(q.U, ry), q.W.set(a, b, e))); let n = 0;
+    for (const d of T.TO) { const e = Math.abs(d.x - P.x) + Math.abs(d.z - P.z); if (e > 95) continue; const k = d.t ? Math.min(1, Math.max(0, (now - d.t) / 420)) : 0; if (T.on === 2 && d.mi) continue; if (k < 1 && n < 260) { const w = d.W * (1 - k); put(T.im, n++, d.x - d.dz * (d.W - w) / 2, .06, d.z + d.dx * (d.W - w) / 2, d.ry, w, d.H, 1); }
+      if (T.on === 2 && d.t && m < 260) { const v = d.u ? 1 - Math.min(1, Math.max(0, (now - d.u) / 420)) : 1; if (v > 0) { const w = d.W * v; put(T.sj, m++, d.x - d.dz * (d.W - w) / 2, .06, d.z + d.dx * (d.W - w) / 2, d.ry, w, d.H, 1); } }
+      if (k === 1 && T.on === 2 && d.q < .5 && e < 60) { const f = Math.floor(d.q * 6) % 3, u = Math.min(1, (now - d.t - 420) / 700), ub = d.u ? Math.min(1, Math.max(0, (now - d.u) / 900)) : 0, o = (.15 + u * .95) * (1 - ub) - .4 * ub; if (ub < 1 && c[f] < 50 && !blocked(d.x + d.dx * 1.1, d.z + d.dz * 1.1, .3)) put(T.hi[f], c[f]++, d.x + d.dx * o, Math.abs(Math.sin((u + ub) * 9)) * .04, d.z + d.dz * o, d.ry + (ub ? 0 : Math.PI), f === 2 ? .66 : 1, f === 2 ? .66 : 1, f === 2 ? .66 : 1); } }
+    T.sj.count = m; T.sj.instanceMatrix.needsUpdate = true; T.im.count = n; T.im.instanceMatrix.needsUpdate = true; T.hi.forEach((o, i) => { o.count = c[i]; o.instanceMatrix.needsUpdate = true; }); T.n = [n, ...c, m]; } }
+const HATSU_SP = { k: 'hatsu', txt: () => (window.hatsuIku() ? '📣 初荷だぞう と 呼ぶ' : '🏮 初荷の 車'), go: () => (window.hatsuIku() ? window.hatsuYobu() : window.hatsuSheet()) };
+function hatsuSp() { const T = HATSU3; if (T.on !== 2 || !T.K || !T.K.visible || inRoom || RIDE || onRoof) return null; const d = Math.hypot(P.x - T.kx, P.z - T.kz); return window.hatsuIku() ? (d < 26 ? HATSU_SP : null) : d < 8 ? HATSU_SP : null; }
 // ============ 🧹 酉の市の 道と 熊手（12/27・調べた：research/edo-aki-gyoji.md。飾り＝お福の 面・寿の 札・金千両の 箱・米俵・的矢・しめ縄＝守貞の 絵と 文）============
 //   ⚠ こちらの 決め：市の 場所（吉原道 4540m＝猿若町から 280m 先。4600m に 千住への 分かれ道）・店の 数・人の 数・熊手の ゆれ方・飾りの 色
 const TORI3 = { g: null, on: 0, nx: 0, a: 0, w: 0, ph: 0, hito: [], oti: [], oc: 0, c: null, hz: 0, kz: 0 }, TORI_D = 4540; if (DEV) window.__TORI = TORI3;
@@ -18058,7 +18134,7 @@ function tick1(now) {
   netTick(now, dt);
   if (!night) mobCaller(now);
   talkM = night ? null : callM && Math.hypot(callM.x - P.x, callM.z - P.z) < 4.5 ? callM : mobNear();
-  const best = RIDE ? (RIDE.kind === 'kago' || RIDE.kind === 'uma' ? RIDE_OFF : null) : night ? (nearU ? N_UDON : nz && nz.k === 'home' && now - night.t0 > 3000 ? N_HOME : null) : onRoof ? (questNear() || ROOF_DOWN_SPOT) : (questNear() || SPOTS.find(inSpot) || friendNear() || tsukiSp() || ichiSp() || toriSp() || (talkM && MOB_SPOT) || (window.__rjNear && window.__rjNear()) || roofClimbSpot() || (tanaYomu() || yobuSp() || (IPP.tomaru(now) ? IPP : null)));   // ⚠ 行き先が いちばん 先（12/1：落語の 頼みごとの 行き先が 店の 前だと 店の ボタンが 勝った）・戸口は 町の 人より 先
+  const best = RIDE ? (RIDE.kind === 'kago' || RIDE.kind === 'uma' ? RIDE_OFF : null) : night ? (nearU ? N_UDON : nz && nz.k === 'home' && now - night.t0 > 3000 ? N_HOME : null) : onRoof ? (questNear() || ROOF_DOWN_SPOT) : (questNear() || SPOTS.find(inSpot) || friendNear() || tsukiSp() || ichiSp() || toriSp() || hatsuSp() || (talkM && MOB_SPOT) || (window.__rjNear && window.__rjNear()) || roofClimbSpot() || (tanaYomu() || yobuSp() || (IPP.tomaru(now) ? IPP : null)));   // ⚠ 行き先が いちばん 先（12/1：落語の 頼みごとの 行き先が 店の 前だと 店の ボタンが 勝った）・戸口は 町の 人より 先
   const cb = $('call'), con = !!night && active(); if (cb.classList.contains('on') !== con) cb.classList.toggle('on', con);
   if (best !== cur) { cur = best;
     if (cur && cur.k === 'mob') logEvent('mob_near', { role: talkM.role });
