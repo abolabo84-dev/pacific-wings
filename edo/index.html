@@ -573,7 +573,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261226x';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261226z';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -10915,7 +10915,7 @@ const MKTEX = {}; function kawaE(k) { if (MKTEX[k]) return MKTEX[k]; const W = 1
     if (k === 'matsu') { const q = mnz.wa(u * 4 + n * .5, v * 5 + n * .35, 1, 4, 5), s = mnz.f(u * 6, v * 28, 8, 6, 28); c = mix([36, 29, 25], mix([92, 74, 60], [126, 104, 86], q[1]), q[0] * 5.5 - .25); c = mix(c, [70, 56, 46], (s - .5) * 1.5); }   // 厚い 板が かさなり、ふかく 割れる
     else if (k === 'sugi') { const w = u * 14 + (mnz.f(u * 4, v * 5, 5, 4, 5) - .5) * 2.4, a = Math.abs(w - Math.round(w)) * 2, f = mnz.f(u * 28, v * 5, 6, 28, 5); c = mix([56, 42, 34], [122, 94, 74], a * 1.5 - .1); c = mix(c, [150, 124, 102], (f - .55) * 2); }   // たてに 長く さける
     else if (k === 'enoki') { const f = mnz.f(u * 5, v * 9, 7, 5, 9), q = mnz.wa(u * 12, v * 22, 4, 12, 22); c = mix([88, 90, 84], [128, 130, 120], f * 1.5 - .25); if (q[1] > .62) c = mix(c, [66, 64, 58], (q[0] - .32) * 3); }   // なめらかで、小さい つぶ
-    else if (k === 'hito' || k === 'yae') { const f = mnz.f(u * 4, v * 12, 9, 4, 12), s = mnz.f(u * 5, v * 60, 10, 5, 60); c = mix([72, 56, 50], [112, 90, 82], f * 1.5 - .25); if (s > .6) c = mix(c, [150, 128, 112], (s - .6) * 6); }   // 桜：横に 短い すじ ⚠ こちらの 決め（図鑑の うらづけは 未確認）
+    else if (k === 'hito' || k === 'yae' || k === 'momo') { const f = mnz.f(u * 4, v * 12, 9, 4, 12), s = mnz.f(u * 5, v * 60, 10, 5, 60); c = mix([72, 56, 50], [112, 90, 82], f * 1.5 - .25); if (s > .6) c = mix(c, [150, 128, 112], (s - .6) * 6); }   // 桜：横に 短い すじ ⚠ こちらの 決め（図鑑の うらづけは 未確認）
     else { const d = u * 7 + Math.sin(v * 25.133) * .28 + (n - .5) * 1.1, a = Math.abs(d - Math.round(d)) * 2, e = u * 7 - Math.sin(v * 25.133 + 1) * .3 + (n - .5), b = Math.abs(e - Math.round(e)) * 2; c = mix([48, 44, 37], [120, 113, 95], Math.min(a, b + .25) * 1.9 - .15); }   // たての みぞが あみの 目に まじわる
     const i = (y * W + x) * 4; im.data[i] = Math.min(255, c[0] * 1.3); im.data[i + 1] = Math.min(255, c[1] * 1.3); im.data[i + 2] = Math.min(255, c[2] * 1.3); im.data[i + 3] = 255; }
   g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return MKTEX[k] = t; }
@@ -10932,7 +10932,7 @@ function heriObi(E, d0, d1) { const pos = [], uv = [], u1 = [], idx = [], st = 2
 const MMIKI = { matsu: [[[0, -5.3, 0, .43], [0, -4.6, 0, .43], [.02, -4.1, 0, .34], [.1, -3, .02, .3], [.24, -1.9, .06, .26], [.16, -.7, .08, .21], [-.04, .5, .1, .16], [-.05, 1.9, .1, .08]]], sugi: [[[0, -5.3, 0, .44], [0, -4.6, 0, .44], [0, -4.1, 0, .33], [0, -1.5, 0, .27], [0, 2, 0, .15]]],
   enoki: [[[0, -5.3, 0, .52], [0, -4.6, 0, .52], [0, -4.1, 0, .4], [.02, -3, 0, .34], [.03, -2.1, 0, .33]], [[-.04, -2.35, 0, .26], [.42, -1.4, .16, .22], [.8, -.2, .34, .13]], [[.06, -2.35, 0, .25], [-.38, -1.3, -.16, .2], [-.8, -.1, -.34, .12]]], yanagi: [[[.16, -5.3, 0, .42], [.16, -4.6, 0, .42], [.13, -4.1, 0, .33], [.02, -2.8, .02, .28], [-.08, -1.3, 0, .23], [.02, .6, 0, .15]]],
   sakura: [[[0, -5.3, 0, .4], [0, -4.6, 0, .4], [.03, -4, 0, .3], [.1, -3.2, .03, .27], [.06, -2.5, .05, .25]], [[.02, -2.7, .03, .2], [.55, -1.8, .25, .16], [1.05, -.7, .42, .07]], [[.1, -2.7, .05, .19], [-.45, -1.7, -.2, .15], [-.95, -.5, -.4, .06]]] };
-MMIKI.hito = MMIKI.yae = MMIKI.sakura;
+MMIKI.hito = MMIKI.yae = MMIKI.momo = MMIKI.sakura;
 function mikiHaru(k, P, N, C, KU2, fuyu) { while (KU2.length < P.length / 3 * 2) KU2.push(-9, -9); const n = 8; for (const T of MMIKI[k]) for (let i = 0; i < T.length - 1; i++) { const a = T[i], b = fuyu && T !== MMIKI[k][0] && i === T.length - 2 ? [T[i + 1][0], T[i + 1][1], T[i + 1][2], .02] : T[i + 1], q = (p, j) => { const t = j / n * Math.PI * 2; return [p[0] + Math.cos(t) * p[3], p[1], p[2] + Math.sin(t) * p[3], Math.cos(t), Math.sin(t), j / n * 2, p[1] * .36 + 9]; };
   for (let j = 0; j < n; j++) for (const v of [q(a, j), q(b, j), q(a, j + 1), q(a, j + 1), q(b, j), q(b, j + 1)]) { P.push(v[0], v[1], v[2]); N.push(v[3], .12, v[4]); C.push(1, 1, 1); KU2.push(v[5], v[6]); } } }
 const KIG = {}; function kiKata(k) { if (KIG[k]) return KIG[k]; const P = [], N = [], C = [], KU2 = [], c = new THREE.Color(), hs = (x, y, z) => { const t = Math.sin(x * 12.99 + y * 78.23 + z * 37.72) * 43758.5; return t - Math.floor(t); };
@@ -10947,19 +10947,19 @@ const KIG = {}; function kiKata(k) { if (KIG[k]) return KIG[k]; const P = [], N 
   else if (k === 'matsu') { for (const [x, y, z, w, h] of [[1.35, -1.0, .3, 1.5, .5], [-1.25, -.2, -.5, 1.45, .5], [.35, .55, 1.0, 1.35, .46], [.5, 1.2, -.7, 1.3, .5], [-.2, 2.1, .1, 1.3, .65]]) oku(tama, x, y, z, w, h, w * .85, 0x476f3e, .4); }
   else if (k === 'sugi') { for (const [y, w, h] of [[-1.2, 1.5, 2.6], [.4, 1.2, 2.5], [1.9, .85, 2.4], [3.2, .5, 1.9]]) oku(kasa, 0, y, 0, w, h, w, 0x3c6440, .3, .5); }
   else if (k === 'enoki') { oku(tama1, 0, 1.1, 0, 2.1, 1.6, 2.1, 0xffffff, .3, .5); for (const [x, y, z, w, h] of [[1.5, -.1, .5, 1.5, 1.1], [-1.5, .1, -.4, 1.6, 1.2], [.1, -.2, 1.6, 1.4, 1.0], [-.3, .2, -1.6, 1.45, 1.1]]) oku(tama1, x, y, z, w, h, w, 0xffffff, .32, .5); }
-  else if (/^(hito|yae)/.test(k)) {   // 🌸 F＝はだかの 枝・S＝咲きはじめ・H＝満開・C＝葉桜・（なし）＝夏と 秋の 葉
-    const y8 = k[0] === 'y', st = k.replace(/^(hito|yae)/, ''), E = []; for (let i = 0; i < 8; i++) { const a = i * 2.4 + .3, w = 1.15 + (i % 3) * .4, m = [Math.cos(a) * w * .5, -1.5 + (i % 4) * .3, Math.sin(a) * w * .5], e = [Math.cos(a) * w * 1.25, -.35 + (i % 4) * .48, Math.sin(a) * w * 1.25]; E.push(e); if (st) { edaH([0, -2.6 + (i % 3) * .15, 0], m, .13, .08, 0xffffff); edaH(m, e, .08, .03, 0xffffff); for (const s of [-.6, .6]) edaH([(m[0] + e[0]) / 2, (m[1] + e[1]) / 2, (m[2] + e[2]) / 2], [e[0] + Math.cos(a + s * 2) * .45, e[1] + .4, e[2] + Math.sin(a + s * 2) * .45], .04, .012, 0xffffff); } }
-    if (st !== 'F') { const HA = [0xffffff, 0xf4f4f4], hana = y8 ? [0xf3cbd2, 0xf8dde0] : [0xf7eae8, 0xfcf5f1], ha = [0xa8b868, 0xb39a70], R = { S: .4, H: .98, C: .72, '': 1.08 }[st];
+  else if (/^(hito|yae|momo)/.test(k)) {   // 🌸 F＝はだかの 枝・S＝咲きはじめ・H＝満開・C＝葉桜・（なし）＝夏と 秋の 葉
+    const y8 = k[0] === 'y', st = k.replace(/^(hito|yae|momo)/, ''), E = []; for (let i = 0; i < 8; i++) { const a = i * 2.4 + .3, w = 1.15 + (i % 3) * .4, m = [Math.cos(a) * w * .5, -1.5 + (i % 4) * .3, Math.sin(a) * w * .5], e = [Math.cos(a) * w * 1.25, -.35 + (i % 4) * .48, Math.sin(a) * w * 1.25]; E.push(e); if (st) { edaH([0, -2.6 + (i % 3) * .15, 0], m, .13, .08, 0xffffff); edaH(m, e, .08, .03, 0xffffff); for (const s of [-.6, .6]) edaH([(m[0] + e[0]) / 2, (m[1] + e[1]) / 2, (m[2] + e[2]) / 2], [e[0] + Math.cos(a + s * 2) * .45, e[1] + .4, e[2] + Math.sin(a + s * 2) * .45], .04, .012, 0xffffff); } }
+    if (st !== 'F') { const HA = [0xffffff, 0xf4f4f4], hana = k[0] === 'm' ? [0xe07f9c, 0xeda3b6] : y8 ? [0xf3cbd2, 0xf8dde0] : [0xf7eae8, 0xfcf5f1], ha = [0xa8b868, 0xb39a70], R = { S: .4, H: .98, C: .72, '': 1.08 }[st];
       [...E, [0, .75, 0], [.3, .2, -.3], [-.4, -.2, .4]].forEach(([x, y, z], i) => { const s = R * (.85 + (i * 7 % 5) * .08) * (i > 7 ? 1.25 : 1), col = st === '' ? HA[i % 2] : st === 'C' && i % 5 < 2 ? ha[i % 2] : hana[i % 2]; oku(tama1, x * .92, y, z * .92, s, s * .72, s, col, .34, st === '' ? .5 : .74); if (st === 'S') oku(tama, x * .6, y - .35, z * .6, .26, .2, .26, hana[1], .3, .74); }); } }
   else { oku(tama1, 0, 1.5, 0, 1.5, 1.0, 1.5, 0xffffff, .3, .75); for (let i = 0; i < 34; i++) { const a = i * 2.4, w = .55 + (i % 6) * .24, h = 2.3 + (i * 7 % 6) * .42; oku(eda, Math.cos(a) * w, 1.75 - (i % 6) * .13 - h / 2, Math.sin(a) * w, .17, -h, .17, i % 3 ? 0xffffff : 0xdfeac8, .3, .7); } }   // 柳：さがる 枝
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); while (KU2.length < P.length / 3 * 2) KU2.push(-9, -9); g.setAttribute('kuv', new THREE.Float32BufferAttribute(KU2, 2)); return KIG[k] = g; }
 const KAWAL = [];   // 川の 線（水の 中に 木を 立てない）
 const KUSAM = {}, kusaMat = c => (KUSAM[c] = KUSAM[c] || { m: mat(c), c: new THREE.Color(c) }).m;   // 草地の 色の ぬり（塚・道の 果ての 野原）
-// 🌸 12/26 桜：一重が 先・八重が あと（東都歳事記の 日並を 嘉永3年に 当てた ＝ ~/.claude/research/edo-ki-kusabana.md 7：墨堤 二月二十七日ころ・八重 三月三日ころ 咲きはじめ）。⚠ こちらの 決め：満開と 散る 日・葉の 落ちる 日・花の 色と 形
-const SAKU = { hito: [57, 60, 70, 76], yae: [63, 67, 78, 85] }, koyoX = day => { const c = calOf(day); return (c.m - 1) * 30 + c.d; };
+// 🌸 12/26 桜：一重が 先・八重が あと（東都歳事記の 日並を 嘉永3年に 当てた ＝ ~/.claude/research/edo-ki-kusabana.md 7：墨堤 二月二十七日ころ・八重 三月三日ころ 咲きはじめ）。⚠ こちらの 決め：満開と 散る 日・葉の 落ちる 日・花の 色と 形・桃の 日（墨堤で 桜と 紅白 まじって 咲いた ＝ 図会。日づけは 資料に ない）
+const SAKU = { hito: [57, 60, 70, 76], yae: [63, 67, 78, 85], momo: [55, 59, 72, 79] }, koyoX = day => { const c = calOf(day); return (c.m - 1) * 30 + c.d; };
 const kiSugata = (k, x) => { const q = SAKU[k]; if (q) return x < q[0] || x >= 312 ? 'F' : x < q[1] ? 'S' : x < q[2] ? 'H' : x < q[3] ? 'C' : ''; return k === 'yanagi' && x < 60 ? (x < 34 ? 'F' : '') : MOMI.fuyu > .5 ? 'F' : ''; };   // 柳は 二月の はじめに 芽ぶく（早春の 新柳＝東都歳事記。日は こちらの 決め）
 const KIF = []; let KIFon = null; function kiFuyu() { const s = S(); if (!s || s.day === KIFon) return; KIFon = s.day; const x = koyoX(s.day); for (const o of KIF) { const k = o.userData.ki, f = kiSugata(k, x); o.geometry = kiKata(k + f); if (SAKU[k]) o.material = kiIro(k + f); } }   // 冬は 葉の ない 形・桜は 花の 形に かえる
-const KIM = {}; function kiIro(k) { if (KIM[k]) return KIM[k]; const m = k === 'matsu' || k === 'sugi' || /^(hito|yae)[FSHC]$/.test(k) ? mat(0xffffff) : k === 'hito' || k === 'yae' ? momiMat(0xb0643a, 0x6f984c) : momiMat(k === 'enoki' ? 0xc9b04e : 0xb8ac58, k === 'enoki' ? 0x76a04e : 0x92bd62); if (k === 'yanagi') MOMI.haru = [m, new THREE.Color(0xaecb68), new THREE.Color(0x92bd62)]; m.vertexColors = true; m.side = THREE.DoubleSide; kawaHaru(m, k.replace(/[FSHC]$/, '')); return KIM[k] = m; }
+const KIM = {}; function kiIro(k) { if (KIM[k]) return KIM[k]; const m = k === 'matsu' || k === 'sugi' || /^(hito|yae|momo)[FSHC]$/.test(k) ? mat(0xffffff) : SAKU[k] ? momiMat(0xb0643a, 0x6f984c) : momiMat(k === 'enoki' ? 0xc9b04e : 0xb8ac58, k === 'enoki' ? 0x76a04e : 0x92bd62); if (k === 'yanagi') MOMI.haru = [m, new THREE.Color(0xaecb68), new THREE.Color(0x92bd62)]; m.vertexColors = true; m.side = THREE.DoubleSide; kawaHaru(m, k.replace(/[FSHC]$/, '')); return KIM[k] = m; }
 // 置いた 木（円すいの ならび im・種類の 表 K）を、種類ごとの 形に うつす。円すいの ほうは 数だけ 残して かくす（木を 消す 決まりが 番号で 見る ため）
 function kiUtsusu(im, n, K, oya, bai = 1, mae) { if (mae) for (const o of mae) { o.parent && o.parent.remove(o); o.dispose(); } const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Quaternion(), U = new THREE.Vector3(0, 1, 0), out = [];
   if (mae) for (const o of mae) { const j = KIF.indexOf(o); if (j >= 0) KIF.splice(j, 1); } KIFon = null; const G = {}; for (let i = 0; i < n; i++) { im.getMatrixAt(i, M); const e = M.elements; if (!e[5] || !K[i]) continue; const key = K[i] + '|' + Math.floor(e[12] / 600) + '|' + Math.floor(e[14] / 600); (G[key] = G[key] || []).push(i); }   // 600m ごとの たば（見えない たばは 描かない）
@@ -12408,13 +12408,13 @@ function waterBuild(F, W0, sea, bridges, labels) { const g = new THREE.Group(), 
   // 岸の 木と 家（蔵）：15m ごと、左右に ⚠ 数・ならびは こちらの 決め
   { const NT = Math.ceil(n / 1.5) * 2, tr = new THREE.InstancedMesh(new THREE.ConeGeometry(2.2, 6, 7), mat(0x2f5a2a), NT), hs = new THREE.InstancedMesh(new THREE.BoxGeometry(6, 4, 5), mat(0xd8d0c0), NT), rf = new THREE.InstancedMesh(new THREE.ConeGeometry(4.6, 2.2, 4), mat(0x4a4a52), NT);
     const M = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0), KI = []; let a = 0, b = 0;
-    // 🌸 墨堤：三囲稲荷の あたりから 上手へ、堤の 左右に 桃・桜・柳（江戸名所図会 巻七）。三囲は 竹屋ノ渡（824,-4431）の 向こう岸 ＝ 川の 東の 岸 ⚠ 木の 数・間・はじまりの 所・まぜ方は こちらの 決め（桃は まだ）
+    // 🌸 墨堤：三囲稲荷の あたりから 上手へ、堤の 左右に 桃・桜・柳（江戸名所図会 巻七）。三囲は 竹屋ノ渡（824,-4431）の 向こう岸 ＝ 川の 東の 岸 ⚠ 木の 数・間・はじまりの 所・まぜ方は こちらの 決め
     const bokutei = (i, side) => { if (F.id !== 'fune' || i >= F.canal - 2 || p[i][1] > -4170) return false; const A = p[Math.max(0, i - 1)], B = p[Math.min(n - 1, i + 1)]; return (A[1] - B[1]) * side > 0; };
     for (let i = 0; i < n; i += 1.5 | 0 || 2) { if (i % 3) continue; const A = p[Math.max(0, i - 1)], B = p[Math.min(n - 1, i + 1)], tx = B[0] - A[0], tz = B[1] - A[1], L = Math.hypot(tx, tz) || 1, nx = -tz / L, nz = tx / L;
       for (const side of [-1, 1]) { if (side < 0 && sea(i) || bokutei(i, side)) continue; const r = ((i * 7919 + side * 104729) % 97) / 97, off = side * (W(i, side) + 6 + r * 20), x = p[i][0] + nx * off, z = p[i][1] + nz * off; q.setFromAxisAngle(UP, Math.atan2(nx, nz));
         if (r < 0.45) { M.compose(v.set(x, FUNE_Y + 1.7, z), q, sc); hs.setMatrixAt(b, M); q.setFromAxisAngle(UP, Math.atan2(nx, nz) + Math.PI / 4); M.compose(v.set(x, FUNE_Y + 4.8, z), q, sc); rf.setMatrixAt(b++, M); }
         else { M.compose(v.set(x, FUNE_Y + 2.7, z), q, sc); M.elements[13] += 1.5; KI[a] = r < .8 ? 'yanagi' : 'enoki'; tr.setMatrixAt(a++, M); } } }
-    if (F.id === 'fune') for (let i = 0; i < n; i++) for (const side of [-1, 1]) { if (!bokutei(i, side)) continue; const A = p[Math.max(0, i - 1)], B = p[Math.min(n - 1, i + 1)], tx = B[0] - A[0], tz = B[1] - A[1], L = Math.hypot(tx, tz) || 1; for (const [j, o] of [[0, 5], [1, 13]]) { if (a >= NT) continue; const off = side * (W(i, side) + o + (i * 7 % 5) * .4), x = p[i][0] - tz / L * off, z = p[i][1] + tx / L * off, s = 1.1 + ((i * 5 + j * 3) % 7) * .06; q.setFromAxisAngle(UP, i + j * 2); M.compose(v.set(x, FUNE_Y - .3 + 4.5 * s, z), q, sc.setScalar(s)); KI[a] = (i + j * 2) % 5 === 0 ? 'yanagi' : (i + j * 3) % 7 === 3 ? 'yae' : 'hito'; tr.setMatrixAt(a++, M); } } sc.setScalar(1);
+    if (F.id === 'fune') for (let i = 0; i < n; i++) for (const side of [-1, 1]) { if (!bokutei(i, side)) continue; const A = p[Math.max(0, i - 1)], B = p[Math.min(n - 1, i + 1)], tx = B[0] - A[0], tz = B[1] - A[1], L = Math.hypot(tx, tz) || 1; for (const [j, o] of [[0, 5], [1, 13]]) { if (a >= NT) continue; const off = side * (W(i, side) + o + (i * 7 % 5) * .4), x = p[i][0] - tz / L * off, z = p[i][1] + tx / L * off, s = 1.1 + ((i * 5 + j * 3) % 7) * .06; q.setFromAxisAngle(UP, i + j * 2); M.compose(v.set(x, FUNE_Y - .3 + 4.5 * s, z), q, sc.setScalar(s)); KI[a] = (i + j * 2) % 5 === 0 ? 'yanagi' : (i + j * 3) % 7 === 3 ? 'yae' : (i + j) % 3 === 0 ? 'momo' : 'hito'; tr.setMatrixAt(a++, M); } } sc.setScalar(1);
     tr.count = a; hs.count = rf.count = b; g.add(tr, hs, rf);
     KAWAL.push({ p, W, ueru: () => { const e = tr.instanceMatrix.array; for (let i = 0; i < a; i++) { const x = e[i * 16 + 12], z = e[i * 16 + 14]; if (KAWAL.some(q => q.p.some((o, j) => Math.abs(o[0] - x) < 60 && Math.hypot(o[0] - x, o[1] - z) < Math.max(q.W(j, 1), q.W(j, -1)) + 4))) KI[i] = null; } kiUtsusu(tr, a, KI, g); } }); }
   // 橋（舟が 下を くぐる）。⚠ 形は こちらの 決め（木の 橋・高さ 6m）
@@ -13790,6 +13790,23 @@ window.edoRoadPlace = k => { if (k.R.id === 'ryogoku') { const w = k.R.wet, i = 
   if (k.R === YR) { if (Math.abs(k.d - 4260) < 45) return '🎭 浅草 猿若町（芝居町）'; if (k.d > YD.daimon - 6) return '🏮 吉原（仲の町）'; if (k.d > YD.tsutsumi) return '🛤 日本堤（吉原へ）'; }
   if (k.R === TR) { if (k.d > TR.len - 300) return '🏮 品川宿'; if (k.d > 6200 && k.d < 7600) return '🛤 高輪（東海道）'; } return null; };
 // 🌸 12/21 吉原・極彩ビジュアル＆映画照明リグ（案4ベース・玉ボケなし：陰翳の黒の締まり＋打ち水濡れ路面反射＋漆/金箔スペキュラ＋移動3灯実灯＋光芒カーテン）
+// 🌸 12/26 散る 花びら：そばで 咲いて いる 木（桜・桃・仲之町）の 花から 出て、風に ながれて 落ちる。⚠ 数・速さ・大きさ（本物の 3倍ほど＝小さいと 見えない ため）は こちらの 決め
+const hanaChiru = (() => { const N = 220, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -1, .62, .16, .1, 0, 0, .8, -.62, .16, .1], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setIndex([0, 2, 1, 0, 3, 2]);
+  const im = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide, emissive: 0x402830 }), N), IRO = { hito: 0xfbeeea, yae: 0xf6d3da, momo: 0xe890aa, naka: 0xff7cba }, C = new THREE.Color(), M = new THREE.Matrix4(), E = new THREE.Euler(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), SC = new THREE.Vector3(), F = []; for (let i = 0; i < N; i++) { im.setColorAt(i, C.set(0xffffff)); F.push(null); }
+  im.name = 'hanabira'; im.frustumCulled = false; im.visible = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(im); let tugi = 0, ki = [], tame = 0, iru = 0;
+  let wa = 0, mfu = false; const sagasu = s => { ki = []; const c = camera.position, fu = !!(RIDE && RIDE.path && RIDE.path.fune), RR = fu ? 72 : 26, x = koyoX(s.day), hirou = (o, k, w) => { const b = o.boundingSphere; if (b && Math.hypot(b.center.x - c.x, b.center.z - c.z) > b.radius + RR + 4) return; const e = o.instanceMatrix.array; for (let i = 0; i < o.count; i++) { const X = e[i * 16 + 12], Z = e[i * 16 + 14], d = Math.hypot(X - c.x, Z - c.z); if (d < RR) ki.push({ fu, x: X, y: e[i * 16 + 13], z: Z, s: e[i * 16 + 5], k, w }); } };
+    for (const o of KIF) { const k = o.userData.ki, q = SAKU[k]; if (!q || !o.isInstancedMesh || !o.parent || x < q[1] || x >= q[3]) continue; hirou(o, k, x < q[2] ? .3 + .5 * (x - q[1]) / (q[2] - q[1]) : 1.3); }
+    if (NAKA_KI.length && NAKA_KI[0].visible) for (const o of NAKA_KI[0].children) if (o.isInstancedMesh) hirou(o, 'naka', .3 + calOf(s.day).d / 30); wa = Math.min(30, ki.reduce((a, q) => a + q.w * 5, 0)); };
+  return (now, dt) => { const s = S(); if (!s || inRoom) { if (im.visible) { im.visible = false; F.fill(null); iru = 0; tugi = 0; } return; }
+    { const fu = !!(RIDE && RIDE.path && RIDE.path.fune); if (fu !== mfu) { mfu = fu; F.fill(null); ki = []; iru = 0; tugi = 0; } }
+    if (now > tugi) { tugi = now + 900; sagasu(s); } if (!ki.length && !iru) { im.visible = false; return; }
+    const oo = window.edoWeather() === 'wind' ? 2.6 : 1, d = Math.min(dt, .1), kx = (.55 + .3 * Math.sin(now / 5300)) * oo, kz = (.25 + .3 * Math.sin(now / 7900)) * oo; tame = Math.min(12, tame + d * oo * wa); iru = 0;
+    for (let i = 0; i < N; i++) { let f = F[i]; if (!f && tame >= 1 && ki.length) { const q = ki[Math.floor(Math.random() * ki.length)]; tame--; if (Math.random() < q.w + .3) { const a = Math.random() * 6.28, r = (.4 + Math.random() * 1.5) * q.s; f = F[i] = { x: q.x + Math.cos(a) * r, y: q.y + (Math.random() * 1.6 - .6) * q.s, z: q.z + Math.sin(a) * r, j: q.y - 4.5 * q.s + .1, p: Math.random() * 6.28, v: .5 + Math.random() * .4, o: .1 + Math.random() * .05, t: 0 }; if (q.fu) { const cx = camera.position.x, cz = camera.position.z, fx = P.x - cx, fz = P.z - cz, l = Math.hypot(fx, fz) || 1, m = 8 + Math.random() * 46, w = (Math.random() - .5) * (10 + m * .7); f.x = cx + fx / l * m - fz / l * w; f.z = cz + fz / l * m + fx / l * w; f.y = 1 + Math.random() * 4; f.j = FUNE_Y - .12; f.o *= 1.25; } im.setColorAt(i, C.set(IRO[q.k])); im.instanceColor.needsUpdate = true; } }
+      if (!f) { im.setMatrixAt(i, M.makeScale(0, 0, 0)); continue; }
+      iru++; f.p += d * 2.6; let o = f.o; if (f.y > f.j) { f.y = Math.max(f.j, f.y - f.v * d * (1 + .35 * Math.sin(f.p * 2))); f.x += (kx + Math.cos(f.p) * .45) * d; f.z += (kz + Math.sin(f.p * .8) * .45) * d; } else { f.t += d; o *= Math.min(1, (5 - f.t) / 1.2); }
+      if (f.t > 4.9 || Math.hypot(f.x - camera.position.x, f.z - camera.position.z) > 60) { F[i] = null; im.setMatrixAt(i, M.makeScale(0, 0, 0)); continue; }
+      const oti = f.y <= f.j; im.setMatrixAt(i, M.compose(V.set(f.x, f.y, f.z), Q.setFromEuler(E.set(oti ? 0 : Math.sin(f.p) * 1.1, f.p * (oti ? 0 : .7) + i, oti ? 0 : Math.cos(f.p * 1.3) * .9)), SC.setScalar(o))); }
+    im.instanceMatrix.needsUpdate = true; im.visible = true; if (DEV) window.__hanabira = { iru, ki: ki.length, k: [...new Set(ki.map(q => q.k))] }; }; })();
 const YOSHI_LIGHTS = [];
 const NAKA_KI = [], nakaKi = () => { if (!NAKA_KI.length) return; const s = S(), m = calOf(s ? s.day : 1).m; NAKA_KI[0].visible = m === 3; NAKA_KI[1].visible = m >= 9 && m <= 11; };   // 仲之町の 木：0 春の 桜・1 秋の 紅葉
 setInterval(nakaKi, 700);
@@ -15074,8 +15091,8 @@ const AMB = (() => {
 })();
 // 📏 12/15 町を 描いた 1回ぶんの 数（⚠ three は 描くたびに 数を 0 から 数え直す。質感の 仕上げで 2回 描くと、前は 仕上げの「1回」しか ログに 残らなかった）
 const DRAWN = { calls: 0, tris: 0 }; function drawnNote() { DRAWN.calls = renderer.info.render.calls; DRAWN.tris = renderer.info.render.triangles; }
-function drawScene0() { if (DEV && window.__camLock) { const q = window.__camLock; camera.position.set(q[0], q[1], q[2]); camera.lookAt(q[3], q[4], q[5]); }   // 🔍 検査の 写真 用
-  if (AMB) AMB.tick(performance.now()); if (!LOOK.m) { renderer.render(scene, camera); return drawnNote(); }
+function drawScene0(now = performance.now()) { if (DEV && window.__camLock) { const q = window.__camLock; camera.position.set(q[0], q[1], q[2]); camera.lookAt(q[3], q[4], q[5]); }   // 🔍 検査の 写真 用
+  if (AMB) AMB.tick(performance.now()); if (!LOOK.m) { try { UTSU.mae(now); renderer.render(scene, camera); } finally { UTSU.ato(); } return drawnNote(); }
   renderer.getDrawingBufferSize(LOOK.v);
   if (!LOOK.rt || LOOK.rt.width !== LOOK.v.x || LOOK.rt.height !== LOOK.v.y) { if (LOOK.rt) LOOK.rt.dispose(); LOOK.rt = new THREE.WebGLRenderTarget(LOOK.v.x, LOOK.v.y, { samples: 4 }); LOOK.rt.texture.colorSpace = THREE.SRGBColorSpace; LOOK.u.tD.value = LOOK.rt.texture; LOOK.u.uRes.value.copy(LOOK.v); }
   renderer.setRenderTarget(LOOK.rt);
@@ -15087,7 +15104,7 @@ function drawScene0() { if (DEV && window.__camLock) { const q = window.__camLoc
   if (skyOn && !LOOK.sky) { LOOK.sky = new THREE.Mesh(new THREE.SphereGeometry(200, 16, 8), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.ZeroFactor })); LOOK.sky.renderOrder = -999; LOOK.sky.frustumCulled = false; scene.add(LOOK.sky); }
   if (LOOK.sky) { LOOK.sky.visible = !!skyOn; if (skyOn) { LOOK.sky.material.color.copy(bg0); LOOK.sky.position.copy(camera.position); } }
   if (LOOK.m === 5 && bg0 && bg0.isColor) { renderer.setClearColor(bg0, 0); scene.background = null; }
-  renderer.render(scene, camera); drawnNote();
+  try { UTSU.mae(now); renderer.render(scene, camera); } finally { UTSU.ato(); } drawnNote();
   if (bg0 && !scene.background) scene.background = bg0;
   renderer.setRenderTarget(null); LOOK.u.uT.value = performance.now() / 1000; LOOK.u.uM.value = LOOK.m; renderer.render(LOOK.sc, LOOK.cam); }
 // 📱 12/18 パパ「iphoneで一度ブラウザから別アプリにうつって、またブラウザに戻って再開したら画像がバグって一部が黒くなった」→ パパ「3」
@@ -15103,7 +15120,28 @@ function backTick(now) { if (document.hidden) return;   // ⚠ 描いた 直後�
   if (BACK.chk && now >= BACK.chk) { BACK.chk = 0; const f = BACK.fake ?? blackFrac(), pre = BACK.pre ?? 0, bad = f >= 0.2 && f > pre + 0.15; logEvent('gl_back_chk', { black: +f.toFixed(2), pre: +pre.toFixed(2), bad });
     if (bad) { try { if (window.edoS && window.edoS()) save(); } catch (er) {} setTimeout(() => { window.ikiNaze('kuro'); location.reload(); }, 300); } BACK.k = now; return; }
   if (!BACK.chk && now - BACK.k > 5000) { BACK.k = now; BACK.pre = blackFrac(); } }
-function drawScene() { drawScene0(); backTick(performance.now()); }
+// ✂ 12/26 パパ「チープにならないように工夫して」：同じ 形の たば（家・木・ちょうちん…）は 1つでも 写ると 町と 街道の ぜんぶを 描いて いた → 描く 直前に 画面に 入る 株だけを 選び、描いたら もとに 戻す。
+//   ⚠ もとの 行列（instanceMatrix）は さわらない：家の 当たり・花びら・木を 消す 決まりが 番号で 読む ため。画面は 変わらない（?utsu=0 で 前の 描き方）
+const UTSU = (() => { const on = !/[?&]utsu=0/.test(location.search), L = [], F = new THREE.Frustum(), PM = new THREE.Matrix4(), M = new THREE.Matrix4(), SP = new THREE.Sphere(), SW = []; let t = 0;
+  const atsume = () => { L.length = 0; scene.traverse(o => { if (!o.isInstancedMesh || o.instanceMatrix.usage === THREE.DynamicDrawUsage || o.instanceMatrix.count < 24) return; const g = o.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3; if (n * o.instanceMatrix.count > 1500) L.push(o); }); };
+  const mieru = o => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return true; };
+  const mae = now => { if (!on) return; if (now > t) { t = now + 3000; atsume(); } const kado = Math.hypot(1, Math.tan(camera.fov * Math.PI / 360) * Math.hypot(1, camera.aspect)); camera.updateMatrixWorld(); F.setFromProjectionMatrix(PM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); const cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
+    for (const o of L) { if (!o.count || !mieru(o)) continue; const a = o.instanceMatrix, c = o.instanceColor, g = o.geometry, w = o.matrixWorld.elements; let q = o.userData.utsu; if (o.userData.utsuY > now) continue;
+      if (o.frustumCulled) { if (!o.boundingSphere) o.computeBoundingSphere(); if (!F.intersectsObject(o)) continue; }   // ⚠ 球は かならず ぜんぶの 株で 作る（えらんだ あとで 作ると 小さく なって 消える）
+      if (!q || q.a !== a || q.v !== a.version || q.n !== o.count || q.g !== g || q.c !== c || (c && q.cv !== c.version) || q.x !== w[12] || q.y !== w[13] || q.z !== w[14] || q.r0 !== w[0] || q.r1 !== w[2]) {
+        // 毎コマ うごく 株（カエル・鳥）は 作り直しの ほうが 高い → 1秒 以内に 6回 続いたら 20秒 休む（そのまま ぜんぶ 描く）
+        const u = o.userData; u.utsuN = now - (u.utsuT || -1e9) < 1000 ? (u.utsuN || 0) + 1 : 0; u.utsuT = now; if (u.utsuN >= 6) { u.utsuN = 0; u.utsuY = now + 20000; continue; }
+        if (!g.boundingSphere) g.computeBoundingSphere(); const n = o.count, C = new Float32Array(n * 4); for (let i = 0; i < n; i++) { M.fromArray(a.array, i * 16).premultiply(o.matrixWorld); SP.copy(g.boundingSphere).applyMatrix4(M); C[i * 4] = SP.center.x; C[i * 4 + 1] = SP.center.y; C[i * 4 + 2] = SP.center.z; C[i * 4 + 3] = SP.radius > 1e-3 ? SP.radius * 1.1 + .5 : -1; }
+        const cap = a.count, ok = q && q.m.count === cap; q = o.userData.utsu = { a, v: a.version, n, g, c, cv: c && c.version, x: w[12], y: w[13], z: w[14], r0: w[0], r1: w[2], C, near: null, cur: new Int32Array(n), k: -1, m: ok ? q.m : new THREE.InstancedBufferAttribute(new Float32Array(cap * 16), 16), mc: ok && c && q.mc && q.mc.array.length === cap * c.itemSize ? q.mc : c ? new THREE.InstancedBufferAttribute(new Float32Array(cap * c.itemSize), c.itemSize) : null }; q.m.setUsage(THREE.DynamicDrawUsage); }
+      const C = q.C, fr = camera.far; if (!q.near || q.f !== fr || q.kado !== kado || Math.hypot(cx - q.px, cz - q.pz, cy - q.py) > 12) { q.near = []; q.px = cx; q.py = cy; q.pz = cz; q.f = fr; q.kado = kado; for (let i = 0; i < q.n; i++) { const R = C[i * 4 + 3]; if (R > 0 && Math.hypot(C[i * 4] - cx, C[i * 4 + 1] - cy, C[i * 4 + 2] - cz) < fr * kado + R + 14) q.near.push(i); } }   // kado＝画面の 角は まん中より 遠くまで 写る（横長の 電話で 約2倍）
+      let k = 0, kae = false; for (const i of q.near) { SP.center.set(C[i * 4], C[i * 4 + 1], C[i * 4 + 2]); SP.radius = C[i * 4 + 3]; if (!F.intersectsSphere(SP)) continue; if (q.cur[k] !== i) { q.cur[k] = i; kae = true; } k++; }
+      if (kae || k !== q.k) { q.k = k; const A = a.array, B = q.m.array; for (let j = 0; j < k; j++) { const i = q.cur[j] * 16; for (let e = 0; e < 16; e++) B[j * 16 + e] = A[i + e]; } q.m.clearUpdateRanges(); q.m.addUpdateRange(0, Math.max(16, k * 16)); q.m.needsUpdate = true;
+        if (c) { const z = c.itemSize, A2 = c.array, B2 = q.mc.array; for (let j = 0; j < k; j++) for (let e = 0; e < z; e++) B2[j * z + e] = A2[q.cur[j] * z + e]; q.mc.clearUpdateRanges(); q.mc.addUpdateRange(0, Math.max(z, k * z)); q.mc.needsUpdate = true; } }
+      SW.push(o, a, c, o.count); o.instanceMatrix = q.m; if (c) o.instanceColor = q.mc; o.count = k; } };
+  const ato = () => { for (let i = 0; i < SW.length; i += 4) { const o = SW[i]; o.instanceMatrix = SW[i + 1]; if (SW[i + 2]) o.instanceColor = SW[i + 2]; o.count = SW[i + 3]; } SW.length = 0; };
+  if (DEV) { window.__utsu = { L }; window.__utsuF = { mae, ato }; } return { mae, ato }; })();
+const OMOSA = { a: 0, d: 0, n: 0 };   // ⏱ 12/26 1コマの 内わけ：a＝tick ぜんぶ・d＝そのうち 描く 指示（どちらも JavaScript の 側の 時間。GPU が 塗る 時間は 入らない）
+function drawScene() { const t0 = performance.now(); drawScene0(t0); OMOSA.d += performance.now() - t0; backTick(performance.now()); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { BACK.hid = performance.now(); return; }
   const away = BACK.hid ? performance.now() - BACK.hid : 0; BACK.hid = 0; if (away < 1000) return;
   if (LOOK.rt) { LOOK.rt.dispose(); LOOK.rt = null; }
@@ -17295,8 +17333,8 @@ let roomWalkK = '';   // 🏠 部屋の 中の 歩き方の 記録（入るた�
 let walked = false, last = performance.now(), moved = 0, sampT = 0, frN = 0, frSum = 0, frT = 0, frGap = 0, frGapMax = 0, frC = 0, frHid = false;
 document.addEventListener('visibilitychange', () => { if (document.hidden) frHid = true; });   // ⏸ 裏に 回った 印（戻った 最初の 1コマを 平均に 入れない）
 const tmp = new THREE.Vector3();
-function tick(now) {
-  requestAnimationFrame(tick);
+function tick(now) { requestAnimationFrame(tick); const t0 = performance.now(); try { tick1(now); } finally { OMOSA.a += performance.now() - t0; OMOSA.n++; } }
+function tick1(now) {
   const raw = (now - last) / 1000; last = now; const dt = Math.min(raw, 0.05);
   if (mapOn && (!$('town').classList.contains('on') || $('sheet').classList.contains('on') || window.edoNight())) mapClose('auto');
   if (!$('town').classList.contains('on') || !S()) { if (silOn) silhouette(); return; }   // 🪞 12/15 町の 画面で なくなったら 金の シルエットを 消す（札から 仕事に 入ると ミニゲームの 上に 残って いた）
@@ -17362,7 +17400,7 @@ function tick(now) {
       if (now - sampT > 1500 && moved > 0.5) { sampT = now; moved = 0; logEvent('pos', { room: 1, x: +(P.x - RM.x).toFixed(1), z: +(P.z - RM.z).toFixed(1), yaw: +yaw.toFixed(2) }); }
       return; } }
   { const sv = !!S().house && !window.edoNight(); shini.visible = sv; shL1.visible = sv; byoL.visible = !!S().doc; danna.visible = dnL.visible = sv; }
-  DOBU.tick(now, dt); SORA.tick(now, dt); window.michiTick(now, dt); MIZUBE.tick(now, dt); if (window.mushiTick) window.mushiTick(now, dt); umaTick(dt); kagoTick(dt);   // 🐕 犬と 猫
+  DOBU.tick(now, dt); SORA.tick(now, dt); window.michiTick(now, dt); MIZUBE.tick(now, dt); if (window.mushiTick) window.mushiTick(now, dt); hanaChiru(now, dt); umaTick(dt); kagoTick(dt);   // 🐕 犬と 猫
   tsujiTick();   // 🏮👤 夜の 提灯と 辻斬り
   tabiTick();   // 🧳 旅の 道に いるか（見える 遠さ）
   kbTick();   // 🪧 夜は 看板を しまう
@@ -17471,7 +17509,7 @@ function tick(now) {
   if (now - frT > 10000) { if (frT && frN >= 5 && frSum / frN > 0.04 && MOB.see > 50 && mobs.length) { MOB.see -= 15; logEvent('mob_see', { see: MOB.see, ms: +(frSum / frN * 1000).toFixed(1) }); }   // 🐢 25コマ/秒より おそい 電話では 町の 人を 見せる きょりを 15m ずつ ちぢめる（50m まで）。⚠ 30コマ/秒の 電話（省電力）は そのまま
   if (frT && frN >= 5 && LOOK.m && !DEV) LOOK.slow = frSum / frN > 0.045 ? (LOOK.slow || 0) + 1 : 0;
   if (LOOK.slow >= 3) { LOOK.slow = 0; logEvent('look_off', { m: LOOK.m, ms: +(frSum / frN * 1000).toFixed(1) }); LOOK.m = 0; }   // 🎞 重すぎたら 質感を 切る
-  if (frT) logEvent('frame', { ms: frN ? +(frSum / frN * 1000).toFixed(1) : null, n: frN, gap: frGap, gapMax: +frGapMax.toFixed(2), calls: DRAWN.calls, callsMax: frC, tris: DRAWN.tris, mob: mobs.length, vis: mobVis, far: window.__mobFar ? window.__mobFar() : 0, road: window.__roadOn ? window.__roadOn() : 0, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, look: LOOK.m || 0 }); frT = now; frN = 0; frSum = 0; frGap = 0; frGapMax = 0; frC = 0; }
+  if (frT) logEvent('frame', { ms: frN ? +(frSum / frN * 1000).toFixed(1) : null, n: frN, gap: frGap, gapMax: +frGapMax.toFixed(2), calls: DRAWN.calls, callsMax: frC, tris: DRAWN.tris, mob: mobs.length, vis: mobVis, far: window.__mobFar ? window.__mobFar() : 0, road: window.__roadOn ? window.__roadOn() : 0, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, look: LOOK.m || 0, js: OMOSA.n ? +(OMOSA.a / OMOSA.n).toFixed(1) : null, kaku: OMOSA.n ? +(OMOSA.d / OMOSA.n).toFixed(1) : null, pr: renderer.getPixelRatio(), cw: renderer.domElement.width, ch: renderer.domElement.height }); OMOSA.a = OMOSA.d = OMOSA.n = 0; frT = now; frN = 0; frSum = 0; frGap = 0; frGapMax = 0; frC = 0; }
   if (DRAWN.calls > frC) frC = DRAWN.calls;
 }
 // 📍 いま いる あたりの 地名（地図データ）＝45m より 近い いちばん 近い 名前
@@ -17591,7 +17629,7 @@ document.body.classList.add('t3d');
 if ((navigator.maxTouchPoints || 0) > 0) document.body.classList.add('touch');
 logEvent('t3d', { ok: true });
 requestAnimationFrame(tick);
-if (DEV) window.__t = { scene, sun, amb, hemi, get dusk() { return DUSK; }, get mem() { return { geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures, labels: LABELS.length }; }, P, camera, SPOTS, boxes, blocked, get me() { return me; }, PEERS, get inRoom() { return inRoom; }, get carry() { return carry; }, get roomG() { return roomG; }, roomDim, cellPos, IDO, KAGU, get mapOn() { return mapOn; }, get mapLast() { return mapLast; }, mapAll(v) { mapAll = v; mapDraw(); }, callSoon() { callT = 0; }, get callM() { return callM; }, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, get cur() { return cur; }, get frames() { return frames; },
+if (DEV) window.__t = { THREE, renderer, scene, sun, amb, hemi, get dusk() { return DUSK; }, get mem() { return { geo: renderer.info.memory.geometries, tex: renderer.info.memory.textures, labels: LABELS.length }; }, P, camera, SPOTS, boxes, blocked, get me() { return me; }, PEERS, get inRoom() { return inRoom; }, get carry() { return carry; }, get roomG() { return roomG; }, roomDim, cellPos, IDO, KAGU, get mapOn() { return mapOn; }, get mapLast() { return mapLast; }, mapAll(v) { mapAll = v; mapDraw(); }, callSoon() { callT = 0; }, get callM() { return callM; }, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, get cur() { return cur; }, get frames() { return frames; },
   warp(k) { if (inRoom) uchiExit('warp'); roofReset(); const s = SPOTS.find(q => q.k === k); P.set(s.x, 0, s.z); }, get roomShop() { return roomShop; }, KAJIYA, roofHAt, roofClimb, roofDown, get onRoof() { return onRoof; }, fireFX, ladderMesh, KANBAN, miseK, URIYA, MAP, cellAt, nHouse, sil, get silOn() { return silOn; }, silCount() { silhouette(); if (!silOn) return 0; const gl = sil.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); let n = 0; for (let i = 3; i < px.length; i += 4) if (px[i]) n++; return n; }, keys, stick, camera, scene, yatai, udonG, drunk, zz, UPOS, mobs, get mobVis() { return mobVis; }, renderer, mobNear, PEERS, get talkM() { return talkM; } };
 } catch (e) { console.warn('⚠ 3D の 町を 出せなかった。ボタンの 画面で 遊べる', e); logEvent('t3d', { ok: false, err: String(e).slice(0, 120) }); }
 </script>
