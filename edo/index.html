@@ -562,7 +562,7 @@ body.junK #watchCap, body.junK #watchTown, body.junK #bgmB, body.junK #place, bo
 
 <script src="../common/net.js"></script>
 <script src="taru.js?v=1215x"></script>
-<script src="kaiwa.js?v=1227k"></script>
+<script src="kaiwa.js?v=1227l"></script>
 <script src="hon.js?v=1217b"></script>
 <script src="kawara.js?v=1219c"></script>
 <script src="oto.js?v=1225j"></script>
@@ -573,7 +573,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261227k';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261227l';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -12156,7 +12156,7 @@ if (G && (MOB_N || ROAD_N)) {
   // ⚠ こちらの 決め：見える 所（35m 以内）で、立ち話は 同時に 3組まで・新しく 始まるのは 0.5秒に 1組まで（通りが つまらないように・重くならないように）。通りを 流れる 人（lane）は 立ち止まらない
   let gossipLive = [];
   const gossipTick = now => { gossipLive = gossipLive.filter(t => t > now); if (gossipLive.length >= 3) return;
-    const v = mobs.filter(m => !m.lane && m.mesh.visible && m.path && m.t <= 0 && !m.inside && now > (m.chatCD || 0) && now > (m.talkT || 0) && Math.abs(m.x - P.x) < 35 && Math.abs(m.z - P.z) < 35);
+    const v = mobs.filter(m => !m.lane && !m.kou && m.mesh.visible && m.path && m.t <= 0 && !m.inside && now > (m.chatCD || 0) && now > (m.talkT || 0) && Math.abs(m.x - P.x) < 35 && Math.abs(m.z - P.z) < 35);
     for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) { const a = v[i], b = v[j]; if (Math.abs(a.x - b.x) > GOSSIP_R || Math.abs(a.z - b.z) > GOSSIP_R) continue;
       if (Math.hypot(a.x - b.x, a.z - b.z) < GOSSIP_R && mrand() < GOSSIP_P) { gossip(a, b, now); gossipLive.push(now + GOSSIP_T); return; } else { a.chatCD = b.chatCD = now + 8000; } } };
   // プレイヤーの して いる ことを 近くの 人が 見て 覚える（classic から）
@@ -12284,7 +12284,7 @@ vec3 ashiP(float p) { p = fract(p); float w = p < .5 ? 0. : (p - .5) * 2.; retur
   const roadD = (r, x, z) => Math.hypot(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.z0 - z, 0, z - r.z1));
   // 部屋の 中に いる 間は 町の 場所（入る 前の 場所）で 数える＝出入りで 町の 人が 入れ替わらない
   function roadsTick(all, o) { o = o || (window.__outPos ? window.__outPos() : P); const q = [];
-    for (const r of ROADS) { const d = roadD(r, o.x, o.z); if (r.on && d > ROAD_OFF) roadDrop(r); else if (!r.on && d < ROAD_ON) q.push([d, r]); }
+    for (const r of ROADS) { const d = roadD(r, o.x, o.z); if (r.on && d > ROAD_OFF && !r.ppl.some(m => m.kou || (m.kaeri && Math.hypot(m.x - o.x, m.z - o.z) < 95))) roadDrop(r); else if (!r.on && d < ROAD_ON) q.push([d, r]); }
     q.sort((a, b) => a[0] - b[0]); for (const [, r] of all ? q : q.slice(0, 3)) roadSpawn(r); }   // 1回に 3本まで（ワープした 時に 一度に 作らない）
   // 道の 人：家 → 道の 上の どこか → 道の 上の どこか → … → 家（道から 出ない。道さがし なし）
   function laneGo(m, first) {
@@ -12521,6 +12521,36 @@ window.saifuTarget = id => { const cand = doors.filter(d => { const dd = Math.hy
   if (DEV) window.__tv = () => (TV || []).map(a => [a.txt, Math.round(a.d), a.dir, a.mesh.visible]);
   if (DEV) window.__kj = () => (KJ || []).map(a => [a.R.id, a.txt, Math.round(a.d), a.dir, a.mesh.visible, +(a.x || 0).toFixed(1), +(a.z || 0).toFixed(1)]);
   if (DEV) window.__rj = () => ({ seg: RJ.length, on: RJON.length, ppl: RJON.reduce((n, s) => n + s.ppl.length, 0), list: RJON.flatMap(s => s.ppl.map(a => [a.kind, +a.x.toFixed(1), +a.z.toFixed(1), a.mesh.visible])) });
+  // ================= 🚶 ことばが 行いに なる（12/27・会話の 計画 5番）：ついて くる・前を 歩いて 案内・子どもの 鬼ごっこ・まわる・とぶ =================
+  //   しかけは kaiwa.js の kou()。せりふも そちらで 作って 渡す（s）。紙（会話の 画面）が 開いて いる 間は 待つ
+  //   ⚠ こちらの 決め：速さ（じぶんの 歩き 5.2 に 対して 案内 4.6・鬼 5.8（5つ 数える ぶん はなれて いるので、まっすぐ にげれば さいごに ぎりぎり）・ついて くる 5.6）・ついて くる 60秒・鬼ごっこ 5つ 数えて 35秒・案内は 13m はなれると 待つ
+  const kouSay = (m, t, now) => { if (t && typeof AMB !== 'undefined') AMB.say(m, t, now); };
+  // もとの 暮らしに もどる：その場から 近い ますの まん中へ 歩き、道へ（⚠ mobGo は ますの まん中に 置きなおす ので、そのままだと 体が 飛ぶ）。道の 人（lane）は じぶんの 通りまで 歩いて 帰る
+  const kouModoru = m => { const x = m.x, z = m.z, v0 = nearCell(x, z); m.plan = 3; if (m.lane && v0 >= 0) { let bi = 0, bd = 1e9; m.lane.forEach((v, i) => { const d = Math.hypot(cx(v) - x, cz(v) - z); if (d < bd) { bd = d; bi = i; } }); const p = m.lane[bi] === v0 ? [v0] : route(v0, m.lane[bi]); if (p) { m.li = bi; m.goal = { v: m.lane[bi], kind: 'walk', name: m.work.name, dx: 0, dz: 0 }; m.path = [v0, ...p]; m.k = 0; m.t = 0; m.inside = false; m.kaeri = 1; return; } }
+    mobGo(m, v0 >= 0 ? v0 : m.home.v, false); if (m.lane || m.inside) return; m.x = x; m.z = z; if (m.path) m.path = [m.path[0], ...m.path]; m.k = 0; };
+  const kouEnd = (m, why, now, t) => { const K = m.kou; if (!K) return; m.kou = null; m.hy = 0; m.mesh.scale.y = K.sy; m.talkT = 0; logEvent('kou_end', { id: m.id, k: K.k, why, ms: Math.round(K.ms), d: Math.round(Math.hypot(P.x - m.x, P.z - m.z)) }); kouModoru(m); if (t) { kouSay(m, t, now); m.talkT = now + 3200; m.faceTo = null; } };
+  // (tx,tz) へ 道を たどって 1歩。もう 進めない ときは false
+  const kouAruku = (m, tx, tz, v, dt, now, tomaru) => { if (now > (m.fT || 0)) { m.fT = tomaru ? 1e15 : now + 1000; const a = nearCell(m.x, m.z), b = nearCell(tx, tz); m.fp = a >= 0 && b >= 0 && a !== b ? route(a, b) : null; m.fk = 1; }
+    const n = m.fp ? m.fp.length : 0, via = m.fp && m.fk < n - (tomaru ? 0 : 1); let gx = tx, gz = tz; if (via) { gx = cx(m.fp[m.fk]); gz = cz(m.fp[m.fk]); if (Math.hypot(gx - m.x, gz - m.z) < 0.5) m.fk++; }
+    const dx = gx - m.x, dz = gz - m.z, d = Math.hypot(dx, dz) || 0.01, st = Math.min(d, v * dt), nx = m.x + dx / d * st, nz = m.z + dz / d * st, ox = m.x, oz = m.z;
+    if (via) { m.x = nx; m.z = nz; } else { if (!blocked(nx, m.z, 0.3)) m.x = nx; if (!blocked(m.x, nz, 0.3)) m.z = nz; }
+    m.moving = m.x !== ox || m.z !== oz; m.ph += st * 3.2; m.mesh.rotation.y = Math.atan2(-dx, -dz); return via || m.moving; };
+  function kouTick(m, dt, now) { const K = m.kou, fx = P.x - m.x, fz = P.z - m.z, fd = Math.hypot(fx, fz) || 0.01, miru = () => { m.moving = false; m.mesh.rotation.y = Math.atan2(-fx, -fz); }; m.inside = false; m.t = 0;
+    if (inRoom || RIDE || onRoof || fd > 60) return kouEnd(m, 'hanareta', now); if (!active()) { m.hy = 0; return miru(); } K.ms += dt * 1000; const s = K.ms / 1000;
+    if (K.k === 'mawaru' || K.k === 'tobu') { m.moving = false; if (s > 2.4) return kouEnd(m, 'ok', now, K.s.owari); if (K.k === 'tobu') { m.hy = Math.abs(Math.sin(s * Math.PI / .6)) * .42 * (s < 1.8 ? 1 : 0); m.mesh.rotation.y = Math.atan2(-fx, -fz); } else { const u = Math.min(1, s / 1.9); m.mesh.rotation.y = Math.atan2(-fx, -fz) + (u * u * (3 - 2 * u)) * Math.PI * 4; } return; }
+    if (K.k === 'tsuite') { if (s > 60) return kouEnd(m, 'ok', now, K.s.owari); return fd > 1.9 ? void kouAruku(m, P.x, P.z, 5.6, dt, now) : miru(); }
+    if (K.k === 'oni') { if (s < 5) { if (!K.a) { K.a = 1; kouSay(m, K.s.kazoeru, now); } return miru(); } if (K.a === 1) { K.a = 2; kouSay(m, K.s.iku, now); }
+      if (fd < 1.25) { window.news('🏃 つかまった！ ' + K.s.na + 'は 大よろこびだ。', 'k'); return kouEnd(m, 'tsukamatta', now, K.s.tsukamaeta); } if (s > 40) { window.news('🏃 にげきった！ ' + K.s.na + 'は 息が きれて いる。', 'good'); return kouEnd(m, 'nigeta', now, K.s.maketa); }
+      return void kouAruku(m, P.x, P.z, 5.8, dt, now); }
+    if (K.k === 'annai') { const nd = Math.hypot(K.x - m.x, K.z - m.z), tsuita = nd < 4 || (m.fp && m.fk >= m.fp.length); if (tsuita) { if (fd > 9 && s < 400) return miru(); return kouEnd(m, 'tsuita', now, K.s.tsuita); } if (s > 400) return kouEnd(m, 'nagai', now, K.s.owari);
+      if (fd > (K.w ? 7 : 13)) { K.w = 1; if (now > (K.yobu || 0)) { K.yobu = now + 14000; kouSay(m, K.s.kocchi, now); } return miru(); } K.w = 0; if (!kouAruku(m, K.x, K.z, 4.6, dt, now, 1)) return kouEnd(m, 'tsuita', now, K.s.tsuita); return; }
+    kouEnd(m, '?', now); }
+  const kouHito = id => mobs.find(q => q.id === id);
+  window.__kouOk = id => { const m = kouHito(id), s = S(); return !!m && !m.follow && !RIDE && !inRoom && !(s && s.tsure) && Math.hypot(m.x - P.x, m.z - P.z) < 12; };
+  window.__kouMichi = (id, x, z) => { const m = kouHito(id); if (!m) return false; const a = nearCell(m.x, m.z), b = nearCell(x, z); return a >= 0 && b >= 0 && Math.hypot(cx(b) - x, cz(b) - z) < 30 && (a === b || !!route(a, b)); };   // そこまで 歩いて 行けるか
+  window.__kouYame = (id, why) => { const m = kouHito(id); if (!m || !m.kou) return false; kouEnd(m, why || 'yame', performance.now()); return true; };
+  window.__kou = (id, o) => { const m = kouHito(id); if (!m || !window.__kouOk(id)) return false; m.hy = 0; for (const q of mobs) if (q.kou && q !== m) kouEnd(q, 'tsugi', performance.now()); m.kou = { ms: 0, sy: m.mesh.scale.y, ...o }; m.fT = 0; m.fp = null; m.fk = 1; logEvent('kou_start', { id, k: o.k, na: o.name || '' }); return true; };
+  if (DEV) window.__kouM = kouHito;
   window.__mobTick = (dt, now, night) => {
     mobVis = 0; farN = 0; SEE_U.value = MOB.see; if (BLOB) { BLOB.begin(); if ((!WATCH || JU.on) && me && (me.visible || POV)) BLOB.put(P.x, P.z, PGY, PGK && saka(...PGK)); }   // 👣 眺める 画面は じぶんの 体を 隠すので 影も 出さない（パパ 12/24「影が 地面に 残る」）
     if (!memRestored) memRestore();
@@ -12530,6 +12560,7 @@ window.saifuTarget = id => { const cand = doors.filter(d => { const dd = Math.hy
     const act = night || !AVOID ? [] : mobs.filter(m => !m.inside && m.path && Math.hypot(m.x - P.x, m.z - P.z) < Math.min(MOB.see + 10, ACT_R));
     mobAvoid(act, dt);
     for (const m of mobs) {
+      if (m.kou) { if (night) kouEnd(m, 'yoru', now); else { kouTick(m, dt, now); if (m.kou) continue; } }
       if (night) { m.mesh.visible = false; continue; }
       { const ex = m.x - P.x, ez = m.z - P.z; if (ex * ex + ez * ez > FAR2) { farN++; m.acc = (m.acc || 0) + dt; if (m.acc >= 0.5) { farStep(m, m.acc); m.acc = 0; } continue; } if (m.acc) { m.acc = 0; } }
       if (m.follow) {   // 🪣 樽：「遊ぼ」と 言われた 子が ついて くる（時間が 来るか、はなれすぎるか、家に 入ると おしまい）
@@ -12558,7 +12589,7 @@ window.saifuTarget = id => { const cand = doors.filter(d => { const dd = Math.hy
     const sv0 = window.edoS && window.edoS(), fr0 = (sv0 && sv0.fr) || null, frSet = (sv0 && sv0.friends) || null;
     for (const m of mobs) { if (night) { if (m.nameLbl) m.nameLbl.visible = false; continue; }
       const ex = m.x - P.x, ez = m.z - P.z, d2 = ex * ex + ez * ez, cx2 = (m.x - camera.position.x) ** 2 + (m.z - camera.position.z) ** 2, vis = !m.inside && !(sv0 && sv0.tsure && sv0.tsure.id === m.id) && cx2 < MOB.see * MOB.see && !(WATCH && cx2 < 0.5 && camera.position.y < 3); /* 見える きょりは カメラから（霧に 溶かす きょりと そろえる） */ m.mesh.visible = vis;   // 🎥 眺めるで カメラが 体に 入った 時だけ 隠す（よけ・下がるの 最後の 守り）
-      if (vis) { mobVis++; m.mesh.position.set(m.x, 0, m.z); if (SANKIN_M) sankinYoke(m); if (BLOB) BLOB.put(m.mesh.position.x, m.mesh.position.z); }
+      if (vis) { mobVis++; m.mesh.position.set(m.x, m.hy || 0, m.z); if (SANKIN_M) sankinYoke(m); if (BLOB) BLOB.put(m.mesh.position.x, m.mesh.position.z); }
       if (m.bub && m.bub.visible && now > (m.bubT || 0)) { m.bub.visible = false; m.faceTo = null; }
       // 🏷 名前を 名乗って くれた 人だけ、すれちがいざま（16m以内）に 頭上へ そっと 名札を 浮かべる（吹き出し中は 重なり防止で 一時非表示）
       const metN = fr0 ? (fr0[m.id] || 0) : 0;
@@ -12586,7 +12617,7 @@ let talkM = null;
 // 💬 監督 11/25「相手からも話しかけられる」：40〜70秒に 1回、4m より 近くを 歩いて いる 人が 立ち止まり、こちらを 向いて 声を かける（9秒 待って くれる）
 let callT = performance.now() + 20000, callM = null;
 const mobCaller = now => { if (callM && now > callM.calling) callM = null; if (callM || now < callT || JU.on || !active()) return;
-  let best = null, bd = 4; for (const m of mobs) { if (!m.mesh.visible || m.t > 0 || !m.path) continue; const d = Math.hypot(m.x - P.x, m.z - P.z); if (d < bd) { bd = d; best = m; } }
+  let best = null, bd = 4; for (const m of mobs) { if (!m.mesh.visible || m.t > 0 || !m.path || m.kou) continue; const d = Math.hypot(m.x - P.x, m.z - P.z); if (d < bd) { bd = d; best = m; } }
   if (!best) { callT = now + 3000; return; }   // 近くに だれも いない → 3秒 後に また 見る
   callT = now + 40000 + Math.random() * 30000; callM = best; best.calling = best.talkT = now + 9000; best.callK = Math.floor(Math.random() * 5);
   window.news(`💬 ${mobWho(best)}が 話しかけて きた`, 'k'); logEvent('mob_call', { id: best.id, role: best.role, k: best.callK, d: +bd.toFixed(1) }); };
@@ -15717,7 +15748,7 @@ window.__taruWay = w => { if (!MAP) return null; let hit = null; const mid = b =
   if (!hit) for (const q of MAP.places || []) { const n = String(q[0]).split('\u3000')[0].replace('ト云', ''); if (n.length >= 2 && w.includes(n)) { hit = { name: n, x: q[1], z: q[2] }; break; } }
   if (!hit && /川|橋|渡|(?<![あ-ん])かわ(?![いらりっく])|かわ(を|は|の|に|へ)|はし(を|は|の|に|へ|$)|わた(る|れ|り|ろ)/.test(w)) { let bd = 1e9; for (const b of MAP.bridges || []) { if (!b.name) continue; const c = mid(b), d = Math.hypot(c.x - P.x, c.z - P.z); if (d < bd) { bd = d; hit = c; } } }
   if (!hit) return null; const dx = hit.x - P.x, dz = hit.z - P.z, a = Math.round(Math.atan2(dx, -dz) / (Math.PI / 4));   // 北＝通りを 日本橋へ 向かう 向き（-z）
-  return { name: hit.name, dir: ['北', '北東', '東', '南東', '南', '南西', '西', '北西'][(a + 8) % 8], dist: Math.hypot(dx, dz) }; };
+  return { name: hit.name, x: hit.x, z: hit.z, dir: ['北', '北東', '東', '南東', '南', '南西', '西', '北西'][(a + 8) % 8], dist: Math.hypot(dx, dz) }; };
 window.__taruFollow = (id, secs) => { const m = mobs.find(q => q.id === id); if (m) { m.follow = performance.now() + secs * 1000; m.talkT = 0; } };
 window.__taruHold = (id, ms) => { const m = mobs.find(q => q.id === id); if (m) { m.talkT = Math.max(m.talkT || 0, performance.now() + ms); m.faceTo = null; } };   // 💬 話して いる 間は 立って いる
 window.__taruRelease = id => { const m = mobs.find(q => q.id === id); if (m) m.talkT = 0; };
@@ -15735,7 +15766,7 @@ window.kiriSwing = () => { if (!KIRI.draw) return window.kiriDraw(true); const n
   const fx = -Math.sin(yaw), fz = -Math.cos(yaw); let hit = null, hd = 2.0;
   for (const m of mobs) { if (m.inside || !m.mesh || !m.mesh.visible) continue; const dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz); if (d < hd && (dx * fx + dz * fz) / (d || 1) > 0.3) { hd = d; hit = m; } }
   logEvent('katana_swing', { hit: !!hit }); if (hit) kiriHit(hit, now); };
-function kiriHit(m, now) { m.flee = now + 9000; m.talkT = 0; if (m.t > 0) m.t = 0; KIRI.hitT = now; if (window.taruDeed) window.taruDeed('kiri');
+function kiriHit(m, now) { window.__kouYame(m.id, 'kiri'); m.flee = now + 9000; m.talkT = 0; if (m.t > 0) m.t = 0; KIRI.hitT = now; if (window.taruDeed) window.taruDeed('kiri');
   logEvent('kiri', { id: m.id, role: m.role || '' }); window.news(`🗡 ${mobWho(m)}「いてっ！ な、なにを するんだ！」 走って 逃げて いった。`, 'bad'); window.save && window.save(); yakuStart(now); }
 function yakuStart(now) { if (KIRI.yaku) { KIRI.yaku.t0 = now; return; }   // 追われて いる 間に また 切ると 時計が もどる
   const tr = KIRI.trail; let sp = null; for (let i = tr.length - 1; i >= 0; i--) if (Math.hypot(tr[i].x - P.x, tr[i].z - P.z) > 20) { sp = i; break; }   // 足あとを 新しい ほうから さかのぼって、はじめて 20m を こえた 所に 出る（⚠ 1215v の 試しで いちばん 古い 所＝30m に 出て いた）
@@ -17645,7 +17676,7 @@ const DOBU = { L: [], next: 0, yoko: 0, on: false }, SORA = { L: [], on: false, 
   const suwaru = (o, q, now) => { o.at = q; o.s = 'tomaru'; o.x = q.x; o.y = q.y + SH[o.k][0] * 0.09; o.z = q.z; o.pit = 0.12; o.bank = 0; o.until = now + rnd(5000, 16000); };
   const mure = now => { const L = SORA.L.filter(o => o.k === 'suzume'); for (let k = 0; k < 36; k++) { const a = rnd(0, 6.283), r = rnd(11, 30), x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r; if (!free(x, z, 0.9) || !kabe(x, z) || hito(x, z, k < 24 ? 6 : 3) || (r < 24 && seen(x, z) && SORA.mu)) continue; SORA.mu = 1; for (const o of L) { let ok = false; for (let j = 0; j < 8 && !ok; j++) { o.x = x + rnd(-1.1, 1.1); o.z = z + rnd(-1.1, 1.1); ok = free(o.x, o.z, 0.15); } if (!ok) { o.s = 'nashi'; continue; } o.s = 'tomaru'; o.ji = 1; o.at = null; o.y = 0.025; o.yaw = rnd(0, 6.283); o.pit = 0; o.bank = 0; o.until = now + rnd(300, 1500); } return; } for (const o of L) o.s = 'nashi'; };
   // 🦅 トビが さらう：前に いる 人の 手もとへ、通りに そって おりて、また 上がる
-  const sarau = now => { const o = SORA.L.find(o => o.k === 'tobi' && o.s === 'wa'); if (!o || !active() || RIDE || KIRI.draw || document.querySelector('.ov-b')) return false; for (const m of mobs) { if (!m.mesh.visible || m.inside || m.taru || m.follow || m === callM || now < (m.talkT || 0) || now < (m.flee || 0) || /侍|奉行|同心|与力|僧|泥棒|力士|火消し/.test(m.role || '')) continue; const dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz); if (d < 6 || d > 24 || (-Math.sin(yaw) * dx - Math.cos(yaw) * dz) < d * 0.8) continue; for (let k = 0; k < 8; k++) { const a = k * 0.785, ux = Math.sin(a), uz = Math.cos(a); if ((d < 11 && Math.abs(ux * dx + uz * dz) > d * 0.8) || !line(m.x, m.z, m.x + ux * 9, m.z + uz * 9, 0.5) || !line(m.x, m.z, m.x - ux * 9, m.z - uz * 9, 0.5)) continue;
+  const sarau = now => { const o = SORA.L.find(o => o.k === 'tobi' && o.s === 'wa'); if (!o || !active() || RIDE || KIRI.draw || document.querySelector('.ov-b')) return false; for (const m of mobs) { if (!m.mesh.visible || m.inside || m.taru || m.follow || m.kou || m === callM || now < (m.talkT || 0) || now < (m.flee || 0) || /侍|奉行|同心|与力|僧|泥棒|力士|火消し/.test(m.role || '')) continue; const dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz); if (d < 6 || d > 24 || (-Math.sin(yaw) * dx - Math.cos(yaw) * dz) < d * 0.8) continue; for (let k = 0; k < 8; k++) { const a = k * 0.785, ux = Math.sin(a), uz = Math.cos(a); if ((d < 11 && Math.abs(ux * dx + uz * dz) > d * 0.8) || !line(m.x, m.z, m.x + ux * 9, m.z + uz * 9, 0.5) || !line(m.x, m.z, m.x - ux * 9, m.z - uz * 9, 0.5)) continue;
         m.talkT = now + 6500; m.faceTo = null; { const e = Math.hypot(dx, dz); o.te = [m.x - dx / e * 0.42, 1.12, m.z - dz / e * 0.42]; o.uo = /魚/.test(m.role || ''); mono.scale.set(o.uo ? 0.05 : 0.09, o.uo ? 0.06 : 0.055, o.uo ? 0.19 : 0.09); mono.material.color.setHex(o.uo ? 0x8a9ab0 : 0xf4efe4); } o.cv = new THREE.CatmullRomCurve3([[o.x, o.y, o.z], [m.x - ux * 15, 12, m.z - uz * 15], [m.x - ux * 7, 5, m.z - uz * 7], [m.x + (o.te[0] - m.x) * 2.3, 1.45, m.z + (o.te[2] - m.z) * 2.3], [m.x + ux * 7, 5.5, m.z + uz * 7], [m.x + ux * 17, 14, m.z + uz * 17]].map(q => new THREE.Vector3(...q))); o.s = 'sarau'; o.t0 = now; o.dur = Math.max(4200, o.cv.getLength() / 11 * 1000); o.m = m; o.got = false; o.near = 0; logEvent('sora_sarau', { role: m.role || '' }); return true; } } return false; };
   const RI = { wa(o, now, dt, t) { const cx = P.x + Math.sin(o.i * 3 + t * 0.013) * 16, cz = P.z + Math.cos(o.i * 3 + t * 0.013) * 16, r = 11 + o.i * 5, a = Math.atan2(o.x - cx, o.z - cz) + 0.55 * (o.i ? 1 : -1), q = ang(Math.atan2(-(cx + Math.sin(a) * r - o.x), -(cz + Math.cos(a) * r - o.z)) - o.yaw), w = Math.max(-0.7, Math.min(0.7, q * 1.4)); o.yaw += w * dt; o.bank += (w * 0.6 - o.bank) * Math.min(1, dt * 2); o.pit *= 1 - Math.min(1, dt * 2); o.x -= Math.sin(o.yaw) * 6.5 * dt; o.z -= Math.cos(o.yaw) * 6.5 * dt; o.y += (17 + o.i * 4 + Math.sin(t * 0.2 + o.i) * 2 - o.y) * Math.min(1, dt * 0.5); const h = (t * 0.13 + o.i * 0.5) % 1; o.fl = h < 0.12 ? Math.sin(t * 13) * 0.4 : 0.1 + Math.sin(t * 1.1 + o.i) * 0.03; },
     sarau(o, now, dt, t) { const u = Math.max(0, Math.min(1, (now - o.t0) / o.dur)), p = o.cv.getPointAt(u), d = o.cv.getTangentAt(Math.min(0.999, u)); o.x = p.x; o.y = p.y; o.z = p.z; o.yaw += ang(Math.atan2(-d.x, -d.z) - o.yaw) * Math.min(1, dt * 7); o.pit = Math.asin(Math.max(-0.8, Math.min(0.8, d.y))); o.bank *= 1 - Math.min(1, dt * 3); o.fl = d.y > 0.05 ? Math.sin(t * 15) * 0.55 : 0.32; if (!o.got && o.y < 2.3 && Math.hypot(o.x - o.te[0], o.z - o.te[2]) < 0.75) { o.got = true; AMB.say(o.m, o.uo ? 'あっ、魚が！ とんびの やつめ！' : 'あっ、おれの 餅！ とんびに やられた！'.replace('おれ', o.m.sex === '女' ? 'わたし' : 'おれ'), now); } mono.visible = true; if (o.got) mono.position.set(o.x, o.y - 0.13, o.z); else mono.position.set(...o.te); mono.rotation.y = o.yaw; if (u >= 1) { o.s = 'wa'; o.cv = null; mono.visible = false; } },

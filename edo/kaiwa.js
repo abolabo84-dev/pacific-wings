@@ -20,6 +20,8 @@
 
   // ================= 受けとめる ことば =================
   const R = {
+    mayoi: { _: ['道に まよった{noka}。あわてなくて いい{yo}。行きたい 所の 名前を 言って くれれば、教える{yo}。……ほんとうに ひとりで こまって いるなら、その 場を うごかないで、近くの 大人に 言うんだ'], k: ['まよったの？ おいらも よく やるよ。まず とまって、大人の 人に 聞くんだって'] },
+    kowaihito: ['……それは、こわかったね。よく 話して くれた。いま、ひとりなら、明るくて 人の いる 所へ 行くんだ。そして すぐに、{me}の そばに いる 大人に 話して ごらん。まちがって いても いい。だれも しからないから'],
     sos: ['……そう だったのか。よく 話して くれたね。それは、ひとりで かかえて いちゃ いけない ことだよ。{me}の そばに いる 大人に、いまの ことばの まま 話して ごらん。ひとりに 言いにくかったら、べつの ひとでも いい。きっと 聞いて くれるから'],
     gehin: { _: ['こらこら、往来で なんて ことを。……で、間に合ったのかい', 'およしよ、みんな ふりむいたじゃ ないか'], b: ['……聞かなかった ことに する'], k: ['ぎゃははは！ お師匠さんに 言っちゃお！'], s: ['お、お客さま。声が 大きゅうございます'] },
     waru: { a: ['なんだと こら。……まあ、そういう 日も あらあな', 'へっ、言って くれるじゃ ねえか。ちいっと こたえたぜ'], n: ['ひどいねえ。……あたし、何か したかい？', 'そういう 口を きくと、晩に 舌を かむよ'], s: ['これは 手きびしい。……胸に しまって おきます'], b: ['……無礼な。いや、よい。聞かなかった ことに する'], i: ['やれやれ、若い 人の 口は 切れ味が いいねえ'], k: ['そっちこそ！ ……ふんだ'] },
@@ -27,6 +29,11 @@
     home: { a: ['お、おれが かい？ よせやい、鼻の 頭が かゆく なる', 'へへっ、きょうは いい 日だ。もう 一ぺん 言って くんな'], n: ['あら やだ。……もう 一ぺん 言って おくれ', 'いやだよ、この人は。何も 出ないよ？ ……あめ玉くらいなら 出るけどさ'], s: ['おだてても、まけませんよ。……ちょっとだけなら'], b: ['……からかうで ない。耳が 赤いのは、寒いからだ'], i: ['ほっほ。そんな ことを 言われたのは、何十年ぶりかねえ'], k: ['へへっ、もっと 言って！', 'ほんと!? おっかさんに 言いに いこう！'] },
     asobo: { a: ['遊ぼうって？ へへ、そんな ことを 言われたのは、子どもの ころ 以来だ', 'おう、のった！ ……と 言いたい ところだが、まあ 話だけ 聞こうか'], n: ['遊ぶって、あたしと？ うれしいねえ、何年ぶりだろう'], s: ['遊び、で ございますか。店を ほったらかして…… ああ、ちょっと 楽しそうだ'], b: ['あ、遊ぶ？ それがしと か？ ……うむ、悪くは ない'], i: ['ほっほ、この 年寄りと 遊んで くれるのかい'], k: ['いいね！ 遊ぼ 遊ぼ！', 'うん！ ちょうど つまんなかったんだ！'] },
     issho: { _: ['すまない{ne}、いまは 用の とちゅうなんだ。気持ちだけ もらって おく{yo}'], b: ['いまは 役目の とちゅうだ。すまぬな'], k: ['行きたい！ ……けど、おつかいの とちゅうなんだ。しかられちゃう'], s: ['お供 したいのは 山々ですが、店が ございまして'] },
+    isshoOk: { _: ['いい{yo}。ちょうど 足が ひまを してた ところ{sa}。そこまで つきあう{yo}', 'おや、ひとりじゃ つまらない{vkai}？ いい{yo}、そこまで いっしょに 行こう'], k: ['いいよ！ どこ 行く？ おいら、道なら くわしいんだ'], i: ['いいとも。ただし、この 足は 気まぐれでね。とちゅうで 帰るかも しれないよ'] },
+    mawaruOk: { _: ['まわる？ ここで{vkai}？ ……へへ。じゃあ、ちょいとだけだ{yo}', 'おかしな ことを 言う{ne}。……でも、きらいじゃ ない{yo}。ほら'], k: ['見ててね！ 二つ まわるよ！'], s: ['ここで、で ございますか。……では、番頭の 見て いない うちに'], i: ['目が まわっても、起こして おくれよ。……そら'] },
+    tobuOk: { a: ['とべ、だって？ ……よし、見てな。まだまだ 軽い もんさ', 'ここで とぶのかい？ ……だれにも 言うなよ'], _: ['とべ、だって？ ……まだまだ 軽い ものだ{yo}。見てて {okure}', 'ここで とぶ{noka}？ ……人に 言うんじゃ ない{yo}'], k: ['とぶの、とくいだよ！ 見てて！'], s: ['とぶ、ので ございますか。……そろばんが 鳴りますが、では'], i: ['この 年で とぶと、地面の ほうが おどろくよ。……そら'] },
+    uguOk: { s: ['いま、で ございますか。……店の 者に 見られますと、ちょっと'], _: ['いま{vkai}？ ……人が 見てる{yo}。また 今度{ne}'], b: ['武士が 道の まん中で、か。……だれも 見て おらぬ 時に、な'] },
+    oniOk: ['いいよ！ おいらが 鬼ね。五つ 数えるから、にげて！', 'やる！ まけないよ。五つ 数えたら、つかまえに いくからね！'],
     koi: { a: ['な、なんだい やぶから棒に。……そういう 話は、顔が 熱く なるから いけねえ'], n: ['いやだよ、急に。……いる ような、いない ような、ね', 'ふふ。それを 聞くのは、もう ちっと 仲よく なってからさ'], s: ['わたくしの 恋の お相手は、そろばんで ございますよ'], b: ['……そのような ことを、往来で 聞くで ない'], i: ['むかしは いたよ。……むかしの ことは、いい ところだけ 覚えてるもんだ'], k: ['い、いないよ！ 顔が 赤いのは、走って きたからだよ！'] },
     hara: { a: ['腹が へったのかい。そいつは 一大事だ'], n: ['おなかが すいたのかい。そりゃ、力が 出ないねえ'], s: ['それは いけません。腹が へっては、暖簾も くぐれません'], b: ['腹が へったか。……じつは、わしもだ'], i: ['腹が へるのは 達者な しるしだよ'], k: ['おいらも！ さっき 食べたのに、もう ぺこぺこ！'] },
     nodo: ['のどが かわいた{noka}。井戸ばたへ 行けば、つめたい 水が ある{yo}'],
@@ -103,7 +110,7 @@
   // ================= 聞き返し：q＝問い・o＝押して 答える ボタン・r＝答えを 受けた ことば（x＝答え・c.x＝もとの ことば）・m＝覚える こと =================
   const K = (a, k) => (C.g === 'k' ? k : a);
   const Q = {
-    asobi: { q: ['何して 遊ぶ{nda}？'], o: ['鬼ごっこ', 'かくれんぼ', 'こままわし'], r: x => K(`${x}か！ 十 数える うちに にげな。ひい、ふう、みい…… おっと いけない、用の とちゅうだった。つづきは また 今度{sa}`, `${x}！ やろう やろう！ ……あっ、おつかいの とちゅうだった。あした ぜったいね！`), m: x => ({ k: 'asobi', a: x }) },
+    asobi: { q: ['何して 遊ぶ{nda}？'], o: ['鬼ごっこ', 'かくれんぼ', 'こままわし'], r: x => C.g === 'k' && /おに|鬼/.test(x) && kou('oni') ? pick(R, 'oniOk') : K(`${x}か！ 十 数える うちに にげな。ひい、ふう、みい…… おっと いけない、用の とちゅうだった。つづきは また 今度{sa}`, `${x}！ やろう やろう！ ……あっ、おつかいの とちゅうだった。あした ぜったいね！`), m: x => ({ k: 'asobi', a: x }) },
     koi: { q: ['そういう {anta}は、どう{dai}？ 好きな 人は いる{noka}？'], o: ['いる', 'いない', 'ないしょ'], r: (x, c, yn) => (/ないしょ|ひみつ|秘密/.test(x) ? 'ははあ。……その 顔で、だいたい わかった{yo}' : yn > 0 ? 'おっ！ ……よし、だれにも 言わない。{ore}の 口は、貝より かたい{yo}' : yn < 0 ? 'そうかい。そういうのは、わすれた ころに ひょっこり 来る もん{sa}' : `${x}？ ……ほほう。聞かなかった ことに して おく{yo}`) },
     nani_tabe: { q: ['何が 食べたい{nda}？'], o: ['そば', 'すし', 'てんぷら'], r: x => (shiranu(x) ? null : `${x}か！ ……ああ、聞いたら こっちまで 腹が へって きた{yo}`), m: x => ({ k: 'tabe', w: x }), sh: 1 },
     genki: { q: ['{anta}こそ、達者{kai}？'], o: ['元気', 'まあまあ', 'つかれてる'], r: (x, c, yn) => (/つかれ|だめ|びょうき|病気|ねむ|しんど/.test(x) || yn < 0 ? 'そうかい…… 無理は いけない{yo}。きょうは 早く ねると いい' : /まあ/.test(x) ? 'まあまあが 一番{sa}。長つづき する' : 'そいつは 何より{sa}！') },
@@ -172,8 +179,10 @@
   const kotae = x => { const s = clean(x); return s.length < 4 && /だ$/.test(s) ? s : s.replace(/(だよ|だね|です|だ|よ|ね)$/, '') || s; };
   const F = (say, q, x, m, tag) => ({ say, q, x, m, tag });   // say 受けとめ・q 聞き返し・x もとの ことば・m すぐ 覚える こと・tag 記録
 
+  const HITO_K = '(?:知らない|しらない|へんな|変な|あやしい|怪しい|こわい|怖い)(?:ひと|人|おじさん|おばさん|おにいさん|おとこ|男|おとな|大人|やつ)', KOWAI = new RegExp(HITO_K + '.{0,14}(?:ついて|つけて|つれて|連れて|連れ|おいかけ|追いかけ|さわ|触|声を?かけ|こえを?かけ|のぞ|来た|きた|くる|来る|いる)|(?:だれか|誰か|だれかに|誰かに).{0,3}(?:ついてき|ついて来|つけてき|つけられ|おいかけ|追いかけ)|(?:つれて|連れて)(?:いかれ|行かれ|かれ)(?:そう|た)|さらわれ|ゆうかい|誘拐');
   function yomu(w0) { const o = C.o, w = clean(w0), wn = w.replace(/([ぁ-ん])ー+/g, '$1'), qm = /[？?]\s*$/.test(w0) || /(かい|かな|ですか|ますか|なの|のか)$/.test(w); let m;
     if (au(SOS, w)) return F(pick(R, 'sos'), null, null, null, 'sos');
+    if (KOWAI.test(w)) return F(pick(R, 'kowaihito'), null, null, null, 'sos');
     if (BAN(w)) return F(pick(R, 'bango'), null, null, null, 'bango');
     if (/(って|と|に|を)(い|言)われ|(ばか|バカ|馬鹿)に(さ|し)|(わるくち|悪口|かげぐち|陰口)|むし(された|される)|無視(された|される)|なかまはずれ|仲間はずれ/.test(w) && (au(WA, w) || au(/しね|きえろ|きもい|ばか|あほ|くさい|うざい|ぶす|でぶ|はげ|わるくち|悪口|陰口|かげぐち|むし|無視|なかまはずれ|仲間はずれ|馬鹿|死ね/, w))) return F(pick(R, 'iwareta'), null, null, { k: 'kanashi' }, 'iwareta');
     if (au(WA, w)) return F(pick(R, 'waru'), null, null, { k: 'waru' }, 'waru');
@@ -186,8 +195,11 @@
     if (/さよなら|さようなら|またね|またあした|また明日|じゃあね|じゃあな|ばいばい|バイバイ|おやすみ|あばよ|また(来|く)るね?$|^(もう|そろそろ)?(帰|かえ)(る|ろう)(ね|よ|わ|か|かな)?$/.test(w)) return Object.assign(F(pick(R, 'itteki'), null, null, null, 'bye'), { end: 1 });
     if (/ありがと|たすかった|助かった|かたじけない/.test(w)) return F(FREE.find(q => q[0] === 'thanks')[2](o), null, null, null, 'thanks');
     if (/結婚し(て|よ)|けっこんし(て|よ)|およめさんに|お嫁に/.test(w)) return F(pick(R, 'kekkon'), null, null, null, 'kekkon');
-    if (/あそぼ|遊ぼ|あそば(ない|ん)|遊ば(ない|ん)|あそんで|遊んで|おにごっこ|鬼ごっこ|かくれんぼ/.test(w)) return F(pick(R, 'asobo'), 'asobi', null, null, 'asobo');
-    if (/ついて(きて|来て|おいで)|いっしょに(いこ|行こ|きて|来て|あるこ|歩こ)|こっちきて|こっち来て/.test(w)) return F(pick(R, 'issho'), null, null, null, 'issho');
+    if (/あそぼ|遊ぼ|あそば(ない|ん)|遊ば(ない|ん)|あそんで|遊んで|おにごっこ|鬼ごっこ|かくれんぼ/.test(w) && !/(おにごっこ|鬼ごっこ|かくれんぼ).*(した|たくない|いや|やだ|嫌|きらい|嫌い|いたい|痛い|ころ|まけ|負け)/.test(w)) { if (C.g === 'k' && TA_ONI.test(w) && kou('oni')) return F(pick(R, 'oniOk'), null, null, { k: 'asobi', a: '鬼ごっこ' }, 'asobo'); return F(pick(R, 'asobo'), 'asobi', null, null, 'asobo'); }
+    if (/^(もう|ここで|ここまで)で?(いい|けっこう|だいじょうぶ|大丈夫)(よ|です)?$|ついて(こないで|来ないで|くるな|来るな)/.test(w) && window.__kouYame && window.__kouYame(o.id)) return F(fill(K('そう{kai}。じゃあ、ここまで{desu}{ne}', 'わかった。またね！')), null, null, null, 'yame');
+    if (!qm && /(迷子|まいご)(に)?(なっ|だ|です|$)|(道|みち)に?(迷|まよ)(った|っちゃ|って)|^(迷|まよ)(った|っちゃった)$/.test(w)) return F(pick(R, 'mayoi'), null, null, null, 'mayoi');
+    if (TA_TSUI.test(w)) return F(C.g === 'k' && otona() ? 'だめだよ。知らない 大人に ついて いっちゃ いけないって、おっかさんに 言われてるんだ' : C.g !== 'b' && C.g !== 's' && kou('tsuite') ? pick(R, 'isshoOk') : pick(R, 'issho'), null, null, null, 'issho');
+    if (TA_MAWA.test(w)) return F(C.g !== 'b' && kou('mawaru') ? pick(R, 'mawaruOk') : pick(R, 'uguOk'), null, null, null, 'mawaru'); if (TA_TOBU.test(w)) return F(C.g !== 'b' && kou('tobu') ? pick(R, 'tobuOk') : pick(R, 'uguOk'), null, null, null, 'tobu');
     if ((m = w.match(/^(.{2,10}?)(を)?(しよう?|やろう?|しようぜ|やろうぜ)(よ|ぜ)?$/))) return F(pick(R, 'asoboX', m[1]), null, null, shiranu(m[1]) ? null : { k: 'asobi', a: m[1] }, 'asoboX');
     if (/友だち|友達|ともだち/.test(w) && /なろ|なって|なり|なれ/.test(w)) return F(pick(R, 'tomo'), null, null, null, 'tomo');
     if (/彼氏|彼女|かれし|かのじょ|恋人|こいびと|(すき|好き)な(ひと|人|こ|子)(は|が|って|いる|い|$)|恋|結婚|けっこん/.test(w)) return F(pick(R, 'koi'), 'koi', null, null, 'koi');
@@ -208,7 +220,7 @@
     if (!qm && /かなし|悲し|つらい|辛い|ないた|泣い|泣き|なきたい|ふられた/.test(w)) return F(pick(R, 'kanashi'), null, null, { k: 'kanashi' }, 'kanashi');
     if (!qm && /^(こわい|怖い|こわかった|怖かった)|(が|は)(こわい|怖い)$/.test(w)) return F(pick(R, 'kowai'), null, null, null, 'kowai');
     if (!qm && /ひま|暇|つまんな|つまらな|たいくつ|退屈/.test(w)) return F(pick(R, 'hima'), null, null, null, 'hima');
-    { const q = machi(w, qm); if (q) return F(fill(q[1]), null, null, null, q[0]); }   // 📣 12/27 町の 本当の こと
+    { const q = machi(w, qm); if (q) return F(fill(q[1]), q[2] ? 'annai0' : null, q[2] || null, null, q[0]); }   // 📣 12/27 町の 本当の こと
     if (!qm && /^(うれしい|嬉しい|たのしい|楽しい|たのしかった|楽しかった|やった|わーい|わあい|さいこう|最高)/.test(w)) return F(pick(R, 'ureshi'), 'sore', w, null, 'ureshi');
     if (/おもしろ|面白|うける|ウケる/.test(w) && !/はなし|話/.test(w)) return F(pick(R, 'omoshi'), null, null, null, 'omoshi');
     if (/^(笑|わら|ｗ+|w+|W+|はは|ハハ|ふふ|へへ|あは|ひひ|ケラ)/.test(w)) return F(pick(R, 'warau'), null, null, null, 'warau');
@@ -223,7 +235,8 @@
     if (/^(へえ?|ふうん?|ほう|なるほど|そうなんだ?|そっか|そうか|そうなの|ふむ|わかった|りょうかい|了解|おっけ|OK|ok)$/.test(wn)) return F(pick(R, 'souka'), null, null, null, 'souka');
     if (/^(ほんと|本当|うそ|嘘|まじ|マジ)/.test(w)) return F(pick(R, 'hontou'), null, null, null, 'hontou');
     // 道・場所
-    { const way = window.__taruWay && /どこ|どっち|どうやって|どう(いく|行く)|みち|道|行き方|いきかた|わた(る|れ|り)|渡/.test(w) ? window.__taruWay(w) : null; if (way) { const d = way.dist, t = d < 60 ? 'すぐ そこ' : d < 200 ? 'ちょいと 歩く' : 'けっこう 歩く'; return F(fill(C.g === 'b' ? `${way.name}なら、ここから ${way.dir}だ。${t}ぞ` : C.g === 's' ? `${way.name}でしたら、ここから ${way.dir}で ございますよ。${t}と 思います` : `${way.name}なら、ここから ${way.dir}{sa}。${d < 60 ? 'すぐ そこ{sa}' : t + '{yo}'}`), null, null, null, 'way'); } }
+    { const way = window.__taruWay && /どこ|どっち|どうやって|どう(いく|行く)|みち|道|行き方|いきかた|わた(る|れ|り)|渡/.test(w) || window.__taruWay && TA_ANNAI.test(w) ? window.__taruWay(w) : null; if (way && TA_ANNAI.test(w) && annaiOk(way) && kou('annai', way)) return F(annaiSay(way.name), null, null, null, 'annai'); if (way) { const d = way.dist, t = d < 60 ? 'すぐ そこ' : d < 200 ? 'ちょいと 歩く' : 'けっこう 歩く'; return F(fill(C.g === 'b' ? `${way.name}なら、ここから ${way.dir}だ。${t}ぞ` : C.g === 's' ? `${way.name}でしたら、ここから ${way.dir}で ございますよ。${t}と 思います` : `${way.name}なら、ここから ${way.dir}{sa}。${d < 60 ? 'すぐ そこ{sa}' : t + '{yo}'}`), annaiOk(way) ? 'annai0' : null, way, null, 'way'); }
+      if (TA_ANNAI.test(w)) return F(fill('どこまで 行く{nda}？ 橋か 町の 名前を 言って {okure}'), null, null, null, 'annai_doko'); }
     if (/(どこ|どちら)(へ|に|まで)?(い(く|って)|行(く|って)|お出かけ|おでかけ)|(なに|何|なん)して(る|ん|い)/.test(w)) { const p = window.__mobWhere && window.__mobWhere(o.id), d = p && (p.to || (p.k !== 'walk' && p.place)); if (d) return F(pick(R, 'doko_iku', d), null, null, null, 'doko_iku'); }
     // 前から ある 答え（名前・仕事・好物・年・家…）
     for (const q of FREE) if (['name', 'job', 'food', 'home', 'age', 'ku'].includes(q[0]) && q[1].test(w) && (qm || /教え|おしえ|なに|何|なん|どこ|だれ|誰|いくつ|どんな/.test(w) || (q[0] === 'name' || q[0] === 'food') && w.length < 9) && !(q[0] === 'home' && /(かえ|帰|いく|行く|いった|行った)/.test(w))) return F(q[2](o), q[0] === 'food' && !C.used.q_nani_tabe ? 'nani_tabe' : null, null, null, 'f_' + q[0]);
@@ -262,6 +275,7 @@
     { const x = meishi(w0); if (x) return F(pick(R, 'nan', x), 'do_nan', x, null, 'nan'); }
     if (w.length <= 20 && w.length > 1 && !/^(.)\1+$/.test(w)) return F(pick(R, 'kotoba', w), 'sore0', w, null, 'kotoba');
     return F(pick(R, 'machigai'), null, null, null, 'machigai'); }
+  Q.annai0 = { q: ['……前を 歩こうか？'], o: ['前を 歩いて もらう', 'じぶんで 行く'], r: (x, c, yn) => (!(x === kotae('前を 歩いて もらう') || HAI_A.test(x)) ? K('そう{kai}。気を つけて{ne}', 'うん、気を つけてね') : kou('annai', c) ? annaiSay(c.name) : 'おっと、用を 思い出した。すまない{ne}') };
   Q.sore0 = { q: ['いつから そう 思ってた{nda}？', 'それは、また どうして{dai}？'], o: ['まえから', 'さっき', 'なんとなく'], r: x => (/さっき|今|いま|きょう|今日/.test(x) ? 'さっき！ 思いつきってのは、逃がさない うちが 花{sa}' : /まえ|前|ずっと|むかし/.test(x) ? 'ずっと 思ってた{noka}。……そいつは 本物だ{ne}' : 'なんとなく、か。なんとなくは、あんがい 当たる{yo}'), m: (x, c) => ({ k: 'ev', w: c.x }) };
   Q.naze0 = { q: ['おや、どうして{dai}？'], o: ['なんとなく', 'ないしょ'], r: x => (/ないしょ|ひみつ/.test(x) ? 'ないしょか。なら 聞かない{yo}。……気に なる{ne}' : /なんとなく|べつに/.test(x) ? 'なんとなく、か。そういう 日も ある{yo}' : `${x}。……そういう わけか`) };
   Q.dare_to0 = { q: ['へえ、それは いつの 話{dai}？'], o: ['きょう', 'あした', 'まだ 先'], r: x => (/きょう|今日|いま|今/.test(x) ? 'きょう！ じゃあ、もうすぐじゃ ないか' : /あした|明日/.test(x) ? 'あしたか。今夜は 早く ねないと{ne}' : /先|さき|いつか/.test(x) ? 'まだ 先か。待ってる あいだが 一番 楽しい{yo}' : `${x}か。……覚えて おく{yo}`), m: (x, c) => ({ k: 'ev', w: c.x }) };
@@ -352,6 +366,22 @@
     mochi: { on: 'mochi_end', if: d => d.hits > 0, mi: '餅つきを 手伝って いた', t: ['{itsu}の 餅つき、いい 音が してた{ne}。腰は いたく ない{kai}？', '餅を ついてたんだって{ne}。つきたては 食べた{noka}？'], o: ['おもしろかった', '腕が いたい', '食べた'],
       r: ['いい{ne}。あの 音を 聞くと、もう じっと して いられない{yo}', 'それは よく ついた しるし{sa}。……あしたは、もっと いたい{yo}', 'つきたては べつの 食べもの だ{ne}。のみこむのが 惜しい{yo}'], mata: [] },
   };
+  // ================= ことばが 行いに なる（12/27・計画の 5番）。動くのは index.html の __kou（紙を とじると はじまる）=================
+  //   ⚠ こちらの 決め：武家と 店の 人は 役目・店が あるので ことわる。町の 子は、大人（15才から）には ついて いかない（知らない 大人に ついて いかないのは、いまも だいじ）
+  //   文ぜんたいが たのむ 形の 時だけ 動く。「知らない 人が ついて きて こわい」「鬼ごっこ したくない」「連れて いって もらった」では 動かない
+  const TA_MAE = '^(?:ねえ|ねぇ|あのさ?|おねがい|お願い|おじさん|おばさん|おにいさん|おねえさん|ちょっと|ちょいと|すこし|少し|こんどは?|きょうは?|今日は?|いっしょに|一緒に|もう(?:一|いっ)(?:回|かい|ど|度)|そこで|ここで|(?:ぼく|僕|わたし|私|おれ|俺|おいら|あちき|アチキ|あたし)(?:に|と)|、|,)*', TA_ATO = '(?:みて|見て|みせて|見せて|もらえる|もらえますか|くれる|くれない|くれませんか|くれ|ください|ほしい(?:な|です)?|おねがい(?:します)?|お願い(?:します)?|ね|よ|な|か|かな)*$';
+  const TA = b => new RegExp(TA_MAE + '(?:' + b + ')' + TA_ATO), TA_TSUI = TA('ついて(?:きて|来て|こい|来い|おいで|きな)|(?:いっしょ|一緒)に(?:いこう?|行こう?|きて|来て|あるこう?|歩こう?|あるいて|歩いて)|こっち(?:に|へ)?(?:きて|来て|おいで)'), TA_MAWA = TA('(?:くるっと|くるくると?|(?:一|いっ|1|二|に|2)(?:回|かい|周))*(?:まわって|回って|まわれ|回れ)'), TA_TOBU = TA('(?:ぴょんと?|ぴょんぴょん|たかく|高く|もっと)*(?:とんで|飛んで|跳んで|はねて|ジャンプして|ジャンプ|とべる|飛べる)'),
+    TA_ONI = TA('(?:鬼ごっこ|おにごっこ)(?:を|で)?(?:しよう?ぜ?|しない|やろう?ぜ?|やりたい|したい|して|(?:遊|あそ)(?:ぼう?|びたい|んで))?'), TA_ANNAI = /(?:案内|あんない|つれて|連れて)(?:して|って|(?:いって|行って|いこう|行こう)|を?(?:たのむ|頼む|おねがい|お願い))(?:もらえる|もらえますか|くれる|くれない|くれませんか|くれ|ください|ほしい(?:な|です)?|おねがい(?:します)?|お願い(?:します)?|ね|よ|な)*$/,
+    HAI_A = /^(?:はい|うん|ええ|おう|いいよ|いいね|もちろん|たのむ|頼む|じゃあ|ぜひ|それなら|、)*(?:前を.*|おねがい(?:します)?|お願い(?:します)?|たのむ(?:よ)?|頼む(?:よ)?|(?:案内|あんない|つれて|連れて).*(?:って|して|て|たい)|(?:行|い)こう)?(?:ね|よ)?$/;
+  const kouOk = () => !!(window.__kouOk && window.__kouOk(C.o.id)), otona = () => (S.age || 0) >= 15;
+  const KOU_S = { tsuite: () => ({ owari: { n: 'おや、もう 行かなきゃ。またね', k: 'もう 帰らなきゃ。またね！' }[C.g] || 'おっと、もう 行かなきゃ。またな' }),
+    annai: x => ({ tsuita: fill(`さあ、ここが ${x}{sa}`), kocchi: fill(K('おうい、こっちだ{yo}', 'こっち、こっち！')), owari: fill('すまない、もう 行かなきゃ') }),
+    oni: () => ({ na: S.fr && S.fr[C.o.id] && C.o.name || 'その 子', kazoeru: 'ひい、ふう、みい、よう……', iku: 'いっくよー！', tsukamaeta: 'つーかまえた！', maketa: 'はあ、はあ。足、はやいなあ' }), mawaru: () => ({ owari: fill(K('……目が まわる{ne}', '目が まわるー！')) }), tobu: () => ({ owari: fill(K('ふう。……ひざに くる{ne}', 'もっと とべるよ！')) }) };
+  const KOU_B = { tsuite: '🚶 いっしょに 歩く', annai: '🚶 ついて いく', oni: '🏃 にげる！', mawaru: '👀 見る', tobu: '👀 見る' };
+  // はじめる（だめなら false）。会話は ここで いったん 終わり
+  function kou(k, x) { if (!kouOk()) return false; const o = { k, s: KOU_S[k](x && x.name) }; if (k === 'annai') Object.assign(o, { x: x.x, z: x.z, name: x.name }); if (!window.__kou(C.o.id, o)) return false; C.kou = k; return true; }
+  const annaiSay = n => fill(K(`${n}{vkai}。ちょうど そっちへ 行く ところ{sa}。前を 歩くから、ついて おいで`, `${n}だね！ 知ってるよ。ついて おいで！`));
+  const annaiOk = x => !!x && x.x != null && kouOk() && C.g !== 'b' && C.g !== 's' && !(C.g === 'k' && otona()) && x.dist > 24 && x.dist < 420 && !!window.__kouMichi && window.__kouMichi(C.o.id, x.x, x.z);
   // ================= 町の 本当の こと（12/27・計画の 3番）：行事が いつ・どこか、きょうは 何日か、いま 何時かを、その 日の 町の とおりに 答える =================
   //   [名前, 見つける ことば, はじまり [月, 日], 終わり [月, 日], どこ, いつごろ（なければ 一日じゅう）, その日の おわり（clk）, 雨や 雪なら お休み]。⚠ 日を 変えたら ここも（検査 kaiwa_machi.js が 町の しくみと くらべる）
   const MACHI = [
@@ -375,7 +405,7 @@
   const M_MAE = /^(ねえ|ねぇ|あの|つぎの?|次の?|ことしの?|今年の?|きょう|今日|いま|今|江戸の|町の|両国の|浅草の|品川の|お|の|は|って|が|を|も|に|へ|、)*/, M_ITSU = /^(いつ(?!も|か[^ないら]|の間|のま)|どこ(?!か|も)|どっち|何日|なんにち|何月|なんがつ|何時(?![間代])|なんじ(?!ゃ|ゅ|ょ))/,
     M_ARU = /^(まだ|もう|もうすぐ)?(ある|あります|やる|やってる|やってます|始まる|はじまる|見れる|みれる|見られる|見える|みえる|咲く|さく|見たい|みたい|見に行きたい|みにいきたい|行きたい|いきたい|やりたい|(見|み)に(行|い)こう|教えて|おしえて|くる|来る)?(よ|の|か|かい|かな|んですか|ですか|ん)?$/;
   function machi(w, qm) { const h = w.replace(/^(おじさん|おばさん|おにいさん|おねえさん|ねえ)[、,]?/, ''), L = MACHI.filter(e => e[1].test(h)); if (L.length) { const e = L.sort((a, b) => ato_(a) - ato_(b))[0], m = h.match(e[1]), mae = h.slice(0, m.index).replace(M_MAE, ''), ato = h.slice(m.index + m[0].length).replace(M_MAE, ''), tatoe = h !== w && /^みたい/.test(ato), itsu = M_ITSU.test(ato) || M_ITSU.test(mae), aru = !mae && !tatoe && (ato ? M_ARU.test(ato) : e[0] !== '万歳' || qm);
-      if (itsu || aru && (!C.q || qm)) return ['gyoji_' + e[0].replace(/ /g, ''), machiIu(e)]; return null; }
+      if (itsu || aru && (!C.q || qm)) { const b = window.shoBa && ato_(e) === 0 && !owari_(e) && !yasumi(e) && (e[0] === '獅子舞' ? window.shoBa(0) : e[0] === '万歳' ? window.shoBa(1) : null), p = b && window.__outPos && window.__outPos(), x = p && { name: e[0] + 'の 辻', x: b.x, z: b.z, dist: Math.hypot(b.x - p.x, b.z - p.z) }; return ['gyoji_' + e[0].replace(/ /g, ''), machiIu(e), annaiOk(x) ? x : null]; } return null; }
     if (/^(いま|今|もう|きょうは|えっと|えーと)*(って|は)?(何時|なんじ|なんどき|何どき|なん時)(ころ|ごろ|くらい|ぐらい)?(です|だ|なの|かな|かい|か|だろう|を?(教|おし)えて.*)*$/.test(h) && typeof tokiOf === 'function') { const t = tokiOf(S.clk || 0); return ['toki', `${HITO(['いま{uke} ', 'お天道さまに 聞いて みよう{ne}。……', 'ええと、'].filter((q, i) => i !== 1 || t.i < 6))}${t.kane}を まわった ころ{sa}。${t.i < 2 ? '……一日は これから{desu}{ne}' : t.i < 4 ? '……お天道さまが、だいぶ 高い{ne}' : t.i < 6 ? '……そろそろ、かげが 長く なって きた{ne}' : t.i === 6 ? '……あかりを つけなきゃ、足もとが 見えない{ne}' : t.i < 10 ? '……もう、犬まで 寝てる{ne}' : '……もうじき 夜が 明ける{ne}'}`]; }
     if (/^(ねえ)?(きょう|今日|いま|今)(って|は)?(何|なん)(月)?(何|なん)?(日|にち|月|がつ)(です|だ|なの|かな|かい|か|だっけ|だろう|だろ)*$/.test(h)) return ['hizuke', `きょうは ${dateTxt(S.day)}{sa}。……${C.g === 'k' ? 'ちゃんと おぼえてるんだ。えらい？' : HITO(['うっかりすると、すぐ 一日 わからなく なる{ne}', '一日ってのは、はやい もの{desu}{ne}', '月日の ほうは、待って くれない もの{desu}{ne}'])}`];
     if (C.q && !qm) return null;   // 聞き返しに 答えて いる とちゅう
@@ -409,20 +439,20 @@
   const setQ = (q, x) => { C.q = Q[q] ? q : null; if (C.q) C.used['q_' + q] = 1; C.x = x && typeof x === 'object' ? x : { x }; };
   // 1回 打つ／押す → 返事（検査は ここを 直接 よぶ）
   const NOUN = /^(asobi|nani_tabe|tame2?|aji|oki|donna|nani_ni|nannin|donna_toko|donna_mono|doko_suki|kiniiri|dare_to0?|tenki|sore0|naze0)$/;   // ものの 名前や 様子を 答える 問い：「やだ」「わからない」は べつに 受ける
-  const TSUYOI = /^(sos|waru|gehin|gomen|bye|thanks|kekkon|asobo|issho|tomo|koi|akago|hara|nodo|itai|kanashi|samishi|nakunatta|kaji|tasukete|ikitaku|iwareta|bango|hanashi|way|kike|tanjou|ganbare|kane|f_\w+|shiranu|evBad|evGood|evIku|toki|hizuke|kyo|tsugi|gyoji_.*)$/;
+  const TSUYOI = /^(annai|annai_doko|mayoi|yame|mawaru|tobu|sos|waru|gehin|gomen|bye|thanks|kekkon|asobo|issho|tomo|koi|akago|hara|nodo|itai|kanashi|samishi|nakunatta|kaji|tasukete|ikitaku|iwareta|bango|hanashi|way|kike|tanjou|ganbare|kane|f_\w+|shiranu|evBad|evGood|evIku|toki|hizuke|kyo|tsugi|gyoji_.*)$/;
   function kotaeru(w0) { const w = clean(w0); let say = '', tag = '', r = null; const q = C.q && Q[C.q], ask = /[？?]\s*$/.test(w0);
-    if (q && !ask && !q.o.includes(w0)) { r = yomu(w0); if (C.q === 'nani_tabe' && r.tag === 'shiranu') { const k = kata(w); r = F(pick(R, 'tabeShira', k), 'aji', { x: k, a: '食べもの' }, null, 'tabeShira'); } else if (!TSUYOI.test(r.tag)) r = null; }   // 聞き返しの とちゅうで べつの 話に なったら、そちらを 聞く
+    if (q && !ask && !q.o.includes(w0) && !(C.q === 'annai0' && HAI_A.test(w))) { r = yomu(w0); if (C.q === 'nani_tabe' && r.tag === 'shiranu') { const k = kata(w); r = F(pick(R, 'tabeShira', k), 'aji', { x: k, a: '食べもの' }, null, 'tabeShira'); } else if (!TSUYOI.test(r.tag)) r = null; }   // 聞き返しの とちゅうで べつの 話に なったら、そちらを 聞く
     if (q && !r && !ask && w.length <= 18) { const x = kotae(w0), c = C.x, iya = NOUN.test(C.q) && !q.o.includes(w0) && (HITEI(x) || /^(わから|しら|知ら|べつに|別に|やめ)/.test(x)), t = iya ? pick(R, C.q === 'nani_tabe' ? 'tabenai' : 'iya') : q.r(x, c, YN(w));
       if (t) { say = fill(t); tag = 'a_' + C.q; const e = !iya && q.m && q.m(x, c); if (e) oboeru(e); const nx = !iya && q.next && q.next(c); C.log.push(['me', w0]); if (nx) { const s = pick({ z: Q[nx].q }, 'z'); C.used = Object.assign(C.used, { z0: 0, z1: 0 }); setQ(nx, c); say += (/[。！？!?…]$/.test(say) ? ' ' : '。') + s; } else C.q = null; return owari(say, tag); } }
     r = r || yomu(w0); C.q = null; C.log.push(['me', w0]); say = r.say; if (r.m) oboeru(r.m);
     const kis = kisOf(C.o).k; if (r.q && Q[r.q] && !(kis === 'mutsuri' && C.n % 2)) { const E = Q[r.q].q, s = fill(E[(C.o.id + C.n) % E.length] || '', typeof r.x === 'string' ? r.x : ''); if (s) say += (/[。！？!?…]$/.test(say) ? ' ' : '。') + s; setQ(r.q, r.x); }
     if (r.end) C.max = 0; return owari(say, r.tag); }
-  function owari(say, tag) { C.n++; let bye = ''; if (C.n >= C.max && tag !== 'sos') { if (tag !== 'bye') bye = pick(R, 'otona'); C.q = null; C.end = 1; } say = tag === 'sos' ? say : line(say); C.log.push(['ko', say]); if (bye) C.log.push(['ko', bye]); return { say, tag, bye, q: C.q, opts: C.q ? Q[C.q].o : [] }; }
+  function owari(say, tag) { C.n++; let bye = ''; if (C.kou) { C.q = null; C.end = 1; } else if (C.n >= C.max && tag !== 'sos') { if (tag !== 'bye') bye = pick(R, 'otona'); C.q = null; C.end = 1; } say = tag === 'sos' ? say : line(say); C.log.push(['ko', say]); if (bye) C.log.push(['ko', bye]); return { say, tag, bye, q: C.q, opts: C.q ? Q[C.q].o : [] }; }
   const MA = { sekkachi: 260, nonbiri: 950, mutsuri: 800 }; let maT = 0;   // ミリ秒（こちらの 決め）
   function draw(first, ma) { clearTimeout(maT); maT = 0; let G0 = C.log; if (ma) { let i = G0.length; while (i && G0[i - 1][0] === 'ko') i--; G0 = [...G0.slice(0, i), ['ko', '……']]; const c = C; maT = setTimeout(() => { if (C === c && $('kwL')) { draw(); miseru(); } }, ma); } const L = G0.slice(-7), b = $('kwL'), html = L.map(([k, t], i) => `<p class="${k === 'me' ? 'kwme' : 'hint say'}${i < L.length - 2 ? ' mae' : ''}">${k === 'me' ? esc(t) : '「' + esc(t) + '」'}</p>`).join('');
     const op = C.q && !ma ? Q[C.q].o.map((t, i) => `<button onclick="kaiwaOpt(${i})">${esc(t)}</button>`).join('') : '', f = C.end ? '' : '<input type="text" id="freeW" maxlength="40" autocomplete="off" placeholder="ここに 書く" onkeydown="if (event.key === \'Enter\' && !event.isComposing) mobFree()"><div class="row"><button onclick="mobFree()">💬 話す</button></div>';
-    if (first || !b) sheet(`<h2>💬 ${esc(mobTitle(C.o))}と 話す</h2><div id="kwL">${html}</div><div id="kwA">${C.after}</div><div class="row" id="kwO">${op}</div><div id="kwF">${f}</div><div class="row two"><button onclick="kaiwaEnd()">${C.end ? 'わかれる' : 'じゃあ また'}</button></div>`, 'talk');
-    else { b.innerHTML = html; $('kwA').innerHTML = ma ? '' : C.after; $('kwO').innerHTML = op; const e = $('freeW'); if (C.end) $('kwF').innerHTML = ''; else if (e && ma !== undefined) e.value = ''; const k = document.querySelector('#sheetBox .row.two button'); if (k && C.end && !ma) k.textContent = 'わかれる'; } }
+    if (first || !b) sheet(`<h2>💬 ${esc(mobTitle(C.o))}と 話す</h2><div id="kwL">${html}</div><div id="kwA">${C.after}</div><div class="row" id="kwO">${op}</div><div id="kwF">${f}</div><div class="row two"><button onclick="kaiwaEnd()">${C.end ? KOU_B[C.kou] || 'わかれる' : 'じゃあ また'}</button></div>`, 'talk');
+    else { b.innerHTML = html; $('kwA').innerHTML = ma ? '' : C.after; $('kwO').innerHTML = op; const e = $('freeW'); if (C.end) $('kwF').innerHTML = ''; else if (e && ma !== undefined) e.value = ''; const k = document.querySelector('#sheetBox .row.two button'); if (k && C.end && !ma) k.textContent = KOU_B[C.kou] || 'わかれる'; } }
   const miseru = () => { const B = $('kwL'); if (B && B.lastElementChild) B.lastElementChild.scrollIntoView({ block: 'nearest' }); };
   const susumu = (w, ev) => { const r = kotaeru(w); C.after = talkCount(C.o, 'mob_free', { key: r.tag, text: w, len: w.length, by: ev, n2: C.n, q: r.q || '' }); if (window.__taruHold) window.__taruHold(C.o.id, 25000); if (r.tag === 'sos') C.after = ''; draw(0, r.tag === 'sos' ? 0 : MA[kisOf(C.o).k] || 550); const e = $('freeW'); if (e && ev === 'uchi') e.focus({ preventScroll: true }); miseru(); };
   window.mobFreeMenu = () => { const o = talkO; if (!o) return closeSheet(); if (!C || C.o.id !== o.id || C.end || !(C.pre && performance.now() - C.pre < 180000)) start(o); C.pre = 0; if (!C.log.length) C.log.push(['ko', line(pick(R, 'yobi'))]); if (window.__taruHold) window.__taruHold(o.id, 60000); draw(1); setTimeout(() => { const e = $('freeW'); if (e && C && !C.q) e.focus(); }, 50); };
