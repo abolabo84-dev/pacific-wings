@@ -573,7 +573,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261227d';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261227e';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -686,6 +686,7 @@ const JOBS = [
   ['水売り', '水桶'], ['畳刺', '畳針'], ['籠編み', '竹ひご'], ['読売', '摺り物'],   // 👷 12/19（上の 注）
   ['落語家', '扇子と手ぬぐい'],   // 🪭 12/20 監督 12/19 21:12「落語家になれるようにして」・調べた：~/.claude/research/edo-hanashika.md・edo-gekijo.md（扇子と手ぬぐい・前座制・中入りのくじ売り・トリ 1843）
   ['按摩', 'あんま笛'],   // 🪈 12/20 監督 12/20 21:27「あんまさんと籠屋をつくって」・史実：あんま笛（二管の小笛）・上下（全身もみ・幕末48文の伝え・検索要約経由⚠）
+  ['質屋', 'そろばん'],   // 🧧 12/26 監督 11/25 18:08「なれる職業／質屋」・12/26 22:09「1ウ」
 ];
 // 監督 11/23 14:47「すべてのお仕事の給料プラス７文」→ ⚠ こちらの 読み：1日の 給料＝うまく できた ぶん ＋ 七文（0ぱいでも 七文）
 const PAY_PLUS = 7;
@@ -720,6 +721,7 @@ const JG = {
   読売:       { t: 'damaru', e: '📰', what: '読みながら 売る', h: '押して いる あいだ 読んで 売る。「！」が 出たら はなして、お役人が 見て いる あいだは だまって いよう', sc: 'street' },
   落語家:     { t: 'junban', e: '🪭', what: '中入りの くじ売り・高座で 噺を かける', h: '中入りに 手を あげた 順を おぼえて、その 順に くじを 売ろう（前座の つとめ）', sc: 'tatami' },   // 🪭 12/20（edo-hanashika.md：天保初期に 中入りに前座がくじを売る習慣が完成）
   按摩:       { t: 'saguru', e: '🪈', what: '肩の つぼを もみほぐす', h: '背中を ゆびで さぐって、お客の 声を たよりに つぼを 見つけよう', sc: 'tatami' },   // 🪈 12/20 監督 21:27「あんまさん」。⚠ ミニゲームの 形は こちらの 決め
+  質屋:       { t: 'mekiki', e: '🧧', what: '帳場で 品物を 見る', h: '品物を ゆびで なでて、傷を さがそう。傷が なければ 多く、一つなら ふつう、二つなら 少し 貸す。葵の ご紋が あったら「だめ」と ことわる', sc: 'tatami' },
   籠編み:     { t: 'mash', e: '🧺', what: '竹で 籠を 編む', h: '竹ひごを 上、下、上、下…。左と 右を かわりばんこに 押そう', per: 6, alt: true, lr: ['上（左）', '下（右）'], sc: 'wood' },
   畳刺:       { t: 'trace', e: '🪡', what: '畳の 縁を 縫う', h: '畳の 長い へりを 針（ゆび）で なぞって 縫いつけよう', box: [.04, .40, .92, .18], rows: 1, cols: 14, bg: '#9aa25a', todo: '#d8cfa0', done: '#2a2440', sc: 'tatami' },
   絵師:       { t: 'trace', e: '🖌', what: '筆で なぞる', h: 'うすい 線を 筆（ゆび）で なぞろう', box: [.06, .44, .88, .12], rows: 1, cols: 16, bg: '#efe6d0', todo: '#cfc6b2', done: '#141414' , sc: 'paper' },
@@ -3377,7 +3379,7 @@ function boardSheet(tab) {
     JOBS.forEach(([k, tool], i) => {
       if (hasJob(k)) doneL.push(`<button disabled>✓ ${k}（道具：${tool}）</button>`);
       else if (jobOpen(k)) openL.push(`<button ${S.mon >= JOB_FEE && (t3d || !needs3d(k)) ? '' : 'disabled'} onclick="takeJob(${i})">${jobE(k)} ${k}（${tool}）　<span class="cost">${jobWhere(k, t3d)}</span></button>`);
-      else lockL.push(`<button disabled>🔒 ${k}　<span class="cost">町の ${k}に 話しかける</span></button>`);
+      else lockL.push(`<button disabled>🔒 ${k}　<span class="cost">${k === '質屋' ? '質屋の 店に 入って 教わる' : `町の ${k}に 話しかける`}</span></button>`);
     });
     body = `<p class="hint">仕事に 入るのに <b>${JOB_FEE}文</b> いる（道具が もらえる）。いま <b>💰 ${S.mon}文</b></p>` +
       (openL.length ? `<div class="uk-sec">いま 入れる 仕事（${openL.length}）</div><div class="row">${openL.join('')}</div>` : '<p class="hint">いま すぐ 入れる 新しい 仕事は ない（町の 人に 話しかけると 増えるよ）。</p>') +
@@ -3551,8 +3553,11 @@ const shToji = k => !!(S.shichi || []).some(q => q.t === 'c' && q.key === k);   
 function shAsa() { if (!S || !S.shichi || !S.shichi.length) return; shNagare(1); const q = S.shichi.find(q => shNokori(q) === 5 || shNokori(q) === 0); if (!q) return; const n = shNokori(q), m = q.mon + shRi(q); logEvent('shichi_shirase', { n }); later(() => (!S || !(S.shichi || []).includes(q) || shNokori(q) !== n) ? 0 : sheet(`<h2>🧧 質屋の 期限</h2><p class="hint say">${esc(q.uke)}「${n ? `質屋に あずけた ${esc(q.n)}、あと 五日だよ。わすれて いないかい` : `${esc(q.n)}の 期限、きょうまでだよ！ 夜に なると、店が しまる`}」</p><p class="hint">出して もらう お金は ${m}文。いま 💰 ${S.mon}文</p>${okBtn2}`)); }
 function shNagare(asa) { if (!S || !S.shichi) return; const out = S.shichi.filter(q => shNokori(q) < 0); if (!out.length) return; S.shichi = S.shichi.filter(q => shNokori(q) >= 0); logEvent('shichi_nagare', { n: out.length, mon: out.map(q => q.mon) }); save(); if (asa) later(() => sheet(`<h2>🧧 流れた</h2><p class="hint">質屋に あずけた ${out.map(q => esc(q.n)).join('と ')}が 流れた。もう、店の ものだ。</p>${okBtn2}`)); else news(`🧧 質屋に あずけた ${out.map(q => q.n).join('と ')}が 流れた。もう、店の ものだ。`, 'bad'); }
 function shichiSheet(say) { shNagare(); SHQ = null; const L = shL(), kyo = L.filter(q => shNokori(q) <= 30); logEvent('shichi_in', { n: L.length, mon: S.mon });
-  sheet(`<h2>🧧 質屋</h2><p class="hint say">質屋の 主人${say || (kyo.length ? `「いらっしゃい。${esc(kyo[0].n)}の 期限が、もう すぐだよ。${dateTxt(shKigen(kyo[0]))}までだ」` : ['「いらっしゃい。……きょうは、何を おもちかな」', '「はい、いらっしゃい。戸を しめて おくれ。みんな、そのほうが 話しやすい そうだ」', '「いらっしゃい。となりの 猫まで のぞいて いるよ。気に しなさんな」'][S.day % 3])}</p><p class="hint">いま 💰 ${S.mon}文</p><div class="row"><button onclick="shAzukeru()">🎁 物を あずけて お金を かりる</button>` +
+  sheet(`<h2>🧧 質屋</h2><p class="hint say">質屋の 主人${say || (kyo.length ? `「いらっしゃい。${esc(kyo[0].n)}の 期限が、もう すぐだよ。${dateTxt(shKigen(kyo[0]))}までだ」` : ['「いらっしゃい。……きょうは、何を おもちかな」', '「はい、いらっしゃい。戸を しめて おくれ。みんな、そのほうが 話しやすい そうだ」', '「いらっしゃい。となりの 猫まで のぞいて いるよ。気に しなさんな」'][S.day % 3])}</p><p class="hint">いま 💰 ${S.mon}文</p><div class="row"><button onclick="shAzukeru()">🎁 物を あずけて お金を かりる</button>${hasJob('質屋') ? '<button onclick="shHatara()">🧮 帳場に すわる（質屋の 仕事）</button>' : `<button ${S.mon >= JOB_FEE ? '' : 'disabled'} onclick="shHairu()">🧮 質屋の 仕事を 教わる　<span class="cost">${JOB_FEE}文</span></button>`}` +
     L.map((q, i) => { const m = q.mon + shRi(q); return `<button ${S.mon >= m ? '' : 'disabled'} onclick="shDasu(${q.id})">${q.e} ${esc(q.n)}を 出して もらう　<span class="cost">${m}文・${dateTxt(shKigen(q))}まで</span></button>`; }).join('') + `<button onclick="shHanashi()">💬 話を きく</button></div>${okBtn2}`); }
+function shHairu() { if (!S || hasJob('質屋') || S.mon < JOB_FEE) return; S.mon -= JOB_FEE; (S.jobsOpen = S.jobsOpen || {})['質屋'] = 1; jobsInit().push('質屋'); logEvent('job', { k: '質屋', via: 'shichi', left: S.mon }); npcTell('job', `${S.name}が 質屋の 仕事に 入った`); save(); refresh(); shichiSheet('「いい 目を して いるね。品物は、口より 正直だ。……さあ、帳場に すわって ごらん」'); }
+function shHatara() { if (!hasJob('質屋')) return shichiSheet(); news('🧧 主人「わしは 蔵を 見て くる。きょうは、おまえさんが 主人だ」', 'k'); jobGo('質屋'); }
+window.shHairu = shHairu; window.shHatara = shHatara;
 function shHanashi() { S.shN = (S.shN || 0) + 1; logEvent('shichi_hanashi', { n: S.shN }); shichiSheet(['「かりた お金に 利息を そえて もって くれば、品は かえす。八か月 すぎたら 流れて、うちの ものだ。……流れるのを よろこぶようじゃ、いい 質屋とは 言えないね」', '「夏に なると、どてらばかり 来る。冬に なると、蚊帳ばかり 来る。うちの 蔵は、いつでも 季節が あべこべさ」', '「同じ 羽織が、もう 十一回 来て いる。あれは もう、うちの 子だね」', '「葵の ご紋の ついた 物と、盗んだ 物は 取らないよ。なんでも 帳面に つけて おく 決まりだ。……猫を もって きた 人も つけて ある。ことわった けどね」'][(S.shN - 1) % 4]); }
 const shDame = q => !!S.shKyo && S.shKyo.d === S.day && S.shKyo.L.includes(q.t + q.n);
 function shAzukeru() { const L = shMono(), full = shL().length >= 5; logEvent('shichi_erabu', { n: L.length }); if (full) return shichiSheet('「まてまて。もう 五つも あずかって いるよ。ひとつ 出してから、おいで」');
@@ -5567,6 +5572,31 @@ Object.assign(MG, {
       if (b !== m.L[m.p]) { this.kime(false, now, px, py); return -1; } m.p++; fxAdd('hit', px, py, { ms: 220 }); if (m.p >= m.L.length) this.kime(true, now, px, py); return 1; },
     kime(ok, now, x, y) { const m = J.m; m.st = 'tsugi'; J.i++; J.wait = now + 800; mgLog([m.L.length, m.p]); if (ok) J.hits++; else { J.miss++; fxAdd('bad', x, y, { ms: 280 }); } jgMsg(ok ? '「当たりますように！」' : 'お客「あたしが 先だよ」'); } },
 });
+// 🧧 質屋の 帳場（監督 12/26 22:09「1ウ」＝お客と 主人の 両方・11/25 18:08「なれる職業／質屋」）
+//   葵の 紋の ついた 物は 取れない＝天保13年5月の 町触（research/edo-shichiya.md）。⚠ こちらの 決め：遊びの 形・早さ・貸す 額の 分けかた・お客の ことば
+//   芯：なでて 傷を 見つける → いくら 貸すか 決める。ゆっくり 見て いると お客が しびれを 切らす
+const MEK_K = [['羽織', 'きもの'], ['椀', '塗りの お椀'], ['刀', '脇差'], ['壺', '壺'], ['帯', '帯'], ['鍋', '鍋']], MEK_B = ['多く', 'ふつう', '少し', 'だめ'];
+// 傷の 出る 所（品の 絵の 上だけ：x・y・はば・高さ）と、傷の ことば
+const MEK_T = { 羽織: { b: [[.37, .3, .08, .32], [.55, .3, .08, .32], [.24, .28, .09, .1], [.67, .28, .09, .1]], s: ['すり切れて いる', 'しみが ある'] }, 椀: { b: [[.34, .4, .32, .15]], s: ['ふちが 欠けて いる', 'ひびが 入って いる'] }, 刀: { b: [[.27, .425, .34, .02], [.27, .58, .36, .02]], s: ['刃こぼれが ある', '錆が 出て いる'] }, 壺: { b: [[.34, .4, .32, .19]], s: ['ひびが 入って いる', 'すこし 欠けて いる'] }, 帯: { b: [[.24, .345, .52, .04], [.24, .545, .52, .04]], s: ['すり切れて いる', 'しみが ある'] }, 鍋: { b: [[.34, .4, .32, .15]], s: ['穴が あいて いる', 'ひびが 入って いる'] } };
+Object.assign(MG, { mekiki: { N: 6,
+  neu(now) { if (!J.junL) { J.junL = MEK_K.slice().sort(() => Math.random() - .5); J.aoi = 2 + Math.floor(Math.random() * 3); J.kizuL = [0, 1, 2, 0, 1, 2].sort(() => Math.random() - .5); } const a = J.i === J.aoi, n = a ? 0 : J.kizuL[J.i], F = [], K = J.junL[J.i], bs = MEK_T[K[0]].b, ten = () => { const b = bs[Math.floor(Math.random() * bs.length)]; return [b[0] + Math.random() * b[2], b[1] + Math.random() * b[3]]; }; jgMsg(`お客「この ${K[1]}で、いくら 貸して くれる？」`);
+    if (a) { const [x, y] = ten(); F.push({ x, y, s: 0, a: 1 }); } else for (let g = 0; F.length < n && g < 90; g++) { const [x, y] = ten(); if (F.every(f => Math.hypot(f.x - x, (f.y - y) * .8) > .15)) F.push({ x, y, s: 0 }); }
+    return { k: K, el: 0, F, n: F.filter(f => !f.a).length, a, t: now + (J.i ? 250 : 900), ms: Math.max(7000, 12000 - J.i * 900), st: 'miru', px: -1, py: -1 }; },
+  draw(now, dt, w, h) { let m = J.m || (J.m = this.neu(now)); if (m.st === 'tsugi' && now >= J.wait) { J.wait = 0; if (J.i >= this.N) return jgEnd(); m = J.m = this.neu(now); }
+    if (now > m.t && m.st === 'miru') m.el += Math.min(dt, .1) * 1000; const e = m.el;   /* 裏に 回って いる 間は すすまない */ if (m.st === 'miru' && e > m.ms) this.kime(-1, now); if (m.st === 'miru' && J.held && m.px >= 0) for (const f of m.F) if (f.s < 1 && Math.hypot((f.x - m.px) * w, (f.y - m.py) * h) < 46) { f.s = Math.min(1, f.s + dt * 4); if (f.s >= 1) jgMsg(f.a ? 'おや、葵の ご紋が 入って いる……' : MEK_T[m.k[0]].s[m.F.indexOf(f) % 2]); }
+    jgRect('#6b4a2c', 0, 0, w, h); for (let i = 0; i < 5; i++) jgRect('#5c3e24', 0, h * (.1 + i * .16), w, 3); jgRect('#2b1c10', w * .13, h * .13, w * .74, h * .6); jgRect('#7a2f3a', w * .14, h * .145, w * .72, h * .57); this.shina(m.k[0], w, h);
+    for (const f of m.F) if (f.s > 0) { const x = f.x * w, y = f.y * h; cx.globalAlpha = f.s; if (f.a) { cx.fillStyle = '#f3dfa0'; cx.beginPath(); cx.arc(x, y, 19, 0, 7); cx.fill(); cx.strokeStyle = '#6a4a12'; cx.lineWidth = 3; cx.stroke(); for (let q = 0; q < 3; q++) { cx.save(); cx.translate(x, y); cx.rotate(q * Math.PI * 2 / 3); cx.fillStyle = '#6a4a12'; cx.beginPath(); cx.moveTo(0, -2); cx.quadraticCurveTo(-11, -7, 0, -16); cx.quadraticCurveTo(11, -7, 0, -2); cx.fill(); cx.restore(); } } else { cx.strokeStyle = '#fff3d0'; cx.lineWidth = 7; cx.beginPath(); cx.moveTo(x - 13, y - 8); cx.lineTo(x - 3, y + 3); cx.lineTo(x + 4, y - 4); cx.lineTo(x + 13, y + 9); cx.stroke(); cx.strokeStyle = '#8a1f1a'; cx.lineWidth = 3; cx.stroke(); } cx.globalAlpha = 1; }
+    if (m.st === 'miru' && J.held && m.px >= 0 && m.py < .74) { cx.fillStyle = 'rgba(255,240,190,.22)'; cx.beginPath(); cx.arc(m.px * w, m.py * h, 46, 0, 7); cx.fill(); spr('✋', m.px * w + 12, m.py * h + 16, 40); }
+    const v = Math.max(0, 1 - e / m.ms); jgRect('#2b1c10', w * .13, h * .05, w * .74, 10); jgRect(v < .3 ? '#c0392b' : '#7fae4a', w * .13, h * .05, w * .74 * v, 10);
+    for (let i = 0; i < 4; i++) { const on = m.st === 'tsugi' && m.d === i; jgRect('#1e1410', w * (.02 + .245 * i), h * .78, w * .225, h * .2); jgRect(on ? (m.ok ? '#7fae4a' : '#c0392b') : i === 3 ? '#5a4a42' : '#c79a62', w * (.02 + .245 * i) + 3, h * .78 + 3, w * .225 - 6, h * .2 - 6); cx.font = `bold ${Math.min(28, w * (i === 1 ? .066 : .078))}px "Hiragino Sans","Yu Gothic",sans-serif`; cx.fillStyle = i === 3 ? '#fff3d0' : '#1e1410'; cx.fillText(MEK_B[i], w * (.1325 + .245 * i), h * .88); } jgBar(1 - J.i / this.N); },
+  shina(k, w, h) { const R = (c, x, y, a, b) => jgRect(c, w * x, h * y, w * a, h * b); if (k === '羽織') { R('#26466e', .22, .24, .56, .2); R('#2e5484', .34, .22, .32, .47); R('#e8dcc0', .47, .22, .06, .18); R('#1c3656', .495, .4, .01, .29); }
+    else if (k === '帯') { R('#8a6a2a', .2, .3, .6, .13); R('#a5823a', .2, .5, .6, .13); for (let i = 0; i < 7; i++) { R('#5a3f12', .23 + i * .08, .33, .03, .07); R('#5a3f12', .23 + i * .08, .53, .03, .07); } }
+    else if (k === '刀') { R('#c9d0d6', .24, .4, .4, .07); R('#eef2f5', .24, .4, .4, .02); R('#b0913c', .64, .34, .02, .19); R('#2a2230', .66, .39, .13, .09); R('#5a2a1e', .24, .56, .42, .06); }
+    else { const c = k === '椀' ? ['#8a2a22', '#b0463a'] : k === '壺' ? ['#5a6a5a', '#7c8c78'] : ['#33333a', '#50505a']; cx.fillStyle = c[0]; cx.beginPath(); cx.ellipse(w * .5, h * .48, w * .25, h * (k === '壺' ? .21 : .18), 0, 0, 7); cx.fill(); cx.fillStyle = c[1]; cx.beginPath(); cx.ellipse(w * .5, h * (k === '壺' ? .32 : .38), w * (k === '壺' ? .1 : .23), h * .06, 0, 0, 7); cx.fill(); if (k === '壺') { R('#4a584a', .4, .19, .2, .12); R('#7c8c78', .38, .18, .24, .035); R('#4a584a', .27, .47, .46, .02); } if (k === '鍋') { R('#33333a', .22, .4, .05, .05); R('#33333a', .73, .4, .05, .05); } } },
+  down(px, py, now) { const m = J.m; if (!m || m.st !== 'miru') return 0; if (py > cv.height * .76) { if (now < m.t) return 0; return this.kime(Math.max(0, Math.min(3, Math.floor((px / cv.width - .01) / .245))), now); } J.held = 1; this.move(px, py); return 1; },
+  move(px, py) { const m = J.m; if (m) { m.px = px / cv.width; m.py = py / cv.height; } },
+  kime(d, now) { const m = J.m, ok = m.a ? d === 3 : d === m.n; m.st = 'tsugi'; m.d = d; m.ok = ok; J.i++; J.wait = now + (ok ? 1300 : 2400); const mi = m.F.filter(f => f.s >= 1).length; if (ok) J.hits++; else { J.miss++; for (const f of m.F) f.s = 1; } mgLog([m.a ? 'a' : m.n, d, Math.round(m.el), mi]); fxAdd(ok ? 'hit' : 'bad', cv.width * (d < 0 ? .5 : .13 + .245 * d), cv.height * .8, { ms: 300 });
+    jgMsg(ok ? (m.a ? '「葵の ご紋は、うちでは あずかれません」' : ['お客「そんなに いいのかい！ だいじに して きて よかった」', 'お客「まあ、そんな ところだな」', 'お客「……ばれたか」'][d]) : d < 0 ? 'お客「日が くれちまう。よそへ 行くよ」' : m.a ? 'しまった、葵の ご紋の 物だった！' : d === 3 ? 'お客「なにが だめなんだい！ いい 品なのに」' : d < m.n ? 'あとから 傷が 見つかった。貸しすぎた！' : 'お客「これっぽっち？ よそへ 行くよ」'); return ok ? 1 : -1; } } });
 // 🍡 12/26 餅つき（監督 12/26「正月 ウ」＝もちつきを 手伝う）：つく人に なって、返す 人の 手が ひいた 間に 杵を おろす
 //   ⚠ こちらの 決め：つく 側・早さ・数・「かならず つきあがる」・けがは させない（杵は 手の 上で とまる）。横杵と 臼・せいろは 東都歳事記の 図（research/edo-toshi-no-kure.md）。杵の 音は パパが 12/26 に 聞きくらべて えらんだ「ア おもい」（計算で 作った 音・bgm/kine.m4a に 3打ち）
 const KINE = { b: null, on: [], i: 0 };
