@@ -485,6 +485,9 @@ body.junK #watchCap, body.junK #watchTown, body.junK #bgmB, body.junK #place, bo
   .tanz { display: flex; justify-content: center; gap: 10px; margin: 12px 0 14px; } .tanz figure { margin: 0; width: 74px; } .tanz p { writing-mode: vertical-rl; margin: 0 auto; height: 218px; width: 70px; padding: 22px 6px 10px; box-sizing: border-box; font-family: var(--hf); font-size: 19px; line-height: 1.35; color: #1a1816; background: #f6f0de; position: relative; box-shadow: 1px 2px 0 #1a181633; }
   .tanz p.n { font-size: 16px; line-height: 1.3; padding: 20px 3px 8px; }
   .tanz p::before { content: ''; position: absolute; left: 50%; top: 7px; width: 5px; height: 5px; margin-left: -2px; border-radius: 50%; background: #1a181688; } .tanz .i1 p { background: #f0d47c; } .tanz .i2 p { background: #b9cfe4; } .tanz .i3 p { background: #ecb9a8; } .tanz figcaption { font-size: 12px; text-align: center; margin-top: 6px; }
+  /* 💬 12/26 つづく 会話 */
+  #kwL { margin: 4px 0 8px; } #kwL p { margin: 7px 0; } #kwL .kwme { margin-left: 18%; padding: 5px 2px 5px 10px; border-right: 3px solid #b23a26; text-align: right; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; } #kwL .mae { opacity: .62; } #kwO:empty, #kwA:empty { display: none; }
+  #sheetBox #kwO { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; } #sheetBox #kwO button { width: auto; min-width: 0; }
 </style>
 </head>
 <body>
@@ -559,6 +562,7 @@ body.junK #watchCap, body.junK #watchTown, body.junK #bgmB, body.junK #place, bo
 
 <script src="../common/net.js"></script>
 <script src="taru.js?v=1215x"></script>
+<script src="kaiwa.js?v=1226s"></script>
 <script src="hon.js?v=1217b"></script>
 <script src="kawara.js?v=1219c"></script>
 <script src="oto.js?v=1225j"></script>
@@ -569,7 +573,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261226r';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261226s';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -5828,15 +5832,16 @@ function mobSheet(o) {
   talkO = o; S.fr = S.fr || {}; S.friends = S.friends || []; S.jobsOpen = S.jobsOpen || {};
   const q = S.quest, mine = q && q.from === o.id;
   const fem = o.sex === '女', line = mine ? (q.kind === 'find' && q.step ? (fem ? `${q.item}、見つけて くれたの？ 家に 持って きて ちょうだい` : `${q.item}、見つけて くれたか。家に 持って きて くれ`) : (fem ? 'さっきの 頼みごと、よろしくね' : 'さっきの 頼みごと、よろしく たのむよ')) : o.line;
-  const rl = mine ? null : repLine(o), useR = !!rl && ((S.hyo || 0) <= -8 || (o.id * 7 + S.day) % 10 < 5); if (useR) logEvent('rep_line', { id: o.id, hyo: S.hyo, iki: S.iki, toku: S.toku, line: rl });   // 🌸 うわさを 聞いた 人は 半分くらい それを 言う
-  const btns = [`<button onclick="mobTalkMenu()">🗣 じぶんも 話す</button>`], opened = jobMeet(o, btns);
+  const omo = !mine && window.kaiwaOmoide ? window.kaiwaOmoide(o) : null;   // 💬 12/26 前に 話した ことを 覚えて いる
+  const rl = mine || omo ? null : repLine(o), useR = !!rl && ((S.hyo || 0) <= -8 || (o.id * 7 + S.day) % 10 < 5); if (useR) logEvent('rep_line', { id: o.id, hyo: S.hyo, iki: S.iki, toku: S.toku, line: rl });   // 🌸 うわさを 聞いた 人は 半分くらい それを 言う
+  const btns = [omo ? `<button onclick="mobFreeMenu()">💬 返事を する</button>` : '', `<button onclick="mobTalkMenu()">🗣 じぶんも 話す</button>`], opened = jobMeet(o, btns);
   if (S.fr[o.id]) btns.push(`<button onclick="kuSheetForMob(talkO)">🖌 ${esc(o.name)}の 名前で 折句を 詠んで 贈る</button>`);
   if (isFriend(o.id)) btns.push(famBtns(o.id));   // 💍🎎 12/2
   else if (isKnown(o.id)) btns.push(`<button onclick="nedaSheet(${o.id})">🙏 ちょうだいと たのむ</button>`);   // 🙏 12/20 監督「顔見知りに」
   if (S.saifuQ) btns.push(`<button onclick="saifuAsk()">👛 財布の 持ち主を 聞く</button>`); else if (q && q.kind === 'saifu') btns.push(`<button onclick="saifuKeep()">💰 財布は やっぱり もらって おく</button>`);
   if (mine) btns.push(`<button onclick="questDrop()">🙅 頼みごとを やめる</button>`);
   else if (isKnown(o.id) && !isFriend(o.id)) btns.push(q ? `<button disabled>🙏 いまは ${esc(q.name)}の 頼みごとの とちゅう</button>` : `<button onclick="questAsk()">🙏 頼みごとを 聞く</button>`);
-  sheet(`<h2>💬 ${esc(mobTitle(o))}</h2><p class="hint say">「${esc(useR ? rl : line)}」</p>${isFriend(o.id) ? wedHint(o.id) : ''}${opened}<div class="row">${btns.join('')}</div>${okBtn}`);
+  sheet(`<h2>💬 ${esc(mobTitle(o))}</h2><p class="hint say">「${esc(omo || (useR ? rl : line))}」</p>${isFriend(o.id) ? wedHint(o.id) : ''}${opened}<div class="row">${btns.join('')}</div>${okBtn}`);
 }
 function mobTalkMenu() { const o = talkO; if (!o) return closeSheet();
   sheet(`<h2>🗣 ${esc(mobTitle(o))}と 話す</h2><p class="hint">何の 話を する？</p><div class="row">` + TOPICS.map((t, i) => `<button onclick="mobSay(${i})">${t[0]}</button>`).join('') + (window.edoTana() ? '<button onclick="mobTana()">🎋 短冊に なんて 書いた？</button>' : '') + (seekL(o).length ? `<button onclick="seekSheet()">🔎 知り合いを さがして いる</button>` : '') + `<button onclick="mobFreeMenu()">✏ 自分で 書いて 話す</button></div>${okBtn}`); }
@@ -5857,14 +5862,16 @@ function seekAsk(id) { const o = talkO, nm = seekName(id); if (!o || !nm) return
     : `${nm}さんなら さっき ${w.place}の あたりで 見かけたよ` + (w.to && w.to !== w.place ? `。${w.to}の ほうへ 行ったっけ` : '');
   talkDone(o, ans, 'mob_seek', { who: id, k: know ? w.k : 'none', place: know ? w.place : '' }); }
 // 1回 話した：数えて、顔見知りに なったら 知らせる（話題・返事・自分で 書いた 話 の 3つが ここを 通る）
-function talkDone(o, ans, ev, info) {
+function talkDone(o, ans, ev, info) { const after = talkCount(o, ev, info);
+  sheet(`<h2>🗣 ${esc(mobTitle(o))}</h2><p class="hint say">「${esc(ans)}」</p>${after}<div class="row">${window.mobFreeMenu ? '<button onclick="mobFreeMenu()">✏ 自分で 書いて 話す</button>' : ''}</div>${okBtn}`); }
+function talkCount(o, ev, info) {
   S.fr[o.id] = (S.fr[o.id] || 0) + 1;
   const n = S.fr[o.id]; let after = '';
   logEvent(ev, { id: o.id, role: o.role, sex: o.sex, n, ...info });
   if (n === KNOW_N && !isFriend(o.id)) { after = `<p class="hint">👋 <b>${esc(o.name)}と 顔見知りに なった。</b>何か 困って いる ことが ある らしい</p>`; news(`👋 ${o.name}（${o.role}）と 顔見知りに なった。`, 'k'); logEvent('know', { id: o.id, role: o.role }); }
   else if (n < KNOW_N) after = `<p class="hint">あと ${KNOW_N - n}回 話すと 顔見知りに なれそう</p>`;
   save();
-  sheet(`<h2>🗣 ${esc(mobTitle(o))}</h2><p class="hint say">「${esc(ans)}」</p>${after}<div class="row">${n === KNOW_N && !isFriend(o.id) && !S.quest ? '<button onclick="questAsk()">🙏 頼みごとを 聞く</button>' : ''}</div>${okBtn}`);
+  return after + (n === KNOW_N && !isFriend(o.id) && !S.quest ? '<div class="row"><button onclick="questAsk()">🙏 頼みごとを 聞く</button></div>' : '');
 }
 function mobSay(i) {
   const o = talkO; if (!o || !TOPICS[i]) return closeSheet();
@@ -5899,12 +5906,7 @@ const FREE = [
   ['friend', /友だち|友達|ともだち/, o => (isFriend(o.id) ? 'おや、あんたとは もう 気心の 知れた 友だちじゃねえか' : 'もっと 顔を 合わせて 話せば、すぐ 仲よく なれるさ')],
   ['ku', /俳句|川柳|地口|ラップ|回文|折句|季語/, () => 'おっ、ことば遊びが 好きかい？ 手習所や 寄席、杉森神社で 一句 詠めるぜ！'],
 ];
-const freeAns = (o, w) => { const f = FREE.find(q => q[1].test(w)); return f ? [f[0], f[2](o)] : ['', ['へええ、そうかい！', 'なるほどねえ、そりゃあ 面白い', 'ほほう、なかなか 味な ことを 言うじゃねえか'][(o.id + w.length) % 3]]; };
-function mobFreeMenu() { const o = talkO; if (!o) return closeSheet();
-  sheet(`<h2>✏ ${esc(mobTitle(o))}に 話す</h2><p class="hint">話したい ことを 書いてね</p><input type="text" id="freeW" maxlength="40" placeholder="れい：すきな 食べものは？" onkeydown="if (event.key === 'Enter' && !event.isComposing) mobFree()"><div class="row"><button onclick="mobFree()">💬 話す</button></div>${okBtn}`);
-  setTimeout(() => { const e = $('freeW'); if (e) e.focus(); }, 50); }
-function mobFree() { const o = talkO, e = $('freeW'), w = ((e && e.value) || '').trim().slice(0, 40); if (!o) return closeSheet(); if (!w) return e && e.focus();
-  const [key, ans] = freeAns(o, w); talkDone(o, ans, 'mob_free', { key, text: w, len: w.length }); }
+// ✏ 自分で 書いて 話す 画面（mobFreeMenu・mobFree）と 文の 読み方は kaiwa.js（12/26）
 // 💬 監督 11/25「…相手からも話しかけられる」「話しかけられたら内容を読むと返事」：3D の がわで 近くの 人が 声を かける → ボタンで 読む → 返事を えらぶ
 // ⚠ こちらの 決め：返事も 1回 話した ことに 数える。顔見知りなら 名前で よぶ
 const CALLS = [
@@ -11673,8 +11675,8 @@ if (G && (MOB_N || ROAD_N)) {
     for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) { const a = v[i], b = v[j]; if (Math.abs(a.x - b.x) > GOSSIP_R || Math.abs(a.z - b.z) > GOSSIP_R) continue;
       if (Math.hypot(a.x - b.x, a.z - b.z) < GOSSIP_R && mrand() < GOSSIP_P) { gossip(a, b, now); gossipLive.push(now + GOSSIP_T); return; } else { a.chatCD = b.chatCD = now + 8000; } } };
   // プレイヤーの して いる ことを 近くの 人が 見て 覚える（classic から）
-  window.edoTell = (k, txt) => { const o = window.__outPos ? window.__outPos() : P; let n = 0;
-    for (const m of mobs) { if (Math.hypot(m.x - o.x, m.z - o.z) > 18 || m.inside) continue; memAdd(m, { k: 'player', about: k, txt, s: 1 }); n++; }
+  window.edoTell = (k, txt, naka) => { const o = window.__outPos ? window.__outPos() : P; let n = 0;
+    for (const m of mobs) { if (Math.hypot(m.x - o.x, m.z - o.z) > 18 || m.inside || m.id === naka) continue; memAdd(m, { k: 'player', about: k, txt, s: 1 }); n++; }
     if (memLogN < 60) { memLogN++; logEvent('mem_form', { k: 'player', about: k, n }); } };
   // 話しかけられた とき：覚えて いる ことを 話す（プレイヤーの こと＞ごはんの うわさ）
   window.__mobMemLine = id => { const m = mobs.find(o => o.id === id); if (!m || !m.mem || !m.mem.length) return null;
@@ -15037,6 +15039,7 @@ window.__taruWay = w => { if (!MAP) return null; let hit = null; const mid = b =
   if (!hit) return null; const dx = hit.x - P.x, dz = hit.z - P.z, a = Math.round(Math.atan2(dx, -dz) / (Math.PI / 4));   // 北＝通りを 日本橋へ 向かう 向き（-z）
   return { name: hit.name, dir: ['北', '北東', '東', '南東', '南', '南西', '西', '北西'][(a + 8) % 8], dist: Math.hypot(dx, dz) }; };
 window.__taruFollow = (id, secs) => { const m = mobs.find(q => q.id === id); if (m) { m.follow = performance.now() + secs * 1000; m.talkT = 0; } };
+window.__taruHold = (id, ms) => { const m = mobs.find(q => q.id === id); if (m) { m.talkT = Math.max(m.talkT || 0, performance.now() + ms); m.faceTo = null; } };   // 💬 話して いる 間は 立って いる
 window.__taruRelease = id => { const m = mobs.find(q => q.id === id); if (m) m.talkT = 0; };
 const KIRI = { draw: false, swing: -1e9, yaku: null, trail: [], trT: 0, hitT: 0 };
 let bladeG = null, yakuG = null;
