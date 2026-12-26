@@ -573,7 +573,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261226w';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261226x';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -13791,6 +13791,8 @@ window.edoRoadPlace = k => { if (k.R.id === 'ryogoku') { const w = k.R.wet, i = 
   if (k.R === TR) { if (k.d > TR.len - 300) return '🏮 品川宿'; if (k.d > 6200 && k.d < 7600) return '🛤 高輪（東海道）'; } return null; };
 // 🌸 12/21 吉原・極彩ビジュアル＆映画照明リグ（案4ベース・玉ボケなし：陰翳の黒の締まり＋打ち水濡れ路面反射＋漆/金箔スペキュラ＋移動3灯実灯＋光芒カーテン）
 const YOSHI_LIGHTS = [];
+const NAKA_KI = [], nakaKi = () => { if (!NAKA_KI.length) return; const s = S(), m = calOf(s ? s.day : 1).m; NAKA_KI[0].visible = m === 3; NAKA_KI[1].visible = m >= 9 && m <= 11; };   // 仲之町の 木：0 春の 桜・1 秋の 紅葉
+setInterval(nakaKi, 700);
 const YC_SUN = new THREE.Color(0xff98b0), YC_AMB = new THREE.Color(0x4a1034), YC_FOG_N = new THREE.Color(0x260822), YC_FOG_D = new THREE.Color(0x6a1c42);
 const Y_SAVED = { sp: new THREE.Vector3(), sc: new THREE.Color(), si: 0, ac: new THREE.Color(), ai: 0, hc: new THREE.Color(), hg: new THREE.Color(), hi: 0, fd: 0 };
 let YK_POS = null;
@@ -13966,9 +13968,12 @@ window.edoRoadExtra = G2 => {
     const ndMatP = yoshiMat(0x3a1814, { specHi: 0xff8098, shineHi: 65 }), ndMatR = yoshiMat(0x281c28, { specHi: 0xc090ff, shineHi: 70 });
     const wallM1 = yoshiMat(0x7c1226, { specHi: 0xff7090, shineHi: 92 }), wallM2 = yoshiMat(0x42143e, { specHi: 0xe080ff, shineHi: 92 });
     const roofM = yoshiMat(0x241824, { specHi: 0xff98c8, shineHi: 110 });
-    const cm = calOf(S() ? S().day : 1).m, isAut = cm >= 9 && cm <= 11;
-    const petalCols = isAut ? [0xe61420, 0xff4818, 0xffb800] : [0xff2480, 0xff5eb0, 0xd81458];
-    const petalMats = petalCols.map(c => yoshiMat(c, { specHi: 0xffd0e8, shineHi: 55, emHi: c, emIHi: 0.16 }));
+    // 🌸 12/26 パパ「2. 三月だけ 咲かせる」：桜は 三月一日の 花びらきに 植えて、三月の 末を すぎると 木ごと 抜いた（守貞漫稿を 引いた 記事 ⚠ 原文は 未確認）。秋は 紅葉を 植えた（国会図書館「新吉原」。⚠ 九〜十一月は こちらの 決め）。ほかの 月は 木が ない
+    // 形は 日本堤の 八重と 同じ（12/26 パパ「枝のある濃い桃色で」）。幹だけ 黒っぽく ぬる。秋の 赤い 木も 同じ 形に そろえた（⚠ こちらの 決め）
+    const nkG = kiKata('yaeH').clone(), nkC = nkG.attributes.color.clone(), nkP = []; for (let i = 0; i < nkC.count; i++) if (nkG.attributes.kuv.getX(i) > -5) nkC.setXYZ(i, .16, .1, .1); nkG.setAttribute('color', nkC);
+    const nkM = [[0xff5aa8, 0xffb0d8, 0xff2480], [0xff4a20, 0xffc090, 0xc01808]].map(([c, h, e]) => { const m = yoshiMat(c, { specHi: h, shineHi: 30, emHi: e, emIHi: .22 }); m.vertexColors = true; m.side = THREE.DoubleSide; return m; });
+    NAKA_KI.length = 0; for (let i = 0; i < 2; i++) { const g = new THREE.Group(); g.name = i ? 'nakaAki' : 'nakaHaru'; NAKA_KI.push(g); G2.add(g); }
+    nakaKi();
     const railM = yoshiMat(0xe0162e, { specHi: 0xffc090, shineHi: 115, emHi: 0x6a0814, emIHi: 0.18 }), goldM = yoshiMat(0xf5c842, { specHi: 0xfff8c0, shineHi: 140, emHi: 0xd09818, emIHi: 0.45 });
     const shojiM1 = new THREE.MeshBasicMaterial({ color: 0xffc668 }), shojiM2 = new THREE.MeshBasicMaterial({ color: 0xff82b4 });
     const ybox = (w, h, dd, m2, x, y, z, ry = 0) => { const bm = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), m2); bm.position.set(x, y, z); bm.rotation.y = ry; G2.add(bm); return bm; };
@@ -14012,12 +14017,10 @@ window.edoRoadExtra = G2 => {
           const po = new THREE.Mesh(ndGeoP, ndMatP); po.position.set(nl.x, nl.y + 1.2, nl.z); G2.add(po);
           const bx = andonLit(0.55, 0.72, 0.55, { pool: 2.15, poolCol: 0xffb848, yoshi: true }); bx.position.set(nl.x, nl.y + 2.15, nl.z); bx.rotation.y = nl.yaw; G2.add(bx);
           const rf = new THREE.Mesh(ndGeoR, ndMatR); rf.position.set(nl.x, nl.y + 2.7, nl.z); rf.rotation.y = nl.yaw + Math.PI / 4; G2.add(rf); }
-        // 仲之町の 極彩桜並木（多層満開）＋足元の 散り花びら絨毯
+        // 仲之町の 木（場所だけ 決めて、下で まとめて 立てる）＋足元の 散り花びら絨毯（三月だけ）
         if ((d - YD.daimon - 14) % 32 === (sd > 0 ? 0 : 16)) { const tr = side(R, d + 8, sd * 4.85);
-          const tk = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.19, 2.3, 6), ndMatP); tk.position.set(tr.x, tr.y + 1.15, tr.z); G2.add(tk);
-          for (const [ox, oy, oz, r2, mi] of [[0, 2.9, 0, 1.35, 0], [0.75, 2.6, 0.5, 0.95, 1], [-0.7, 2.7, -0.45, 0.98, 2]]) {
-            const cr = new THREE.Mesh(new THREE.SphereGeometry(r2, 8, 7), petalMats[mi]); cr.position.set(tr.x + ox, tr.y + oy, tr.z + oz); cr.scale.y = 0.78; G2.add(cr); }
-          const pc = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 7.2), petStripM); pc.rotation.order = 'YXZ'; pc.rotation.y = tr.yaw; pc.rotation.x = -Math.PI / 2; pc.position.set(tr.x, tr.y + 0.055, tr.z); G2.add(pc); } }
+          nkP.push(tr);
+          const pc = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 7.2), petStripM); pc.rotation.order = 'YXZ'; pc.rotation.y = tr.yaw; pc.rotation.x = -Math.PI / 2; pc.position.set(tr.x, tr.y + 0.055, tr.z); NAKA_KI[0].add(pc); } }
       // 32m ごとに 仲之町の 頭上を わたす 祝祭提灯アーチ（5連）＋光芒カーテン
       if ((d - YD.daimon - 14) % 32 === 0) { const q0 = side(R, d + 6, 0);   // 12/23 綱の 両はしに 柱を 立てる（前は 家の 切れ目で 宙に 浮いて いた）。桜（d+8）と かさならない ように d+6
         for (const sd of [-1, 1]) { const pq = side(R, d + 6, sd * 5.55); ybox(0.2, 5.7, 0.2, ndMatP, pq.x, pq.y + 2.85, pq.z, pq.yaw); }
@@ -14026,6 +14029,7 @@ window.edoRoadExtra = G2 => {
         [-3.6, -1.8, 0, 1.8, 3.6].forEach((w2, idx) => { const p3 = side(R, d + 6, w2), [lc, gl] = archC[idx];
           const lt = chochin(lc, 0.28, 0.72, { glow: gl, yoshi: true }); lt.position.set(p3.x, p3.y + 5.05 - Math.abs(w2) * 0.08, p3.z); G2.add(lt); himo(p3.x, p3.z, lt.position.y + 0.25, q0.y + 5.5); });
         const sh = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 5.4), shMat); sh.position.set(q0.x, q0.y + 2.7, q0.z); sh.rotation.y = q0.yaw; sh.rotation.x = 0.16; G2.add(sh); } }
+    NAKA_KI.forEach((g, i) => { const o = new THREE.InstancedMesh(nkG, nkM[i], nkP.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), U = new THREE.Vector3(0, 1, 0); nkP.forEach((p, j) => { const k = .62 * (.94 + (j * 37 % 13) / 100); o.setMatrixAt(j, M.compose(new THREE.Vector3(p.x, p.y + 4.5 * k, p.z), Q.setFromAxisAngle(U, j * 2.4), new THREE.Vector3(k, k, k))); }); o.computeBoundingSphere(); g.add(o); });
     { const q = side(R, YD.daimon, 0); for (const sd of [-1, 1]) { const p2 = side(R, YD.daimon, sd * 5); box(0.6, 5, 0.6, 0x1e1418, p2.x, p2.y + 2.5, p2.z, q.yaw);
         const dl = chochin(0xff1838, 0.52, 1.28, { glow: 0xff5090, yoshi: true }); const dq = { x: p2.x + Math.sin(q.yaw) * 0.85, z: p2.z + Math.cos(q.yaw) * 0.85 };   // 門の 屋根の 下（道が 曲がるので 門の 向きで 決める）
         dl.position.set(dq.x, p2.y + 3.8, dq.z); G2.add(dl); himo(dq.x, dq.z, p2.y + 4.3, p2.y + 5.4); }   // 大門（黒い 冠木門＋朱金大提灯＋紫金幕）
@@ -14958,6 +14962,7 @@ const AMB = (() => {
     if (h >= 3 && F.nabe) cands.push(['nabe', [`こないだ ${nm}さんの 鍋、食ったかい？`, 'ああ、ありゃあ ほんとに うまかったぜ']]);
     if (h >= 3 && F.shojiki) cands.push(['shojiki', [`拾った 財布を 届けた ${nm}さん、正直だよねえ`, '江戸にも まだ 粋な 人が いるもんだ']]);
     if (window.edoSakura && window.edoSakura()) cands.push(['sakura', window.edoSakura() === 'hito' ? ['隅田川の 土手の 桜が、咲いたってよ', '舟で 行きな。寝ころんだまま 花見が できらあ'] : ['日本堤の 桜の 若木に、花が ついたってさ', '植えた ころは、おれの 背たけしか なかったのにな']]);   // 🌸 12/26
+    { const c = calOf(s.day); if (c.m === 3) cands.push(['nakaki', ['吉原の 仲之町に、桜の 木が ならんだってよ', 'この 間まで 一本も なかったのに。植木屋は 夜も 寝ないのかね']]); else if (c.m === 4 && c.d <= 10) cands.push(['nakaki2', ['仲之町の 桜、もう 一本も ないんだってな', '散る 前に、木ごと 引っこしさ。花見に 行ったら、穴を うめて いたよ']]); }   // 🌸 12/26
     if (window.edoMomiji && window.edoMomiji() > 0.6) cands.push(['momiji', ['品川の 海晏寺の もみじが、まっ赤だってよ', 'そいつは いい。弁当を さげて、見に 行こうじゃねえか']]);   // 🍁 12/25
     { const m = window.edoTsuki(); if (m === 3) cands.push(['obake', ['暑く なると、夜の 町に 出るんだってねえ', '出るって、なにが。……おい、なにがだよ']]); else if (window.edoAtsui()) cands.push(['obake', ['ゆうべ、傘が 空を 泳いで いたよ', '飲みすぎだろう。……おれは 提灯に 笑われたけどな']]); }   // 👻 12/25
     { const y = window.yuiIma(); if (y && s.day - y.day < 2) cands.push(['kami', y.kata ? [`${nm}さんの まげ、まがって いなかったかい`, '……ああいう 粋なんだろう。きっと'] : [`${nm}さん、髪が きれいに なったねえ`, '髪結床の 帰りだな。すれちがうと、油の いい においが したよ']]); else cands.push(['kami', ['髪結床の 留さん、もう 三日も 通ってるよ', '髪は 初日に 結ったんだろう。あとは しゃべりに 行ってるのさ']]); if (Object.keys(s.ougi || {}).length < 1) cands.push(['ougi', ['扇子屋の 主人、じぶんで じぶんを あおいで いたよ', '売り物の 風だ。ただで 当たって いると、しかられるぜ']]); }   /* 💈🪭 12/25 */
