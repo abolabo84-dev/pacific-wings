@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<script>const BUILD = 'edo-20261228b';</script>
+<script>const BUILD = 'edo-20261228c';</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>江戸の町体験</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -443,6 +443,8 @@ body.watch #top, body.watch #next, body.watch #compass, body.watch #stick, body.
 body.watchmap #watchOv { pointer-events: none; }
 .mapTipW { display: none; } body.watch .mapTip { display: none; } body.watch .mapTipW { display: inline; }   /* 🗺 眺めるの 地図は 押した 所へ 行く */   /* 🗺 眺めるで 地図を 開いて いる あいだは 地図を 押せる */
 #watchList h4 { margin: 8px 4px 2px; font-size: 13px; color: #6b5233; } #watchList .wrow { display: flex; gap: 4px; } #watchList .wrow button { text-align: center; padding: 10px 0; }
+body.shita #start > *:not(h1):not(#shitaBox) { display: none !important; } body.shita #shitaBox { display: block !important; } #shitaBox button { width: 100%; }
+.shG { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 12px; } #sheetBox .shG button { width: auto; min-width: 0; min-height: 46px; margin: 0; padding: 8px 6px; font-size: 15px; } #sheetBox .shG button.on { outline: 3px solid #b5452a; outline-offset: -3px; } .shG.yon { grid-template-columns: repeat(4, 1fr); } #fuW { width: 100%; box-sizing: border-box; font-size: 17px; line-height: 1.5; }
 body.watch.t3d #bgmB { top: 12px; right: 12px; z-index: 61; }
 body.watch.watchpre #bgmB { display: none !important; }
 /* 🧭 12/25 巡回（パパ用） */
@@ -530,6 +532,9 @@ body.junK #watchCap, body.junK #watchTown, body.junK #bgmB, body.junK #place, bo
   <button id="btnTut" style="margin-top:10px">🎬 れんしゅう（見るだけ）</button>
   <button id="mapInfo" onclick="mapInfo()">📜 この 町の 地図に ついて</button>
   <button id="bRoom" onclick="roomSheet()" style="margin-top:10px">👥 みんなで あそぶ</button>
+  <button id="btnShita" onclick="shitamiUtsuru(true)" style="display:none;margin-top:10px">👀 監督の 下見</button>
+  <div id="shitaBox" style="display:none"><h2 style="text-align:center">監督の 下見</h2><p class="hint say">好きな 所、好きな 日へ、すぐに 行ける。直して ほしい 所には 札を 立てられる。<br>ここで した ことは、いつもの 町には のこらない。</p>
+    <button onclick="shitamiHajime()">👀 下見を はじめる</button><button onclick="shitamiUtsuru(false)" style="margin-top:10px">🏮 いつもの 町へ もどる</button><button onclick="shitamiShimau()" style="margin-top:26px;font-size:14px;opacity:.8">🧺 題の 画面の 下見ボタンを しまう</button></div>
 </div>
 
 <div id="town" class="screen">
@@ -589,6 +594,10 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
+// 👀 12/28 監督の 下見（パパ「狙ったところにいけたりする監督用のテストプレイ専用モード」「一般のユーザ向けとURLで分けよう」）：?shita=1 で 1回 開くと、その 端末の 題の 画面に だけ ボタンが 出る
+//   ⚠ いつもの セーブは 読むだけ。下見の 間は セーブを 書かない（save() が すぐ 帰る）・うわさ 絵馬 みんなで は 送らない・記録の 札は shita
+const SHITAMI = !WATCH && URLQ.get('shita') === '1';
+if (SHITAMI) { document.body.classList.add('shita'); try { localStorage.setItem('edoShitami', '1'); } catch (e) {} }
 // 版の印（BUILD）は いちばん 上の <script> に 移した（12/28：頭の 64KB から はみ出して、古い 端末が 新しい 版に 気づかなく なる 所だった）
 // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
@@ -600,7 +609,7 @@ const emOff = (t, fuda) => { if (!HAKO && !fuda || typeof t !== 'string') return
 $('ver').textContent = BUILD;
 
 // ============ ゲームログ（群雄合戦と 同じ しくみ・常時ON。テストプレイは 全部 データ） ============
-const LOG_TAG = URLQ.get('tag') || (WATCH ? 'watch' : 'edo');   // 📺 眺める ときの ログは 遊んだ ログと まぜない
+const LOG_TAG = URLQ.get('tag') || (WATCH ? 'watch' : SHITAMI ? 'shita' : 'edo');   // 📺 眺める ときの ログは 遊んだ ログと まぜない
 const STARTED = new Date().toISOString();
 const LOG_KEY = 'yuujinGameLog_' + STARTED.replace(/[:.]/g, '-') + '_' + LOG_TAG;
 const gameLog = [];
@@ -780,18 +789,21 @@ const STARVE_DAYS = 5;                     // 監督11/5「5日ご飯食べな�
 //   → done：9割 ぬれたら すぐ 次へ（パパ 11/22「やっとこか」）。need（7割で 一文）は そのまま
 const UN = { cols: 14, rows: 4, need: 0.7, done: 0.9, bowls: 6, pay: 1, t0: 6000, tStep: 500, tMin: 3000, brush: 0.9 };
 
-const SAVE_KEY = WATCH ? 'edoSaveWatch' : 'edoSave1';   // 📺 眺める ときは 別の 場所。⚠ 本物の セーブは 読まない・書かない・消さない（空腹で たおれると over() が セーブを 消す）
+const SAVE_KEY = WATCH ? 'edoSaveWatch' : SHITAMI ? 'edoSaveShitami' : 'edoSave1';   // 📺 眺める ときは 別の 場所。⚠ 本物の セーブは 読まない・書かない・消さない（空腹で たおれると over() が セーブを 消す）
 let S = null;
 const RENAME_JOB = { 紙屑買: 'くず屋' };   // 🧺 12/19 監督「2イ」：前の セーブの 仕事の 名前を 読みかえる（仕事の 一覧・教わった 仕事・熟練 など、名前を 鍵に して いる 所）
 const saveMig = v => { if (!v || typeof v !== 'object') return v; for (const [o, n] of Object.entries(RENAME_JOB)) { if (v.job === o) v.job = n;
     for (const k of Object.keys(v)) { const x = v[k]; if (Array.isArray(x)) { for (let i = 0; i < x.length; i++) if (x[i] === o) x[i] = n; } else if (x && typeof x === 'object' && o in x) { if (!(n in x)) x[n] = x[o]; delete x[o]; } } } return v; };
-const readSave = () => { try { return saveMig(JSON.parse(localStorage.getItem(SAVE_KEY))); } catch (e) { return null; } };
+const readSave = () => { if (SHITAMI) return shitamiYomu(); try { return saveMig(JSON.parse(localStorage.getItem(SAVE_KEY))); } catch (e) { return null; } };
+function shitamiYomu() { let v = null; try { v = saveMig(JSON.parse(localStorage.getItem('edoSave1'))); } catch (e) {}   // 👀 いつもの 町の 写し（読むだけ）。まだ 遊んで いない 端末は 仮の 人
+  if (!v || typeof v !== 'object') v = { name: 'ためし', sex: '男', age: 10, mon: 0, day: 5, hungry: 0, house: '長屋', items: [], friends: [], wear: ['futsu'], clothes: ['futsu']};
+  return Object.assign(v, { hungry: 0, mon: Math.max(v.mon || 0, 3000) }); }
 // ⚠ こちらの 決め：何か するたびに 自動で セーブ（5日 食べないで 最初からに なったら 消える）
 // 🧹 11/29：入らなかったら ほかの ログの 写しを ぜんぶ 消して もう一回 → まだ だめなら 今回の 写しも 消して もう一回（クラウドへは 送る）。失敗は ログに 残す
 let saveFails = 0;
 var TUT = null;   // 🎬 れんしゅう中は セーブしない（だれかの つづきを 上書きしない）
 function save() {
-  if (TUT) return true;
+  if (TUT || SHITAMI) return true;
   if (S && window.__mobMemSave) { try { S.npcMem = window.__mobMemSave(); } catch (e) {} }   // 🧠 プレイヤーの ことを 覚えて いる 人の 記憶
   const txt = JSON.stringify(S), put = () => { try { localStorage.setItem(SAVE_KEY, txt); return true; } catch (e) { return e; } };
   let r = put(); if (r === true) return true;
@@ -812,7 +824,7 @@ const RESTORE = { dev: 'pc-2j4xj', key: 'edoRestore1129', day: 5, mon: 49, hungr
   jobs: ["駕籠屋","絵師","力士","船頭","歌舞伎役者","泥棒","和傘職人","魚屋","蕎麦屋","奉行","茶人","植木屋"],
   fr: {"6":3,"9":3,"10":8,"11":9,"17":8,"19":3,"24":5,"25":6,"26":5,"27":1,"28":1,"32":3,"33":1,"56":4,"60":3,"62":8,"66":5,"68":4,"69":3,"70":17,"74":3,"75":1,"77":3,"82":3,"83":6,"85":1,"90":8} };
 function restoreLost() {
-  const R = RESTORE; if (DEVICE !== R.dev || !S) return;
+  const R = RESTORE; if (DEVICE !== R.dev || !S || SHITAMI) return;
   try { if (localStorage.getItem(R.key)) return; } catch (e) { return; }
   S.friends = S.friends || []; S.jobsOpen = S.jobsOpen || {}; S.fr = S.fr || {};
   const fresh = S.day === 1;
@@ -879,6 +891,54 @@ function gyojiHyo() { if (!S) return; const c = calOf(S.day); logEvent('hyo', { 
   for (let i = 0; i < 12; i++) { const m = (c.m - 1 + i) % 12 + 1, L = HYO_G.map(q => hyoTsuki(q, m)).filter(Boolean).sort((a, b) => a[0] - b[0] || a[1] - b[1]); h += `<tr class="tk"><th colspan="2">${m === 1 ? '正' : KANJI_N(m)}月${i ? '' : '（いま）'}<small>${['春', '夏', '秋', '冬'][Math.floor((m - 1) / 3)]}</small></th></tr>`;
     h += L.length ? L.map(q => { const ima = !i && c.d >= q[0] && c.d <= q[1]; return `<tr class="${ima ? 'ima' : !i && q[1] < c.d ? 'sugi' : ''}"><td>${hyoDays(q[0], q[1])}${ima ? '<b>きょう</b>' : ''}</td><td>${q[2]}<small>${q[3]}</small></td></tr>`; }).join('') : '<tr class="sugi"><td></td><td>しずかな 月</td></tr>'; }
   sheet(`<h2>📅 一年の 行事</h2><p class="hint">きょうは ${dateTxt(S.day)}</p><table class="hyo">${h}</table><div class="row"><button onclick="miseHyo()">🏪 店と 品物を 見る</button></div>${okBtn2}`); }
+// ============ 👀 監督の 下見（12/28 パパ「狙ったところにいけたりする監督用のテストプレイ専用モード」）============
+//   所：[印, 名前]。印は SPOTS の k・「@」は 町の 外（駕籠の 行き先など）。⚠ 名前だけ 出す（中で 何が 起きるかは 書かない）
+const SHT_ATARA = [['shichiya', '質屋'], ['chanoyu', '茶の湯の 師匠'], ['kotoshi', '琴の 師匠'], ['fueshi', '笛の 師匠'], ['ougiya', '扇子屋'], ['kamiyui', '髪結床'], ['kanbutsu', '乾物屋'], ['sumo', '回向院の 相撲小屋'], ['buke_dai', 'お大名の 屋敷'], ['@nezu', '根津'], ['@fuka', '深川'], ['@sumi', '隅田川の 土手']];
+const SHT_MACHI = [['home', 'じぶんの 家'], ['jinja', '杉森神社'], ['yose', '寄席'], ['yuya', '風呂屋'], ['shibai_ningyo', '人形町の 芝居小屋'], ['fune_nb', '船宿'], ['haze', '川の 釣り場'], ['kajiya', '鍛冶屋'], ['terako', '手習所'], ['honya', '本屋'], ['kusuri', '薬屋'], ['chizu', '千津屋'], ['tabako', '煙草屋'], ['geta', '下駄屋'], ['hana', '花の 師匠'], ['gida', '義太夫の 旦那'], ['kimono', '着物屋'], ['kagu', '家具屋'], ['kodogu', '小道具屋'], ['aramono', '荒物屋'], ['kagoya', '籠屋'], ['nabeya', '鍋屋'], ['kashi', '菓子屋'], ['saka', '酒屋'], ['unagi', 'ウナギ屋'], ['meshi', '飯屋'], ['sakana', '魚屋'], ['omise_suhara', '須原屋'], ['omise_shiroki', '白木屋'], ['omise_echigo', '越後屋'], ['omise_ninben', 'にんべん'], ['omise_kiya', '木屋'], ['buke_mon', '御門の 番所'], ['buke_kei', '侍の けいこ場']];
+const SHT_SOTO = [['@nb', '日本橋の 町'], ['@edojo', '江戸城 大手門'], ['@ryo', '両国広小路'], ['karugoya', '軽業小屋'], ['@eko', '本所 回向院'], ['@saru', '浅草 猿若町'], ['@yo', '吉原の 前'], ['@ohashi', '千住大橋'], ['@sj', '千住宿'], ['@ns', '内藤新宿'], ['@taka', '高輪'], ['@shi', '品川宿'], ['tsuri_shi', '品川の 釣り場'], ['@eno', '江ノ島'], ['@kai', '海晏寺']];
+const SHT_KYO = [['@k_sanjo', '京・三条大橋'], ['@k_gion', '京・祇園社'], ['@k_kiyomizu', '京・清水寺'], ['@k_daibutsu', '京・方広寺']];
+// 行事 → [時刻, 所, どの 日を えらぶか（はじまりから いく日 あとの 日から さがすか）]。時刻：朝 40・昼 250・夕 530・夜 620
+const SHT_GYO = { 元日: [40, '@nb'], 宝船売り: [250, 'takara'], 初荷: [40, 'za_hatsu'], 獅子舞: [250, 'za_shishi'], 万歳: [250, 'za_manzai'], 凧あげ: [250, '@nb'], 七草: [40, '@nb'], 鏡開き: [40, '@nb'], 藪入り: [250, '@nb'], '隅田川の 桜': [250, 'mch_hana', 4], '日本堤の 桜': [250, '@dote', 3], 潮干狩り: [250, 'shiohi'], '富くじの 当たり': [250, 'jinja'], 海水浴: [250, 'umi'], '杉森さまの お祭り': [250, 'jinja'], 大名行列: [250, '@gyoretsu'], 鯨: [250, 'kujira'], 鯉のぼり: [250, '@nb'],
+  '端午の 節句': [250, 'yuya'], '両国の 川開き': [655, '@higashi'], 七夕: [250, '@nb'], 'お盆の 盆おどり': [640, '@bon'], 十五夜: [530, 'tsukimi'], 十三夜: [530, 'tsukimi'], 菊細工: [250, 'mch_ueki'], もみじ: [250, '@kai', 12], くされ市: [620, 'za_ichi'], えびす講: [620, 'za_ebi'], 酉の市: [250, 'za_tori'], '子どもの 宮参り': [250, 'za_miya'], '二度目の 酉の市': [250, 'za_tori'], 事始め: [250, '@nb'], 煤払い: [250, '@nb'], 餅つき: [250, 'mochi'], 門松: [250, '@nb'], 大晦日: [530, '@nb'] };
+const SHT_TOKI = [['朝', 40], ['昼', 250], ['夕', 530], ['夜', 620]];
+const shtG = (L, c = '') => `<div class="shG ${c}">${L.join('')}</div>`, shtB = L => shtG(L.map(([k, n]) => `<button onclick="shitamiIku('${k}','${n}')">${n}</button>`));
+function shitamiUtsuru(on) { ikiNaze(on ? 'shita' : 'shita_owari'); const q = new URLSearchParams(location.search); if (on) q.set('shita', '1'); else q.delete('shita'); saveLog(); okuruIma(); const t = q.toString(); location.href = location.pathname + (t ? '?' + t : ''); }
+function shitamiShimau() { try { localStorage.removeItem('edoShitami'); } catch (e) {} logEvent('shita_shimau', {}); shitamiUtsuru(false); }
+function shitamiHajime() { logEvent('shita_start', { moto: (() => { try { return !!localStorage.getItem('edoSave1'); } catch (e) { return false; } })() }); $('cont').onclick(); if (!$('sheet').classList.contains('on')) shitamiSheet(); }
+if (SHITAMI) setInterval(() => { if (!S) return; S.hungry = 0; if (S.mon < 500) { S.mon = 3000; refresh(); } }, 3000);   // おなかと お金は へらない
+function shitamiSheet() { if (!S) return; if (window.shitamiHima && !window.shitamiHima()) return news('👀 これが 終わってから 下見の 札を 開こう。', 'k'); const n = fudaL().length, ph = window.edoClock ? window.edoClock().ph : '';
+  logEvent('shita_menu', {}); sheet(`<h2>👀 監督の 下見</h2><p class="hint">いまは ${dateTxt(S.day)}の ${ph}。${esc(window.shitamiDoko ? window.shitamiDoko().n : '')}</p>
+    ${shtG(['<button style="grid-column:1/-1;min-height:58px" onclick="fudaSheet()">📌 ここに 札を 立てる（直して ほしい 所）</button>', '<button onclick="shitamiChizu()">🗺 地図で えらぶ</button>', '<button onclick="shitamiBasho()">🏪 所の 名前から</button>', '<button onclick="shitamiHiL()">📅 行事の 日へ</button>', `<button onclick="fudaList()">🪧 立てた 札（${n}）</button>`])}
+    <p class="hint">時刻を かえる</p>${shtG(SHT_TOKI.map(([p, c]) => `<button class="${p === ph ? 'on' : ''}" onclick="shitamiToki('${p}')">${p}</button>`), 'yon')}
+    <p class="hint">日を 進める</p>${shtG([['あした', 1], ['十日', 10], ['ひと月', 30], ['三月', 90]].map(([n, d]) => `<button onclick="shitamiHi(${d})">${n}</button>`), 'yon')}
+    <div class="row two"><button onclick="closeSheet()">とじる</button><button onclick="shitamiUtsuru(false)">🏮 下見を おわる</button></div>`, 'shop'); }
+function shitamiBasho() { logEvent('shita_basho', {}); sheet(`<h2>🏪 どこへ 行く？</h2><p class="hint">新しく できた 所</p>${shtB(SHT_ATARA)}<p class="hint">町の 中</p>${shtB(SHT_MACHI)}<p class="hint">町の 外</p>${shtB(SHT_SOTO)}<p class="hint">京</p>${shtB(SHT_KYO)}<div class="row"><button onclick="shitamiTabi()">🧳 東海道の 宿場を えらぶ</button></div><div class="row two"><button onclick="shitamiSheet()">もどる</button><button onclick="closeSheet()">とじる</button></div>`, 'shop'); }
+async function shitamiTabi() { const L = window.__watchTabiList ? await window.__watchTabiList() : null; if (!$('sheet').classList.contains('on')) return; if (!L) return news('⚠ 道の 地図が 読みこめなかった。もう 一度 ためしてね', 'bad'); sheet(`<h2>🧳 東海道の 宿場</h2>${shtB(L.map(([i, n]) => ['@t_' + i, n]))}<div class="row two"><button onclick="shitamiBasho()">もどる</button><button onclick="closeSheet()">とじる</button></div>`, 'shop'); }
+function shitamiChizu() { closeSheet(); logEvent('shita_chizu', {}); window.shitamiMap(); }
+function shitamiIku(k, n) { closeSheet(); logEvent('shita_iku', { k }); return window.shitamiGo(k).then(ok => { news(ok ? `👀 ${n}に 着いた。` : `${n}へは いま 行けない。`, ok ? 'good' : 'bad'); return ok; }); }
+function shitamiToki(p) { const q = SHT_TOKI.find(q => q[0] === p); if (!q || !S) return; S.clk = q[1]; logEvent('shita_toki', { p }); closeSheet(); news(`👀 ${p}に なった。`, 'k'); }
+function shitamiHi(n) { if (!S || !(n > 0)) return; hiTobu(n); S.day += n; S.clk = 40; logEvent('shita_hi', { n, day: S.day }); closeSheet(); news(`👀 ${dateTxt(S.day)}の 朝に なった。`, 'k'); }
+// つぎに その 行事が ある 日（きょうが その 日なら きょう）。雨や 雪の 日は さける（みんな 雨なら はじめの 日）
+let SHT_HARE = -1;   // 下見で えらんだ 行事の 日は 晴れに する（雨で 見られない ことが ない ように）
+function shitamiSaki(i) { const q = HYO_G[i], g = SHT_GYO[q[4]] || [250, '@nb'], c0 = calOf(S.day), k0 = (m, d) => (m - 1) * 30 + d, a = k0(q[0], q[1]), b = k0(q[2], q[3]), len = (b - a + 360) % 360, ima = (k0(c0.m, c0.d) - a + 360) % 360 <= len ? (k0(c0.m, c0.d) - a + 360) % 360 : -1;
+  const s = S.day - (ima < 0 ? (k0(c0.m, c0.d) - a + 360) % 360 - 360 : ima), L = []; for (const y of [0, 360]) for (let d = s + y; d <= s + y + len; d++) if (d >= S.day) L.push(d);
+  const ko = Math.min(g[2] || 0, len), ato = L.filter(d => (d - s) % 360 >= ko); const K = ato.length ? ato : L, y0 = K.filter(d => d <= K[0] + 200); return y0.find(d => !nureru(d)) || y0[0]; }
+function shitamiHiL() { logEvent('shita_hiL', {}); const L = HYO_G.map((q, i) => [i, q, shitamiSaki(i)]).sort((a, b) => a[2] - b[2]); sheet(`<h2>📅 行事の 日へ</h2><p class="hint">えらぶと、その 日の その 場所へ 行く。近い 日から ならんで いる。</p><div class="row">${L.map(([i, q, d]) => `<button onclick="shitamiGyoji(${i})">${q[4]}　<span class="cost">${dateTxt(d)}</span></button>`).join('')}</div><div class="row two"><button onclick="shitamiSheet()">もどる</button><button onclick="closeSheet()">とじる</button></div>`, 'shop'); }
+function shitamiGyoji(i) { const q = HYO_G[i]; if (!q || !S) return Promise.resolve(false); const g = SHT_GYO[q[4]] || [250, '@nb'], d = shitamiSaki(i); SHT_HARE = d; hiTobu(d - S.day); S.day = d; S.clk = g[0]; closeSheet(); logEvent('shita_gyoji', { n: q[4], day: d }); news(`👀 ${dateTxt(d)}・${q[4]}`, 'good'); return window.shitamiGo(g[1], true); }
+// ---- 📌 札（パパ 12/28「町のその場所に修正要望カードをおけるように」）：立てた 所・日・時刻は ひとりでに ついて くる。ことばは 書いても 書かなくても いい（監督は 書くのが しんどい）----
+//   ⚠ 札の 中身は この 端末と 遊びの 記録に だけ 残る。町の ほかの 人には 見えない・送らない
+const FUDA_K = [['mita', '見た目が へん'], ['ugoki', '動きが へん'], ['kou', 'こう したい'], ['ii', 'おもしろい！']], fudaNm = k => (FUDA_K.find(q => q[0] === k) || ['', '札'])[1];
+let FUDA_D = null;   // 書きかけ
+const fudaL = () => { try { const L = JSON.parse(localStorage.getItem('edoFuda') || '[]'); return Array.isArray(L) ? L.filter(q => q && typeof q === 'object' && /^f[0-9a-z]+$/.test(q.id) && Number.isFinite(q.x) && Number.isFinite(q.z)) : []; } catch (e) { return []; } };
+const fudaPut = L => { try { localStorage.setItem('edoFuda', JSON.stringify(L.slice(-40))); return true; } catch (e) { return false; } };
+function fudaSheet(k) { if (!S) return; const e = $('fuW'), w = e ? e.value : ''; if (!k || !FUDA_D) FUDA_D = { k: '', at: window.shitamiDoko() }; if (k) FUDA_D.k = k;
+  sheet(`<h2>📌 札を 立てる</h2><p class="hint">${esc(FUDA_D.at.n)}・${dateTxt(S.day)}の ${FUDA_D.at.ph}。場所は ひとりでに 書きこまれる。</p>${shtG(FUDA_K.map(([q, n]) => `<button class="${q === FUDA_D.k ? 'on' : ''}" onclick="fudaSheet('${q}')">${n}</button>`))}
+    <textarea id="fuW" maxlength="200" rows="3" placeholder="書かなくても いい。しゃべって 入れても いい"></textarea><div class="row two"><button ${FUDA_D.k ? '' : 'disabled'} onclick="fudaTateru()">📌 立てる</button><button onclick="shitamiSheet()">やめる</button></div>`, 'shop'); if (w) $('fuW').value = w; }
+function fudaTateru() { const D = FUDA_D, e = $('fuW'); if (!D || !D.k || !S) return; FUDA_D = null; const t = ((e && e.value) || '').trim().slice(0, 200), q = { id: 'f' + Date.now().toString(36), k: D.k, t, n: D.at.n, x: D.at.x, z: D.at.z, l: D.at.l, r: D.at.room ? 0 : D.at.yaw, d: S.day }, L = fudaL(); L.push(q); const ok = fudaPut(L);
+  logEvent('fuda', { ...D.at, ...q, clk: Math.round(S.clk || 0), ok }); saveLog(); sendLog(); closeSheet(); if (window.fudaDraw) window.fudaDraw(); news(ok ? `📌 札を 立てた（${fudaNm(q.k)}）。` : '📌 札は 記録に 入れた。この 端末の 入れものが いっぱいで、町には 立たない。', ok ? 'good' : 'bad'); }
+function fudaList() { const L = fudaL().slice().reverse(); logEvent('fuda_list', { n: L.length }); sheet(`<h2>🪧 立てた 札</h2>${L.length ? L.map(q => `<p class="hint say"><b>${esc(fudaNm(q.k))}</b>　${esc(q.n)}${q.t ? `<br>${esc(q.t)}` : ''}</p>${shtG([`<button onclick="fudaIku('${esc(q.id)}')">そこへ 行く</button>`, `<button onclick="fudaToru('${esc(q.id)}')">札を とる</button>`])}`).join('') : '<p class="hint say c">まだ 札は ない。</p>'}<div class="row two"><button onclick="shitamiSheet()">もどる</button><button onclick="closeSheet()">とじる</button></div>`, 'shop'); }
+function fudaIku(id) { const q = fudaL().find(q => q.id === id); if (q) { closeSheet(); logEvent('fuda_iku', { id }); window.shitamiGo([q.x, q.z, q.l]).then(ok => { if (!ok) news('そこへは いま 行けない。', 'bad'); }); } }
+function fudaToru(id) { fudaPut(fudaL().filter(q => q.id !== id)); logEvent('fuda_toru', { id }); if (window.fudaDraw) window.fudaDraw(); fudaList(); }
 const hyoN = L => L.map(q => `${q.n} <i>${q.mon}文</i>`).join('、');
 function miseHyoL() { const F = k => FURN.filter(f => f.shop === k), G = k => GIFT.filter(q => q.k === k), na = L => L.map(q => q.n).join('、');
   return [['食べる', [['屋台', `食べる <i>${FOODS[0].mon}文</i>。夜は 町の あちこちに、そば・うどん・天ぷら・すし・おでんが 出る`, 'yatai'], ['飯屋', `ごはん <i>${FOODS[3].mon}文</i>。釣った 魚を 買って くれる`, 'meshi'], ['ウナギ屋', `うなぎ <i>${FOODS[2].mon}文</i>`, 'unagi'], ['魚屋', `魚を 食べる <i>${FOODS[1].mon}文</i>`, 'sakana'], ['菓子屋', `${na(KASHI.filter(q => !q.yatai && !q.toki))} <i>どれも ${KASHI_MON}文</i>。五月の はじめは 柏餅`, 'kashi'], ['今川焼の 屋台', `今川焼 二つ <i>${KASHI_MON}文</i>`, 'imagawa'],
@@ -954,7 +1014,9 @@ $('cont').onclick = () => { S = readSave(); if (!S) return;
   if (!S.tabiAto) tabiAtoHiroi();
   if (S.house) roomsFix(); $('news').innerHTML = ''; logEvent('continue', { day: S.day, mon: S.mon });
   news(`${S.name}は 江戸の 町に もどって来た。`, 'k'); restoreLost(); window.edoAto.start(); show('town'); bgmStart(); refresh(); if (S.kami === 1) kamiSheet(); };
-if (readSave()) $('cont').style.display = '';
+if (!SHITAMI && readSave()) $('cont').style.display = '';
+if (!WATCH && !SHITAMI) { let on = null; try { on = localStorage.getItem('edoShitami'); } catch (e) {} if (on) $('btnShita').style.display = ''; }
+if (SHITAMI) { $('netB').dataset.lbl = '下見'; $('netB').textContent = '👀'; $('netB').setAttribute('aria-label', '監督の 下見'); }
 // ============ 🎬 れんしゅう（12/19 パパ「Yu's Gamesのラインナップで まだチュートリアルがないものがあったら、つけとこう」）============
 // 形は v6・群雄合戦の れんしゅうと 同じ（監督の 設計 8/18「自動的に うごいて、文字で 説明が でる」「小学生でも わかる ことばで」）。
 // 新しい 町で 歩いて、ボタンを 押して、地図・時計を 見せる。⚠ セーブは しない（save() の 頭で 止める）・おわったら ページを 読みなおして 最初の 画面へ
@@ -1811,7 +1873,7 @@ const hasNanbu = () => !!(S && (S.forged || []).some(x => x.k === 'nanbu'));
 const WX_INFO = { sun: { e: '☀', n: '晴れ' }, rain: { e: '☔', n: '雨' }, wind: { e: '💨', n: '大風' }, snow: { e: '❄', n: '雪' } };
 function weatherOf(day = S ? S.day : 1) {
   if (S && S.wxForce && WX_INFO[S.wxForce]) return S.wxForce;
-  if (day <= 7) return 'sun';
+  if (day <= 7 || day === SHT_HARE) return 'sun';
   const m = calOf(day).m, win = m === 12 || m === 1 || m === 2, r = ((day * 73856093 ^ 19349663) >>> 0) % 100;
   if (win) return r < 20 ? 'snow' : r < 38 ? 'wind' : r < 48 ? 'rain' : 'sun';
   return r < 22 ? 'rain' : r < 37 ? 'wind' : 'sun';
@@ -2127,11 +2189,12 @@ const okuruSaki = () => { for (let d = S.day + 1; d <= S.day + 366; d++) { const
 window.edoOkuru = () => (S ? okuruSaki() : null);
 const okuruBtn = () => { const t = okuruSaki(); return t && t.d > S.day + 1 ? `<button onclick="okuruKiku()">🍃 つぎの 行事まで 日を 送る　<span class="cost">${dateTxt(t.d)}・${t.n}</span></button>` : ''; };   // あしたが その日なら、ふつうに ねれば よい
 function okuruKiku() { const t = okuruSaki(); if (!t || !S.house) return closeSheet(); logEvent('okuru_kiku', { day: S.day, to: t.d, na: t.n }); sheet(`<h2>🍃 日を 送る</h2><p class="hint say">${dateTxt(t.d)}の 朝まで、まいにち ふつうに くらして すごす。${t.n}の 日だ。</p><p class="hint">すぎた 日には、もどれないよ。</p><div class="row"><button onclick="okuruEnd()">🍃 ${dateTxt(t.d)}まで 送る</button><button onclick="sleepSheet()">🙅 やめる</button></div>`); }
+const hiTobu = n => { if (S.hyoDay != null) S.hyoDay += n; if (S.kase) S.kase.d += n; if (S.hata) S.hata.d += n; };
 function okuruEnd() {
   if (!S.house || S.hungry + 1 >= STARVE_DAYS) return closeSheet(); const t = okuruSaki(); if (!t || t.d <= S.day + 1) return sleepEnd(0);
   const n = t.d - S.day, from = S.day;
   logEvent('okuru', { from, to: t.d, n, why: t.why, na: t.n, hungry: S.hungry + 1, mon: S.mon });
-  S.day = t.d; S.hungry++; if (S.hyoDay != null) S.hyoDay += n; if (S.kase) S.kase.d += n; if (S.hata) S.hata.d += n;   // ⚠ logEvent の あとに：記録が 評判の「さいごの 日」を きょうに 書きなおす
+  S.day = t.d; S.hungry++; hiTobu(n);   // ⚠ logEvent の あとに：記録が 評判の「さいごの 日」を きょうに 書きなおす
   closeSheet(); homeSleep = true;
   news(`🌅 ${n < 25 ? `${n}日が すぎた` : n < 45 ? 'ひと月ほど すぎた' : '季節が かわった'}。${dateTxt(S.day)}の 朝だ。`, 'good'); dayAfter(); okuruShow(calOf(from).m, calOf(S.day).m);
 }
@@ -10777,11 +10840,12 @@ window.edoTarget = () => curTarget();
 // ⚠ こちらの 決め：見えるのは 歩く 姿と 名前だけ（お金・家・仕事は 1人ずつ）・町の 人（mob）は 1人ずつ ちがう（そろえて いない）・字の やりとり（チャット）は 作らない（パパに 聞いていない）
 // ponytail: 町の 人・夜（蕎麦屋）・話しかけ は そろえない, 「ほかの 人と いっしょに 何か する」を 監督が 言った とき
 const NETW = window.YuNet && window.RTCPeerConnection ? YuNet.create({ game: 'edo', url: CLOUD_URL, key: CLOUD_KEY, max: 10, log: logEvent }) : null;
-window.edoNet = NETW;
+window.edoNet = NETW; if (SHITAMI && NETW) NETW.join = () => false;
 const roomWord = () => { try { return localStorage.getItem('edoRoom') || ''; } catch (e) { return ''; } };
-function netBadge() { const b = $('netB'); if (b) b.textContent = NETW && NETW.on ? `👥${NETW.count() + 1}人` : '👥'; const st = $('roomSt'); if (st && NETW) st.textContent = NETW.status; }
+function netBadge() { const b = $('netB'); if (SHITAMI) { if (b) b.textContent = '👀'; return; } if (b) b.textContent = NETW && NETW.on ? `👥${NETW.count() + 1}人` : '👥'; const st = $('roomSt'); if (st && NETW) st.textContent = NETW.status; }
 if (NETW) { NETW.onStatus = netBadge; NETW.onJoin(netBadge); NETW.onLeave(netBadge); }
 function roomSheet() {
+  if (SHITAMI) return shitamiSheet();
   if (!NETW) return sheet(`<h2>👥 みんなで あそぶ</h2><p class="hint say c">この ブラウザでは みんなで あそべない。</p>${okBtn2}`);
   logEvent('room_open', { on: NETW.on });
   sheet(`<h2>👥 みんなで あそぶ</h2><p class="hint say">おなじ <b>あいことば</b>（数字）を 入れた 人どうしで、おなじ 町を 歩ける。いちどに 10人まで。<br>いっしょに いない 日も、した ことが うわさや 絵馬に なって、おなじ あいことばの 人の 町に のこる（4けた からの あいことば）。<br><b>名前も 伝わる。</b>ほんとうの 名は 使わず、あいことばは 友だちだけに 教えて。</p>` +
@@ -10800,7 +10864,7 @@ const ATO = (() => {
   let uid = ''; try { uid = localStorage.getItem('edoUid') || ''; if (!/^u[a-z0-9]{6,16}$/.test(uid)) { uid = 'u' + Math.random().toString(36).slice(2, 12).padEnd(8, '0'); localStorage.setItem('edoUid', uid); } } catch (e) { uid = 'u' + Date.now().toString(36); }
   const A = { uid, L: [], V: [], ok: null, busy: null };
   // 🔑 跡は「はいる」を 押した 人だけ（edoAtoRoom）。前から あいことばを 入れて いただけの 人の ことは 送らない・「でる」で 止まる。かんたんに 当たる 3けたまでは 使わない
-  const word = () => { let w = ''; try { w = localStorage.getItem('edoAtoRoom') || ''; } catch (e) {} return /^\d{4,8}$/.test(w) ? w : ''; };
+  const word = () => { if (SHITAMI) return ''; let w = ''; try { w = localStorage.getItem('edoAtoRoom') || ''; } catch (e) {} return /^\d{4,8}$/.test(w) ? w : ''; };
   const na = s => String(s || '').replace(/[0-9０-９][0-9０-９ー－\-\s]{2,}/g, '').slice(0, 12) || 'だれか';   // 名前に 長い 番号（電話など）が あっても 送らない・出さない
   const N0 = { den: [4, 3, 4, 4], hen: [1e6, 3], ema: [12, 2, 6], ie: [HOUSES.length] };   // 決まった 数の 外は 見ない
   const call = b => { const body = JSON.stringify(Object.assign({ key: CLOUD_KEY, sig: 1, room: 'edo-a' + word(), me: uid }, b));   // sig:1＝受け口が 古い ままでも ログの 表を よごさない
@@ -13475,7 +13539,7 @@ if (TR) {   // 🎣 12/12 釣り場：品川の 道の つきあたりの 先は
     for (let r = 0; r < 4; r++) for (const s of [-1, 1]) { const g = man(11.4 + r * 1.1, s, r < 2 ? 0x4a4a52 : 0x3a4a6a); if (r < 2) swords(g); else put(g, new THREE.BoxGeometry(0.6, 0.5, 0.4), wood, 0, 1.35, 0.45); }   // 徒士と 荷
     G.visible = false; scene.add(G); let hd = null, far = 0, told = 0, shik = 0, last = performance.now(); const LEN = 14.7 * 1.9;
     const on = () => !!(window.sankinOk && window.sankinOk()) && !inRoom;
-    if (DEV) window.__trP = d => kPoint(d, TR); if (DEV) window.__gyoretsu = { G, M, hd: v => { if (v !== undefined) hd = v; return hd; }, near: () => kNear(P.x, P.z) };
+    if (DEV) window.__trP = d => kPoint(d, TR); if (DEV || SHITAMI) window.__gyoretsu = { G, M, hd: v => { if (v !== undefined) hd = v; return hd; }, near: () => kNear(P.x, P.z) };
     const step = () => { requestAnimationFrame(step); const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; SANKIN_M = null; if (!on()) { G.visible = false; hd = null; return; }
       if (now - far > 500) { far = now; const k = kNear(P.x, P.z), here = k && k.R === TR && k.off < 60; if (here && (hd === null || hd < k.d - 150 || hd > k.d + 260)) { const h = Math.min(TR.len - 8, k.d + 170); hd = h - k.d >= 70 ? h : null; }   // 12/24 95m 先に 全員 いちどに 出た → かすみで ほとんど 見えない 170m 先から（道の はしに 近い 時は、はしから 一列ずつ）
          if (!here && hd !== null && (!k || k.off > 200)) hd = null; if (here && hd !== null && Math.abs(hd - k.d) < 120 && told !== S().day) { told = S().day; window.news('🏯 参勤交代の 大名行列が 来た。わきへ よけて 見よう', 'k'); logEvent('sankin_mita', { d: Math.round(k.d) }); } }
@@ -14517,7 +14581,7 @@ function tabiBuild(J, from = 0) {   // from＞0＝京への 道：分かれ目�
       M4.compose(V3.set(b.x, y + 1.0 * s, b.z), Q, new THREE.Vector3(s, s, s)); ki.setMatrixAt(k0++, M4); M4.compose(V3.set(b.x, y + 2.9 * s, b.z), Q, new THREE.Vector3(s, s * 0.82, s)); hs[h].setMatrixAt(cn[h]++, M4); return true; };
     for (let d = Math.max(20, from + 20); d < R.len - 20; d += 5) { if (nearWater(d) || SH.some(q => Math.abs(q.d - d) < 34)) continue; const y = at(d, 0).y; if (y < 9) continue; for (const sd of [-1, 1]) if (rnd() < 0.62) ueru(d + rnd() * 4, sd * (12 + rnd() * 24), 0.8 + rnd() * 0.7); }
     if (!from) { const a = at(38, 18), b = at(38, -18), sd = tbGY(R, a.x, a.z) >= tbGY(R, b.x, b.z) ? 1 : -1; let n = 0, t = null; for (let k = 0; k < 90 && n < 16; k++) if (ueru(26 + rnd() * 34, sd * (13 + rnd() * 20), 0.9 + rnd() * 0.5)) { n++; }
-      t = at(42, sd * 18); t.y = Math.max(t.y, tbGY(R, t.x, t.z)); if (n) { const l = label('🍁 海晏寺の もみじ', 6); l.position.set(t.x, t.y + 6.6, t.z); G2.add(l); } if (DEV) window.__kaian = { n, x: t.x, y: t.y, z: t.z, sd }; }
+      t = at(42, sd * 18); t.y = Math.max(t.y, tbGY(R, t.x, t.z)); if (n) { const l = label('🍁 海晏寺の もみじ', 6); l.position.set(t.x, t.y + 6.6, t.z); G2.add(l); } window.edoKaian = { x: t.x, z: t.z }; if (DEV) window.__kaian = { n, x: t.x, y: t.y, z: t.z, sd }; }
     ki.count = k0; hs.forEach((h, i) => { h.count = cn[i]; h.frustumCulled = false; }); ki.frustumCulled = false; G2.add(ki, ...hs); if (DEV) (window.__zoki = window.__zoki || []).push(k0); }
   logEvent('tabi_build', { n, len: Math.round(R.len), spots: SPOTS.filter(s => s.k.startsWith('tabi_')).length });
 }
@@ -15677,8 +15741,8 @@ const DUSK = URLQ.get('dusk') === '0' ? null : (() => {
 const HANABI = { L: [], t: 0, on: false, last: 0, cols: [0xff5a3a, 0xffd04a, 0x6ad0ff, 0xff7ad8, 0xb0ff6a, 0xffffff] };
 if (DEV) window.__hanabi = HANABI;
 function hanabiTick(now, h, want) { const c = calOf(S().day), on = want && c.m === 5 && c.d === 28 && h >= 19.3 && h < 23, dt = Math.min(0.1, (now - (HANABI.last || now)) / 1000); HANABI.last = now;
-  if (on !== HANABI.on) { HANABI.on = on; logEvent('hanabi', { on, h: +h.toFixed(2), day: S().day }); if (on) window.news('🎆 両国の 川開き！ 東の 空に 花火が 上がって いる。「たまや〜」「かぎや〜」', 'good'); }
-  if (on && now > HANABI.t) { HANABI.t = now + 900 + Math.random() * 900; const n = 90, pos = new Float32Array(n * 3), vel = [], cx = P.x + 150 + (Math.random() - 0.5) * 30, cy = 75 + Math.random() * 25, cz = P.z + (Math.random() - 0.5) * 50;   // スマホの たて画面は 横が せまい ので 左右に ちらしすぎない。⚠ カメラは 230m より 遠くを 描かない → 175m ほどに 上げる
+  if (on !== HANABI.on) { HANABI.on = on; logEvent('hanabi', { on, h: +h.toFixed(2), day: S().day }); if (on) window.news('🎆 花火だ！「空」の ボタンで 東の 空を 見よう。両国の 川開きだ。「たまや〜」「かぎや〜」', 'good'); }
+  if (on && now > HANABI.t) { HANABI.t = now + 900 + Math.random() * 900; const n = 90, pos = new Float32Array(n * 3), vel = [], cx = P.x + 150 + (Math.random() - 0.5) * 30, cy = (SKY.look || innerHeight > innerWidth ? 75 : 50) + Math.random() * 25, cz = P.z + (Math.random() - 0.5) * 50;   // スマホの たて画面は 横が せまい ので 左右に ちらしすぎない。⚠ カメラは 230m より 遠くを 描かない → 175m ほどに 上げる
     for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, a = Math.random() * 6.283, r = Math.sqrt(1 - u * u), sp = 34 + Math.random() * 6; vel.push(r * Math.cos(a) * sp, u * sp, r * Math.sin(a) * sp); pos.set([cx, cy, cz], i * 3); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     const pt = new THREE.Points(g, new THREE.PointsMaterial({ color: HANABI.cols[Math.floor(Math.random() * HANABI.cols.length)], size: 3.2, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
@@ -18791,7 +18855,7 @@ function mapOpen(how) { if (MCH.on && !inRoom) { window.news(`🗺 ${MCH[MCH.on]
   if (!mapBase) mapBase = mapBaseDraw();
   stop(); mapOn = true; mapAll = false; mapOff = { x: 0, z: 0 }; mapT0 = performance.now(); $('mapV').classList.add('on'); mapDraw();
   logEvent('map_open', { how, x: +P.x.toFixed(1), z: +P.z.toFixed(1), friends: (S().friends || []).length, quest: !!S().quest, n: mapLast.length }); }
-function mapClose(how) { document.body.classList.remove('watchmap'); if (how !== 'nori') NORI = null; noriTip(false); if (!mapOn) return; mapOn = false; $('mapV').classList.remove('on'); logEvent('map_close', { how, ms: Math.round(performance.now() - mapT0), all: mapAll }); }
+function mapClose(how) { document.body.classList.remove('watchmap'); const mae = how !== 'nori' && NORI === 'shita' && SHT_MAE; if (how !== 'nori') NORI = null; noriTip(false); if (!mapOn) return; mapOn = false; if (mae) { SHT_MAE = null; window.shitamiGo(mae); } $('mapV').classList.remove('on'); logEvent('map_close', { how, ms: Math.round(performance.now() - mapT0), all: mapAll }); }
 // 🏪 表の「印」：いちばん 近い その 店に ピンを 立てる（k＝場所の 名。町ごとの 支店 MACHI_SHOP も）
 window.edoMisePin = (n, k) => { let b = null, bd = 1e9; const miru = (kk, x, z) => { const d = Math.hypot(x - P.x, z - P.z); if (d < bd) { bd = d; b = { k: kk, x, z }; } };
   for (const s of SPOTS) if (s.k === k) miru(k, s.x, s.z); for (const m of MACHI_SHOP) if (m.k === k) miru('machi:' + m.machi, m.x, m.z);
@@ -18826,7 +18890,7 @@ $('mapZ').addEventListener('click', () => { mapAll = !mapAll; mapOff = { x: 0, z
       mapClose('watch'); window.__watchTabi(bi); return; }
     const x = mapV.c0x + (e.clientX - W / 2) / mapV.sc, z = mapV.c0z + (e.clientY - H / 2) / mapV.sc;
     if (Math.abs(x) > MAP.half || Math.abs(z) > MAP.half) return;
-    if (NORI) { const k = NORI; NORI = null; mapClose('nori'); window.noriXY(x, z, k); return; }   // 🛺 自家用：押した 所へ
+    if (NORI) { const k = NORI; NORI = null; mapClose('nori'); if (k === 'shita') { logEvent('shita_iku', { x: Math.round(x), z: Math.round(z) }); shtOku(x, z); return; } window.noriXY(x, z, k); return; }   // 🛺 自家用：押した 所へ
     if (WATCH) { mapClose('watch'); window.__watchGoXY(x, z); return; }   // 📺 眺める：押した 所へ 行く（ピンは 立てない）
     S().pin = { x: +x.toFixed(1), z: +z.toFixed(1) }; window.save(); logEvent('map_pin', { x: S().pin.x, z: S().pin.z, all: mapAll }); window.refresh(); mapDraw(); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { pd = null; }); }
@@ -18867,7 +18931,7 @@ window.__watchGoXY = (x0, z0) => { let x = x0, z = z0; find: for (let r = 0; r <
   watchMove(x, z, 0, 'map', nm); };
 // 🛺 12/19 自家用の 駕籠・馬（監督 21:09「乗るとマップが出てきてどこに行くか決められる」）：地図を 出して、押した 所の いちばん 近い 道へ
 // 地図の 下の 説明は、えらんで いる あいだだけ「行きたい 所を 押す」に かえる（ふだんは ピンの 説明）
-function noriTip(on) { const t = document.querySelector('#mapV .mapTip'); if (!t) return; if (t.dataset.t == null) t.dataset.t = t.textContent; t.textContent = on ? (TBON ? `👆 行きたい 宿場を トンと おすと、${NORI === 'uma' ? '自家用の 馬' : '自家用の 駕籠'}で そこへ 行く（ただ）` : `👆 行きたい 所を トンと おすと、${NORI === 'uma' ? '自家用の 馬' : '自家用の 駕籠'}で そこへ 行く（ゆびで 地図を うごかせる）`) : t.dataset.t; }
+function noriTip(on) { const t = document.querySelector('#mapV .mapTip'); if (!t) return; if (t.dataset.t == null) t.dataset.t = t.textContent; t.textContent = on ? (TBON ? `👆 行きたい 宿場を トンと おすと、${NORI === 'uma' ? '自家用の 馬' : '自家用の 駕籠'}で そこへ 行く（ただ）` : `👆 行きたい 所を トンと おすと、${NORI === 'uma' ? '自家用の 馬' : '自家用の 駕籠'}で そこへ 行く（ゆびで 地図を うごかせる）`) : t.dataset.t; if (on && NORI === 'shita') t.textContent = '👆 行きたい 所を トンと おすと、すぐ そこへ 行く（ゆびで 地図を うごかせる）'; }
 window.noriMap = kind => { mapOpen('nori'); if (!mapOn) return false; NORI = kind; noriTip(true); mapAll = true; mapOff = { x: 0, z: 0 }; mapDraw(); return true; };
 window.noriXY = (x0, z0, kind, name) => { if (RIDE) rideEnd('spawn'); if (inRoom) uchiExit('ride'); roofReset();
   let x = x0, z = z0; find: for (let r = 0; r < 40; r += 1.5) for (let a = 0; a < 16; a++) { const tx = x0 + Math.cos(a / 16 * Math.PI * 2) * r, tz = z0 + Math.sin(a / 16 * Math.PI * 2) * r; if (cellAt(tx, tz) === T.STREET && !blocked(tx, tz)) { x = tx; z = tz; break find; } }
@@ -18886,6 +18950,42 @@ window.__watchSeason = s => { const st = S(), m = { 春: 2, 夏: 5, 秋: 8, 紅�
   st.day = d; window.save(); window.refresh && window.refresh(); logEvent('watch_season', { s, day: d }); const cap = $('watchCap'); if (cap) cap.textContent = `🗓 ${dateTxt(d)}`; WT.capT = performance.now() + 1500; };
 window.__watchTime = ph => { const st = S(), f = { 朝: 0.06, 昼: 0.45, 夕: 0.84 }[ph]; if (!st || (f == null && ph !== '夜')) return; st.clk = f != null ? CLK.day * f : CLK.day + 15;
   window.save(); window.refresh && window.refresh(); logEvent('watch_time', { ph }); const cap = $('watchCap'); if (cap) cap.textContent = `🕰 ${ph}`; WT.capT = performance.now() + 1500; };
+// 👀 監督の 下見：好きな 所へ すぐ 行く。深川・根津・江ノ島・旅の 道は、それぞれの 本物の 着き方（mchPut・enoPut・tabiPut）を 使う
+const shtMuku = (x, z) => { let b = null, bd = 14; for (const q of boxes) { const dx = Math.max(0, Math.abs(q.x - x) - q.w / 2), dz = Math.max(0, Math.abs(q.z - z) - q.d / 2), d = Math.hypot(dx, dz); if (d < bd) { bd = d; b = q; } } if (!b) return yaw; const cx = Math.max(b.x - b.w / 2, Math.min(b.x + b.w / 2, x)), cz = Math.max(b.z - b.d / 2, Math.min(b.z + b.d / 2, z)); return Math.atan2(x - cx, z - cz); };   // いちばん 近い 建物の 方を 向く
+function shtOku(x0, z0, yw) { if (SKY.look) skyLook(false); if (RIDE) rideEnd('spawn'); if (inRoom) uchiExit('shita'); roofReset(); TB_PEND = null; const q = mchUV(x0, z0), e = enoUV(x0, z0); if (q) mchPut(q.k, q.u, q.v); else if (e) enoPut(e.u, e.v);
+  else { let x = x0, z = z0; sagasu: for (let r = 0; r < 40; r += .8) for (let a = 0; a < 16; a++) { const tx = x0 + Math.cos(a / 16 * Math.PI * 2) * r, tz = z0 + Math.sin(a / 16 * Math.PI * 2) * r; if (!blocked(tx, tz, .55)) { x = tx; z = tz; break sagasu; } } P.set(x, 0, z); }
+  yaw = yw != null ? yw : shtMuku(P.x, P.z); const y = PGY || 0; camera.position.set(P.x + Math.sin(yaw) * 6.5, y + 5, P.z + Math.cos(yaw) * 6.5); if (S().tabiDay != null && !tabiNear(P.x, P.z)) S().tabiDay = null; tabiTick(); kSave(true); if (window.refresh) window.refresh(); return true; }
+window.shitamiHima = () => !SHOW && !KIRI.draw && !window.edoNight() && !$('yukFade');
+let SHT_MAE = null;   // 遠い 所で 地図を ひらいて、えらばずに とじたら もとの 所へ
+window.shitamiMap = () => { SHT_MAE = null; if (MCH.on || ENO.on || TBON) { SHT_MAE = [P.x, P.z, TBON ? (TB && TB.from ? 'kyo' : 'ise') : '', yaw]; shtOku(0, 22, 0); window.mchTick(performance.now()); window.enoTick(performance.now()); } if (inRoom) uchiExit('shita'); mapOpen('shita'); if (!mapOn) { const m = SHT_MAE; SHT_MAE = null; if (m) window.shitamiGo(m); return false; } NORI = 'shita'; noriTip(true); mapAll = true; mapOff = { x: 0, z: 0 }; mapDraw(); return true; };
+const shtMatsu = ms => new Promise(r => setTimeout(r, ms)), SHT_KY = { sanjo: [4, 0, 0], gion: [-4, -63, Math.PI], kiyomizu: [-82, -115, Math.PI + .3], daibutsu: [-25, -151, Math.PI / 2] };
+window.shitamiGo = async (k, gyo) => { if (Array.isArray(k)) { if (!k[2]) return shtOku(k[0], k[1], k[3]); const r = await tabiLoad(); if (!r || !S()) return false; shtOku(0, 22, 0); if (S().tabiDay == null) S().tabiDay = S().day; tabiUseR(k[2] === 'kyo' ? 'kyo' : 'ise'); P.set(k[0], 0, k[1]); if (k[3] != null) yaw = k[3]; tabiTick(); const y = PGY || 0; camera.position.set(P.x + Math.sin(yaw) * 6.5, y + 5, P.z + Math.cos(yaw) * 6.5); kSave(true); if (window.refresh) window.refresh(); return true; }   // 旅の 道の 札は、道を 作って から 立つ
+  if (k === '@nb') return shtOku(0, 22, 0); if (k === '@higashi') { shtOku(4, -4.2, -Math.PI / 2); for (let i = 0; i < 15 && !SKY.on; i++) { await shtMatsu(150); if (!S()) return false; } if (SKY.on) skyLook(true); return true; }   // 東西の 通りの まん中から 東の 空
+  if (k === '@bon') { const p = kagoPt('eko'); if (!p) return false; const q = kPoint(p.d, p.R); shtOku(q.x, q.z, q.yaw); for (let i = 0; i < 20 && !(window.YOKAI && window.YOKAI.bonC); i++) { await shtMatsu(200); if (!S()) return false; } const c = window.YOKAI && window.YOKAI.bonC; if (!c) return true; const l = Math.hypot(q.x - c.x, q.z - c.z) || 1; shtOku(c.x + (q.x - c.x) / l * 11, c.z + (q.z - c.z) / l * 11); yaw = Math.atan2(P.x - c.x, P.z - c.z); return true; }   // 輪の 手前
+  if (k === '@dote') { const o = SPOTS.find(o => o.k === 'michi_dote'), n = o && kNear(o.x, o.z); if (!n) return false; const q = kPoint(n.d - 60, n.R); return shtOku(q.x, q.z, q.yaw); } if (k === '@eno') { shtOku(0, 22, 0); enoPut(0); return true; }
+  if (k === '@fuka' || k === '@nezu' || k === '@sumi') { shtOku(0, 22, 0); mchPut(k.slice(1), 2); return true; }
+  if (k === '@gyoretsu') { if (!TR) return false; const q = kPoint(kEnd(TR) - 420, TR); shtOku(q.x, q.z, q.yaw); for (let i = 0; i < 20; i++) { await shtMatsu(150); if (!S()) return false; const G = window.__gyoretsu; if (G && G.hd() !== null) { G.hd(kEnd(TR) - 420 + 60); break; } } return true; }   // 行列を 60m 先まで 呼ぶ（待たせない）
+  if (/^@(kai|t_|k_)/.test(k)) { const r = await tabiLoad(); if (!r || !S()) return false; shtOku(0, 22, 0); if (S().tabiDay == null) S().tabiDay = S().day;
+    if (k.startsWith('@k_')) { if (!KYO) return false; tabiUseR('kyo'); const [u, v, t] = SHT_KY[k.slice(3)], q = kyoXZ(u, v); P.set(q.x, 0, q.z); yaw = KYO.th + Math.PI + t; camera.position.set(P.x + Math.sin(yaw) * 6.5, KYO.y + kyoLift({ u, v }) + 5, P.z + Math.cos(yaw) * 6.5); }
+    else { const i = k === '@kai' ? 0 : +k.slice(3); tabiUseR(i >= 1000 ? 'kyo' : 'ise'); const q = k === '@kai' ? { d: 30 } : TB.J.shuku[i % 1000]; if (!q) return false; tabiPut(Math.max(6, Math.min(q.d, TB.len - 12))); if (k === '@kai' && window.edoKaian) { const a = window.edoKaian; yaw = Math.atan2(P.x - a.x, P.z - a.z); camera.position.x = P.x + Math.sin(yaw) * 6.5; camera.position.z = P.z + Math.cos(yaw) * 6.5; } }
+    tabiTick(); kSave(true); if (window.refresh) window.refresh(); return true; }
+  if (k[0] === '@') { const p = kagoPt(k.slice(1)); if (!p) return false; const q = kPoint(p.d, p.R); return shtOku(q.x, q.z, q.yaw); }
+  if (k.startsWith('za_')) { shtOku(0, 22, 0); for (let i = 0; i < 20; i++) { const q = window.edoZa().find(o => o.k === k); if (q) return shtOku(q.x, q.z, q.wx != null ? Math.atan2(-q.wx, -q.wz) : q.yaw != null ? q.yaw : undefined); await shtMatsu(200); if (!S()) return false; } return false; }
+  if (k === 'tsukimi') { shtOku(0, 22, 0); for (let i = 0; i < 30; i++) { const T3 = TSUKI3, L = T3.on && T3.G[T3.on] ? T3.G[T3.on].pt : []; if (L.length) { const p = [...L].sort((a, b) => Math.hypot(a[0], a[1] - 22) - Math.hypot(b[0], b[1] - 22))[0]; return shtOku(p[0], p[1]); } await shtMatsu(200); if (!S()) return false; } return false; }
+  let q = null; if (gyo) shtOku(0, 22, 0); for (let i = 0; i < (gyo ? 30 : 5); i++) { q = SPOTS.find(o => o.k === k && Math.abs(o.x) < 9e5); if (q) break; await shtMatsu(200); if (!S()) return false; }   // 行事の 物は、日が かわって 少し してから 町に 出る
+  if (!q) return false; return shtOku(q.x, q.z); };
+// いま どこに いるか（札に つける）：近い 店・町の 名前・道の 名前
+window.shitamiDoko = () => { const o = inRoom && outP ? outP : P, w = window.edoWhere(), k = KDS.length && Math.hypot(o.x, o.z) > KTOWN && !MCH.on && !ENO.on ? kNear(o.x, o.z) : null, tk = TBON && tabiNear(o.x, o.z), c = window.edoClock(); let sp = null, bd = 9; for (const q of SPOTS) { const d = Math.hypot(q.x - o.x, q.z - o.z); if (d < bd && SPOT_NAME[q.k] && (!q.when || q.when())) { bd = d; sp = q.k; } }
+  let ma = null, md = 90; for (const q of PLACES) { const d = Math.hypot(q[1] - o.x, q[2] - o.z); if (d < md) { md = d; ma = q[0]; } } let sh = null; if (tk) { let sd = 1e9; for (const q of TB.J.shuku) if (Math.abs(q.d - tk.d) < sd) { sd = Math.abs(q.d - tk.d); sh = tabiShukuName(q); } }
+  const nm = sp ? emOff(SPOT_NAME[sp](), true) : '', base = MCH.on ? MCH[MCH.on].n : ENO.on ? '江ノ島' : sh === '三条大橋' ? '京' : sh ? `東海道・${sh}の 近く` : ma || (k && k.off < 80 ? emOff(window.edoRoadPlace(k) || { yoshiwara: '浅草への 道', tokaido: '東海道', ryogoku: '両国への 道', senju: '日光道中', edojo: '大手前' }[k.R.id] || '甲州街道', true) : '町の はずれ');
+  const hito = mobs.filter(m => !m.inside && Math.hypot(m.x - P.x, m.z - P.z) < 8).slice(0, 4).map(m => [m.id, m.role]);
+  return { n: `${base}${nm ? '・' + nm : ''}${inRoom ? 'の 中' : ''}`, x: +o.x.toFixed(1), z: +o.z.toFixed(1), ...(inRoom ? { room: roomShop || '_uchi', rx: +P.x.toFixed(1), rz: +P.z.toFixed(1) } : {}), yaw: +yaw.toFixed(2), sp, road: k ? [k.R.id, Math.round(k.d)] : tk ? ['tabi', Math.round(tk.d)] : null, l: tk ? (TB && TB.from ? 'kyo' : 'ise') : '', mch: MCH.on, hito, ten: window.edoWeather ? window.edoWeather() : '', ph: c ? c.ph : '', roof: !!onRoof, ride: RIDE ? RIDE.kind : null, w: [innerWidth, innerHeight], pov: !!POV }; };
+// 🪧 立てた 札を 町に 出す（下見の 時だけ）
+if (SHITAMI) { const G3 = new THREE.Group(); scene.add(G3); const bo = new THREE.BoxGeometry(.09, 1.5, .09), it = new THREE.BoxGeometry(.72, .46, .05), ki = mat(0x8a6a44), sr = mat(0xe8dcc0);
+  window.fudaDraw = () => { for (const o of [...G3.children]) { G3.remove(o); o.traverse(q => { if (q.isSprite && q.material) { const i = LABELS.indexOf(q); if (i >= 0) LABELS.splice(i, 1); if (q.material.map) q.material.map.dispose(); q.material.dispose(); } }); } if (!S()) return;
+    for (const q of fudaL()) { const g = new THREE.Group(), a = new THREE.Mesh(bo, ki), b = new THREE.Mesh(it, sr); a.position.y = .75; b.position.y = 1.32; g.add(a, b); const l = label(fudaNm(q.k), 3.4); l.position.y = 2.05; l.userData.near = 2.2; g.add(l); g.position.set(q.x + Math.cos(q.r || 0) * 1.15, 0, q.z - Math.sin(q.r || 0) * 1.15); g.userData.q = q; G3.add(g); } };
+  setInterval(() => { G3.visible = !inRoom; for (const g of G3.children) { const d = Math.hypot(g.position.x - P.x, g.position.z - P.z); g.visible = d < 90; if (d < 90) { const k = KDS.length ? kNear(g.position.x, g.position.z) : null, mq = mchUV(g.position.x, g.position.z), eq = enoUV(g.position.x, g.position.z), tk = TBON && tabiNear(g.position.x, g.position.z); g.position.y = mq ? mchH(mq.k, mq.u, mq.v) : eq ? enoH(eq.u) : tk ? kH(tk.d, TB) : k && Math.hypot(g.position.x, g.position.z) > KTOWN && k.off < KW + 4 ? kH(k.d, k.R) : 0; g.rotation.y = Math.atan2(camera.position.x - g.position.x, camera.position.z - g.position.z); } } }, 400);
+  const matsu = setInterval(() => { if (S()) { clearInterval(matsu); window.fudaDraw(); } }, 500); }
 window.__watchFF = on => { if (on != null) { WT.ff = !!on; logEvent('watch_ff', { on: WT.ff }); } return !!WT.ff; };
 // 📺 なぜ そこへ 行くか（町の 人が もう 持って いる 予定と 行き先を ことばに する。Fable の 案「中身は あるのに 見えて いない」）
 const watchWhy = (m, now) => { const g = m.goal || {}, at = m.t > 0, nm = g.name || '';
