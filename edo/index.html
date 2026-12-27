@@ -330,6 +330,12 @@
   body.hoshi .ov-b::after, body.night .ov-b::after { border-color: rgba(201, 162, 74, 0.34); }
   body.hoshi .ov-b .ov-who, body.night .ov-b .ov-who { color: #e6c97a; }
   body.hoshi .ov-b.rumor, body.night .ov-b.rumor { border-left-color: rgba(224, 108, 72, 0.72); }
+  .hyo { width: 100%; border-collapse: collapse; text-align: left; font-size: 15px; line-height: 1.55; margin: 6px 0 12px; }
+  .hyo td { vertical-align: top; padding: 7px 4px; border-bottom: 1px solid rgba(128,112,84,.35); } .hyo td:first-child { width: 7.7em; font-weight: bold; }
+  .hyo small { display: block; font-size: 14px; opacity: .78; } .hyo th small { display: inline; margin-left: .7em; font-weight: normal; } .hyo i { font-style: normal; font-size: 14px; opacity: .78; white-space: nowrap; }
+  .hyo .tk th { padding: 14px 4px 4px; font-size: 17px; border-bottom: 2px solid currentColor; } .hyo .sugi { opacity: .5; } .hyo .ima td { background: rgba(178,60,40,.12); } .hyo .ima b { display: block; color: #a8321e; font-size: 13px; }
+  .hyo .shirushi { display: block; width: auto; min-width: 48px; min-height: 40px; margin: 4px 0 0; padding: 2px 12px; font-size: 14px; }
+  body.watch #mapHyo, body.watchmap #mapHyo, body.tabi #mapHyo { display: none; }
   #mapInfo { display: none; margin-top: 18px; font-size: 14px; min-height: 52px; padding: 6px 14px; opacity: .85; }
   #netB, #mapB, #bgmB, #skyB, #povB, #noriB, #funeB { display: none; }
   body.t3d #netB, body.t3d #mapB, body.t3d #bgmB, body.t3d.hoshi:not(.inroom) #skyB, body.t3d:not(.inroom) #povB, body.t3d.bigroom #povB, body.t3d.mynori:not(.inroom):not(.watch) #noriB, body.t3d.mynori.inyard:not(.watch) #noriB, body.t3d.kawabe:not(.inroom):not(.watch) #funeB {
@@ -563,7 +569,7 @@ body.junK #watchCap, body.junK #watchTown, body.junK #bgmB, body.junK #place, bo
 <div id="mgDai"></div><div id="mgIn"></div>
 
 <div id="sheet"><div id="sheetBox"></div></div>
-<div id="mapV"><canvas id="mapCv"></canvas><div id="mapBar"><div id="mapLeg"><i style="background:#8c8c88"></i>町家<i style="background:#e2c46a"></i>道・橋<i style="background:#6fa3c8"></i>川・堀<i style="background:#fbf8ef"></i>武家屋敷<br><span class="mapTip">👆 ゆびで 地図を うごかせる・地図を トンと おすと 📍ピン（町で 矢印が 案内する）</span><span class="mapTipW">👆 地図を トンと おすと、その 場所へ 行って ながめる</span></div><div class="row"><button id="mapZ">🔍 町ぜんたい</button><button id="mapX">✕ とじる</button></div><div class="row" id="mapPinRow" style="margin-top:8px; display:none"><button id="mapPinX" style="grid-column: 1 / 3">📍 ピンを はずす</button></div></div></div>
+<div id="mapV"><canvas id="mapCv"></canvas><div id="mapBar"><div id="mapLeg"><i style="background:#8c8c88"></i>町家<i style="background:#e2c46a"></i>道・橋<i style="background:#6fa3c8"></i>川・堀<i style="background:#fbf8ef"></i>武家屋敷<br><span class="mapTip">👆 ゆびで 地図を うごかせる・地図を トンと おすと 📍ピン（町で 矢印が 案内する）</span><span class="mapTipW">👆 地図を トンと おすと、その 場所へ 行って ながめる</span></div><div class="row" id="mapHyo"><button id="mapGyoji">一年の 行事</button><button id="mapMise">店と 品物</button></div><div class="row"><button id="mapZ">🔍 町ぜんたい</button><button id="mapX">✕ とじる</button></div><div class="row" id="mapPinRow" style="margin-top:8px; display:none"><button id="mapPinX" style="grid-column: 1 / 3">📍 ピンを はずす</button></div></div></div>
 <div id="tutCap"><div id="tutTxt"></div><button id="tutX">✕ れんしゅうを やめる</button></div>
 <div id="stickHint"><span>ここを おして<br>ゆびを うごかす</span></div>
 <div id="ver"></div>
@@ -581,7 +587,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261227v';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261228a';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -834,7 +840,7 @@ function mgMark(start) { const t = ($('wT').textContent || '').replace(/^\S+\s*/
 function sheet(html, kind) {
   const box = $('sheetBox'), sh = $('sheet');
   box.innerHTML = html;
-  // 🪞 12/15 パパ「ウィンドウに 影が 透けるのは 洒落てるけど、場面によっては 透けてない方が いい」：字を 打つ 札（句会・なぞかけ）と ボタンの 多い 札では 金の シルエットを 出さない。話を 聞く 札では 出す
+  // 🪞 12/15 パパ「ウィンドウに 影が 透けるのは 洒落てるけど、場面によっては 透けてない方が いい」：字を 打つ 札（句会・なぞかけ）と ボタンの 多い 札では 金の シルエットを 出さない。話を 聞く 札では 出す（12/27 パパ「1」：字に かさなる 時は 消す＝silKasanari）
   sh.classList.toggle('nosil', !!box.querySelector('input, textarea, select, .ku-tabs, .ku-chips, .nikki, .gida, .tanz, .kou, .hana, .cha, .nr, .hc') || box.querySelectorAll('button').length >= 5);   // 📖 12/19 道中の 日記も 字が 長いので 出さない
   const h2 = box.querySelector(':scope > h2'), h2t = h2 ? h2.textContent : ''; if (HAKO) for (const e of [h2, ...box.querySelectorAll('.row button, .kago-row button, .uk-tabs button')]) { const n = e && e.firstChild; if (n && n.nodeType === 3) n.data = emOff(n.data); } if (HAKO && h2) for (const n of h2.childNodes) if (n.nodeType === 3) n.data = n.data.replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, '') || n.data;
   if (h2) {
@@ -854,6 +860,37 @@ function sheet(html, kind) {
   box.scrollTop = 0;
 }
 // ⚠ たおれた あと（S が ない）に ふだの 外を 押しても、町に 残らず はじめの 画面へ（町の ボタンは S が ないと 動かない）
+// ============ 📅 一年の 行事・🏪 店と 品物の 表（監督 12/27 11:41「一年間の行事／どこの店が何を売っているか表にして」）============
+//   地図の 画面の ボタンから。行事＝この 町で ほんとうに 起きる 日だけ。品物と 値段は 店の データから そのまま 作る（店を なおせば 表も かわる）
+//   ⚠ こちらの 決め：いまの 月から 先へ 十二か月ぶん ならべる・「印を つける」は いちばん 近い 店に ピンを 立てる
+//   [月, 日, 月, 日, 行事, どこで]＝はじまりから おわりまで。日は 動いて いる しかけ（edoSakura・mchKiku・edoBon・TANGO・TOSHI など）と 同じ（つきあわせ＝hyE.js hi）
+const HYO_G = [[1, 1, 1, 1, '元日', '町の 店は お休み'], [1, 1, 1, 2, '宝船売り', '町の 通り'], [1, 2, 1, 2, '初荷', '室町の 大きな 問屋・朝'], [1, 2, 1, 6, '獅子舞', '町の 辻・晴れた 昼'], [1, 2, 1, 15, '万歳', '町の 辻・晴れた 昼'], [12, 20, 1, 20, '凧あげ', '町の 空・晴れた 昼'], [1, 7, 1, 7, '七草', '家いえ'], [1, 11, 1, 11, '鏡開き', '家いえ'], [1, 16, 1, 16, '藪入り', '小僧さんの お休み'],
+  [2, 27, 3, 24, '桜', '隅田川の 土手・日本堤'], [3, 1, 4, 30, '潮干狩り', '品川の 浜・昼'], [4, 1, 4, 1, '富くじの 当たり', '杉森神社'], [4, 1, 9, 30, '海水浴', '品川の 浜・昼'], [4, 4, 4, 4, '杉森さまの お祭り', '杉森神社'], [4, 10, 4, 10, '大名行列', '品川の 道'], [4, 11, 5, 10, '鯨', '品川の 沖・昼'], [4, 25, 5, 6, '鯉のぼり', '町じゅう'],
+  [5, 4, 5, 5, '端午の 節句', '風呂屋は 菖蒲湯'], [5, 28, 5, 28, '両国の 川開き', '花火。夜、東の 空'], [7, 6, 7, 7, '七夕', '町じゅうの 屋根'], [7, 13, 7, 16, 'お盆の 盆おどり', '回向院・夜'], [8, 15, 8, 15, '十五夜', '店先の 縁台'], [9, 1, 10, 30, '菊細工', '根津の 植木屋'], [9, 13, 9, 13, '十三夜', '店先の 縁台'],
+  [10, 1, 11, 5, 'もみじ', '品川の 先の 海晏寺'], [10, 19, 10, 19, 'くされ市', '本町三丁目・夜'], [10, 20, 10, 20, 'えびす講', '本町の 大店・夜'], [11, 8, 11, 8, '酉の市', '浅草の 先'], [11, 15, 11, 15, '子どもの 宮参り', '杉森神社・昼'], [11, 20, 11, 20, '二度目の 酉の市', '浅草の 先'],
+  [12, 8, 12, 8, '事始め', '屋根に かごを 上げる'], [12, 13, 12, 13, '煤払い', '町じゅう'], [12, 26, 12, 30, '餅つき', '町の 通り・晴れの 日'], [12, 28, 1, 6, '門松', '店の 前'], [12, 30, 12, 30, '大晦日', '町じゅう']];
+const KANJI_N = n => { const D = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']; return n < 10 ? D[n] : (n < 20 ? '' : D[Math.floor(n / 10)]) + '十' + D[n % 10]; };
+const hyoDays = (a, b) => (a === b ? KANJI_N(a) + '日' : a === 1 && b === 30 ? 'ひと月' : `${KANJI_N(a)}〜${KANJI_N(b)}日`);
+const hyoTsuki = (q, m) => { const [a, b, c, d, n, w] = q, inn = a <= c ? m >= a && m <= c : m >= a || m <= c; return inn ? [m === a ? b : 1, m === c ? d : 30, n, w] : null; };   // その 月に かかって いる 日だけ
+function gyojiHyo() { if (!S) return; const c = calOf(S.day); logEvent('hyo', { w: 'gyoji', m: c.m }); let h = '';
+  for (let i = 0; i < 12; i++) { const m = (c.m - 1 + i) % 12 + 1, L = HYO_G.map(q => hyoTsuki(q, m)).filter(Boolean).sort((a, b) => a[0] - b[0] || a[1] - b[1]); h += `<tr class="tk"><th colspan="2">${m === 1 ? '正' : KANJI_N(m)}月${i ? '' : '（いま）'}<small>${['春', '夏', '秋', '冬'][Math.floor((m - 1) / 3)]}</small></th></tr>`;
+    h += L.length ? L.map(q => { const ima = !i && c.d >= q[0] && c.d <= q[1]; return `<tr class="${ima ? 'ima' : !i && q[1] < c.d ? 'sugi' : ''}"><td>${hyoDays(q[0], q[1])}${ima ? '<b>きょう</b>' : ''}</td><td>${q[2]}<small>${q[3]}</small></td></tr>`; }).join('') : '<tr class="sugi"><td></td><td>しずかな 月</td></tr>'; }
+  sheet(`<h2>📅 一年の 行事</h2><p class="hint">きょうは ${dateTxt(S.day)}</p><table class="hyo">${h}</table><div class="row"><button onclick="miseHyo()">🏪 店と 品物を 見る</button></div>${okBtn2}`); }
+const hyoN = L => L.map(q => `${q.n} <i>${q.mon}文</i>`).join('、');
+function miseHyoL() { const F = k => FURN.filter(f => f.shop === k), G = k => GIFT.filter(q => q.k === k), na = L => L.map(q => q.n).join('、');
+  return [['食べる', [['屋台', `そば <i>${FOODS[0].mon}文</i>。夜は 町の あちこちに、うどん・天ぷら・すし・おでんも 出る`, 'yatai'], ['飯屋', `ごはん <i>${FOODS[3].mon}文</i>。釣った 魚を 買って くれる`, 'meshi'], ['ウナギ屋', `うなぎ <i>${FOODS[2].mon}文</i>`, 'unagi'], ['魚屋', `魚を 食べる <i>${FOODS[1].mon}文</i>`, 'sakana'], ['菓子屋', `${na(KASHI.filter(q => !q.yatai && !q.toki))} <i>どれも ${KASHI_MON}文</i>。五月の はじめは 柏餅`, 'kashi'], ['今川焼の 屋台', `今川焼 二つ <i>${KASHI_MON}文</i>`, 'imagawa'],
+      ['米屋', `白米 一升 <i>${KOME.mon}文</i>`, 'komeya'], ['乾物屋', hyoN(KANB), 'kanbutsu'], ['鍋屋', `鍋の 具。${hyoN(NABE_GU)}`, 'nabeya'], ['酒屋', `${na(SAKE)} <i>どれも ${SAKE_MON}文</i>。${KANJI_N(AGE.sake)}才から`, 'saka']]],
+    ['着る・はく', [['着物屋', hyoN(CLOTHES), 'kimono'], ['白木屋・越後屋', `つれあいや 子どもに おくる 着物。${hyoN(KISE)}。子どもの ぶんは 半分`, 'omise_shiroki'], ['下駄屋', `${hyoN(HAKI.filter(q => !q.ko))}、小さい 女の子の ${hyoN(HAKI.filter(q => q.ko))}`, 'geta'], ['髪結床', `男の 人の 髪を 結う <i>${YUI_MON.男}文</i>。女の 人は、お仙さんが 家へ 来て くれる <i>${YUI_MON.女}文</i>`, 'kamiyui']]],
+    ['家の もの', [['家具屋', hyoN(FURN.filter(f => !f.shop)), 'kagu'], ['小道具屋', `ぶら提灯 <i>${CHOCHIN_MON}文</i>、はしご <i>${HASHIGO_MON}文</i>、そろばん <i>${SORO_MON}文</i>、${hyoN(F('kodogu'))}。贈り物は ${hyoN(GIFT.filter(q => !q.mise))}`, 'kodogu'], ['荒物屋', hyoN(ARA_ITEMS), 'aramono'], ['籠屋', hyoN(F('kagoya')), 'kagoya'], ['鍛冶屋', `${hyoN(KAJI_ITEMS)}。じぶんで 打つ 刀・槍・南部鉄器の 鉄は <i>${Math.min(...Object.values(FORGE_SPEC).map(f => f.mon))}文から</i>`, 'kajiya']]],
+    ['楽しみ・贈り物', [['本屋', '本を 売る・貸す。書いた 本も 見て くれる', 'honya'], ['扇子屋', `${hyoN(OUGI)}、${hyoN(G('ougi'))}`, 'ougiya'], ['薬屋', `香木（${KOBOKU.map(q => `${q.n} <i>${q.mon}文</i>`).join('、')}）、${hyoN(G('nioi'))}`, 'kusuri'], ['煙草屋', `${hyoN(TABAKO)}。${KANJI_N(AGE.tabako)}才から`, 'tabako']]],
+    ['乗る・たのむ', [['駕籠屋', `${hyoN(Object.values(MY_NORI))}。よその 町へも 乗せて いく`, 'kago_nihon'], ['船宿', `${hyoN(Object.values(MY_FUNE))}。川と 海の 先へも 乗せて いく`, 'fune_nb'], ['千津屋', `家で はたらく 人 <i>${HOKO_MON}文</i>`, 'chizu'], ['質屋', '品を あずけて 銭を 借りる', 'shichiya']]],
+    ['日本橋の 大きな 店（見て、話を 聞く）', OMISE.filter(o => !/^(shiroki|echigo)$/.test(o.k)).map(o => [o.n, `${o.b}の 店（${o.m}）${o.to === 'honya' ? '。中で 本を 売る・貸す' : ''}`, 'omise_' + o.k])],
+    ...[['深川', ['yokan', 'unagi', 'hirasei', 'shijimi']], ['根津', ['ueki', 'ncha']]].map(([m, L]) => [m, L.map(k => [MCH_L[k][1], hyoN([...MCH_B[k]().filter(b => b[2]).map(b => ({ n: b[1].replace(/^\S+ /, ''), mon: b[2] })), ...G({ yokan: 'yokan', ueki: 'hachi' }[k])]), ''])]),
+    ['街道の 店', [...Object.values(MICHI).map(m => [m.n, hyoN([...m.b.filter(b => b[2]).map(b => ({ n: b[1].replace(/^\S+ /, ''), mon: b[2] })), ...G(m.gift), ...(m.nori ? KANB.filter(q => q.k === 'nori') : [])]), '']), ['土手の 桜餅', `隅田川の 土手に、桜の ころだけ <i>${HN_MOCHI}文</i>`, ''], ['江ノ島', hyoN([...Object.values(ENO_B).flatMap(f => f()).filter(b => b[2] && !/^(kaeru|tomaru|yoru|furo)$/.test(b[0])).map(b => ({ n: b[1].replace(/^\S+ /, ''), mon: b[2] })), ...G('kaizaiku')]), '']]]]; }
+function miseHyo() { if (!S) return; logEvent('hyo', { w: 'mise' });
+  sheet(`<h2>🏪 店と 品物</h2><p class="hint">「印」を おすと、いちばん 近い 店へ 矢印が 案内する。</p><table class="hyo">${miseHyoL().map(([t, L]) => `<tr class="tk"><th colspan="2">${t}</th></tr>` + L.map(([n, x, k]) => `<tr><td>${n}${k === '' ? '' : `<button class="shirushi" aria-label="${n}に 印を つける" onclick="miseShirushi('${n}','${k || ''}')">印</button>`}</td><td>${x}</td></tr>`).join('')).join('')}</table><div class="row"><button onclick="gyojiHyo()">📅 一年の 行事を 見る</button></div>${okBtn2}`); }
+function miseShirushi(n, k) { const q = window.edoMisePin && window.edoMisePin(n, k); logEvent('hyo_shirushi', { n, ok: !!q }); if (!q) return news(`${n}が 近くに 見あたらない。`, 'k'); closeSheet(); news(`📍 ${n}に 印を つけた。`, 'good'); }
+Object.assign(window, { gyojiHyo, miseHyo, miseShirushi });
 // 📜 地図の 出典（CC BY 4.0 の クレジット・何が データで 何が 作りか）
 function mapInfo() { const m = window.edoMap; if (!m) return;
   sheet(`<h2>📜 この 町の 地図に ついて</h2><p class="hint say">日本橋を まんなかに、半径 500m の 町。<br>${esc(m.note)}。<br><br>${m.credit.map(esc).join('<br>')}<br><br>🧳 東海道・伊勢街道の 旅（品川〜伊勢）：道の 形と 宿場の 位置は データを 横 60分の1・高さ 20分の1に 縮めた もの（高さと 海岸は 今の 地面 ⚠）。川の 渡り方・関所は 調べた ことから。家と 松並木は こちらの 作り<br>道の 形：ROIS-DS 人文学オープンデータ共同利用センター（CODH）「江戸主要街道」CC BY 4.0（doi:10.20676/00000452）<br>宿場の 位置：CODH「江戸宿場」CC BY 4.0（doi:10.20676/00000477）<br>高さ・海：国土地理院 標高タイル（地理院タイル）を 加工${window.edoKaidoCredit ? '<br><br>甲州街道（日本橋〜内藤新宿）：道の 形は データ、高さは 今の 地面（明治より あとの 盛り土や 沈みも 入る ⚠）。道ばたの 木と 家は こちらの 作り<br>' + window.edoKaidoCredit.map(esc).join('<br>') : ''}<br><br>🌌 夜の 空：星の 場所は イェール 輝星表 第5版（Hoffleit・Warren 1991）。1850年ごろの 江戸から 見た 向きに 計算。月の 満ち欠けは 暦の 日から。惑星の 場所は NASA JPL の 近似式（1800〜2050年用）。星と 惑星の 明るさ・天の川の もよう・月の 大きさは 作り<br><br>💃 踊りの 曲：あたらしく 作った 節。三味線は 電子の 楽器（KORG TRITON）で ひき、笛・太鼓・小鼓・鈴は 計算で 作った もの。江戸の ころの 曲 そのままでは ない<br><br>🌳 セミの 声（録音を 短く 切って、風の 音を けずった もの。Wikimedia Commons より）：アブラゼミ ISAKA Yoji（CC BY 2.1 JP）／ニイニイゼミ・ツクツクボウシ Σ64（CC BY 3.0）／ヒグラシ Σ64（CC BY 4.0）／ミンミンゼミ Fg2<br><br>🦗 秋の 虫の 声（録音を 短く 切って、虫の 声の 高さだけを 取りだし、大きさを そろえた もの。iNaturalist より・CC BY 4.0 creativecommons.org/licenses/by/4.0）：スズムシ・マツムシ・エンマコオロギ・カネタタキ・クツワムシ 岸本年郎／カンタン・キリギリス Yoshihiro Tokue<br><br>🪭 寄席の 笑い声：だれでも 使って よい 録音（CC0）を 重ねて 作った</p>${okBtn2}`); }
@@ -3561,7 +3598,7 @@ function boardSheet(tab) {
   let body = '';
   if (boardTab === 'home') {
     body = `<p class="hint">いま <b>🏠 ${esc(S.house)}</b>　💰 <b>${S.mon}文</b>${S.ryo ? `　🪙 ${S.ryo}両` : ''}</p>` +
-      uchiRow() + (window.KAWARA ? window.KAWARA.row() : '') +   // 📰 12/18 瓦版・歌舞伎瓦版（kawara.js）
+      uchiRow() + (window.KAWARA ? window.KAWARA.row() : '') + '<div class="row two"><button onclick="gyojiHyo()">📅 一年の 行事</button><button onclick="miseHyo()">🏪 店と 品物</button></div>' +   // 📰 12/18 瓦版・歌舞伎瓦版（kawara.js）
       (play ? `<div class="uk-sec">🔨 いま できる 仕事</div><div class="row">${play}</div>` : `<div class="row"><button onclick="boardSheet('join')">📋 お仕事募集を 見る（${JOB_FEE}文で 入れる）</button></div>`);
   } else if (boardTab === 'work') {
     body = `<p class="hint">給料は 1日 1回 <b>${PAY_PLUS}文</b> ＋ うまく できた ぶん（1日に 何回でも はたらける）。いま <b>💰 ${S.mon}文</b></p>` +
@@ -16493,8 +16530,12 @@ sil.domElement.id = 'silCv'; sil.domElement.style.display = 'none'; document.bod
 const silCam = new THREE.PerspectiveCamera(), silGold = new THREE.MeshBasicMaterial({ color: 0xc9a24a, side: THREE.BackSide }), silInk = new THREE.MeshBasicMaterial({ color: 0x17110c, transparent: true, opacity: 0.1, blending: THREE.NoBlending });   // 🪞 12/15 0.3 → 0.1：iPhone で 札の ボタンの 字に かぶって 読みにくかった（くらべた 写真 tools/outkb/sil_sheet.png）   // ⚠ 中は うすく（そのまま 書きこむ＝金を 消して うすい 黒）。まっ黒だと 札の 字が 読めなかった
 const silFit = () => sil.setSize(innerWidth, innerHeight); silFit(); addEventListener('resize', silFit);
 let silOn = false;
+// 🪞 12/27 パパ「1」＝話を 聞く 札でも、金の 輪郭が 字に かさなる 時は 消す。じぶんの 体の 四角と、札の 字の 四角を くらべる（0.15秒に 1回）
+const SK = { nx: 0, on: false, f: null, v: new THREE.Vector3() };
+function silKasanari(now) { const B = $('sheetBox'); if (now < SK.nx && B.firstChild === SK.f) return SK.on; SK.nx = now + 150; SK.f = B.firstChild; const s = me.scale.x; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const a of [-.62, .62]) for (const b of [-.62, .62]) for (const h of [-.05, 2.25]) { SK.v.set(me.position.x + a * s, me.position.y + h * s, me.position.z + b * s).project(camera); if (SK.v.z > 1) continue; const x = (SK.v.x + 1) / 2 * innerWidth, y = (1 - SK.v.y) / 2 * innerHeight; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const R = B.getBoundingClientRect(); y0 = Math.max(y0, R.top); y1 = Math.min(y1, R.bottom); const w = document.createTreeWalker(B, NodeFilter.SHOW_TEXT), r = document.createRange(); SK.on = false; for (let n; !SK.on && (n = w.nextNode());) { if (!n.data.trim()) continue; r.selectNodeContents(n); for (const q of r.getClientRects()) if (q.width && q.right > x0 - 3 && q.left < x1 + 3 && q.bottom > y0 - 3 && q.top < y1 + 3) { SK.on = true; break; } } return SK.on; }
 function silhouette() {
-  const want = !!me && $('sheet').classList.contains('on') && !$('sheet').classList.contains('nosil') && $('town').classList.contains('on');
+  const want = !!me && $('sheet').classList.contains('on') && !$('sheet').classList.contains('nosil') && $('town').classList.contains('on') && !silKasanari(performance.now()); if (!$('sheet').classList.contains('on')) SK.nx = 0;
   if (want !== silOn) { silOn = want; sil.domElement.style.display = want ? 'block' : 'none'; if (!want) sil.clear(); }   // ⚠ three が 板に display を じかに 書くので クラスでは 消えなかった
   if (!want) return;
   me.traverse(o => o.layers.enable(1)); silCam.copy(camera); silCam.layers.set(1);
@@ -18693,6 +18734,11 @@ function mapOpen(how) { if (MCH.on && !inRoom) { window.news(`🗺 ${MCH[MCH.on]
   stop(); mapOn = true; mapAll = false; mapOff = { x: 0, z: 0 }; mapT0 = performance.now(); $('mapV').classList.add('on'); mapDraw();
   logEvent('map_open', { how, x: +P.x.toFixed(1), z: +P.z.toFixed(1), friends: (S().friends || []).length, quest: !!S().quest, n: mapLast.length }); }
 function mapClose(how) { document.body.classList.remove('watchmap'); if (how !== 'nori') NORI = null; noriTip(false); if (!mapOn) return; mapOn = false; $('mapV').classList.remove('on'); logEvent('map_close', { how, ms: Math.round(performance.now() - mapT0), all: mapAll }); }
+// 🏪 表の「印」：いちばん 近い その 店に ピンを 立てる（k＝場所の 名。町ごとの 支店 MACHI_SHOP も）
+window.edoMisePin = (n, k) => { let b = null, bd = 1e9; const miru = (kk, x, z) => { const d = Math.hypot(x - P.x, z - P.z); if (d < bd) { bd = d; b = { k: kk, x, z }; } };
+  for (const s of SPOTS) if (s.k === k) miru(k, s.x, s.z); for (const m of MACHI_SHOP) if (m.k === k) miru('machi:' + m.machi, m.x, m.z);
+  if (!b) return null; S().pin = { x: +b.x.toFixed(1), z: +b.z.toFixed(1) }; window.save(); if (window.refresh) window.refresh(); return b; };
+for (const [id, f] of [['mapGyoji', 'gyojiHyo'], ['mapMise', 'miseHyo']]) $(id).addEventListener('click', () => { mapClose('hyo'); window[f](); });
 $('mapB').addEventListener('click', () => mapOpen('btn'));
 $('mapX').addEventListener('click', () => mapClose('btn'));
 $('mapZ').addEventListener('click', () => { mapAll = !mapAll; mapOff = { x: 0, z: 0 }; mapDraw(); logEvent('map_view', { all: mapAll }); });
