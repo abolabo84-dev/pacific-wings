@@ -573,7 +573,7 @@ const URLQ = new URLSearchParams(location.search);
 const DEV = URLQ.get('dev') === '1';
 // 📺 12/15 パパ「自分で プレイしなくても いい、実況を 眺めるのと 水槽の 中間」（パパ専用。?watch=1 の ときだけ。監督の 画面には 何も 出ない）
 const WATCH = URLQ.get('watch') === '1';
-const BUILD = 'edo-20261227o';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
+const BUILD = 'edo-20261227p';   // ⚠ 版の印。12/23 から 年を 入れる（edo-年月日＋字）。もとの edo-MMDD に もどさない：古い 端末が 新しい 版に 気づかなく なる
 // 🎨 見た目：パパ 11/23「2の漆」で 決まり（?ui=1／3 は 比べる 用に 残す）
 const UI = ['1', '2', '3'].includes(URLQ.get('ui')) ? URLQ.get('ui') : '2';
 document.body.classList.add('ui' + UI); window.edoUI = UI;
@@ -10728,7 +10728,7 @@ const logEvent = window.logEvent;
 try {
 const view = $('view');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));   // ⚠ 11/23 リアル寄せで 重く なった（ソフト描画で 41→82ms）→ 2 から 1.5 に
+renderer.debug.checkShaderErrors = DEV; renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));   // ⚠ 11/23 リアル寄せで 重く なった（ソフト描画で 41→82ms）→ 2 から 1.5 に
 view.appendChild(renderer.domElement);
 // ⬛ 12/9 監督「あの真っ黒になるバグ」（パパ「PCであそんでたらまっくらになった」）：3D の 描く 力（WebGL）を なくしたら 記録して、セーブして 出なおす。⚠ 原因は 未確認
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); logEvent('gl_lost', { w: innerWidth, h: innerHeight, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, vis: document.visibilityState });
@@ -11559,8 +11559,8 @@ function kiUtsusu(im, n, K, oya, bai = 1, mae) { if (mae) for (const o of mae) {
 let KSCK = [], KSCO = null;
 const KSC = { tree: new THREE.InstancedMesh(new THREE.ConeGeometry(2.2, 6, 7), mat(0x3f6b32), KTREE), trunk: new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.35, 2, 6), mat(0x5a3a1e), KTREE), house: new THREE.InstancedMesh(new THREE.BoxGeometry(7, 4, 6), HOUSE_M('z'), KHOUSE), face: new THREE.InstancedMesh(FACADE_G(7, 4, 6, 'z'), mat(0x4a3420), KHOUSE), roof: new THREE.InstancedMesh(new THREE.ConeGeometry(5.6, 2.2, 4), mat(0x4a4c54), KHOUSE), dodai: new THREE.InstancedMesh(new THREE.BoxGeometry(6.9, 0.7, 5.9), mat(0x7d776c), KHOUSE) };
 for (const k in KSC) { KSC[k].count = 0; KSC[k].frustumCulled = false; scene.add(KSC[k]); }   // ⚠ 数が 0 の ときの 球で 消されない ように
-function kaidoBuild() {
-  if (!KDS.length) return; if (kaidoG) { scene.remove(kaidoG); kaidoG.traverse(o => { const j = KIF.indexOf(o); if (j >= 0) KIF.splice(j, 1); if (o.geometry && !o.userData.ki) o.geometry.dispose(); }); }
+let kBms = 0; function kaidoBuild() {
+  if (!KDS.length) return; const bt = performance.now(); setTimeout(() => logEvent('kaido_build', { ms: Math.round(kBms), at: Math.round(bt), ok: KDS.filter(R => R.ready).length }), 0); if (kaidoG) { scene.remove(kaidoG); kaidoG.traverse(o => { const j = KIF.indexOf(o); if (j >= 0) KIF.splice(j, 1); if (o.geometry && !o.userData.ki) o.geometry.dispose(); }); }
   kaidoG = new THREE.Group(); scene.add(kaidoG); let nt = 0, nh = 0;
   // 🌱 12/23 吉原への 道の 折りかえしで、となりの 区間の 草（はば 40m）が 道より 高く、道が 70m ほど かくれた → 道の 点を ますに 入れて おき、草の 帯は よその 道の 近くで 道より 低くする
   KRC = new Map(); for (const R of KDS) for (let d = R.i0 * R.step; d < R.len; d += 3) { if (R.wet && R.wet[Math.round(d / R.step)]) continue; const q = kPoint(d, R), k = Math.floor(q.x / 14) + ',' + Math.floor(q.z / 14); if (!KRC.has(k)) KRC.set(k, []); KRC.get(k).push([q.x, q.z, kH(d, R), R, d, Math.cos(q.yaw) * 3.4, -Math.sin(q.yaw) * 3.4]); }
@@ -11578,6 +11578,7 @@ function kaidoBuild() {
     if (KSC.house.instanceColor) KSC.house.instanceColor.needsUpdate = true; if (KSC.roof.instanceColor) KSC.roof.instanceColor.needsUpdate = true; }   // 12/22 2回目 S2：同じ 家が 10m おきに 続く → 家ごとに かべと 屋根の 色を 少し かえる
   try { if (window.edoRoadExtra) window.edoRoadExtra(kaidoG); } catch (e) { logEvent('build_err', { at: 'roadExtra', msg: String(e && e.message || e).slice(0, 120) }); }   // 🏮 吉原・品川の 町（あとから 足す）。⚠ 1か所 こけても ほかは 作る
   try { if (window.edoBakuBuild) window.edoBakuBuild(kaidoG); } catch (e) { logEvent('build_err', { at: 'baku', msg: String(e && e.message || e).slice(0, 120) }); }   // 🎲 ばくちの 小屋
+  kBms = performance.now() - bt;
 }
 let KRC = new Map();
 // 草の 点（道 R の 地点 d・高さ y）を、14m 以内の よその 道（同じ 道でも、道のりより ずっと 近い ＝折れて もどって きた 所）の 上に 出ない 高さに する
@@ -11662,9 +11663,10 @@ function kaidoBuild1(R, nt, nh) {
 }
 // 高さ：国土地理院 標高タイル（DEM5A z15 → だめなら DEM10B z14）を その場で 読む。水の 上など 値が ない 所は となりの 値・5点で ならす
 const kTiles = new Map();
+let kT0 = performance.now(); const kMatta = () => { let k = 0; for (const R of KDS) if (R.mati) { R.mati = false; R.ready = true; k++; } if (k) kaidoBuild(); };   // まって いた 道を いっぺんに かえる（電波が わるくて そろわない 時も、15秒で あるぶんだけ かえる）
 async function kaidoHeights(R) {
   if (!R) return; const KD = R, cache = kTiles, tileAt = async (kind, z, x, y) => { const key = `${kind}/${z}/${x}/${y}`; if (cache.has(key)) return cache.get(key);
-    const pr = (async () => { try { const r = await fetch(`https://cyberjapandata.gsi.go.jp/xyz/${kind}/${z}/${x}/${y}.png`); if (!r.ok) return null; const bm = await createImageBitmap(await r.blob()); const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bm, 0, 0); return g.getImageData(0, 0, 256, 256).data; } catch (e) { return null; } })();
+    const pr = (async () => { try { const r = await Promise.race([fetch(`https://cyberjapandata.gsi.go.jp/xyz/${kind}/${z}/${x}/${y}.png`), new Promise(f => setTimeout(f, 12000))]); if (!r || !r.ok) return null; const bm = await createImageBitmap(await r.blob()); const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bm, 0, 0); return g.getImageData(0, 0, 256, 256).data; } catch (e) { return null; } })();
     cache.set(key, pr); return pr; };
   const hAt = async (lat, lon) => { for (const [kind, z] of [['dem5a_png', 15], ['dem_png', 14]]) { const N = 2 ** z, xt = (lon + 180) / 360 * N, yt = (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * N, d = await tileAt(kind, z, Math.floor(xt), Math.floor(yt)); if (!d) continue;
     const o = (Math.floor((yt % 1) * 256) * 256 + Math.floor((xt % 1) * 256)) * 4, r = d[o], g = d[o + 1], b = d[o + 2], v = r * 65536 + g * 256 + b; if (v === 8388608 || (r === 128 && g === 0 && b === 0)) continue; return (v < 8388608 ? v : v - 16777216) * 0.01; } return null; };
@@ -11673,15 +11675,15 @@ async function kaidoHeights(R) {
   for (let i = 0; i < raw.length; i++) if (raw[i] == null) raw[i] = raw[i - 1] ?? raw.find(v => v != null);
   const sm = raw.map((_, i) => { let s = 0, c = 0; for (let k = -2; k <= 2; k++) { const v = raw[i + k]; if (v != null) { s += v; c++; } } return s / c; });
   const base = sm[R.ix]; for (let i = 0; i < sm.length; i++) KD.h[i] = sm[i] - base;
-  if (R.join) { const off = kH(R.join.d, R.join.R) - KD.h[0]; for (let i = 0; i < sm.length; i++) KD.h[i] += off;   // 🤼 枝道は つなぎ目で 日光道中と 同じ 高さ
+  if (R.join) { const J = R.join.R, jr = J.ready; if (J.mati) J.ready = true; const off = kH(R.join.d, J) - KD.h[0]; J.ready = jr; for (let i = 0; i < sm.length; i++) KD.h[i] += off;   // 🤼 枝道は つなぎ目で 日光道中と 同じ 高さ
     const wi = R.wet.map((w, i) => (w ? i : -1)).filter(i => i >= 0);
     if (wi.length) { const a = wi[0], b = wi[wi.length - 1], deck = Math.max(1.2, KD.h[Math.max(0, a - 3)], KD.h[Math.min(sm.length - 1, b + 3)]), topH = R.id === 'edojo' ? deck + 0.5 : 6.6;
       for (let i = 0; i < sm.length; i++) { const dd = i < a ? a - i : i > b ? i - b : 0; if (dd < 8) KD.h[i] = Math.max(KD.h[i], deck);   // 🌉 川岸の 草（高さ 0.9）より 上に
         if (i >= a - 1 && i <= b + 1) KD.h[i] = deck + Math.max(0, topH - deck) * Math.sin(Math.PI * (i - a + 1) / (b - a + 2)); } } }   // 🌉 反り橋（両国橋・千住大橋・大手橋）
-  KD.ready = true;
-  logEvent('kaido_h', { id: R.id, ok, n: raw.length, ms: Math.round(performance.now() - t0), min: +Math.min(...KD.h).toFixed(1), max: +Math.max(...KD.h).toFixed(1) }); kaidoBuild();
+  if (Math.hypot(P.x, P.z) > KTOWN - 120 || performance.now() - kT0 > 15000) { for (const q of KDS) if (q.mati) { q.mati = false; q.ready = true; } KD.ready = true; } else KD.mati = true;   // 🪶 12/27 町の 中に いる あいだは、ぜんぶの 道の 高さが そろってから いっぺんに かえる（前は 1本 読むたびに 6本 ぜんぶを 作り直して、はじめの 10秒が つっかえた）
+  logEvent('kaido_h', { id: R.id, ok, n: raw.length, ms: Math.round(performance.now() - t0), min: +Math.min(...KD.h).toFixed(1), max: +Math.max(...KD.h).toFixed(1) }); if (!KD.mati) kaidoBuild();
 }
-if (KDS.length) { kaidoBuild(); (async () => { for (const R of KDS) { try { await kaidoHeights(R); } catch (e) { logEvent('build_err', { at: 'kaido_h:' + R.id, msg: String(e && e.message || e).slice(0, 120) }); } } })(); }   // ⚠ 1本ずつ（標高タイルを 同時に 読みすぎない）
+if (KDS.length) { (async () => { for (const R of KDS) { try { await kaidoHeights(R); } catch (e) { logEvent('build_err', { at: 'kaido_h:' + R.id, msg: String(e && e.message || e).slice(0, 120) }); } } kMatta(); })(); setTimeout(kMatta, 15000); }   // ⚠ 1本ずつ（標高タイルを 同時に 読みすぎない）
 // to：'ns'＝おわり（宿場）・ほか＝はじめ。id：道（駕籠は 甲州街道）
 if (DEV) window.__tp = (x, z, y) => { P.set(x, 0, z); yaw = y; };
 window.tutPut = (x, z, y) => { if (inRoom || TBON) return; P.set(x, 0, z); yaw = y; camera.position.set(P.x + Math.sin(yaw) * 6.5, 5, P.z + Math.cos(yaw) * 6.5); };   // 🎬 れんしゅう：じいさんの 手前に 立つ   // 🔍 検査の 写真 用（看板 など）
@@ -15597,7 +15599,7 @@ $('skyB').addEventListener('click', () => skyLook(!SKY.look));
 
 // ============ 🎞 画面の 質感（パパ 12/9「昭和後期から平成初期の特撮時代劇の感じの質感、このゲームのグラフィックに取り入れられないかな」）============
 // ふだんは midnight（4）。?look=film（フィルム）・?look=video（ビデオ）・?look=tsubushi（こい フィルム）・?look=off（なし）で 見くらべられる
-// ⚠ 重い 端末では 10秒の 平均が 1こま 45ms を 3回 つづけて こえたら 質感を 切る（読みこみの 重さで 切らない）（look_off を 記録）。こちらの 決め
+// ⚠ 重い 端末でも 質感は 切らない（12/27〜 画面の 細かさを 2だんまで 下げる＝pr_down を 記録・下の LOOK.pd）。こちらの 決め
 //   町を いったん 絵に 描いて、その 絵に 粒・にじみ・色・ゆれ を かける＝札（看板・名前）にも かかる（12/8 テロップと 同じ「質感から うかない」）
 //   ?look=midnight（4）：色づくり（カラグレ）は パパ 12/9 の 見本の 動画（X の 投稿）＝色が こい・はだは もも色・かげは 青むらさき・明るい 所が にじむ・星や 光に 十字の きらめき・やわらかい
 //   ⚠ どの 番組に 似せるか では なく「その ころの テレビの 絵の 感じ」を こちらで 作った（粒・にじみ・色の 強さは みな 決め打ち）
@@ -15865,7 +15867,7 @@ const AMB = (() => {
 // 📏 12/15 町を 描いた 1回ぶんの 数（⚠ three は 描くたびに 数を 0 から 数え直す。質感の 仕上げで 2回 描くと、前は 仕上げの「1回」しか ログに 残らなかった）
 const DRAWN = { calls: 0, tris: 0 }; function drawnNote() { DRAWN.calls = renderer.info.render.calls; DRAWN.tris = renderer.info.render.triangles; }
 function drawScene0(now = performance.now()) { if (DEV && window.__camLock) { const q = window.__camLock; camera.position.set(q[0], q[1], q[2]); camera.lookAt(q[3], q[4], q[5]); }   // 🔍 検査の 写真 用
-  if (AMB) AMB.tick(performance.now()); if (!LOOK.m) { try { UTSU.mae(now); renderer.render(scene, camera); } finally { UTSU.ato(); } return drawnNote(); }
+  if (AMB) AMB.tick(performance.now()); if (!LOOK.m) { try { TOOKU.mae(now); UTSU.mae(now); renderer.render(scene, camera); } finally { UTSU.ato(); TOOKU.ato(); } return drawnNote(); }
   renderer.getDrawingBufferSize(LOOK.v);
   if (!LOOK.rt || LOOK.rt.width !== LOOK.v.x || LOOK.rt.height !== LOOK.v.y) { if (LOOK.rt) LOOK.rt.dispose(); LOOK.rt = new THREE.WebGLRenderTarget(LOOK.v.x, LOOK.v.y, { samples: 4 }); LOOK.rt.texture.colorSpace = THREE.SRGBColorSpace; LOOK.u.tD.value = LOOK.rt.texture; LOOK.u.uRes.value.copy(LOOK.v); }
   renderer.setRenderTarget(LOOK.rt);
@@ -15877,7 +15879,7 @@ function drawScene0(now = performance.now()) { if (DEV && window.__camLock) { co
   if (skyOn && !LOOK.sky) { LOOK.sky = new THREE.Mesh(new THREE.SphereGeometry(200, 16, 8), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.ZeroFactor })); LOOK.sky.renderOrder = -999; LOOK.sky.frustumCulled = false; scene.add(LOOK.sky); }
   if (LOOK.sky) { LOOK.sky.visible = !!skyOn; if (skyOn) { LOOK.sky.material.color.copy(bg0); LOOK.sky.position.copy(camera.position); } }
   if (LOOK.m === 5 && bg0 && bg0.isColor) { renderer.setClearColor(bg0, 0); scene.background = null; }
-  try { UTSU.mae(now); renderer.render(scene, camera); } finally { UTSU.ato(); } drawnNote();
+  try { TOOKU.mae(now); UTSU.mae(now); renderer.render(scene, camera); } finally { UTSU.ato(); TOOKU.ato(); } drawnNote();
   if (bg0 && !scene.background) scene.background = bg0;
   renderer.setRenderTarget(null); LOOK.u.uT.value = performance.now() / 1000; LOOK.u.uM.value = LOOK.m; renderer.render(LOOK.sc, LOOK.cam); }
 // 📱 12/18 パパ「iphoneで一度ブラウザから別アプリにうつって、またブラウザに戻って再開したら画像がバグって一部が黒くなった」→ パパ「3」
@@ -15914,6 +15916,29 @@ const UTSU = (() => { const on = !/[?&]utsu=0/.test(location.search), L = [], F 
       SW.push(o, a, c, o.count); o.instanceMatrix = q.m; if (c) o.instanceColor = q.mc; o.count = k; } };
   const ato = () => { for (let i = 0; i < SW.length; i += 4) { const o = SW[i]; o.instanceMatrix = SW[i + 1]; if (SW[i + 2]) o.instanceColor = SW[i + 2]; o.count = SW[i + 3]; } SW.length = 0; };
   if (DEV) { window.__utsu = { L }; window.__utsuF = { mae, ato }; } return { mae, ato }; })();
+// 🪶 12/27 パパ「iphone Xで遊んでみた 結構重さを感じた」：カメラの 写る 距離（far・町では 230m）より 遠い 物まで、毎コマ 1つずつ 調べて、位置も 計算し直して いた（町の まん中で 約8300こ・ほとんどは 見えない 街道の 物）
+//   ① 写らない 距離の 物は、描く あいだだけ 名簿（children）から はずす ② 動いて いない 物の 位置は 計算し直さない。⚠ 絵は 変わらない（?too=0 で 前の やり方＝見くらべ用）
+//   ⚠ はずさない 物：あかり・たば（InstancedMesh）・frustumCulled=false の 物・原点に 置いた 集まり（中身が 動く）・いま 隠れて いる 物（出た コマから すぐ 写る ように）
+const TOOKU = (() => { const on = !/[?&]too=0/.test(location.search), WP = THREE.Object3D.prototype.updateMatrixWorld, C = new THREE.Vector3(), Q = [], H = new WeakMap(); let t = 0, px = 1e9, pz = 0, py = 0, pd = 0;
+  const hakaru = o => { if (o.isGroup && !o.position.lengthSq()) return null; o.updateWorldMatrix(true, true); let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9, ng = false;
+    o.traverse(q => { if (ng || q.isGroup && !q.isLight) return; if (q.isSprite) { const e = q.matrixWorld.elements, r = Math.max(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[4], e[5], e[6])); C.setFromMatrixPosition(q.matrixWorld); add(r); return; }
+      if (!q.isMesh || q.isInstancedMesh || q.isSkinnedMesh || !q.frustumCulled || !q.geometry.attributes.position) { ng = true; return; } const g = q.geometry; if (!g.boundingSphere) { for (let v = q; v !== o; v = v.parent) if (!v.visible) { ng = true; return; } g.computeBoundingSphere(); } C.copy(g.boundingSphere.center).applyMatrix4(q.matrixWorld); add(g.boundingSphere.radius * q.matrixWorld.getMaxScaleOnAxis()); });
+    function add(r) { if (!(r >= 0)) { ng = true; return; } x0 = Math.min(x0, C.x - r); x1 = Math.max(x1, C.x + r); y0 = Math.min(y0, C.y - r); y1 = Math.max(y1, C.y + r); z0 = Math.min(z0, C.z - r); z1 = Math.max(z1, C.z + r); }
+    if (ng || x1 < x0) return null; const p = o.position; return { x: (x0 + x1) / 2 - p.x, y: (y0 + y1) / 2 - p.y, z: (z0 + z1) / 2 - p.z, r: Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + (o.isGroup ? 2 * Math.hypot((x0 + x1) / 2 - p.x, (y0 + y1) / 2 - p.y, (z0 + z1) / 2 - p.z) : 0), n: o.children.length, g: o.geometry }; };
+  const L = [{ o: () => scene, a: null, k: null, n: -1, e: null, i: 0 }, { o: () => kaidoG, a: null, k: null, n: -1, e: null, i: 0 }];
+  const erabu = q => { const o = q.o(), A = o.children, c = camera.position, d = pd; q.i = A.length ? q.i % A.length : 0; for (let j = 0; j < 50 && A.length; j++) { H.delete(A[q.i]); q.i = (q.i + 1) % A.length; }   // ときどき はかり直す
+    q.k = A.filter(b => { if (!b.visible) { H.delete(b); return true; } let h = H.get(b); if (h === undefined || h && (h.n !== b.children.length || h.g !== b.geometry)) H.set(b, h = b === kaidoG ? null : hakaru(b)); if (!h) return true; const p = b.position; return Math.hypot(p.x + h.x - c.x, p.y + h.y - c.y, p.z + h.z - c.z) < d + h.r; }); q.n = A.length; q.e = A[A.length - 1]; q.w = o; };
+  // 位置の 計算（three の updateMatrixWorld と 同じ 答え）：見えない 物は とばす・前の コマと 同じ なら そのまま
+  const sekai = (o, p) => { if (!o.visible) return; if (o.updateMatrixWorld !== WP) { o.updateMatrixWorld(true); o.__v = (o.__v || 0) + 1; return; }
+    let k = o.__k, v = !o.matrixAutoUpdate; if (!v) { const a = o.position, b = o.quaternion, s = o.scale; if (!k || o.matrixWorldNeedsUpdate || a.x !== k[0] || a.y !== k[1] || a.z !== k[2] || b.x !== k[3] || b.y !== k[4] || b.z !== k[5] || b.w !== k[6] || s.x !== k[7] || s.y !== k[8] || s.z !== k[9]) { if (!k) k = o.__k = new Float64Array(10); k[0] = a.x; k[1] = a.y; k[2] = a.z; k[3] = b.x; k[4] = b.y; k[5] = b.z; k[6] = b.w; k[7] = s.x; k[8] = s.y; k[9] = s.z; o.updateMatrix(); v = true; } }
+    if (v || o.matrixWorldNeedsUpdate || o.__p !== p || o.__pv !== p.__v) { o.matrixWorld.multiplyMatrices(p.matrixWorld, o.matrix); o.matrixWorldNeedsUpdate = false; o.__p = p; o.__pv = p.__v; o.__v = (o.__v || 0) + 1; }
+    const c = o.children; for (let i = 0; i < c.length; i++) sekai(c[i], o); };
+  const mae = now => { if (!on) return; const c = camera.position, d = camera.far * Math.hypot(1, Math.tan(camera.fov * Math.PI / 360) * Math.hypot(1, camera.aspect)) + 24;
+    const hiro = now > t || d !== pd || Math.hypot(c.x - px, c.y - py, c.z - pz) > 8; if (hiro) { t = now + 500; px = c.x; py = c.y; pz = c.z; pd = d; }
+    for (const q of L) { const o = q.o(); if (!o) continue; if (hiro || q.w !== o || q.n !== o.children.length || q.e !== o.children[o.children.length - 1]) erabu(q); Q.push(o, o.children); o.children = q.k; }
+    scene.matrixWorldAutoUpdate = false; scene.__v = 1; const s = scene.children; for (let i = 0; i < s.length; i++) sekai(s[i], scene); };
+  const ato = () => { for (let i = 0; i < Q.length; i += 2) Q[i].children = Q[i + 1]; Q.length = 0; scene.matrixWorldAutoUpdate = true; };
+  if (DEV) window.__too = { L, mae, ato, kazu: () => L.map(q => [q.o() ? q.o().children.length : 0, q.k ? q.k.length : 0]) }; return { mae, ato }; })();
 const OMOSA = { a: 0, d: 0, n: 0 };   // ⏱ 12/26 1コマの 内わけ：a＝tick ぜんぶ・d＝そのうち 描く 指示（どちらも JavaScript の 側の 時間。GPU が 塗る 時間は 入らない）
 function drawScene() { const t0 = performance.now(); drawScene0(t0); OMOSA.d += performance.now() - t0; backTick(performance.now()); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) { BACK.hid = performance.now(); return; }
@@ -18605,9 +18630,12 @@ function tick1(now) {
   //   ⚠ 前は 戻った 時の 1コマ（数十秒）が 平均に 混ざり、iPhone で 町の 人の 見える きょりが 理由なく 縮んで 戻らなかった（本番ログ 11回中 6回が 平均 1〜60秒）
   //   ⚠ 0.5秒で 切ると、ほんとうに 遅い 機械（1コマ 0.7秒）では ぜんぶが「止まった」に なって、軽くする しくみが 働かない（検査の 画面で 実際に そう なった）
   if (frHid || raw > 2) { frHid = false; frGap++; frGapMax = Math.max(frGapMax, raw); } else { frN++; frSum += raw; if (raw > frNaga) frNaga = raw; if (raw > .0334) frOsoi++; }
-  if (now - frT > 10000) { if (frT && frN >= 5 && frSum / frN > 0.04 && MOB.see > 50 && mobs.length) { MOB.see -= 15; logEvent('mob_see', { see: MOB.see, ms: +(frSum / frN * 1000).toFixed(1) }); }   // 🐢 25コマ/秒より おそい 電話では 町の 人を 見せる きょりを 15m ずつ ちぢめる（50m まで）。⚠ 30コマ/秒の 電話（省電力）は そのまま
-  if (frT && frN >= 5 && LOOK.m && !DEV) LOOK.slow = frSum / frN > 0.045 ? (LOOK.slow || 0) + 1 : 0;
-  if (LOOK.slow >= 3) { LOOK.slow = 0; logEvent('look_off', { m: LOOK.m, ms: +(frSum / frN * 1000).toFixed(1) }); LOOK.m = 0; }   // 🎞 重すぎたら 質感を 切る
+  if (now - frT > 10000) { if (frT && frN >= 5 && now - (LOOK.h0 || now) > 15000 && frSum / frN > 0.04 && MOB.see > 50 && mobs.length) { MOB.see -= 15; logEvent('mob_see', { see: MOB.see, ms: +(frSum / frN * 1000).toFixed(1) }); }   // 🐢 25コマ/秒より おそい 電話では 町の 人を 見せる きょりを 15m ずつ ちぢめる（50m まで）。⚠ 30コマ/秒の 電話（省電力）は そのまま
+  //   🪶 12/27 前は 重いと 質感（LOOK）を 切って いたが、切った しゅんかんに 絵の 設計図（シェーダ）を ぜんぶ 作り直して iPhone X で 約5秒 固まった → 切らずに、塗りが 重い 時だけ 画面の 細かさを 2だんまで 下げる（はじめの 25秒は 見ない）
+  //   境目は 36ms（30コマ/秒の 省電力の 電話＝33ms では 下げない）。下げて 1わり 早く ならなければ 塗りの せいでは ない → もとの 細かさに 戻して、もう さわらない。検査（dev）では 動かさない
+  LOOK.h0 = LOOK.h0 || now; if (frT && frN >= 5 && !DEV && now - LOOK.h0 > 25000 && !LOOK.pend) { const ms = frSum / frN * 1000, js = OMOSA.n ? OMOSA.a / OMOSA.n : 0, set = d => { LOOK.p0 = LOOK.p0 || renderer.getPixelRatio(); LOOK.pd = d; renderer.setPixelRatio(LOOK.p0 * [1, .82, .68][d]); logEvent('pr_down', { d, pr: +renderer.getPixelRatio().toFixed(2), ms: +ms.toFixed(1), js: +js.toFixed(1) }); };
+    if (LOOK.pm) { LOOK.pn = (LOOK.pn || 0) + 1; LOOK.ps = (LOOK.ps || 0) + ms; if (LOOK.pn >= 2) { if (LOOK.ps / 2 > LOOK.pm * .9) { set(LOOK.pd - 1); LOOK.pend = 1; } LOOK.pm = LOOK.pn = LOOK.ps = 0; LOOK.slow = LOOK.sm = 0; } }
+    else { if (ms > 36 && ms - js > 12) { LOOK.slow = (LOOK.slow || 0) + 1; LOOK.sm = (LOOK.sm || 0) + ms; } else LOOK.slow = LOOK.sm = 0; if (LOOK.slow >= 2 && (LOOK.pd || 0) < 2) { LOOK.pm = LOOK.sm / LOOK.slow; LOOK.slow = LOOK.sm = 0; set((LOOK.pd || 0) + 1); } } }
   if (frT) logEvent('frame', { ms: frN ? +(frSum / frN * 1000).toFixed(1) : null, naga: Math.round(frNaga * 1000), jsMax: Math.round(frJs), osoi: frOsoi, n: frN, gap: frGap, gapMax: +frGapMax.toFixed(2), calls: DRAWN.calls, callsMax: frC, tris: DRAWN.tris, mob: mobs.length, vis: mobVis, far: window.__mobFar ? window.__mobFar() : 0, road: window.__roadOn ? window.__roadOn() : 0, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries, look: LOOK.m || 0, js: OMOSA.n ? +(OMOSA.a / OMOSA.n).toFixed(1) : null, kaku: OMOSA.n ? +(OMOSA.d / OMOSA.n).toFixed(1) : null, pr: renderer.getPixelRatio(), cw: renderer.domElement.width, ch: renderer.domElement.height }); OMOSA.a = OMOSA.d = OMOSA.n = 0; frNaga = frJs = frOsoi = 0; frT = now; frN = 0; frSum = 0; frGap = 0; frGapMax = 0; frC = 0; }
   if (DRAWN.calls > frC) frC = DRAWN.calls;
 }
