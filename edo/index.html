@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<script>const BUILD = 'edo-20261230g';</script>
+<script>const BUILD = 'edo-20261230h';</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>江戸の町体験</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -453,6 +453,7 @@ body.shita #start > *:not(h1):not(#shitaBox) { display: none !important; } body.
 body.watch.t3d #bgmB { top: 12px; right: 12px; z-index: 61; }
 body.watch.watchpre #bgmB { display: none !important; }
 /* 🧭 12/25 巡回（パパ用） */
+#sheetBox button.asoOsu { outline: 3px solid #b5301e; outline-offset: 2px; } body.asoOn #watchCap { display: none !important; }
 #watchCard { max-height: 94vh; overflow-y: auto; box-sizing: border-box; } body.jun #place { display: none !important; } @media (min-width: 620px) and (max-height: 560px) { #watchOv.pre #watchCard { width: min(94vw, 720px); display: grid; grid-template-columns: 2fr 3fr; column-gap: 24px; padding: 10px 18px; align-content: start; } #watchCard h2 { font-size: 17px; margin-bottom: 2px; } #watchCard > .wcL, #watchCard > .wcR { min-width: 0; } #watchCard hr, #watchCard .wcR p, #watchCard .wcR small { display: none; } #watchCard .junR button { min-height: 34px; padding: 5px 9px; font-size: 13.5px; } #junP b { margin: 3px 0 2px; font-size: 13px; } #watchCard .junGo { margin-top: 7px; padding: 7px; } #watchCard .wcR h2 { margin-bottom: 4px; } }
 #watchCard hr { border: 0; border-top: 1px solid #b8892e; margin: 16px 0 14px; }
 #junP b, .junIn b { display: block; margin: 8px 0 4px; font-size: 14px; } .junR { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; } #watchList .junR { justify-content: flex-start; }
@@ -11966,7 +11967,7 @@ if (WATCH) { document.body.classList.add('watch', 'watchpre');
   const wake = () => { try { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {} };   // 💡 画面を 消さない（⚠ 使えない 端末では 何も しない）
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S) wake(); });
   const junP = (box, go) => { const q = window.__junPick || (window.__junPick = { k: URLQ.get('nori') || 'uma', c: URLQ.get('jun') || 'zenbu', v: URLQ.get('haya') || '1' });
-    const G3 = [['k', '何で 行く', [['toho', '🚶 徒歩'], ['uma', '🐴 馬'], ['kago', '🛺 駕籠']]], ['c', 'どこを めぐる', [['zenbu', '🎋 ぜんぶ おまかせ'], ['ise', '⛩ 伊勢まで 往復'], ['kyo', '🏯 京まで 往復'], ['ryo', '🧳 伊勢と 京'], ['machi', '🏘 町を すみずみ'], ['achi', '🗺 江戸の あちこち']]], ['v', '足の はやさ', [['0.6', 'ゆっくり'], ['1', 'ふつう'], ['2.5', 'はやい']]]];
+    const G3 = [['k', '何で 行く', [['toho', '🚶 徒歩'], ['uma', '🐴 馬'], ['kago', '🛺 駕籠']]], ['c', 'どこを めぐる', [['zenbu', '🎋 ぜんぶ おまかせ'], ['ise', '⛩ 伊勢まで 往復'], ['kyo', '🏯 京まで 往復'], ['ryo', '🧳 伊勢と 京'], ['machi', '🏘 町を すみずみ'], ['aso', '🎬 ひとりでに あそぶ'], ['achi', '🗺 江戸の あちこち']]], ['v', '足の はやさ', [['0.6', 'ゆっくり'], ['1', 'ふつう'], ['2.5', 'はやい']]]];
     box.innerHTML = G3.map(([f, h, L]) => `<b>${h}</b><div class="junR">${L.map(([v, n]) => `<button data-f="${f}" data-v="${v}" class="${q[f] === v ? 'on' : ''}">${n}</button>`).join('')}</div>`).join('') + `<button class="junGo">▶ ${window.__junOn && window.__junOn() ? 'この 道を ここから めぐる' : '巡回を はじめる'}</button>` + (window.__junOn && window.__junOn() ? '<p class="junT">乗り物と はやさは、押すと すぐ かわる。<br>行き先を 地図で えらぶと、そこから つづく。</p>' : '');
     box.querySelectorAll('.junR button').forEach(b => b.onclick = e => { e.stopPropagation(); q[b.dataset.f] = b.dataset.v; if (b.dataset.f !== 'c' && window.__junNori) window.__junNori(q); junP(box, go); }); box.querySelector('.junGo').onclick = e => { e.stopPropagation(); go(q); }; };
   junP($('junP'), q => { $('watchGo').click(); const w = () => (window.__junGo ? window.__junGo(q) : setTimeout(w, 300)); w(); });
@@ -15583,7 +15584,7 @@ function sabGamen(on) { if (!$('sabCss')) { const st = document.createElement('s
 function bugTick(Q, now) { if (nwYoru3() && active() && !JU.on) { window.bugOut(); window.news('🔔 暮れ六つの 鐘。門が しまる 前に、奉行所を 出た。', 'k'); return; } Q.hiyoke.visible = bugAme(); ameYoke(); const t = now / 1000, g = Q.soji, k = t % 2.4 / 2.4; g.userData.k.position.z = -.62 - .22 * Math.cos(k * 6.283); g.children[0].rotation.x = -.06 + .05 * Math.cos(k * 6.283);
   if (SAB.on) { sabTick(now); if (!SAB.mae && now - SAB.t > 1200 && !$('sheet').classList.contains('on') && !$('yukFade')) { logEvent('sabaki_tochu', { k: SAB.k, i: SAB.i }); window.sabOut(); } } }
 // ♟ 将棋と 碁の 盤（監督 12/29 14:10）：ban.js を 遊ぶ 時に 読んで、部屋の 遠く はなれた 所に 盤と 相手を 出す
-const BAN_SRC = 'ban.js?v=1229i'; let banYomu = null;
+const BAN_SRC = 'ban.js?v=1230h'; let banYomu = null;
 // 部屋の 盤だけ 明るさを そろえる：日ぐれ・夜の 光の 強さと 色を 数えて 打ち消し、昼は 白・夜は 行灯の 色に する（ほかの 所の 光は さわらない）
 const banM = () => banM.m || (banM.m = BUG_M().clone()), banLt = []; function banAkari(yoru) { if (!banLt.length) scene.traverse(o => { if (o.isLight) banLt.push(o); }); const E = [0, 0, 0]; for (const l of banLt) { if (!l.visible || l.isPointLight || l.isSpotLight) continue; let k = l.intensity; if (l.isDirectionalLight) { const d = Math.hypot(l.position.x - l.target.position.x, l.position.y - l.target.position.y, l.position.z - l.target.position.z) || 1; k *= Math.max(0, (l.position.y - l.target.position.y) / d) * .8; } E[0] += l.color.r * k; E[1] += l.color.g * k; E[2] += l.color.b * k; } const T = !yoru && window.edoClock && window.edoClock().ph === '夕' ? [2.0, 2.25, 2.0] : yoru ? [2.3, 1.95, 1.45] : [2.35, 2.4, 2.45]; return T.map((t, i) => Math.min(9, t / Math.max(.15, E[i]))); }
 const banC = () => ({ THREE, scene, camera, x: 90, z: -3000, zaGeo, toshiKat, BUG_M: banM, akari: banAkari, log: (k, d) => logEvent(k, d), oto: (k, i) => window.utsuOto(k, i, .8), hide: () => { if (me) me.visible = false; if (shopKeeper) shopKeeper.visible = shopKeeper.visible; }, mata: o => window.banMata(o), kekka: r => window.banKekka({ ...r, i: SHOW && SHOW.o ? SHOW.o.i : null }),
@@ -20675,7 +20676,7 @@ const KS_K = { waka: { a: 0, na: '若い 侍', ma: [800, 1500], suki: 980, furi:
   muni: { a: 0, shin: 1, ba: 'kawara', na: '無二', ma: [700, 2000], suki: 580, furi: 560, saso: .5, fu: .3, hito: { c: 0x4a443c, kasa: 1 } }, isshin: { a: 0, shin: 1, ba: 'kawara', na: '一心斎', ma: [600, 1900], suki: 560, furi: 540, saso: .75, hito: { c: 0x8a8272, hige: 1, kami: 0xd8d4c8 } } }, KS_W = { men: '面', kote: '小手', do: '胴', uke: '受ける' };
 let KS_FX = null;
 const ksEz = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, ksRnd = ([a, b]) => a + Math.random() * (b - a);
-window.ksHajime = k => { const K = KS_K[k], s = S(); if (!K || !K.ba && (!KEI.on || !KEI.g) || SHOW || inRoom || RIDE || onRoof || WATCH || (K.ba ? window.ksYoru() : window.edoNight())) return false; const V = KSB = K.ba ? ksBaMake(K) : KEI; const r = 1 + .13 * ((s.ks && s.ks.r && s.ks.r[k]) || 0), kid = window.edoKid && window.edoKid(), aite = V.A[K.a], hoka = V.A[1 - K.a], kozo = V.A[2];
+window.ksHajime = k => { const K = KS_K[k], s = S(); if (!K || !K.ba && (!KEI.on || !KEI.g) || SHOW || inRoom || RIDE || onRoof || WATCH && !JU.aso || (K.ba ? window.ksYoru() : window.edoNight())) return false; const V = KSB = K.ba ? ksBaMake(K) : KEI; const r = 1 + .13 * ((s.ks && s.ks.r && s.ks.r[k]) || 0), kid = window.edoKid && window.edoKid(), aite = V.A[K.a], hoka = V.A[1 - K.a], kozo = V.A[2];
   // じぶん：着物の 色の 人が 面と 籠手を つける（本物の じぶんは その間 かくす）
   const cl = window.edoDress ? window.EDO_BODY_C[window.edoDress()[0]] : 0x33415c, jc = cl === 0xffffff || cl == null ? 0x6a6458 : cl, jibun = K.ba ? ksHito(V.g, jc, V.x - 1.35, V.z, -Math.PI / 2, K.shin ? 0 : 2, kid ? .8 : 1, { buki: K.shin ? 'katana' : 'shinai' }) : KEI.hito(jc, KEI.x - 1.35, KEI.z, -Math.PI / 2, 2, kid ? .8 : 1); if (!K.ba) { boxes.splice(boxes.indexOf(jibun.b), 1); KEI.B.splice(KEI.B.indexOf(jibun.b), 1); }
   // 相手は じぶんの ほうを 向く（若い 侍は、ふだん 西がわに 立って 東を 向いて いる）
@@ -20754,7 +20755,7 @@ function ksEnd(why) { const Q = SHOW; if (!Q || !Q.kei) return; if (why === 'yam
 // 真剣の 止め：刀が からだに 当たる 手前で 止まる。w じぶん 1・相手 -1 → put の 引数（x・たて・よこ・手・高さ・うなずき）
 const KS_TOME = (w, x, k, s) => [x + w * (.8 - (s - 1) * 1.6), { men: -.28, kote: -.52, do: -.46 }[k], k === 'do' ? -.55 : 0, 0, 0, .04];
 // 場所を かえて はじめる（まくを おろして から 作る）
-window.ksGo = k => { const K = KS_K[k]; if (!K || !K.ba || SHOW || inRoom || RIDE || onRoof || WATCH || $('yukFade') || window.ksYoru()) return false; if (K.ba === 'niwa') mchBuildKs('niwa'); else if (K.ba === 'bug') mchBuildKs('bugyo'); return shiMaku(() => { if (!window.ksHajime(k)) window.ksDame(k); }); };
+window.ksGo = k => { const K = KS_K[k]; if (!K || !K.ba || SHOW || inRoom || RIDE || onRoof || WATCH && !JU.aso || $('yukFade') || window.ksYoru()) return false; if (K.ba === 'niwa') mchBuildKs('niwa'); else if (K.ba === 'bug') mchBuildKs('bugyo'); return shiMaku(() => { if (!window.ksHajime(k)) window.ksDame(k); }); };
 // 止めた しゅんかんは 横から 見せる（刀と からだの すきまが 見える 所）
 const ksYoko = (Q, now) => !!(Q.K.shin && Q.st === 'ippon' && now - Q.t0 < 1250);
 const mchBuildKs = k => { if (!MCH[k].G) mchBuild(k); };
@@ -22320,7 +22321,7 @@ const watchWhy = (m, now) => { const g = m.goal || {}, at = m.t > 0, nm = g.name
   if (g.kind === 'work') return at ? `${nm}で 仕事` : `${nm}へ 仕事に`;
   return nm ? (at ? `${nm}で 用たし` : `${nm}へ 用たしに`) : 'ぶらぶら'; };
 // ============ 🧭 巡回（12/25 パパ「馬か徒歩か籠を選んで、オートパイロットで伊勢や京までいって江戸に帰ってきたり、町を隅々まであるいたり江戸のあちこちにいく、巡回探索＆環境映像化もできるモードをパパ用に」）============
-// 眺める（?watch=1）の 中だけ。URL で えらんで おける：?watch=1&jun=zenbu|ise|kyo|ryo|machi|achi&nori=toho|uma|kago&haya=0.6|1|2.5
+// 眺める（?watch=1）の 中だけ。URL で えらんで おける：?watch=1&jun=zenbu|ise|kyo|ryo|machi|achi|aso&nori=toho|uma|kago&haya=0.6|1|2.5
 // 乗り物（RIDE）を そのまま 使い、行き先を 次々に つなぐ。夜も 止まらない・関所の 門と 川留めは 素通り。ひと回り するごとに 季節が 1つ 進む
 // ⚠ こちらの 決め：速さ・めぐる 順・着いた 所で 休む 長さ・カメラの 撮り方と 長さ
 const JV = { toho: 3, kago: 4.2, uma: 6.5 }, JN = { toho: '🚶', kago: '🛺', uma: '🐴', hito: '🧍' };
@@ -22359,6 +22360,13 @@ const junMichi = () => { let b = null; for (const R of KDS) { const q = kokoNear
 const JK = { edojo: '江戸城', eko: '両国・回向院', yo: '吉原', sj: '千住', ns: '内藤新宿', shi: '品川' };
 const junNaka = () => Math.min(YR.len - 20, YD.daimon + 170);   // 吉原は 大門の 前で 止まらず 仲之町の おくまで
 const JDO = {
+  // 街道ぞいの 用（吉原の 茶屋・賭場・釣り場）：道の 上の その 所まで 行って する。帰りも そこから
+  yuku(to, k) { const q = asoSp(k), sg = q && kagoSegs('nb', to); if (!sg) return; const z = sg[sg.length - 1], n = kNear(q.x, q.z); if (!n || n.R !== z.path) return; z.d1 = n.d; JU.kaeru = { to, d: n.d }; JU.q.unshift(['asoGo', k]); return junRide({ segs: sg, rest: .4 }); },
+  modori(to) { const q = JU.kaeru, sg = kagoSegs(to, 'nb'); JU.kaeru = null; if (!sg || !q || q.to !== to) return; sg[0].d0 = q.d; return junRide({ segs: sg }); },
+  hito() { let b = null, bd = 26; for (const m of mobs) { if (!m.mesh.visible || m.inside || !m.path || m.kou || m.id === JU.mae) continue; const d = Math.hypot(m.x - P.x, m.z - P.z); if (d > 3 && d < bd) { bd = d; b = m; } } if (!b) return; ASO_M = b; JU.mae = b.id; b.talkT = performance.now() + bd / (JV[JU.k] * JU.sp) * 1500 + 5000; b.faceTo = { x: P.x, z: P.z }; return JDO.asobu('hito'); },
+  asobu(k) { if (window.edoClock().night) return JDO.aruku(1);   // 🌙 夜は 店が 閉まって いる：歩くだけ
+    const q = asoSp(k); if (!q || !junField()) return; if (Math.hypot(q.x - P.x, q.z - P.z) < (k === 'hito' ? 2.6 : 1.2)) return asoGo(k); const a = junCell(P.x, P.z), b = junCell(q.x, q.z); if (a < 0 || b < 0) return; junFlood(a); if (JF.dist[b] < 0) return; JU.q.unshift(['asoGo', k]); const R = junTown(b, [q.x, q.z]); return R && junRide({ path: R, d0: 0, d1: Math.max(.5, (R.p.length - 1) * 2 - (k === 'hito' ? 1.6 : 0)), rest: .4 }); },
+  asoGo(k) { return asoGo(k); },
   road(k) { const sg = kagoSegs('nb', k); if (sg && k === 'yo' && YD) sg[sg.length - 1].d1 = junNaka(); return sg && junRide({ segs: sg, rest: 14 }); },
   gate(k) { const sg = kagoSegs('nb', k); if (!sg || !junField()) return; const q = kPoint(sg[0].d0, sg[0].path), a = junCell(P.x, P.z), b = junCell(q.x, q.z); if (a < 0 || b < 0) return; junFlood(a); if (JF.dist[b] < 0) return; const R = junTown(b, [q.x, q.z]); return R && junRide({ path: R, d0: 0, d1: (R.p.length - 1) * 2 }); },
   back(k) { const sg = kagoSegs(k, 'nb'); if (sg && k === 'yo' && YD) sg[0].d0 = junNaka(); return sg && junRide({ segs: sg }); },
@@ -22381,17 +22389,48 @@ const JDO = {
   toki() { const c = calOf(S().day), L = ['春', '夏', '秋', '紅葉', '冬'], i = c.m <= 3 ? 0 : c.m <= 6 ? 1 : c.m <= 9 ? 2 : c.m === 10 ? 3 : 4; window.__watchSeason(L[(i + 1) % 5]); } };
 const junTrip = c => [['gate', 'shi'], ['road', 'shi'], ['tabi'], ...(c === 'kyo' ? [['use', 'kyo'], ['to', 'end'], ['niwa', 'kyo']] : c === 'ise' ? [['to', 'end'], ['niwa', 'ise']] : [['to', 'end'], ['niwa', 'ise'], ['to', 'wakare'], ['use', 'kyo'], ['to', 'end'], ['niwa', 'kyo']]), ['to', 'edo'], ['modoru'], ['back', 'shi'], ['toki']];
 const junAchi = n => ['edojo', 'eko', 'yo', 'sj', 'ns', 'shi'].flatMap(k => [['gate', k], ['road', k], ['back', k], ...(n ? [['aruku', n]] : [])]);
-const junPlan = c => c === 'machi' ? [['aruku', 0], ['toki']] : c === 'achi' ? [...junAchi(0), ['toki']] : c === 'zenbu' ? [['aruku', 10], ...junAchi(8), ['toki'], ...junTrip('ryo')] : junTrip(c);
+const junPlan = c => c === 'aso' ? asoPlan() : c === 'machi' ? [['aruku', 0], ['toki']] : c === 'achi' ? [...junAchi(0), ['toki']] : c === 'zenbu' ? [['aruku', 10], ...junAchi(8), ['toki'], ...junTrip('ryo')] : junTrip(c);
+// ============ 🎬 ひとりでに あそぶ（12/29 パパ「移動だけでなく、ミニゲームプレイや話しかけるアクションも含めた普通のプレイ感に近いオートプレイもほしい」・「泥棒以外全部」）============
+//   道は 巡回の まま。着いたら その 所の 用（go）を して、出た 窓は 読める 長さだけ 待って 一つ えらぶ。年の 決まりは ゲームの 側が 見る
+//   ⚠ こちらの 決め：めぐる 順・読む 長さ・えらび方。させない こと：泥棒・字を 書きのこす こと（絵馬・伝言板）・旅立ち・家の 売り買い
+const ASO_NG = /盗|ことば遊び|句帳|一句を|もらって おく|入門|さっそく 仕事|仕事を する|くじ売り|が もらえる$|役者に なって|役で 出る|家を 売る|旅（|添い寝|自分で 書|すりを|忍び|しのび|絵馬|伝言|書きのこ|のこす|旅に 出|西へ|買いかえ|引っこ|身請け|結婚|売り家|やり直|セーブ|はじめから|消す|下見|駕籠|舟に|泊ま/, ASO_TOJI = /とじる|じゃあ また|また あとで|やめる|外に 出る|部屋を 出る|^出る|帰る|もどる|✕/, ASO_SUSUMU = /^(つづき|わかった|うん|はい|つぎ)/;
+let ASO_M = null;   // 声を かける 相手
+const ASO_HITO = { k: 'hito', get x() { return ASO_M ? ASO_M.x : P.x; }, get z() { return ASO_M ? ASO_M.z : P.z; }, go: () => { const m = ASO_M; ASO_M = null; if (!m || Math.hypot(m.x - P.x, m.z - P.z) > 4.5) return; talkM = m; MOB_SPOT.go(); } };
+const asoSp = k => k === 'hito' ? ASO_HITO : SPOTS.find(q => q.k === k && (!q.when || q.when()));
+const ASO_K = ['shibai', 'soba', 'yose', 'kashi', 'saka', 'honya', 'tabako', 'chanoyu', 'yuya', 'hana', 'gokai', 'dojo', 'gida', 'okap', 'kusuri', 'chizu', 'kimono', 'geta', 'sus_kuzu', 'sus_geta'];
+const asoPlan = () => { const L = ASO_K.filter(asoSp); { let x = P.x, z = P.z; for (let i = 0; i < L.length; i++) { const D = L.slice(i).map(k => { const q = asoSp(k); return [Math.hypot(q.x - x, q.z - z), k]; }).sort((a, b) => a[0] - b[0]), k = D[Math.floor(Math.random() * Math.min(3, D.length))][1]; L.splice(L.indexOf(k), 1); L.splice(i, 0, k); const q = asoSp(k); x = q.x; z = q.z; } }   // 近い 3つから 一つ ずつ
+  { const s = S(); s.mon = Math.max(s.mon, 6000); if (!(s.items || (s.items = [])).some(q => q.k === 'tsuri')) s.items.push({ k: 'tsuri', i: null, j: null }); } logEvent('aso_plan', { L }); return L.flatMap((k, i) => i % 4 === 3 ? [['asobu', k], ['aruku', 1], ['hito']] : i % 2 ? [['asobu', k], ['hito']] : [['asobu', k]]).concat([['yo', 'yoshi_koshi'], ['shi', 'baku_shuku'], ['shi', 'tsuri_shi'], ['yo', 'yoshi_cha']].filter(q => asoSp(q[1])).flatMap(([a, k]) => [['gate', a], ['yuku', a, k], ['modori', a]]), [['toki']]); };
+const asoNeru = ms => new Promise(r => setTimeout(r, ms)), asoMado = () => $('sheet').classList.contains('on');
+// 窓の ボタンを 一つ えらぶ。n＝この 所で 押した 数
+function asoEra(n, M) { const L = [...$('sheetBox').querySelectorAll('button')].filter(b => !b.disabled && b.offsetParent), t = b => (b.getAttribute('aria-label') || b.textContent).trim(), ok = L.filter(b => !ASO_NG.test(t(b)) && !/helpGo|jobGo|takeJob|[jJ]oin/.test(b.getAttribute('onclick') || '')); const su = ok.find(b => ASO_SUSUMU.test(t(b))); if (su) return su; const yo = ok.filter(b => !ASO_TOJI.test(t(b)) && (M.kau < 2 || !/\d文$/.test(t(b))) && (/茶筅を ふる/.test(t(b)) && (M.f = (M.f || 0) + 1) < 6 || !M.L.includes(t(b).replace(/（\d+こ）/, '')))), to = ok.filter(b => ASO_TOJI.test(t(b))); if (n > 12 || !yo.length) return to[to.length - 1] || null; const hot = yo.find(b => b.classList.contains('uk-play-hot')); return hot && Math.random() < .6 ? hot : yo[Math.floor(Math.random() * Math.min(6, yo.length))]; }
+// 🥋 勝負の 手：人と 同じくらい おくれて 押す・ときどき まちがえる ⚠ おくれと まちがいは こちらの 決め
+async function asoKen(iki) { let st = null, at = 0, te = null; const t1 = performance.now(); while (iki() && SHOW && SHOW.kei) { if (performance.now() - t1 > 120000) return ksEnd('yame'); const Q = SHOW, now = performance.now(), id = Q.st + Q.t0; if (id !== st) { st = id; te = null; if (Math.random() < .86) { if (Q.st === 'suki') te = Q.p; else if (Q.st === 'furi') te = Math.random() < .5 ? 'do' : 'uke'; else if (Q.st === 'yoro') te = ['men', 'kote', 'do'][now % 3 | 0]; } at = now + (te === 'uke' ? Math.max(200, Q.nagasa - 260) : 260 + Math.random() * 190); } if (te && now >= at) { const b = document.querySelector(`#ksB button[data-k=${te}]`); if (b) { b.classList.add('osu'); setTimeout(() => b.classList.remove('osu'), 140); } ksOsu(te); te = null; } await asoNeru(30); } }
+// 遊びの とちゅうで やめた・別の 道に した 時の かたづけ（窓・盤・勝負・部屋を 残さない）
+function asoKatazuke() { if (!JU.aso) return; JU.aso = null; document.body.classList.remove('asoOn'); try { FI = null; if (SHOW) showEnd('exit'); window.closeSheet(); if (inRoom) uchiExit('watch'); } catch (e) { logEvent('aso_err', { k: 'kata', m: String(e && e.message || e).slice(0, 120) }); } }
+async function asoSuru(k, g) { const iki = () => JU.on && g === JU.gen, q = asoSp(k); if (!q) return; const lg = (f, d) => logEvent('aso', { k, f, ...d }); lg('go', {}); q.go(); let n = 0, hima = 0, kiita = 0; const M = { kau: 0, L: [] }; const t0 = performance.now();
+  while (iki() && performance.now() - t0 < 150000) { await asoNeru(300); if (!iki()) return;
+    if (asoMado() && FI) { hima = 0; const F = FI; await asoNeru(Math.max(0, F.t0 + F.bite - performance.now()) + 260 + Math.random() * 500); if (FI === F && iki()) { n++; fishPull(); } continue; }   // 🎣 うきが 動いて から あげる
+    if (asoMado()) { hima = 0; const tx = $('sheetBox').innerText, ms = Math.min(7000, 1300 + tx.length * 45); await asoNeru(ms / Math.max(.6, Math.min(2, JU.sp))); if (!iki()) return; if (!asoMado()) continue; const b = asoEra(n, M); lg('osu', { n, b: b ? b.textContent.trim().slice(0, 24) : '' }); if (!b) { window.closeSheet(); continue; } { const tx = b.textContent.trim(); if (!ASO_SUSUMU.test(tx)) M.L.push(tx.replace(/（\d+こ）/, '')); if (/\d文$/.test(tx)) M.kau++; } b.classList.add('asoOsu'); b.scrollIntoView({ block: 'nearest' }); await asoNeru(650); if (!iki()) return; n++; b.click(); continue; }
+    if (SHOW && SHOW.kei) { hima = 0; await asoKen(iki); continue; }
+    if (SHOW && SHOW.ban && window.BAN && BAN.jido) { hima = 0; const t1 = performance.now(); while (iki() && SHOW && SHOW.ban && BAN.jido()) { await asoNeru(300); const L = [...document.querySelectorAll('#banB button')], b = L.find(b => /かたづける/.test(b.textContent)) || (performance.now() - t1 > 90000 && L.find(b => /やめる/.test(b.textContent))); if (b) { await asoNeru(2600); if (iki() && b.isConnected) b.click(); } } continue; }   // ♟ 盤
+    if (SHOW || $('yukFade')) { hima = 0; continue; }
+    if (inRoom && n < 10 && shopKeeper && shopKeeper.visible) { if (cur && active() && !kiita) { lg('act', { t: cur.txt() }); kiita = 1; stop(); cur.go(); hima = 0; continue; } const dx = shopKeeper.position.x + (roomG ? roomG.position.x : 0) - P.x, dz = shopKeeper.position.z + (roomG ? roomG.position.z : 0) - P.z, d = Math.hypot(dx, dz); if (d > 1.4 && !kiita) { yaw = Math.atan2(-dx, -dz); const st = .55, x = P.x + dx / d * st, z = P.z + dz / d * st; if (!blocked(x, z, .3)) { P.x = x; P.z = z; } } }
+    if ((hima += 300) > 3300) break; }
+  if (!iki()) return; if (asoMado()) window.closeSheet(); if (SHOW && window.shibaiShowLeave) window.shibaiShowLeave(); await asoNeru(500); if (asoMado()) window.closeSheet(); if (inRoom && iki()) { uchiExit('watch'); } lg('owari', { n, s: Math.round((performance.now() - t0) / 1000) }); }
+function asoGo(k) { const g = JU.gen; JU.busy = true; JU.aso = k; JU.cut = 0; document.body.classList.add('asoOn'); asoSuru(k, g).catch(e => logEvent('aso_err', { k, m: String(e && e.message || e).slice(0, 160) })).finally(() => { if (g === JU.gen) { JU.busy = false; JU.aso = null; document.body.classList.remove('asoOn'); JU.wait = performance.now() + 1500; } }); return true; }
+if (DEV) window.__asoTest = (L, tobu) => { if (RIDE) rideEnd('spawn'); JU.q = L.map(k => ['asobu', k]); if (tobu) JU.q = L.flatMap(k => k.includes(':') ? [['gate', k.split(':')[0]], ['yuku', ...k.split(':')], ['modori', k.split(':')[0]]] : k === 'hito' ? [['hito']] : [['asoTobu', k], ['asoGo', k]]); JU.wait = 0; return L.map(k => !!asoSp(k)); };
+if (DEV) window.__asoRide = () => { const R = RIDE; if (!R || Math.abs(R.d1 - R.d) < 40) return 0; R.d = R.d1 - R.dir * 30; return [R.segs.length, R.segI, Math.round(R.d), Math.round(R.d1)]; };
+if (DEV) JDO.asoTobu = k => { const q = asoSp(k); if (q) { P.set(q.x, 0, q.z); JU.cut = 0; } };
 function junTick(now) { const s = S(); if (s) s.hungry = 0; if (!active() || JU.busy) return;
   if (RIDE) { if (JF && JF.goals && now - (JU.mk || 0) > 400) { JU.mk = now; for (const q of JF.goals) if (!q.i && Math.hypot(q.x - P.x, q.z - P.z) < 13) q.i = 1; } return; }
   if (now < JU.wait) return; for (let i = 0; i < 8 && !RIDE && !JU.busy; i++) { if (!JU.q.length) JU.q = junPlan(JU.course); const [f, a, b] = JU.q.shift(); let ok = false; try { ok = !!JDO[f](a, b); } catch (e) { logEvent('jun_err', { f, a, m: String(e && e.message || e).slice(0, 120) }); } logEvent('jun', { f, a, ok }); if (ok) return; } if (!RIDE && !JU.busy) JU.wait = now + 5000; }   // どこへも 行けない 時に 毎コマ 空回り しない
-function junGo(o) { const k = JV[o.k] ? o.k : 'uma', c = ['zenbu', 'ise', 'kyo', 'ryo', 'machi', 'achi'].includes(o.c) ? o.c : 'zenbu', v = Math.max(.3, Math.min(6, +o.v || 1)), was = JU.on; if (inRoom) uchiExit('watch'); if (RIDE) rideEnd('spawn'); roofReset();
-  Object.assign(JU, { on: true, k, course: c, sp: v, q: [], wait: performance.now() + 1200, busy: false, cut: 0, gen: (JU.gen || 0) + 1 }); JU.q = junKoko(c); WT.m = null; WT.goK = null; WT.fp = null; document.body.classList.add('jun'); { const m = $('junMaku'); if (m) m.classList.remove('on'); } logEvent('jun_go', { k, c, v, was, q: JU.q.slice(0, 4).map(q => q.join('/')).join(' ') }); }
+function junGo(o) { const k = JV[o.k] ? o.k : 'uma', c = ['zenbu', 'ise', 'kyo', 'ryo', 'machi', 'achi', 'aso'].includes(o.c) ? o.c : 'zenbu', v = Math.max(.3, Math.min(6, +o.v || 1)), was = JU.on; asoKatazuke(); if (inRoom) uchiExit('watch'); if (RIDE) rideEnd('spawn'); roofReset();
+  Object.assign(JU, { on: true, aso: null, k, course: c, sp: v, q: [], wait: performance.now() + 1200, busy: false, cut: 0, gen: (JU.gen || 0) + 1 }); JU.q = junKoko(c); WT.m = null; WT.goK = null; WT.fp = null; document.body.classList.remove('asoOn'); document.body.classList.add('jun'); { const m = $('junMaku'); if (m) m.classList.remove('on'); } logEvent('jun_go', { k, c, v, was, q: JU.q.slice(0, 4).map(q => q.join('/')).join(' ') }); }
 // 乗り物と はやさ だけ かえる：予定も 場所も そのまま
 function junNori(o) { if (!JU.on) return false; const k = JV[o.k] ? o.k : JU.k, v = Math.max(.3, Math.min(6, +o.v || JU.sp)); if (k === JU.k && v === JU.sp) return true; JU.k = k; JU.sp = v; const R = RIDE; logEvent('jun_nori', { k, v }); if (!R || R.tome) return true; R.baseKind = k; R.baseV = JV[k] * v; for (const s of R.segs) if (s.kind === undefined) s.v = undefined;
   if (!R.segs[R.segI].kind) { R.v = R.baseV; if (R.kind !== k) { me.remove(R.m); junSute(R.m); R.m = rideMesh(k, R.hitori); me.add(R.m); R.kind = k; } } return true; }
 window.__junNori = junNori;
-function junOff() { if (!JU.on) return; JU.on = false; JU.gen++; JU.busy = false; JU.q = []; if (RIDE) rideEnd('spawn'); document.body.classList.remove('junK', 'jun'); const m = $('junMaku'); if (m) m.classList.remove('on'); logEvent('jun_off', {}); }
+function junOff() { if (!JU.on) return; JU.on = false; asoKatazuke(); JU.gen++; JU.busy = false; JU.q = []; if (RIDE) rideEnd('spawn'); document.body.classList.remove('junK', 'jun'); const m = $('junMaku'); if (m) m.classList.remove('on'); logEvent('jun_off', {}); }
 window.__junGo = junGo; window.__junOn = () => JU.on; window.__junOff = () => { if (!JU.on) return; junOff(); if (Math.hypot(P.x, P.z) > KTOWN - 30) { WT.goK = 'koko'; WT.goN = ($('place').textContent || '').trim(); } };
 let junKT = 0; function junTap() { if (document.body.classList.contains('junK')) { document.body.classList.remove('junK'); clearTimeout(junKT); junKT = setTimeout(() => JU.on && document.body.classList.add('junK'), 5000); return; } JU.cut = 0; }   // 字を 消して いる 時は 5秒だけ もどす。ふだんは 次の 撮り方へ
 // 🎥 撮り方：映像の ように 十数秒ごとに 切りかえる
@@ -22430,7 +22469,7 @@ function watchTick(now, dt) { const s = S(); if (s) s.hungry = 0;   // 🍚 眺�
 // 🗺 12/19 パパ「地図 町全体が おせなくなってる？」→ 記録：眺めるで 地図を 開くと 4秒で「watch」が 閉じて いた（町ぜんたいを 押す 前に 消える）。
 //   地図は じぶんで 開いた ときだけ 出る ので、4秒で 閉じるのは 札だけに する
 function watchSheet(now) { if (!$('sheet').classList.contains('on')) { WT.sheetT = 0; return; } if (!WT.sheetT) { WT.sheetT = now; return; }
-  if (now - WT.sheetT > (JU.on ? 60 : 4000)) { const h = $('sheetBox') && $('sheetBox').querySelector('h2'); logEvent('watch_sheet', { t: h ? h.textContent.slice(0, 30) : '' }); closeSheet(); WT.sheetT = 0; } }
+  if (!JU.aso && now - WT.sheetT > (JU.on ? 60 : 4000)) { const h = $('sheetBox') && $('sheetBox').querySelector('h2'); logEvent('watch_sheet', { t: h ? h.textContent.slice(0, 30) : '' }); closeSheet(); WT.sheetT = 0; } }
 // 🎥 12/19 パパ「カメラが小刻みに震える（客観視点時）」「PCで空から」→ 本番で 測った：空へ 上がる あいだ、町の カメラの lerp と 空の lerp が 1こまの 中で 引っぱり合い、
 //   こまの 長さ（17〜83ms で ばらつく）で 落ち着く 所が 毎こま 変わって いた（カメラの がたつき＝追う 人の 約70倍）。→ 町の カメラの 位置は WT.fp に 別に 持ち、そこから 空へ 混ぜる
 const WT_L = new THREE.Vector3(), WT_V = new THREE.Vector3();
@@ -22598,7 +22637,7 @@ function tick1(now) {
   if (SHI.on) shiCam(now, dt);   // 🐗 猪追い
   if (TEN.miru) tenCam(now, dt);   // 🏯 窓からの ながめ
   if (SAB.on) sabCam3(now, dt);   // 🏛 お白洲
-  if (WATCH) watchCam(now, dt, gy);   // 📺 自分の 体を 消す・ときどき 空から
+  if (WATCH && !(JU.on && JU.aso)) watchCam(now, dt, gy);   // 📺 自分の 体を 消す・ときどき 空から
   if (SHOW && SHOW.kei) ksTick(now, dt);   // 🥋 お侍との 勝負
   if (SHOW && SHOW.fsb) fsbTick(now, dt);   // 🍜 舟の そば
 if (SHOW && SHOW.cha) chaTick(now, dt);   // 🍵 宿場の 茶屋
